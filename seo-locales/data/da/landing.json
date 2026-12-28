@@ -83,11 +83,31 @@
     "heading": "Dit første mål: spil en hel C-blues",
     "lead": "Følg trinnene i dit eget tempo — skærmen viser altid næste øvelse.",
     "steps": [
-      { "label": "Trin 1", "title": "Improvisér med 1–2 toner", "body": "Skab korte fraser over et rigtigt bluesakkompagnement." },
-      { "label": "Trin 2", "title": "De vigtigste akkorder", "body": "Øv bluesakkorder og shell voicings, indtil du finder dem uden at tænke." },
-      { "label": "Trin 3", "title": "Rytme og swing", "body": "Hold pulsen stabil og få fraserne til at swinge." },
-      { "label": "Trin 4", "title": "Følg 12-takters formen", "body": "Forbind akkorder og melodilinjer gennem hele bluesformen." },
-      { "label": "Trin 5", "title": "Spil fra start til slut", "body": "Spil en komplet C-blues: tema, improvisation og afslutning." }
+      {
+        "label": "Trin 1",
+        "title": "Improvisér med 1–2 toner",
+        "body": "Skab korte fraser over et rigtigt bluesakkompagnement."
+      },
+      {
+        "label": "Trin 2",
+        "title": "De vigtigste akkorder",
+        "body": "Øv bluesakkorder og shell voicings, indtil du finder dem uden at tænke."
+      },
+      {
+        "label": "Trin 3",
+        "title": "Rytme og swing",
+        "body": "Hold pulsen stabil og få fraserne til at swinge."
+      },
+      {
+        "label": "Trin 4",
+        "title": "Følg 12-takters formen",
+        "body": "Forbind akkorder og melodilinjer gennem hele bluesformen."
+      },
+      {
+        "label": "Trin 5",
+        "title": "Spil fra start til slut",
+        "body": "Spil en komplet C-blues: tema, improvisation og afslutning."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Start gratis"
       },
       {
-        "name": "Premium Månedlig",
-        "price": "$24.99",
-        "suffix": "/måned",
-        "badge": null,
-        "highlight": false,
-        "summary": "Fuld adgang til alle kurser, spiltilstande og fremgangssporing.",
-        "features": [
-          "Alle kurser og målrettede øvelser",
-          "Alle spiltilstande (Chord Run, Survival, Battle)",
-          "International Discord (kun betalende planer)"
-        ],
-        "cta": "Start Premium på Web"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/måned",
@@ -143,7 +149,8 @@
         ],
         "cta": "Start på Web"
       }
-    ]
+    ],
+    "premiumNote": "Premium Månedlig: $24.99/måned"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Dansk) — Jazzklaver, teori og lytteguides",

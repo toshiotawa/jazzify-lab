@@ -349,14 +349,10 @@ struct SurvivalView: View {
                 Image(systemName: "lock.fill")
                     .foregroundStyle(.yellow)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(locale == .ja
-                         ? "フリープランは Basic / Songs / Phrases それぞれで第一階層（最初のブロック）まで遊べます"
-                         : "Free plan: first tier (first block) on Basic, Songs & Phrases maps")
+                    Text(L10n.t("defense.freeFirstBlockHint", locale: locale, namespace: "game"))
                         .font(.caption.bold())
                         .foregroundStyle(.white)
-                    Text(locale == .ja
-                         ? "プレミアムに登録するとすべての階層を解放できます →"
-                         : "Subscribe to Premium to unlock all tiers →")
+                    Text(L10n.t("defense.premiumUnlockAll", locale: locale, namespace: "game"))
                         .font(.caption2)
                         .foregroundStyle(Color(hex: "fde68a"))
                 }

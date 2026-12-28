@@ -18,35 +18,6 @@ struct MainTabView: View {
                     }
                     .tag(Tab.top)
 
-                CourseListView()
-                    .tabItem {
-                        Label(
-                            L10n.t("nav.quests", locale: locale),
-                            systemImage: "book.fill"
-                        )
-                    }
-                    .tag(Tab.quest)
-
-                NavigationStack {
-                    DefenseDescentView()
-                }
-                .tabItem {
-                    Label(
-                        L10n.t("nav.phrase", locale: locale),
-                        systemImage: "gamecontroller.fill"
-                    )
-                }
-                .tag(Tab.play)
-
-                TrainingListView()
-                    .tabItem {
-                        Label(
-                            L10n.t("nav.training", locale: locale),
-                            systemImage: "figure.strengthtraining.traditional"
-                        )
-                    }
-                    .tag(Tab.training)
-
                 SettingsView()
                     .tabItem {
                         Label(
@@ -62,6 +33,10 @@ struct MainTabView: View {
                 selectedTab = tab
                 appState.requestedTab = nil
             }
+            .onChange(of: appState.requestedHomePush) { push in
+                guard push != nil else { return }
+                selectedTab = .top
+            }
 
             // アプリ全体で 1 箇所のみ。子画面（LessonDetailView / SurvivalGameView 等）に重ねるとトーストが二重表示になる。
             PlayerXpToastOverlay()
@@ -71,8 +46,11 @@ struct MainTabView: View {
 
 enum Tab: Hashable {
     case top
-    case quest
+    case account
+}
+
+enum HomePush: Hashable {
+    case quests
     case play
     case training
-    case account
 }

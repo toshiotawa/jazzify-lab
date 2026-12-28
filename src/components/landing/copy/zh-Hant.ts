@@ -315,7 +315,7 @@ export const COPY_ZH_HANT: LandingCopy = {
   pricing: {
     eyebrow: '方案價格',
     heading: '方案價格',
-    lead: '先免費體驗，準備好再升級 Premium。',
+    lead: '先免費體驗，想要每天的練習計畫時再加入教練。',
     freeIntro: [
       '建立免費帳號、接上樂器，馬上開始體驗 Jazzify。',
       '無需填寫信用卡。',
@@ -329,22 +329,6 @@ export const COPY_ZH_HANT: LandingCopy = {
       highlights: [],
       features: ['基礎體驗', 'MIDI 連線測試', '部分練習支援螢幕鍵盤試玩'],
       cta: '免費開始',
-    },
-    monthly: {
-      name: 'Premium 月繳方案',
-      price: '$24.99',
-      jpyAmount: null,
-      priceSuffix: '/月',
-      badge: null,
-      highlights: [],
-      features: [
-        '所有課程',
-        '所有遊戲模式',
-        '專項主題課程',
-        '進度追蹤與稱號',
-        'Discord 社群（付費會員）',
-      ],
-      cta: '選擇月繳方案',
     },
     coachingBundle: {
       name: 'Premium + Coaching',
@@ -362,6 +346,7 @@ export const COPY_ZH_HANT: LandingCopy = {
       ],
       cta: '開始 7 天免費試用',
     },
+    premiumNote: '僅 Premium 為每月 $24.99。',
     notes: [
       '結帳幣別為美元（USD）。',
     ],

@@ -83,11 +83,31 @@
     "heading": "Ensimmäinen tavoitteesi: kokonainen C-blues",
     "lead": "Etene omaan tahtiisi — ruutu näyttää aina seuraavan harjoituksen.",
     "steps": [
-      { "label": "Vaihe 1", "title": "Improvisoi 1–2 äänellä", "body": "Luo omia lyhyitä fraaseja blues-taustaraidan päälle." },
-      { "label": "Vaihe 2", "title": "Perussoinnut haltuun", "body": "Harjoittele bluessoinnut ja shell voicingit vaistomaisiksi." },
-      { "label": "Vaihe 3", "title": "Rytmi ja swing", "body": "Pysy tiukasti groovessa ja tasaisessa pulssissa." },
-      { "label": "Vaihe 4", "title": "12 tahdin muoto", "body": "Yhdistä soinnut ja fraasit koko blueskierron läpi." },
-      { "label": "Vaihe 5", "title": "Alusta loppuun", "body": "Soita kokonainen C-blues: teema, improvisaatio ja lopetus." }
+      {
+        "label": "Vaihe 1",
+        "title": "Improvisoi 1–2 äänellä",
+        "body": "Luo omia lyhyitä fraaseja blues-taustaraidan päälle."
+      },
+      {
+        "label": "Vaihe 2",
+        "title": "Perussoinnut haltuun",
+        "body": "Harjoittele bluessoinnut ja shell voicingit vaistomaisiksi."
+      },
+      {
+        "label": "Vaihe 3",
+        "title": "Rytmi ja swing",
+        "body": "Pysy tiukasti groovessa ja tasaisessa pulssissa."
+      },
+      {
+        "label": "Vaihe 4",
+        "title": "12 tahdin muoto",
+        "body": "Yhdistä soinnut ja fraasit koko blueskierron läpi."
+      },
+      {
+        "label": "Vaihe 5",
+        "title": "Alusta loppuun",
+        "body": "Soita kokonainen C-blues: teema, improvisaatio ja lopetus."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Aloita ilmaiseksi"
       },
       {
-        "name": "Premium Kuukausitilaus",
-        "price": "$24.99",
-        "suffix": "/kk",
-        "badge": null,
-        "highlight": false,
-        "summary": "Täysi pääsy kaikkiin kursseihin, pelitiloihin ja edistymisen seurantaan.",
-        "features": [
-          "Kaikki kurssit ja teemaharjoitukset",
-          "Kaikki pelitilat (Chord Run, Survival, Battle)",
-          "Kansainvälinen Discord (vain maksulliset tilaukset)"
-        ],
-        "cta": "Aloita Premium verkossa"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/kk",
@@ -143,7 +149,8 @@
         ],
         "cta": "Aloita verkossa"
       }
-    ]
+    ],
+    "premiumNote": "Premium Kuukausitilaus: $24.99/kk"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blogi (Suomi) — Jazzpiano, teoria ja kuunteluoppaat",

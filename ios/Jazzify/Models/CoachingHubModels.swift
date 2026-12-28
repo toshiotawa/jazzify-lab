@@ -1,27 +1,5 @@
 import Foundation
 
-struct CoachingDashboardBannerRow: Codable, Identifiable, Sendable {
-    let id: UUID
-    let platform: String
-    let locale: String
-    let audienceState: String
-    let badgeText: String
-    let title: String
-    let body: String
-    let actionLabel: String
-    let actionTarget: String
-    let isPublished: Bool
-
-    enum CodingKeys: String, CodingKey {
-        case id, platform, locale, title, body
-        case audienceState = "audience_state"
-        case badgeText = "badge_text"
-        case actionLabel = "action_label"
-        case actionTarget = "action_target"
-        case isPublished = "is_published"
-    }
-}
-
 struct CoachingCycleRow: Codable, Identifiable, Sendable {
     let id: UUID
     let userId: UUID

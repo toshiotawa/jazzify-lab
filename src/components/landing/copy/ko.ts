@@ -315,7 +315,7 @@ export const COPY_KO: LandingCopy = {
   pricing: {
     eyebrow: '요금',
     heading: '요금',
-    lead: '무료로 체험해 보세요. 준비가 되면 프리미엄으로 업그레이드하세요.',
+    lead: '무료로 체험해 보세요. 매일의 연습이 필요하면 코칭으로 이어가세요.',
     freeIntro: [
       '무료 계정을 만들고 악기를 연결하여 즉시 재즈파이를 경험해 보세요.',
       '신용카드가 필요하지 않습니다.',
@@ -329,22 +329,6 @@ export const COPY_KO: LandingCopy = {
       highlights: [],
       features: ['기본 경험', '로그인 시험', '화면 키보드 부분 테스트'],
       cta: '무료로 시작하기',
-    },
-    monthly: {
-      name: '월간 프리미엄',
-      price: '$24.99',
-      jpyAmount: null,
-      priceSuffix: '/월',
-      badge: null,
-      highlights: [],
-      features: [
-        '모든 강좌',
-        '모든 게임 모드',
-        '맞춤형 강의',
-        '진행 상황 및 타이틀',
-        '디스코드 커뮤니티(유료 구독)',
-      ],
-      cta: '월간 플랜 선택',
     },
     coachingBundle: {
       name: '프리미엄 + 코칭',
@@ -362,6 +346,7 @@ export const COPY_KO: LandingCopy = {
       ],
       cta: '7일 무료 체험 시작하기',
     },
+    premiumNote: 'Premium 단독은 월 $24.99입니다.',
     notes: [
       '청구는 미국 달러(USD)로 이루어집니다.',
     ],

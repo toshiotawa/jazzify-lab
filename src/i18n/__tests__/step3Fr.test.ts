@@ -18,7 +18,7 @@ describe('Step 3 fr locale integration', () => {
   it('returns French landing copy when locale=fr while preserving English fallback for untranslated locales', () => {
     const fr = getLandingCopy(true, { locale: 'fr', inJapan: false });
     expect(fr.header.signup).toBe('S’inscrire');
-    expect(fr.pricing.monthly.price).toBe('$24.99');
+    expect(fr.pricing.premiumNote).toContain('$24.99');
     expect(fr.seo.title).toContain('Jazzify');
 
     const esLocale = getLandingCopy(true, { locale: 'es', inJapan: false });

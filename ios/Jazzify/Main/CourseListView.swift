@@ -20,7 +20,6 @@ struct CourseListView: View {
     }
 
     var body: some View {
-        NavigationStack {
             ZStack(alignment: .bottomTrailing) {
                 Color(hex: "0f172a").ignoresSafeArea()
 
@@ -123,7 +122,6 @@ struct CourseListView: View {
                 .presentationDetents([.medium])
                 .presentationDragIndicator(.visible)
             }
-        }
     }
 
     private func courseRow(_ course: Course) -> some View {

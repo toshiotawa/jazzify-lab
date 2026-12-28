@@ -83,11 +83,31 @@
     "heading": "O seu primeiro objetivo: tocar um C blues completo",
     "lead": "Avance ao seu ritmo — o ecrã indica sempre qual o passo seguinte.",
     "steps": [
-      { "label": "Passo 1", "title": "Improvisar com 1 a 2 notas", "body": "Crie frases simples sobre uma base de blues real." },
-      { "label": "Passo 2", "title": "Acordes essenciais", "body": "Pratique acordes de blues e shell voicings até os encontrar sem hesitar." },
-      { "label": "Passo 3", "title": "Ritmo e swing", "body": "Mantenha a pulsação estável dentro do groove." },
-      { "label": "Passo 4", "title": "Seguir a forma de 12 compassos", "body": "Ligue acordes e frases ao longo de toda a progressão." },
-      { "label": "Passo 5", "title": "Tocar do início ao fim", "body": "Interprete um C blues completo: tema, improvisação e final." }
+      {
+        "label": "Passo 1",
+        "title": "Improvisar com 1 a 2 notas",
+        "body": "Crie frases simples sobre uma base de blues real."
+      },
+      {
+        "label": "Passo 2",
+        "title": "Acordes essenciais",
+        "body": "Pratique acordes de blues e shell voicings até os encontrar sem hesitar."
+      },
+      {
+        "label": "Passo 3",
+        "title": "Ritmo e swing",
+        "body": "Mantenha a pulsação estável dentro do groove."
+      },
+      {
+        "label": "Passo 4",
+        "title": "Seguir a forma de 12 compassos",
+        "body": "Ligue acordes e frases ao longo de toda a progressão."
+      },
+      {
+        "label": "Passo 5",
+        "title": "Tocar do início ao fim",
+        "body": "Interprete um C blues completo: tema, improvisação e final."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Começar gratuitamente"
       },
       {
-        "name": "Premium Mensal",
-        "price": "$24.99",
-        "suffix": "/mês",
-        "badge": null,
-        "highlight": false,
-        "summary": "Acesso completo a todos os cursos, modos de jogo e acompanhamento de progresso.",
-        "features": [
-          "Todos os cursos e exercícios temáticos",
-          "Todos os modos de jogo (Chord Run, Survival, Battle)",
-          "Discord internacional (apenas planos pagos)"
-        ],
-        "cta": "Iniciar Premium na Web"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/mês",
@@ -143,7 +149,8 @@
         ],
         "cta": "Começar na Web"
       }
-    ]
+    ],
+    "premiumNote": "Premium Mensal: $24.99/mês"
   },
   "blogSection": {
     "pageTitle": "Blogue Jazzify (Português de Portugal) — Piano jazz, teoria e escuta",

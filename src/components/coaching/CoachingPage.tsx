@@ -771,11 +771,16 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
         </div>
       </div>
       {readOnly ? (
-        <CoachingReadOnlyPanel view={readOnly} english={isEnglishCopy} tab={tab}
+        <CoachingReadOnlyPanel
+          view={readOnly}
+          english={isEnglishCopy}
+          tab={tab}
+          startTrial={getAppRouteSearchParams(window.location).get('startTrial') === '1'}
           onInfo={() => {
             if (isIOSWebView()) window.location.hash = '#coaching-info';
             else navigate('/main/coaching-info');
-          }} />
+          }}
+        />
       ) : (
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 pb-6">
           {tab === 'today' ? (

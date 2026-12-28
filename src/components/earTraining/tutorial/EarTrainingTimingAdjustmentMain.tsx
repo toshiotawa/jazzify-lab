@@ -6,10 +6,12 @@ import type { ClearConditions } from '@/types';
 import { getAppRouteSearchParams } from '@/utils/appPaths';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
 import {
+  COACHING_TRIAL_RETURN_HASH,
   parseEarTrainingTimingAdjustmentReturnHash,
   type EarTrainingTimingAdjustmentEntry,
 } from '@/utils/earTrainingTimingAdjustmentLaunch';
 import { recordAssignmentStartFireAndForget } from '@/utils/analytics/assignmentStarts';
+import { persistCoachingTrialEvent } from '@/platform/coachingTrialProgress';
 
 import { EarTrainingTimingAdjustmentExperience } from './EarTrainingTimingAdjustmentExperience';
 import { markAudioUserInteraction } from '@/utils/MidiController';
@@ -26,7 +28,8 @@ const EarTrainingTimingAdjustmentMain: React.FC = () => {
   const navigateAppHash = useNavigateAppHash();
   const params = useMemo(() => parseRouteParams(), []);
 
-  const entry = (params.entry === 'settings' ? 'settings' : 'quest') as EarTrainingTimingAdjustmentEntry;
+  const entry: EarTrainingTimingAdjustmentEntry =
+    params.entry === 'settings' ? 'settings' : params.entry === 'trial' ? 'trial' : 'quest';
   const lessonId = params.lessonId ?? '';
   const lessonSongId = params.lessonSongId ?? '';
   const clearedThisSessionRef = useRef(false);
@@ -55,6 +58,18 @@ const EarTrainingTimingAdjustmentMain: React.FC = () => {
   }, [entry, profile?.id, lessonId, lessonSongId]);
 
   const handleQuestCompleted = useCallback(async () => {
+    if (entry === 'trial') {
+      if (!profile?.id) {
+        return;
+      }
+      try {
+        await persistCoachingTrialEvent(profile.id, 'completed');
+        clearedThisSessionRef.current = true;
+      } catch {
+        /* keep the return path even if progress cannot be saved */
+      }
+      return;
+    }
     if (entry !== 'quest' || !profile || !lessonId || !lessonSongId) return;
     try {
       const completed = await updateLessonRequirementProgress(
@@ -89,6 +104,10 @@ const EarTrainingTimingAdjustmentMain: React.FC = () => {
         return;
       }
     }
+    if (entry === 'trial') {
+      navigateAppHash(COACHING_TRIAL_RETURN_HASH);
+      return;
+    }
     window.location.hash = buildReturnFromAssignmentHash({
       lessonId: lessonId || null,
       justClearedLessonSongId: clearedThisSessionRef.current ? lessonSongId : undefined,
@@ -101,7 +120,7 @@ const EarTrainingTimingAdjustmentMain: React.FC = () => {
       lessonId={lessonId}
       lessonSongId={lessonSongId}
       embeddedFullHeight
-      onQuestCompleted={entry === 'quest' ? handleQuestCompleted : undefined}
+      onQuestCompleted={entry === 'quest' || entry === 'trial' ? handleQuestCompleted : undefined}
       onExit={handleExit}
     />
   );

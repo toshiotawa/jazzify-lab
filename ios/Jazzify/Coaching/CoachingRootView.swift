@@ -17,6 +17,7 @@ enum CoachingHubTab: String, CaseIterable, Identifiable {
 }
 
 struct CoachingRootView: View {
+    var startTrial: Bool = false
     @EnvironmentObject var appState: AppState
     @Environment(\.dismiss) private var dismiss
     @State private var tab: CoachingHubTab = .today
@@ -60,6 +61,7 @@ struct CoachingRootView: View {
                     view: readOnly,
                     tab: tab,
                     locale: locale,
+                    startTrial: startTrial,
                     onOpenInfo: { showCoachingInfo = true }
                 )
                 .id(readOnly.owner)
@@ -370,6 +372,7 @@ private struct CoachingReadOnlyPanel: View {
     let view: CoachingReadOnly
     let tab: CoachingHubTab
     let locale: AppLocale
+    var startTrial: Bool = false
     let onOpenInfo: () -> Void
     @EnvironmentObject private var appState: AppState
 
@@ -403,7 +406,16 @@ private struct CoachingReadOnlyPanel: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 14) {
                         switch tab {
-                        case .today: plan
+                        case .today:
+                            if view.archive {
+                                plan
+                            } else {
+                                CoachingTrialDayView(
+                                    locale: locale,
+                                    startImmediately: startTrial,
+                                    onOpenInfo: onOpenInfo
+                                )
+                            }
                         case .slides: catalog
                         case .messages: examples
                         }
@@ -486,7 +498,7 @@ private struct CoachingReadOnlyPanel: View {
             .padding(.horizontal)
             .padding(.vertical, 10)
         } else {
-            Text(L10n.t("readOnly.previewBanner", locale: locale, namespace: "coaching"))
+            Text(L10n.t("trial.pageBanner", locale: locale, namespace: "coaching"))
                 .font(.footnote)
                 .foregroundStyle(Color(hex: "ddd6fe"))
                 .padding(12)

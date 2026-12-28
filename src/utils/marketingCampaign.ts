@@ -212,7 +212,7 @@ const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
     signupDomestic: '2027/01/31(日) 23:59までのお申し込み',
     signupOverseas: '2027/01/31(日) 23:59（米国太平洋時間）までのお申し込み',
     bannerEyebrow: '期間限定キャンペーン',
-    bannerTitle: 'コーチングプラン：{trialDays}日間無料のあと、最初の{months}ヶ月は月額{price}',
+    bannerTitle: 'コーチングプラン：{trialDays}日間無料のあと、最初の{months}ヶ月は月額{price}{dailyYenNote}',
     bannerBody:
       '対象はコーチングプラン（プレミアム＋コーチング）月額の新規申し込みのみ。期間限定・期限は{deadline}まで。Webからの決済のみ対象（iOSアプリ内課金／App Store経由は対象外）。',
     heroTitle: '2027年ジャズ始めようキャンペーン',
@@ -395,7 +395,11 @@ export const getMarketingCampaignDisplayCopy = (
       .replace(/\{price\}/g, price)
       .replace(/\{deadline\}/g, deadline)
       .replace(/\{trialDays\}/g, String(MARKETING_CAMPAIGN.trialDays))
-      .replace(/\{months\}/g, String(MARKETING_CAMPAIGN.discountedMonths));
+      .replace(/\{months\}/g, String(MARKETING_CAMPAIGN.discountedMonths))
+      .replace(
+        /\{dailyYenNote\}/g,
+        domestic ? `（1日約${Math.round(MARKETING_CAMPAIGN.priceJpy / 30)}円・月30日換算）` : '',
+      );
   return {
     bannerEyebrow: fill(t.bannerEyebrow),
     bannerTitle: fill(t.bannerTitle),

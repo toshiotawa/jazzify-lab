@@ -216,8 +216,8 @@ describe('defenseResultNextStepLabel', () => {
 
 describe('block complete copy', () => {
   it('offers Premium unlock, training, and map return in that order', () => {
-    expect(defenseBlockCompleteTrialLabel(false)).toBe('プレミアムで続きをプレイ');
-    expect(defenseBlockCompleteTrialLabel(true)).toBe('Unlock the next tier with Premium');
+    expect(defenseBlockCompleteTrialLabel(false)).toBe('続きをプレイ');
+    expect(defenseBlockCompleteTrialLabel(true)).toBe('Continue playing');
     expect(defenseBlockCompleteTrainingLabel(false)).toBe('トレーニングを試す');
     expect(defenseBlockCompleteTrainingLabel(true)).toBe('Try Training');
   });

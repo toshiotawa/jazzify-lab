@@ -6,10 +6,15 @@ struct TopView: View {
     @ObservedObject private var playerXpHub = PlayerLevelHub.shared
     @State private var announcements: [AnnouncementRow] = []
     @State private var dashboardNotice: DashboardNoticeRow?
-    @State private var coachingBanner: CoachingDashboardBannerRow?
     @State private var showCoachingHub = false
     @State private var showCoachingInfo = false
-    @State private var coachingBannerSubscribed = false
+    @State private var coachingSubscribed = false
+    @State private var todayCardKind: CoachingTodayCardKind?
+    @State private var showIntroSlides = false
+    @State private var startTrialOnOpen = false
+    @State private var showQuests = false
+    @State private var showPlay = false
+    @State private var showTraining = false
     @State private var userStats: UserStats?
     @State private var earnedBadges: [SupabaseService.UserBadgeRow] = []
 
@@ -19,8 +24,6 @@ struct TopView: View {
     @State private var subscriptionEntry: SubscriptionEntry = .default
     @State private var showCoachingLaunchSheet = false
     @State private var showBlockCompleteSheet = false
-    @State private var defenseTrainingGuidance: DefenseTrainingGuidance = .none
-    @State private var todayStreakUpdated = false
     @State private var pendingResumeAfterUpdateNotice = false
     @State private var softLandingNextCandidate: SoftLandingCandidate?
     @State private var showSoftLandingOffer = false
@@ -36,7 +39,7 @@ struct TopView: View {
     }
 
     private var hasActiveTopPresentation: Bool {
-        showSubscription || showSoftLandingOffer || showCoachingLaunchSheet || showBlockCompleteSheet
+        showSubscription || showSoftLandingOffer || showCoachingLaunchSheet || showBlockCompleteSheet || showIntroSlides
     }
 
     private var locale: AppLocale { appState.locale }
@@ -52,25 +55,26 @@ struct TopView: View {
                         if let bannerKind = appState.paymentIssueBannerKind {
                             PaymentIssueBannerView(kind: bannerKind, locale: locale)
                         }
-                        coachingBannerCard
+                        if let todayCardKind {
+                            CoachingTodayCardView(locale: locale, kind: todayCardKind) {
+                                startTrialOnOpen = todayCardKind == .trialBefore
+                                showCoachingHub = true
+                            }
+                        }
                         dashboardNoticeCard
-                        defenseGuidanceCard
                         profileCard
                         if let userId = profile?.id {
                             DiscordCommunitySectionView(locale: locale, userId: userId)
                         }
-                        if !appState.isPremium {
-                            Button {
-                                subscriptionEntry = .dashboard
-                                paywallEntryAtOpen = .dashboard
-                                showSubscription = true
-                            } label: {
-                                membershipBanner
-                            }
-                        }
                         statsCard
                         announcementCard
                         achievementCard
+                        SelfStudySectionView(
+                            locale: locale,
+                            onQuests: { showQuests = true },
+                            onPhrase: { showPlay = true },
+                            onTraining: { showTraining = true }
+                        )
                     }
                     .padding()
                 }
@@ -84,8 +88,40 @@ struct TopView: View {
             .onAppear { scheduleGlobalGamePrewarmIfNeeded() }
             .refreshable { await loadData() }
             .navigationDestination(isPresented: $showCoachingHub) {
-                CoachingRootView()
+                CoachingRootView(startTrial: startTrialOnOpen)
                     .environmentObject(appState)
+            }
+            .navigationDestination(isPresented: $showQuests) {
+                CourseListView()
+            }
+            .navigationDestination(isPresented: $showPlay) {
+                DefenseDescentView()
+            }
+            .navigationDestination(isPresented: $showTraining) {
+                TrainingListView()
+            }
+            .onChange(of: appState.requestedHomePush) { push in
+                guard let push else { return }
+                switch push {
+                case .quests: showQuests = true
+                case .play: showPlay = true
+                case .training: showTraining = true
+                }
+                appState.requestedHomePush = nil
+            }
+            .toolbar(showIntroSlides ? .hidden : .visible, for: .tabBar)
+            .fullScreenCover(isPresented: $showIntroSlides) {
+                CoachingIntroSlidesView(locale: locale) {
+                    if let userId = profile?.id {
+                        Task {
+                            _ = try? await CoachingTrial.persistEvent(userId: userId, event: .introSeen)
+                        }
+                    }
+                    showIntroSlides = false
+                    startTrialOnOpen = true
+                    showCoachingHub = true
+                }
+                .interactiveDismissDisabled(true)
             }
             .navigationDestination(isPresented: $showCoachingInfo) {
                 CoachingInfoView(locale: locale)
@@ -94,7 +130,7 @@ struct TopView: View {
                 Task {
                     await fetchDashboardAnnouncements()
                     await fetchDashboardNoticeCard()
-                    await fetchCoachingBannerCard()
+                    await fetchTodayCard()
                 }
             }
             .navigationDestination(
@@ -152,11 +188,11 @@ struct TopView: View {
                     locale: locale,
                     onPremium: {
                         showBlockCompleteSheet = false
-                        queuePresentationAfterDismiss(.presentSubscription(.phraseDefense))
+                        showCoachingInfo = true
                     },
                     onTraining: {
                         showBlockCompleteSheet = false
-                        appState.requestedTab = .training
+                        showTraining = true
                     },
                     onDismiss: {
                         showBlockCompleteSheet = false
@@ -264,34 +300,6 @@ struct TopView: View {
         .cornerRadius(16)
     }
 
-    // MARK: - Membership Banner
-
-    private var membershipBanner: some View {
-        VStack(spacing: 8) {
-            Text(L10n.t("top.unlockPremiumTitle", locale: locale, namespace: "dashboard"))
-                .font(.subheadline.bold())
-                .foregroundStyle(.white)
-
-            Text(L10n.t("top.unlockPremiumSubtitle", locale: locale, namespace: "dashboard"))
-                .font(.caption)
-                .foregroundStyle(.gray)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(16)
-        .background(
-            LinearGradient(
-                colors: [Color.purple.opacity(0.3), Color.pink.opacity(0.3)],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-        )
-        .cornerRadius(12)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color.purple.opacity(0.5), lineWidth: 1)
-        )
-    }
-
     // MARK: - Dashboard notice
 
     @ViewBuilder
@@ -337,20 +345,6 @@ struct TopView: View {
         }
     }
 
-    @ViewBuilder
-    private var coachingBannerCard: some View {
-        if let banner = coachingBanner {
-            CoachingBannerCard(
-                banner: banner,
-                coachingSubscribed: coachingBannerSubscribed,
-                locale: locale,
-                onCoaching: { showCoachingHub = true },
-                onCoachingInfo: { showCoachingInfo = true },
-                onExternal: { openURL($0) }
-            )
-        }
-    }
-
     private func applyDashboardNoticeAction(_ notice: DashboardNoticeRow) {
         guard let kind = DashboardNoticeActionKind(rawValue: notice.actionKind) else { return }
         switch kind {
@@ -358,88 +352,12 @@ struct TopView: View {
             guard let url = DashboardNoticeNavigation.externalURL(from: notice.actionTarget) else { return }
             openURL(url)
         case .tab:
+            if let push = DashboardNoticeNavigation.homePush(from: notice.actionTarget) {
+                appState.requestedHomePush = push
+                return
+            }
             guard let tab = DashboardNoticeNavigation.tab(from: notice.actionTarget) else { return }
             appState.requestedTab = tab
-        }
-    }
-
-    // MARK: - Defense / Training guidance
-
-    @ViewBuilder
-    private var defenseGuidanceCard: some View {
-        if defenseTrainingGuidance != .none {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Image(systemName: defenseTrainingGuidance == .openTraining
-                          ? "figure.strengthtraining.traditional"
-                          : "gamecontroller.fill")
-                        .foregroundStyle(.green)
-                    Text(L10n.t("guidance.recommendedNext", locale: locale, namespace: "dashboard"))
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                }
-
-                if let bodyCopy = DefenseTrainingGuidanceResolver.bodyCopy(
-                    for: defenseTrainingGuidance,
-                    locale: locale,
-                    todayStreakUpdated: todayStreakUpdated
-                ) {
-                    Text(bodyCopy)
-                        .font(.subheadline)
-                        .foregroundStyle(.gray)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-
-                Button {
-                    applyDefenseTrainingGuidance(defenseTrainingGuidance)
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(
-                            DefenseTrainingGuidanceResolver.primaryLabel(
-                                for: defenseTrainingGuidance,
-                                locale: locale,
-                                todayStreakUpdated: todayStreakUpdated
-                            ) ?? ""
-                        )
-                        .font(.subheadline.bold())
-                        Image(systemName: "chevron.right")
-                            .font(.caption2)
-                    }
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .background(Color.green.opacity(0.75))
-                    .cornerRadius(20)
-                }
-            }
-            .padding(16)
-            .background(Color(hex: "1e293b"))
-            .cornerRadius(12)
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.green.opacity(0.35), lineWidth: 1)
-            )
-        }
-    }
-
-    private func applyDefenseTrainingGuidance(_ guidance: DefenseTrainingGuidance) {
-        switch guidance {
-        case .openDefense(_, let nodeId, _, let reason):
-            if reason == .tutorial, let userId = profile?.id {
-                AnalyticsTracker.trackTutorialBegin(userId: userId, tutorialName: "defense_input_setup")
-            }
-            appState.requestedTab = .play
-            appState.pendingDefenseNodeId = nodeId
-        case .defenseBlockComplete:
-            if hasActiveTopPresentation {
-                queuePresentationAfterDismiss(.presentBlockComplete)
-            } else {
-                showBlockCompleteSheet = true
-            }
-        case .openTraining:
-            appState.requestedTab = .training
-        case .none:
-            break
         }
     }
 
@@ -621,41 +539,61 @@ struct TopView: View {
         }
     }
 
-    private func fetchCoachingBannerCard() async {
+    private func fetchTodayCard() async {
         guard let profile else {
-            coachingBanner = nil
+            todayCardKind = nil
+            showIntroSlides = false
+            coachingSubscribed = false
             return
         }
-        let currentLocale = locale
         let entitlement = await SupabaseService.shared.fetchCoachingEntitlement()
         let subscribed = !entitlement.failed && CoachingAccess.canAccessCoaching(
             isAdmin: profile.isAdmin,
             rank: profile.rank,
             entitlementState: entitlement.entitlementState
         )
-        coachingBannerSubscribed = subscribed
-        do {
-            coachingBanner = try await SupabaseService.shared.fetchCoachingDashboardBanner(
-                platform: "ios",
-                locale: currentLocale,
-                audienceState: subscribed ? "subscribed" : "unsubscribed"
-            )
-        } catch {
-            coachingBanner = nil
+        coachingSubscribed = subscribed
+        if subscribed {
+            todayCardKind = .subscribed
+            showIntroSlides = false
+            return
         }
+        var archiveLoaded = false
+        var archive = false
+        do {
+            let readOnly = try await SupabaseService.shared.fetchCoachingReadOnly(english: locale != .ja)
+            archive = readOnly.archive
+            archiveLoaded = true
+        } catch {
+            archiveLoaded = false
+        }
+        let progressLoad = await CoachingTrial.loadProgress(userId: profile.id)
+        let presentation = CoachingTrial.todayCardPresentation(
+            entitlementFailed: entitlement.failed,
+            canOpenCoaching: false,
+            archiveLoaded: archiveLoaded,
+            archive: archive,
+            progressLoaded: progressLoad.loaded,
+            completedAt: progressLoad.progress.completedAt,
+            introSeenAt: progressLoad.progress.introSeenAt,
+            isAdmin: profile.isAdmin,
+            rank: profile.rank,
+            entitlementState: entitlement.entitlementState,
+            isPremium: appState.isPremium
+        )
+        todayCardKind = presentation.kind
+        showIntroSlides = presentation.showIntro
     }
 
     private func loadData() async {
         await fetchDashboardAnnouncements()
         await fetchDashboardNoticeCard()
-        await fetchCoachingBannerCard()
+        await fetchTodayCard()
 
         guard let userId = profile?.id else {
-            coachingBanner = nil
+            todayCardKind = nil
             userStats = nil
             earnedBadges = []
-            defenseTrainingGuidance = .none
-            todayStreakUpdated = false
             return
         }
 
@@ -677,47 +615,16 @@ struct TopView: View {
             }
         }()
 
-        async let defenseDataTask: (blocks: [PlayMapBlock], nodes: [PlayMapNode], clears: [PlayMapNodeClear])? = {
-            do {
-                async let blocksTask = SupabaseService.shared.fetchPlayMapBlocks(mode: .defense)
-                async let nodesTask = SupabaseService.shared.fetchPlayMapNodes(mode: .defense)
-                async let clearsTask = SupabaseService.shared.fetchPlayMapNodeClears(mode: .defense)
-                return try await (blocksTask, nodesTask, clearsTask)
-            } catch {
-                return nil
-            }
-        }()
-
         async let launchModalEnabledTask = SupabaseService.shared.fetchCoachingLaunchModalEnabled()
 
-        async let streakUpdatedTask = DefenseTrainingGuidanceResolver.loadTodayStreakUpdated(
-            profile: appState.profile
-        )
-
-        let (loadedStats, loadedBadges, loadedDefenseData, launchModalEnabled, loadedStreakUpdated, _) = await (
+        let (loadedStats, loadedBadges, launchModalEnabled, _) = await (
             statsTask,
             badgeTask,
-            defenseDataTask,
             launchModalEnabledTask,
-            streakUpdatedTask,
             badgeCatalogTask
         )
         userStats = loadedStats
         earnedBadges = loadedBadges
-
-        let resolvedGuidance: DefenseTrainingGuidance = {
-            guard let loadedDefenseData else { return .none }
-            let clearedNodeIds = Set(loadedDefenseData.clears.map(\.nodeId))
-            return DefenseTrainingGuidanceResolver.resolve(
-                isPremium: appState.isPremium,
-                blocks: loadedDefenseData.blocks,
-                nodes: loadedDefenseData.nodes,
-                clearedNodeIds: clearedNodeIds,
-                locale: locale
-            )
-        }()
-        defenseTrainingGuidance = resolvedGuidance
-        todayStreakUpdated = loadedStreakUpdated
 
         if !appState.isPremium {
             let candidates = await SoftLandingOfferLoader.fetchCandidates(userId: userId)
@@ -727,14 +634,9 @@ struct TopView: View {
         }
         await playerXpHub.refreshFromServer()
 
-        if appState.pendingDefenseGuidanceAutoStart {
-            appState.pendingDefenseGuidanceAutoStart = false
-            if resolvedGuidance != .none {
-                applyDefenseTrainingGuidance(resolvedGuidance)
-            }
-        } else if CoachingAccess.shouldShowLaunchModal(
+        if CoachingAccess.shouldShowLaunchModal(
             enabled: launchModalEnabled,
-            canOpenCoaching: coachingBannerSubscribed,
+            canOpenCoaching: coachingSubscribed,
             alreadyShown: CoachingLaunchModalPreferences.alreadyShown()
         ) {
             await MainActor.run {

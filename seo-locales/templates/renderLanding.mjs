@@ -243,9 +243,10 @@ ${renderHreflangTags(alternates)}
       <div class="shell">
         <h2>${escapeHtml(data.pricing.heading)}</h2>
         <p class="section__lead">${escapeHtml(data.pricing.lead)}</p>
-        <div class="grid-3">
+        <div class="grid-2">
           ${pricingCardsHtml}
         </div>
+        ${data.pricing.premiumNote ? `<p class="section__lead">${escapeHtml(data.pricing.premiumNote)}</p>` : ''}
         <div class="notice-box" role="note">
           <p><strong>${escapeHtml(data.disclosures.billingTitle)}:</strong> ${escapeHtml(data.disclosures.billingBody)}</p>
           <p><strong>${escapeHtml(data.disclosures.uiLanguageTitle)}:</strong> ${escapeHtml(data.disclosures.uiLanguageBody)}</p>

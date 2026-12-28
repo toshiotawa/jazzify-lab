@@ -22,12 +22,11 @@ import { useTranslation } from '@/i18n/useTranslation';
 import { useGeoStore } from '@/stores/geoStore';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import { DEFAULT_AVATAR_URL } from '@/utils/constants';
-import CoachingBannerSection from '@/components/dashboard/CoachingBannerSection';
+import CoachingTodayCard from '@/components/dashboard/CoachingTodayCard';
 import DashboardNoticeSection from '@/components/dashboard/DashboardNoticeSection';
-import DefenseGuidanceSection from '@/components/dashboard/DefenseGuidanceSection';
 import CoachingLaunchModal from '@/components/dashboard/CoachingLaunchModal';
+import SelfStudySection from '@/components/dashboard/SelfStudySection';
 import PlayerLevelSection from '@/components/dashboard/PlayerLevelSection';
-import { navigateToInAppPricing } from '@/utils/inAppPricingPath';
 import AchievementSummarySection from '@/components/achievements/AchievementSummarySection';
 import DiscordCommunitySection from '@/components/dashboard/DiscordCommunitySection';
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
@@ -123,40 +122,9 @@ const Dashboard: React.FC = () => {
       <GameHeader />
       <div className="flex-1 overflow-y-auto p-4 sm:p-6">
         <div className="max-w-6xl mx-auto space-y-6">
-          <CoachingBannerSection />
+          <CoachingTodayCard />
           <DashboardNoticeSection />
-          <DefenseGuidanceSection />
           <CoachingLaunchModal />
-          {!isPremiumMember && (
-            <button
-              type="button"
-              className="w-full text-left rounded-xl border border-amber-500/30 bg-gradient-to-r from-amber-900/30 to-orange-900/20 p-5 transition-all hover:border-amber-500/50 hover:from-amber-900/40 hover:to-orange-900/30"
-              onClick={() =>
-                navigateToInAppPricing({
-                  plan: 'bundle_monthly',
-                  source: 'dashboard',
-                  returnTo: '/main/dashboard',
-                })
-              }
-            >
-              <div className="flex items-center gap-4">
-                <div className="flex items-center justify-center w-12 h-12 rounded-full bg-amber-500/20 border border-amber-500/30 shrink-0">
-                  <FaGem className="text-xl text-amber-400" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-base font-bold text-amber-100">
-                    {t('dashboard.upgradeToPremium')}
-                  </h3>
-                  <p className="text-sm text-gray-400 mt-0.5">
-                    {t('dashboard.upgradeSubtitle')}
-                  </p>
-                </div>
-                <span className="text-amber-400 text-sm font-semibold shrink-0">
-                  {t('common.detailsArrow')}
-                </span>
-              </div>
-            </button>
-          )}
           {profile && (
             <DiscordCommunitySection
               isEnglishCopy={isEnglishCopy}
@@ -278,6 +246,8 @@ const Dashboard: React.FC = () => {
               locale={audienceLocale}
             />
           )}
+
+          <SelfStudySection />
         </div>
       </div>
     </div>

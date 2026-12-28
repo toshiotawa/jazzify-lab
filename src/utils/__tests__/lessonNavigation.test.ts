@@ -194,7 +194,7 @@ describe('getNavigationErrorMessage', () => {
       },
       navOptions({ isMainQuest: true, isPremiumMember: false }),
     );
-    expect(getNavigationErrorMessage('next', info, false)).toContain('プレミアム');
+    expect(getNavigationErrorMessage('next', info, false)).toContain('有料プラン');
   });
 });
 

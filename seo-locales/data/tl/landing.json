@@ -83,11 +83,31 @@
     "heading": "Ang una mong layunin: tumugtog ng buong C blues",
     "lead": "Umusad sa sarili mong bilis — laging ipinapakita sa screen ang susunod na hakbang.",
     "steps": [
-      { "label": "Hakbang 1", "title": "Improvisation gamit ang 1–2 nota", "body": "Bumuo ng simpleng parirala kasabay ng totoong blues backing track." },
-      { "label": "Hakbang 2", "title": "Mga pangunahing blues chord", "body": "Kabisaduhin ang blues chords at shell voicings nang walang pag-aalinlangan." },
-      { "label": "Hakbang 3", "title": "Ritmo at swing", "body": "Panatilihin ang matatag na pulso at natural na swing feel." },
-      { "label": "Hakbang 4", "title": "12-bar na porma", "body": "Pagdugtungin ang chords at phrases sa buong 12-bar blues cycle." },
-      { "label": "Hakbang 5", "title": "Tugtugin mula simula hanggang wakas", "body": "Itanghal ang kumpletong C blues: tema, solo, at pagtatapos." }
+      {
+        "label": "Hakbang 1",
+        "title": "Improvisation gamit ang 1–2 nota",
+        "body": "Bumuo ng simpleng parirala kasabay ng totoong blues backing track."
+      },
+      {
+        "label": "Hakbang 2",
+        "title": "Mga pangunahing blues chord",
+        "body": "Kabisaduhin ang blues chords at shell voicings nang walang pag-aalinlangan."
+      },
+      {
+        "label": "Hakbang 3",
+        "title": "Ritmo at swing",
+        "body": "Panatilihin ang matatag na pulso at natural na swing feel."
+      },
+      {
+        "label": "Hakbang 4",
+        "title": "12-bar na porma",
+        "body": "Pagdugtungin ang chords at phrases sa buong 12-bar blues cycle."
+      },
+      {
+        "label": "Hakbang 5",
+        "title": "Tugtugin mula simula hanggang wakas",
+        "body": "Itanghal ang kumpletong C blues: tema, solo, at pagtatapos."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Magsimula nang libre"
       },
       {
-        "name": "Premium Buwanan",
-        "price": "$24.99",
-        "suffix": "/buwan",
-        "badge": null,
-        "highlight": false,
-        "summary": "Buong access sa lahat ng kurso, game mode, at pagsubaybay ng progreso.",
-        "features": [
-          "Lahat ng kurso at nakatuong ehersisyo",
-          "Lahat ng game mode (Chord Run, Survival, Battle)",
-          "Pandaigdigang Discord (bayad na plano lamang)"
-        ],
-        "cta": "Simulan ang Premium sa Web"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/buwan",
@@ -143,7 +149,8 @@
         ],
         "cta": "Magsimula sa Web"
       }
-    ]
+    ],
+    "premiumNote": "Premium Buwanan: $24.99/buwan"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Filipino) — Jazz piano, teorya, at mga gabay sa pakikinig",

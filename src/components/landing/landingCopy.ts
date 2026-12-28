@@ -253,8 +253,8 @@ interface LandingPricingCopy {
   lead: string;
   freeIntro: string[];
   free: LandingPricingPlan;
-  monthly: LandingPricingPlan;
   coachingBundle: LandingPricingPlan;
+  premiumNote: string;
   notes: string[];
 }
 
@@ -700,7 +700,7 @@ const COPY_JA: LandingCopy = {
   pricing: {
     eyebrow: 'PRICING',
     heading: '料金',
-    lead: '無料で試して、必要になったらプレミアムへ。',
+    lead: '無料で試して、必要になったらコーチングへ。',
     freeIntro: [
       '無料登録後、MIDIキーボードを接続し、Jazzifyの基本的な練習を体験できます。',
       'クレジットカード登録は不要です。',
@@ -714,22 +714,6 @@ const COPY_JA: LandingCopy = {
       highlights: [],
       features: ['基本体験（コース第1章）', 'MIDIキーボードの接続確認', '画面鍵盤での一部体験'],
       cta: '無料で始める',
-    },
-    monthly: {
-      name: 'プレミアム 月額',
-      price: '¥3,980',
-      jpyAmount: 3980,
-      priceSuffix: '/月（税込）',
-      badge: null,
-      highlights: [],
-      features: [
-        'すべてのコース',
-        'すべてのモード',
-        '目的別コース',
-        '学習記録・称号',
-        'Discordコミュニティ（有料プラン限定）',
-      ],
-      cta: '月額プランを始める',
     },
     coachingBundle: {
       name: 'プレミアム＋コーチング',
@@ -749,6 +733,7 @@ const COPY_JA: LandingCopy = {
       ],
       cta: '初回7日間無料で始める',
     },
+    premiumNote: 'プレミアム単体は月額¥3,980（税込）です。',
     notes: [],
   },
   fit: {
@@ -1154,7 +1139,7 @@ const COPY_EN: LandingCopy = {
   pricing: {
     eyebrow: 'PRICING',
     heading: 'Pricing',
-    lead: 'Try it free. Upgrade to Premium when you need more.',
+    lead: 'Try it free. Add coaching when you want a daily plan.',
     freeIntro: [
       'After free registration, connect your MIDI keyboard and try Jazzify\u2019s core practice experience.',
       'No credit card required.',
@@ -1168,22 +1153,6 @@ const COPY_EN: LandingCopy = {
       highlights: [],
       features: ['Core practice experience', 'MIDI keyboard connection check', 'Partial play with on-screen keys'],
       cta: 'Start for free',
-    },
-    monthly: {
-      name: 'Premium Monthly',
-      price: '$24.99',
-      jpyAmount: null,
-      priceSuffix: '/month',
-      badge: null,
-      highlights: [],
-      features: [
-        'All courses',
-        'All game modes',
-        'Focused courses',
-        'Progress tracking & titles',
-        'Discord community (paid plans only)',
-      ],
-      cta: 'Start monthly plan',
     },
     coachingBundle: {
       name: 'Premium + Coaching',
@@ -1203,6 +1172,7 @@ const COPY_EN: LandingCopy = {
       ],
       cta: 'Start 7-day free trial',
     },
+    premiumNote: 'Premium only is $24.99/month.',
     notes: [
       'Prices are charged in US dollars (USD).',
     ],
@@ -1403,9 +1373,7 @@ const applyMarketingCampaign = (
     ...copy,
     campaign: {
       eyebrow: campaignTexts.bannerEyebrow,
-      title: !english && audience === 'domestic'
-        ? `${campaignTexts.bannerTitle}（1日約${Math.round(MARKETING_CAMPAIGN.priceJpy / 30)}円・月30日換算）`
-        : campaignTexts.bannerTitle,
+      title: campaignTexts.bannerTitle,
       body: campaignTexts.bannerBody,
       cta: campaignTexts.bannerCta,
     },

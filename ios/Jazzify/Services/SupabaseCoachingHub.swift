@@ -2,24 +2,6 @@ import Foundation
 import Supabase
 
 extension SupabaseService {
-    func fetchCoachingDashboardBanner(
-        platform: String,
-        locale: AppLocale,
-        audienceState: String
-    ) async throws -> CoachingDashboardBannerRow? {
-        let rows: [CoachingDashboardBannerRow] = try await client
-            .from("coaching_dashboard_banners")
-            .select()
-            .eq("platform", value: platform)
-            .eq("locale", value: locale == .ja ? "ja" : "en")
-            .eq("audience_state", value: audienceState)
-            .eq("is_published", value: true)
-            .limit(1)
-            .execute()
-            .value
-        return rows.first
-    }
-
     func fetchCoachingCycles(userId: UUID) async throws -> [CoachingCycleRow] {
         try await client
             .from("coaching_cycles")
@@ -347,6 +329,25 @@ extension SupabaseService {
         struct Params: Encodable { let p_english: Bool }
         return try await client.rpc("fetch_coaching_read_only", params: Params(p_english: english))
             .execute().value
+    }
+
+    func fetchCoachingTrialProgress(userId: UUID) async throws -> CoachingTrialProgress {
+        let rows: [CoachingTrialProgress] = try await client
+            .from("coaching_trial_progress")
+            .select("intro_seen_at, completed_at")
+            .eq("user_id", value: userId.uuidString)
+            .limit(1)
+            .execute()
+            .value
+        return rows.first ?? .empty
+    }
+
+    func recordCoachingTrialEvent(_ event: CoachingTrialEvent) async throws -> CoachingTrialProgress {
+        struct Params: Encodable { let p_event: String }
+        return try await client
+            .rpc("record_coaching_trial_event", params: Params(p_event: event.rawValue))
+            .execute()
+            .value
     }
 
     func fetchCoachingFreePreviewSlide(slideId: UUID) async throws -> CoachingFreePreviewSlideDTO {

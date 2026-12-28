@@ -315,7 +315,7 @@ export const COPY_FR: LandingCopy = {
   pricing: {
     eyebrow: 'TARIFS',
     heading: 'Tarifs',
-    lead: 'Essayez gratuitement. Passez à Premium quand vous êtes prêt.',
+    lead: 'Essayez gratuitement. Ajoutez le coaching quand vous voulez un plan quotidien.',
     freeIntro: [
       'Créez un compte gratuit, branchez votre instrument et découvrez Jazzify immédiatement.',
       'Aucune carte bancaire requise.',
@@ -329,22 +329,6 @@ export const COPY_FR: LandingCopy = {
       highlights: [],
       features: ['Expérience de base', 'Test de connexion MIDI', 'Essai partiel au clavier à l’écran'],
       cta: 'Commencer gratuitement',
-    },
-    monthly: {
-      name: 'Premium Mensuel',
-      price: '$24.99',
-      jpyAmount: null,
-      priceSuffix: '/mois',
-      badge: null,
-      highlights: [],
-      features: [
-        'Tous les cours',
-        'Tous les modes de jeu',
-        'Cours ciblés',
-        'Progression & titres',
-        'Communauté Discord (abonnements payants)',
-      ],
-      cta: 'Choisir le plan mensuel',
     },
     coachingBundle: {
       name: 'Premium + Coaching',
@@ -362,6 +346,7 @@ export const COPY_FR: LandingCopy = {
       ],
       cta: 'Démarrer l’essai de 7 jours',
     },
+    premiumNote: 'Premium seul coûte $24.99/mois.',
     notes: [
       'La facturation est effectuée en dollars américains (USD).',
     ],

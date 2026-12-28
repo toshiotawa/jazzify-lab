@@ -83,11 +83,31 @@
     "heading": "Váš první cíl: zahrát celý C-blues",
     "lead": "Postupujte vlastním tempem — obrazovka vám vždy ukáže další krok.",
     "steps": [
-      { "label": "Krok 1", "title": "Improvizace 1–2 tóny", "body": "Vytvářejte jednoduché fráze nad skutečným bluesovým doprovodem." },
-      { "label": "Krok 2", "title": "Základní akordy", "body": "Osvojte si bluesové akordy a shell voicings bez váhání." },
-      { "label": "Krok 3", "title": "Rytmus a swing", "body": "Udržte pevný puls a přirozený groove." },
-      { "label": "Krok 4", "title": "12taktová forma", "body": "Propojte akordy a melodické linky v celém bluesovém kole." },
-      { "label": "Krok 5", "title": "Hra od začátku do konce", "body": "Zahrajte kompletní C-blues: téma, improvizace a závěr." }
+      {
+        "label": "Krok 1",
+        "title": "Improvizace 1–2 tóny",
+        "body": "Vytvářejte jednoduché fráze nad skutečným bluesovým doprovodem."
+      },
+      {
+        "label": "Krok 2",
+        "title": "Základní akordy",
+        "body": "Osvojte si bluesové akordy a shell voicings bez váhání."
+      },
+      {
+        "label": "Krok 3",
+        "title": "Rytmus a swing",
+        "body": "Udržte pevný puls a přirozený groove."
+      },
+      {
+        "label": "Krok 4",
+        "title": "12taktová forma",
+        "body": "Propojte akordy a melodické linky v celém bluesovém kole."
+      },
+      {
+        "label": "Krok 5",
+        "title": "Hra od začátku do konce",
+        "body": "Zahrajte kompletní C-blues: téma, improvizace a závěr."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Začít zdarma"
       },
       {
-        "name": "Premium Měsíční",
-        "price": "$24.99",
-        "suffix": "/měsíc",
-        "badge": null,
-        "highlight": false,
-        "summary": "Plný přístup ke všem kurzům, herním režimům a sledování pokroku.",
-        "features": [
-          "Všechny kurzy a zaměřené drily",
-          "Všechny herní režimy (Chord Run, Survival, Battle)",
-          "Mezinárodní Discord (pouze placené tarify)"
-        ],
-        "cta": "Spustit Premium na webu"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/měsíc",
@@ -143,7 +149,8 @@
         ],
         "cta": "Začít na webu"
       }
-    ]
+    ],
+    "premiumNote": "Premium Měsíční: $24.99/měsíc"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Čeština) — Jazzový klavír, teorie a poslechové průvodce",

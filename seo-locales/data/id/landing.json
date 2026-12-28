@@ -83,11 +83,31 @@
     "heading": "Target pertama Anda: memainkan C blues secara utuh",
     "lead": "Maju sesuai kecepatan Anda — layar selalu menampilkan latihan berikutnya.",
     "steps": [
-      { "label": "Langkah 1", "title": "Improvisasi 1–2 nada", "body": "Bangun frasa sederhana di atas iringan blues asli." },
-      { "label": "Langkah 2", "title": "Akor inti blues", "body": "Kuasai akor blues dan shell voicing tanpa ragu." },
-      { "label": "Langkah 3", "title": "Ritme dan swing", "body": "Jaga denyut tempo yang mantap dan rasa swing alami." },
-      { "label": "Langkah 4", "title": "Bentuk 12 birama", "body": "Hubungkan akor dan frasa sepanjang siklus blues 12 birama." },
-      { "label": "Langkah 5", "title": "Main dari awal hingga akhir", "body": "Bawakan C blues lengkap: tema, improvisasi, dan penutup." }
+      {
+        "label": "Langkah 1",
+        "title": "Improvisasi 1–2 nada",
+        "body": "Bangun frasa sederhana di atas iringan blues asli."
+      },
+      {
+        "label": "Langkah 2",
+        "title": "Akor inti blues",
+        "body": "Kuasai akor blues dan shell voicing tanpa ragu."
+      },
+      {
+        "label": "Langkah 3",
+        "title": "Ritme dan swing",
+        "body": "Jaga denyut tempo yang mantap dan rasa swing alami."
+      },
+      {
+        "label": "Langkah 4",
+        "title": "Bentuk 12 birama",
+        "body": "Hubungkan akor dan frasa sepanjang siklus blues 12 birama."
+      },
+      {
+        "label": "Langkah 5",
+        "title": "Main dari awal hingga akhir",
+        "body": "Bawakan C blues lengkap: tema, improvisasi, dan penutup."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Mulai gratis"
       },
       {
-        "name": "Premium Bulanan",
-        "price": "$24.99",
-        "suffix": "/bulan",
-        "badge": null,
-        "highlight": false,
-        "summary": "Akses penuh ke semua kursus, mode gim, dan pelacakan kemajuan.",
-        "features": [
-          "Semua kursus dan latihan terarah",
-          "Semua mode gim (Chord Run, Survival, Battle)",
-          "Discord internasional (khusus paket berbayar)"
-        ],
-        "cta": "Mulai Premium di Web"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/bulan",
@@ -143,7 +149,8 @@
         ],
         "cta": "Mulai di Web"
       }
-    ]
+    ],
+    "premiumNote": "Premium Bulanan: $24.99/bulan"
   },
   "blogSection": {
     "pageTitle": "Blog Jazzify (Bahasa Indonesia) — Piano jazz, teori, dan panduan mendengarkan",

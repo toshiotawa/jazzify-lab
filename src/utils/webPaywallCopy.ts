@@ -392,190 +392,190 @@ const COPY = {
   ja: {
     headline: 'ジャズの練習を、ここから先へ。',
     subheadline:
-      'プレミアムで、フレーズディフェンス第2ブロック以降・クエスト・トレーニングを開放。',
+      '有料プランで、フレーズディフェンス第2ブロック以降・クエスト・トレーニングを開放。',
     bundleHeadline: 'プレミアム＋個別コーチングで最短上達',
     bundleSubheadlineTrial:
       'Free会員からの初回申込限定で7日間無料。Premium全機能と個別コーチングを1つの上位プランで始められます。',
     bundleSubheadlinePaid:
       'Premium全機能と個別コーチングを含む上位プランを月額でご利用いただけます。',
-    unlockHeadline: 'プレミアムで続きをプレイ',
+    unlockHeadline: '続きをプレイ',
     unlockSubheadline:
       'フレーズディフェンス第2ブロック以降・クエスト・トレーニングが遊べます。',
     softLandingHeadline: 'このコースの続きを開放',
     softLandingSubheadline:
-      '第1ブロックをクリアしました。プレミアムで残りのブロックもすべてプレイできます。',
+      '第1ブロックをクリアしました。有料プランで残りのブロックもすべてプレイできます。',
     ctaTrialGeneric: '7日間無料で始める',
     ctaBundleSubscribe: 'プレミアム＋コーチングを始める',
-    ctaSubscribeGeneric: 'プレミアムを始める',
+    ctaSubscribeGeneric: 'プランを見る',
     ctaSubscribeSoftLanding: 'コースの続きへ進む',
     codeRunHeadline: 'コードランの続きをプレイ',
-    codeRunSubheadline: 'プレミアムで全ブロック・全ステージを開放できます。',
+    codeRunSubheadline: '有料プランで全ブロック・全ステージを開放できます。',
     phraseDefenseHeadline: 'フレーズディフェンスの続きをプレイ',
-    phraseDefenseSubheadline: 'プレミアムで第2ブロック以降を開放できます。',
+    phraseDefenseSubheadline: '有料プランで第2ブロック以降を開放できます。',
   },
   en: {
     headline: 'Take your jazz practice further.',
     subheadline:
-      'Unlock Phrase Defense from Block 2, Quests, and Training with Premium.',
+      'Unlock Phrase Defense from Block 2, Quests, and Training with a paid plan.',
     bundleHeadline: 'Premium + Personal Coaching',
     bundleSubheadlineTrial:
       'Start the Premium + Coaching plan with a 7-day free trial (first-time signup from Free).',
     bundleSubheadlinePaid:
       'All Premium features plus Personal Coaching in one monthly plan.',
-    unlockHeadline: 'Continue with Premium',
+    unlockHeadline: 'Continue playing',
     unlockSubheadline:
       'Play Phrase Defense from Block 2, Quests, and Training.',
     softLandingHeadline: 'Unlock the rest of this course',
     softLandingSubheadline:
-      'You cleared Block 1. Go Premium to play every remaining block.',
+      'You cleared Block 1. A paid plan unlocks every remaining block.',
     ctaTrialGeneric: 'Start 7-day free trial',
     ctaBundleSubscribe: 'Start Premium + Coaching',
-    ctaSubscribeGeneric: 'Start Premium',
+    ctaSubscribeGeneric: 'View plans',
     ctaSubscribeSoftLanding: 'Continue this course',
     codeRunHeadline: 'Continue Code Run',
-    codeRunSubheadline: 'Unlock all blocks and stages with Premium.',
+    codeRunSubheadline: 'Unlock all blocks and stages with a paid plan.',
     phraseDefenseHeadline: 'Continue Phrase Defense',
-    phraseDefenseSubheadline: 'Unlock from Block 2 on with Premium.',
+    phraseDefenseSubheadline: 'Unlock from Block 2 on with a paid plan.',
   },
   de: {
     headline: 'Bringe dein Jazz-Üben weiter.',
     subheadline:
-      'Schalte Phrase Defense ab Block 2, Quests und Training mit Premium frei.',
+      'Schalte Phrase Defense ab Block 2, Quests und Training mit einem bezahlten Tarif frei.',
     bundleHeadline: 'Premium + Persönliches Coaching',
     bundleSubheadlineTrial:
       'Starte Premium + Coaching mit 7 Tagen kostenloser Testphase (Erst-Anmeldung von Free).',
     bundleSubheadlinePaid:
       'Alle Premium-Funktionen plus persönliches Coaching in einem Monatsplan.',
-    unlockHeadline: 'Mit Premium weiterspielen',
+    unlockHeadline: 'Weiterspielen',
     unlockSubheadline:
       'Spiele Phrase Defense ab Block 2, Quests und Training.',
     softLandingHeadline: 'Den Rest dieses Kurses freischalten',
     softLandingSubheadline:
-      'Du hast Block 1 abgeschlossen. Mit Premium spielst du alle weiteren Blöcke.',
+      'Du hast Block 1 abgeschlossen. Mit einem bezahlten Tarif spielst du alle weiteren Blöcke.',
     ctaTrialGeneric: '7 Tage kostenlos testen',
     ctaBundleSubscribe: 'Premium + Coaching starten',
-    ctaSubscribeGeneric: 'Premium starten',
+    ctaSubscribeGeneric: 'Tarife ansehen',
     ctaSubscribeSoftLanding: 'Mit dem Kurs fortfahren',
     codeRunHeadline: 'Code Run fortsetzen',
-    codeRunSubheadline: 'Schalte alle Blöcke und Stages mit Premium frei.',
+    codeRunSubheadline: 'Schalte alle Blöcke und Stages mit einem bezahlten Tarif frei.',
     phraseDefenseHeadline: 'Phrase Defense fortsetzen',
-    phraseDefenseSubheadline: 'Schalte ab Block 2 alles mit Premium frei.',
+    phraseDefenseSubheadline: 'Schalte ab Block 2 alles mit einem bezahlten Tarif frei.',
   },
   fr: {
     headline: 'Faites passer votre pratique du jazz au niveau supérieur.',
     subheadline:
-      'Débloquez Phrase Defense dès le bloc 2, les Quêtes et l’Entraînement avec Premium.',
+      'Débloquez Phrase Defense dès le bloc 2, les Quêtes et l’Entraînement avec une offre payante.',
     bundleHeadline: 'Premium + Coaching personnel',
     bundleSubheadlineTrial:
       'Démarrez Premium + Coaching avec 7 jours d’essai gratuit (première inscription depuis Free).',
     bundleSubheadlinePaid:
       'Toutes les fonctionnalités Premium plus le coaching personnel dans un seul forfait mensuel.',
-    unlockHeadline: 'Continuer avec Premium',
+    unlockHeadline: 'Continuer',
     unlockSubheadline:
       'Accédez à Phrase Defense dès le bloc 2, aux Quêtes et à l’Entraînement.',
     softLandingHeadline: 'Débloquer la suite de ce cours',
     softLandingSubheadline:
-      'Vous avez terminé le bloc 1. Passez à Premium pour jouer tous les blocs suivants.',
+      'Vous avez terminé le bloc 1. Une offre payante débloque tous les blocs suivants.',
     ctaTrialGeneric: 'Essayer 7 jours gratuitement',
     ctaBundleSubscribe: 'Démarrer Premium + Coaching',
-    ctaSubscribeGeneric: 'Passer à Premium',
+    ctaSubscribeGeneric: 'Voir les offres',
     ctaSubscribeSoftLanding: 'Continuer ce cours',
     codeRunHeadline: 'Continuer Code Run',
-    codeRunSubheadline: 'Débloquez tous les blocs et niveaux avec Premium.',
+    codeRunSubheadline: 'Débloquez tous les blocs et niveaux avec une offre payante.',
     phraseDefenseHeadline: 'Continuer Phrase Defense',
-    phraseDefenseSubheadline: 'Débloquez tout à partir du bloc 2 avec Premium.',
+    phraseDefenseSubheadline: 'Débloquez tout à partir du bloc 2 avec une offre payante.',
   },
   it: {
     headline: 'Porta la tua pratica jazz al livello successivo.',
     subheadline:
-      'Sblocca Phrase Defense dal blocco 2, le Quest e il Training con Premium.',
+      'Sblocca Phrase Defense dal blocco 2, le Quest e il Training con un piano a pagamento.',
     bundleHeadline: 'Premium + Coaching personale',
     bundleSubheadlineTrial:
       'Inizia Premium + Coaching con 7 giorni di prova gratuita (prima iscrizione da Free).',
     bundleSubheadlinePaid:
       'Tutte le funzioni Premium più il coaching personale in un unico piano mensile.',
-    unlockHeadline: 'Continua con Premium',
+    unlockHeadline: 'Continua',
     unlockSubheadline:
       'Accedi a Phrase Defense dal blocco 2, alle Quest e al Training.',
     softLandingHeadline: 'Sblocca il resto di questo corso',
     softLandingSubheadline:
-      'Hai completato il blocco 1. Passa a Premium per giocare tutti i blocchi successivi.',
+      'Hai completato il blocco 1. Un piano a pagamento sblocca tutti i blocchi successivi.',
     ctaTrialGeneric: 'Prova 7 giorni gratis',
     ctaBundleSubscribe: 'Inizia Premium + Coaching',
-    ctaSubscribeGeneric: 'Passa a Premium',
+    ctaSubscribeGeneric: 'Vedi i piani',
     ctaSubscribeSoftLanding: 'Continua questo corso',
     codeRunHeadline: 'Continua Code Run',
-    codeRunSubheadline: 'Sblocca tutti i blocchi e gli stage con Premium.',
+    codeRunSubheadline: 'Sblocca tutti i blocchi e gli stage con un piano a pagamento.',
     phraseDefenseHeadline: 'Continua Phrase Defense',
-    phraseDefenseSubheadline: 'Sblocca tutto dal blocco 2 con Premium.',
+    phraseDefenseSubheadline: 'Sblocca tutto dal blocco 2 con un piano a pagamento.',
   },
   es: {
     headline: 'Lleva tu práctica de jazz al siguiente nivel.',
     subheadline:
-      'Desbloquea Phrase Defense desde el bloque 2, Misiones y Entrenamiento con Premium.',
+      'Desbloquea Phrase Defense desde el bloque 2, Misiones y Entrenamiento con un plan de pago.',
     bundleHeadline: 'Premium + Coaching personal',
     bundleSubheadlineTrial:
       'Empieza Premium + Coaching con 7 días de prueba gratis (primera suscripción desde Free).',
     bundleSubheadlinePaid:
       'Todas las funciones Premium más coaching personal en un solo plan mensual.',
-    unlockHeadline: 'Continuar con Premium',
+    unlockHeadline: 'Continuar',
     unlockSubheadline:
       'Accede a Phrase Defense desde el bloque 2, Misiones y Entrenamiento.',
     softLandingHeadline: 'Desbloquear el resto de este curso',
     softLandingSubheadline:
-      'Completaste el bloque 1. Pasa a Premium para jugar todos los bloques restantes.',
+      'Completaste el bloque 1. Un plan de pago desbloquea todos los bloques restantes.',
     ctaTrialGeneric: 'Probar 7 días gratis',
     ctaBundleSubscribe: 'Empezar Premium + Coaching',
-    ctaSubscribeGeneric: 'Pasar a Premium',
+    ctaSubscribeGeneric: 'Ver planes',
     ctaSubscribeSoftLanding: 'Continuar este curso',
     codeRunHeadline: 'Continuar Code Run',
-    codeRunSubheadline: 'Desbloquea todos los bloques y niveles con Premium.',
+    codeRunSubheadline: 'Desbloquea todos los bloques y niveles con un plan de pago.',
     phraseDefenseHeadline: 'Continuar Phrase Defense',
-    phraseDefenseSubheadline: 'Desbloquea todo desde el bloque 2 con Premium.',
+    phraseDefenseSubheadline: 'Desbloquea todo desde el bloque 2 con un plan de pago.',
   },
   ko: {
     headline: '재즈 연습, 여기서 한 단계 더.',
     subheadline:
-      'Premium으로 Phrase Defense 2블록부터, 퀘스트, 트레이닝을 열어보세요.',
+      '유료 플랜으로 Phrase Defense 2블록부터, 퀘스트, 트레이닝을 열어보세요.',
     bundleHeadline: 'Premium + 개인 코칭',
     bundleSubheadlineTrial:
       'Free에서 처음 가입할 때 Premium + Coaching을 7일 무료 체험으로 시작할 수 있어요.',
     bundleSubheadlinePaid:
       'Premium 전 기능과 개인 코칭이 하나의 월간 플랜에 포함돼요.',
-    unlockHeadline: 'Premium으로 이어서 플레이',
+    unlockHeadline: '이어서 플레이',
     unlockSubheadline:
       'Phrase Defense 2블록부터, 퀘스트, 트레이닝을 즐길 수 있어요.',
     softLandingHeadline: '이 코스의 나머지를 열기',
     softLandingSubheadline:
-      '1블록을 클리어했어요. Premium으로 남은 블록을 모두 플레이하세요.',
+      '1블록을 클리어했어요. 유료 플랜으로 남은 블록을 모두 플레이하세요.',
     ctaTrialGeneric: '7일 무료 체험 시작',
     ctaBundleSubscribe: 'Premium + Coaching 시작',
-    ctaSubscribeGeneric: 'Premium 시작',
+    ctaSubscribeGeneric: '플랜 보기',
     ctaSubscribeSoftLanding: '코스 이어가기',
     codeRunHeadline: 'Code Run 이어하기',
-    codeRunSubheadline: 'Premium으로 모든 블록과 스테이지를 열 수 있어요.',
+    codeRunSubheadline: '유료 플랜으로 모든 블록과 스테이지를 열 수 있어요.',
     phraseDefenseHeadline: 'Phrase Defense 이어하기',
-    phraseDefenseSubheadline: 'Premium으로 2블록부터 모두 열 수 있어요.',
+    phraseDefenseSubheadline: '유료 플랜으로 2블록부터 모두 열 수 있어요.',
   },
   'zh-Hant': {
     headline: '把爵士練習再推進一步。',
-    subheadline: '使用 Premium 解鎖 Phrase Defense 第 2 區塊起、任務與訓練。',
+    subheadline: '使用付費方案解鎖 Phrase Defense 第 2 區塊起、任務與訓練。',
     bundleHeadline: 'Premium + 個人教練',
     bundleSubheadlineTrial:
       '從 Free 首次訂閱可享 Premium + Coaching 7 天免費試用。',
     bundleSubheadlinePaid: 'Premium 全功能加上個人教練，合併為一個月付方案。',
-    unlockHeadline: '繼續以 Premium 遊玩',
+    unlockHeadline: '繼續遊玩',
     unlockSubheadline: '可暢玩 Phrase Defense 第 2 區塊起、任務與訓練。',
     softLandingHeadline: '解鎖本課程剩餘內容',
-    softLandingSubheadline: '你已完成第 1 區塊。升級 Premium 可遊玩所有後續區塊。',
+    softLandingSubheadline: '你已完成第 1 區塊。付費方案可遊玩所有後續區塊。',
     ctaTrialGeneric: '開始 7 天免費試用',
     ctaBundleSubscribe: '開始 Premium + Coaching',
-    ctaSubscribeGeneric: '開始 Premium',
+    ctaSubscribeGeneric: '查看方案',
     ctaSubscribeSoftLanding: '繼續本課程',
     codeRunHeadline: '繼續 Code Run',
-    codeRunSubheadline: '使用 Premium 解鎖所有區塊與關卡。',
+    codeRunSubheadline: '使用付費方案解鎖所有區塊與關卡。',
     phraseDefenseHeadline: '繼續 Phrase Defense',
-    phraseDefenseSubheadline: '使用 Premium 從第 2 區塊起全面解鎖。',
+    phraseDefenseSubheadline: '使用付費方案從第 2 區塊起全面解鎖。',
   },
 } as const;
 

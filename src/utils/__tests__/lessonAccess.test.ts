@@ -133,7 +133,7 @@ describe('resolveCourseAccess', () => {
 
     expect(result.canAccess).toBe(false);
     if (result.kind === 'denied') {
-      expect(result.reason).toBe('Premium membership is required.');
+      expect(result.reason).toBe('A paid plan is required');
     }
   });
 

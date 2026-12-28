@@ -74,10 +74,12 @@ struct SubscriptionView: View {
             if id == Config.iapCoachingProductID { return store.coachingProduct }
             if id == Config.iapProductID { return store.monthlyProduct }
         }
-        if entry == .coaching {
+        if CoachingPaywallSelection.fallbackProductID(
+            coachingProductID: store.coachingProduct?.id
+        ) == Config.iapCoachingProductID {
             return store.coachingProduct
         }
-        return store.monthlyProduct ?? store.coachingProduct
+        return nil
     }
 
     private var hasAnyProduct: Bool {
@@ -959,14 +961,29 @@ struct SubscriptionView: View {
 
     private var planSelectionSection: some View {
         VStack(spacing: 12) {
-            if entry == .coaching && store.coachingProduct == nil {
+            if store.coachingProduct == nil && !store.isLoadingProduct {
                 coachingPreparingNotice
-            }
-            if let monthly = store.monthlyProduct {
-                planCard(product: monthly, isSelected: selectedPlanID == monthly.id)
             }
             if let coaching = store.coachingProduct {
                 planCard(product: coaching, isSelected: selectedPlanID == coaching.id)
+            }
+            if let monthly = store.monthlyProduct {
+                Button {
+                    selectedPlanID = monthly.id
+                } label: {
+                    Text(
+                        L10n.t(
+                            "sub.premiumOnlyLink",
+                            locale: locale,
+                            namespace: "billing",
+                            params: ["price": monthly.displayPrice]
+                        )
+                    )
+                    .font(.caption)
+                    .underline()
+                    .foregroundStyle(.gray)
+                }
+                .buttonStyle(.plain)
             }
         }
     }
@@ -1057,11 +1074,7 @@ struct SubscriptionView: View {
             if id == Config.iapProductID, store.monthlyProduct != nil { return }
             selectedPlanID = nil
         }
-        if entry == .coaching {
-            selectedPlanID = store.coachingProduct?.id
-            return
-        }
-        selectedPlanID = store.monthlyProduct?.id ?? store.coachingProduct?.id
+        selectedPlanID = store.coachingProduct?.id
     }
 
     private func planName(for product: Product) -> String {

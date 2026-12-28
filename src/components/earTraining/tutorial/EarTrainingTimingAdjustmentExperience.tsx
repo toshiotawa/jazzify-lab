@@ -80,7 +80,7 @@ export const EarTrainingTimingAdjustmentExperience: React.FC<
   const sceneCompleteTimerRef = useRef<number | null>(null);
 
   // 通常の耳コピチュートリアルと同様、クエスト課題の完了 CTA 表示時にクリアジングルを鳴らす
-  useQuestCompleteJingleWhenVisible(entry === 'quest' && showFinishCta);
+  useQuestCompleteJingleWhenVisible((entry === 'quest' || entry === 'trial') && showFinishCta);
 
   useEffect(() => () => {
     if (sceneCompleteTimerRef.current !== null) {
@@ -298,7 +298,7 @@ export const EarTrainingTimingAdjustmentExperience: React.FC<
     );
   }
 
-  const bottomCtaLabel = entry === 'quest' ? copy.questAdvance : copy.settingsBack;
+  const bottomCtaLabel = entry === 'quest' || entry === 'trial' ? copy.questAdvance : copy.settingsBack;
   /** 進むはタイミング調整 OSMD が読み込み完了してから。続く MQ 1-1 OSMD では出さない */
   const showBottomCta =
     !bluetoothNoticeOpen

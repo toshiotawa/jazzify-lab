@@ -1,6 +1,6 @@
 import { OSMD_TIMING_ADJUSTMENT_SCRIPT_ID } from '@/components/earTraining/tutorial/buildOsmdTimingAdjustmentV1Script';
 
-export type EarTrainingTimingAdjustmentEntry = 'quest' | 'settings';
+export type EarTrainingTimingAdjustmentEntry = 'quest' | 'settings' | 'trial';
 
 export interface EarTrainingTimingAdjustmentReturnContext {
   stageId?: string;
@@ -20,6 +20,8 @@ export interface EarTrainingTimingAdjustmentLaunchParams {
   clearConditions?: string;
   returnContext?: EarTrainingTimingAdjustmentReturnContext;
 }
+
+export const COACHING_TRIAL_RETURN_HASH = '#coaching';
 
 export const buildEarTrainingTimingAdjustmentHash = (
   params: EarTrainingTimingAdjustmentLaunchParams,

@@ -1430,7 +1430,7 @@ const AccountPage: React.FC = () => {
                         })
                       }
                     >
-                      {tBilling('accountBilling.subscribePremium')}
+                      {tBilling('accountBilling.subscribeCoaching')}
                     </button>
                   )}
 

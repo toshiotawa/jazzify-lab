@@ -485,7 +485,7 @@ const DefenseMapMain: React.FC = () => {
             isEnglishCopy={isEnglishCopy}
             onPremium={() => {
               setShowBlockCompleteModal(false);
-              setShowPaywall(true);
+              window.location.hash = '#coaching-info';
             }}
             onTraining={openTrainingFromBlockComplete}
             onDismiss={() => setShowBlockCompleteModal(false)}
@@ -579,7 +579,7 @@ const DefenseMapMain: React.FC = () => {
           isEnglishCopy={isEnglishCopy}
           onPremium={() => {
             setShowBlockCompleteModal(false);
-            setShowPaywall(true);
+            window.location.hash = '#coaching-info';
           }}
           onTraining={openTrainingFromBlockComplete}
           onDismiss={() => setShowBlockCompleteModal(false)}

@@ -83,11 +83,31 @@
     "heading": "Sinu esimene eesmärk: täispikk C-bluus",
     "lead": "Liigu omas tempos — ekraan näitab alati järgmist harjutust.",
     "steps": [
-      { "label": "Samm 1", "title": "Improvisatsioon 1–2 noodiga", "body": "Loo lihtsaid fraase ehtsa bluusisaate peal." },
-      { "label": "Samm 2", "title": "Põhiakordid", "body": "Omanda bluusiakordid ja shell-voicingud kõhklemata." },
-      { "label": "Samm 3", "title": "Rütm ja sving", "body": "Hoia kindlat pulssi ja loomulikku svingitunnetust." },
-      { "label": "Samm 4", "title": "12-taktiline vorm", "body": "Ühenda akordid ja fraasid kogu bluusitsükli jooksul." },
-      { "label": "Samm 5", "title": "Algusest lõpuni", "body": "Esita täielik C-bluus: teema, soolo ja lõpetus." }
+      {
+        "label": "Samm 1",
+        "title": "Improvisatsioon 1–2 noodiga",
+        "body": "Loo lihtsaid fraase ehtsa bluusisaate peal."
+      },
+      {
+        "label": "Samm 2",
+        "title": "Põhiakordid",
+        "body": "Omanda bluusiakordid ja shell-voicingud kõhklemata."
+      },
+      {
+        "label": "Samm 3",
+        "title": "Rütm ja sving",
+        "body": "Hoia kindlat pulssi ja loomulikku svingitunnetust."
+      },
+      {
+        "label": "Samm 4",
+        "title": "12-taktiline vorm",
+        "body": "Ühenda akordid ja fraasid kogu bluusitsükli jooksul."
+      },
+      {
+        "label": "Samm 5",
+        "title": "Algusest lõpuni",
+        "body": "Esita täielik C-bluus: teema, soolo ja lõpetus."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Alusta tasuta"
       },
       {
-        "name": "Premium Kuupakett",
-        "price": "$24.99",
-        "suffix": "/kuu",
-        "badge": null,
-        "highlight": false,
-        "summary": "Täielik ligipääs kõigile kursustele, mängurežiimidele ja arengu jälgimisele.",
-        "features": [
-          "Kõik kursused ja suunatud harjutused",
-          "Kõik mängurežiimid (Chord Run, Survival, Battle)",
-          "Rahvusvaheline Discord (ainult tasulised paketid)"
-        ],
-        "cta": "Alusta Premiumit veebis"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/kuu",
@@ -143,7 +149,8 @@
         ],
         "cta": "Alusta veebis"
       }
-    ]
+    ],
+    "premiumNote": "Premium Kuupakett: $24.99/kuu"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blogi (Eesti) — Jazz-klaver, teooria ja kuulamisjuhised",

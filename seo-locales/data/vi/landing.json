@@ -83,11 +83,31 @@
     "heading": "Cột mốc đầu tiên: chơi trọn vẹn một bài C blues",
     "lead": "Tiến bộ theo tốc độ của riêng bạn — màn hình luôn chỉ rõ bước tiếp theo.",
     "steps": [
-      { "label": "Bước 1", "title": "Ngẫu hứng với 1–2 nốt", "body": "Tạo những câu nhạc đơn giản trên nền nhạc blues thực thụ." },
-      { "label": "Bước 2", "title": "Hợp âm cốt lõi", "body": "Làm chủ hợp âm blues và shell voicing mà không do dự." },
-      { "label": "Bước 3", "title": "Tiết tấu và swing", "body": "Giữ nhịp chắc chắn và cảm giác swing tự nhiên." },
-      { "label": "Bước 4", "title": "Cấu trúc 12 ô nhịp", "body": "Kết nối hợp âm và câu nhạc xuyên suốt vòng blues 12 ô nhịp." },
-      { "label": "Bước 5", "title": "Chơi từ đầu đến cuối", "body": "Trình diễn trọn vẹn bài C blues: chủ đề, solo và đoạn kết." }
+      {
+        "label": "Bước 1",
+        "title": "Ngẫu hứng với 1–2 nốt",
+        "body": "Tạo những câu nhạc đơn giản trên nền nhạc blues thực thụ."
+      },
+      {
+        "label": "Bước 2",
+        "title": "Hợp âm cốt lõi",
+        "body": "Làm chủ hợp âm blues và shell voicing mà không do dự."
+      },
+      {
+        "label": "Bước 3",
+        "title": "Tiết tấu và swing",
+        "body": "Giữ nhịp chắc chắn và cảm giác swing tự nhiên."
+      },
+      {
+        "label": "Bước 4",
+        "title": "Cấu trúc 12 ô nhịp",
+        "body": "Kết nối hợp âm và câu nhạc xuyên suốt vòng blues 12 ô nhịp."
+      },
+      {
+        "label": "Bước 5",
+        "title": "Chơi từ đầu đến cuối",
+        "body": "Trình diễn trọn vẹn bài C blues: chủ đề, solo và đoạn kết."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Bắt đầu miễn phí"
       },
       {
-        "name": "Premium Hàng tháng",
-        "price": "$24.99",
-        "suffix": "/tháng",
-        "badge": null,
-        "highlight": false,
-        "summary": "Truy cập đầy đủ mọi khóa học, chế độ chơi và theo dõi tiến độ.",
-        "features": [
-          "Toàn bộ khóa học và bài tập chuyên sâu",
-          "Tất cả chế độ chơi (Chord Run, Survival, Battle)",
-          "Discord quốc tế (chỉ gói trả phí)"
-        ],
-        "cta": "Đăng ký Premium trên Web"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/tháng",
@@ -143,7 +149,8 @@
         ],
         "cta": "Bắt đầu trên Web"
       }
-    ]
+    ],
+    "premiumNote": "Premium Hàng tháng: $24.99/tháng"
   },
   "blogSection": {
     "pageTitle": "Blog Jazzify (Tiếng Việt) — Piano jazz, lý thuyết và hướng dẫn nghe nhạc",

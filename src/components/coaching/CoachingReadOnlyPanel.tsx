@@ -27,12 +27,14 @@ import {
   readCoachingCopyHostname,
   resolveCoachingCopyInJapan,
 } from '@/utils/coachingRegionCopy';
+import CoachingTrialDayPanel from '@/components/coaching/trial/CoachingTrialDayPanel';
 
 interface Props {
   view: CoachingReadOnly;
   english: boolean;
   tab: 'today' | 'slides' | 'messages';
   onInfo: () => void;
+  startTrial?: boolean;
 }
 
 const isSafeMediaUrl = (url: string): boolean =>
@@ -76,7 +78,13 @@ const resolveReadOnlyField = (
   );
 };
 
-const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) => {
+const CoachingReadOnlyPanel: React.FC<Props> = ({
+  view,
+  english,
+  tab,
+  onInfo,
+  startTrial = false,
+}) => {
   // 既存テストのストア mock はセレクタ無し呼び出しのため、セレクタを使わない。
   const profile = useAuthStore().profile;
   const profileCountry = profile?.country;
@@ -341,14 +349,22 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
           </div>
         ) : (
           <div className="text-sm text-violet-200">
-            {t('readOnly.previewBanner')}
+            {t('trial.pageBanner')}
           </div>
         )}
       </div>
 
       <div key={tab} className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
         <div className="max-w-3xl mx-auto space-y-3">
-          {tab === 'today' &&
+          {tab === 'today' && !view.archive ? (
+            <CoachingTrialDayPanel
+              locale={audienceLocale}
+              startImmediately={startTrial}
+              onInfo={onInfo}
+            />
+          ) : null}
+
+          {tab === 'today' && view.archive &&
             (day ? (
               <>
                 <select
@@ -412,15 +428,6 @@ const CoachingReadOnlyPanel: React.FC<Props> = ({ view, english, tab, onInfo }) 
                     </div>
                   ))}
                 </section>
-                {!view.archive ? (
-                  <button
-                    type="button"
-                    onClick={onInfo}
-                    className="w-full rounded-xl border border-emerald-500/50 bg-emerald-950/35 hover:bg-emerald-900/45 px-4 py-3 text-sm font-bold text-emerald-200 transition-colors"
-                  >
-                    {t('readOnly.getPersonalizedPlan')}
-                  </button>
-                ) : null}
               </>
             ) : (
               <p>{t('readOnly.noPracticeHistory')}</p>

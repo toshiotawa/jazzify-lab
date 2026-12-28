@@ -83,11 +83,31 @@
     "heading": "Sasaran pertama anda: memainkan C blues sepenuhnya",
     "lead": "Maju mengikut rentak anda sendiri — skrin sentiasa memaparkan langkah seterusnya.",
     "steps": [
-      { "label": "Langkah 1", "title": "Improvisasi 1–2 not", "body": "Bina frasa ringkas di atas iringan blues sebenar." },
-      { "label": "Langkah 2", "title": "Kord blues teras", "body": "Kuasai kord blues dan shell voicing tanpa teragak-agak." },
-      { "label": "Langkah 3", "title": "Ritma dan swing", "body": "Kekalkan denyutan tempo yang stabil dan rasa swing semula jadi." },
-      { "label": "Langkah 4", "title": "Bentuk 12 bar", "body": "Hubungkan kord dan frasa sepanjang kitaran blues 12 bar." },
-      { "label": "Langkah 5", "title": "Main dari mula hingga akhir", "body": "Persembahkan C blues lengkap: tema, solo dan penutup." }
+      {
+        "label": "Langkah 1",
+        "title": "Improvisasi 1–2 not",
+        "body": "Bina frasa ringkas di atas iringan blues sebenar."
+      },
+      {
+        "label": "Langkah 2",
+        "title": "Kord blues teras",
+        "body": "Kuasai kord blues dan shell voicing tanpa teragak-agak."
+      },
+      {
+        "label": "Langkah 3",
+        "title": "Ritma dan swing",
+        "body": "Kekalkan denyutan tempo yang stabil dan rasa swing semula jadi."
+      },
+      {
+        "label": "Langkah 4",
+        "title": "Bentuk 12 bar",
+        "body": "Hubungkan kord dan frasa sepanjang kitaran blues 12 bar."
+      },
+      {
+        "label": "Langkah 5",
+        "title": "Main dari mula hingga akhir",
+        "body": "Persembahkan C blues lengkap: tema, solo dan penutup."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Mula percuma"
       },
       {
-        "name": "Premium Bulanan",
-        "price": "$24.99",
-        "suffix": "/bulan",
-        "badge": null,
-        "highlight": false,
-        "summary": "Akses penuh kepada semua kursus, mod permainan dan penjejakan kemajuan.",
-        "features": [
-          "Semua kursus dan latihan berfokus",
-          "Semua mod permainan (Chord Run, Survival, Battle)",
-          "Discord antarabangsa (pelan berbayar sahaja)"
-        ],
-        "cta": "Mula Premium di Web"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/bulan",
@@ -143,7 +149,8 @@
         ],
         "cta": "Mula di Web"
       }
-    ]
+    ],
+    "premiumNote": "Premium Bulanan: $24.99/bulan"
   },
   "blogSection": {
     "pageTitle": "Blog Jazzify (Bahasa Melayu) — Piano jazz, teori dan panduan pendengaran",

@@ -33,7 +33,6 @@ interface AuthState {
   hasProfile: boolean;
   /** 現在 user に対する初回 fetchProfile が完了した（成功・未登録・致命的エラー） */
   profileResolved: boolean;
-  pendingDefenseGuidanceAutoStart: boolean;
   optimisticAvatarUrl: string | null;
   emailChangeStatus: {
     type: 'success' | 'warning' | null;
@@ -94,7 +93,6 @@ interface AuthActions {
       instrumentId?: NotationInstrumentId;
     },
   ) => Promise<void>;
-  consumeDefenseGuidanceAutoStart: () => boolean;
   updateEmail: (newEmail: string, isEnglishCopy?: boolean) => Promise<{ success: boolean; message: string }>;
   /** メール変更用 OTP（ダッシュボードの Change email テンプレートに {{ .Token }} が必要） */
   verifyEmailChangeOtp: (
@@ -146,7 +144,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     guestId: null,
     hasProfile: false,
     profileResolved: true,
-    pendingDefenseGuidanceAutoStart: false,
     optimisticAvatarUrl: null,
     emailChangeStatus: null,
     profile: null,
@@ -599,7 +596,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         state.guestId = null;
         state.hasProfile = false;
         state.profileResolved = true;
-        state.pendingDefenseGuidanceAutoStart = false;
         state.profile = null;
       });
     },
@@ -849,7 +845,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         set(state => {
           state.loading = false;
           state.error = null;
-          state.pendingDefenseGuidanceAutoStart = true;
         });
         
       } catch (error) {
@@ -859,17 +854,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           state.error = (error instanceof Error ? error.message : String(error)) || 'プロフィールの作成に失敗しました';
         });
       }
-    },
-
-    consumeDefenseGuidanceAutoStart: () => {
-      const pending = get().pendingDefenseGuidanceAutoStart;
-      if (!pending) {
-        return false;
-      }
-      set(state => {
-        state.pendingDefenseGuidanceAutoStart = false;
-      });
-      return true;
     },
 
     /**

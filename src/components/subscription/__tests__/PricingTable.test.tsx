@@ -128,32 +128,30 @@ describe('PricingTable', () => {
     mockState.billingPayload = null;
   });
 
-  it('renders two paid plan cards with accurate free, premium, and bundle copy', () => {
+  it('renders the coaching plan card and a small premium-only link', () => {
     renderPricing();
 
     expect(screen.getByRole('heading', { name: '2027年ジャズ始めようキャンペーン' })).toBeDefined();
     expect(screen.getByText('2027/01/31(日) 23:59までのお申し込み')).toBeDefined();
     expect(screen.getByRole('heading', { name: 'プランを選択' })).toBeDefined();
-    expect(screen.getByRole('heading', { name: 'プレミアム' })).toBeDefined();
+    expect(screen.queryByRole('heading', { name: 'プレミアム' })).toBeNull();
     expect(screen.getByRole('heading', { name: 'プレミアム＋コーチング' })).toBeDefined();
     expect(screen.getByText(/フレーズディフェンスの第1ブロック/)).toBeDefined();
-    expect(screen.getByText('フレーズディフェンスの第2ブロック以降')).toBeDefined();
-    expect(screen.getByText('クエスト')).toBeDefined();
-    expect(screen.getByText('トレーニング')).toBeDefined();
     expect(screen.getByText('プレミアムの全機能')).toBeDefined();
     expect(screen.getByText(/おすすめ/)).toBeDefined();
     expect(screen.getAllByText(/¥9,960/).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: /プレミアム単体/ })).toBeDefined();
     expect(screen.queryByText(/メインクエスト/)).toBeNull();
     expect(screen.queryByText(/年額/)).toBeNull();
     expect(screen.queryByText(/34,800/)).toBeNull();
   });
 
-  it('starts premium checkout inline when premium CTA is clicked', () => {
+  it('starts premium checkout inline when the premium-only link is clicked', () => {
     vi.stubEnv('VITE_ENABLE_STRIPE_PREMIUM_CHECKOUT', 'true');
     vi.stubEnv('VITE_ENABLE_STRIPE_COACHING_CHECKOUT', 'true');
     renderPricing();
 
-    fireEvent.click(screen.getByRole('button', { name: 'プレミアムを始める' }));
+    fireEvent.click(screen.getByRole('button', { name: /プレミアム単体/ }));
     expect(mockState.handleCheckout).toHaveBeenCalledWith('monthly');
     vi.unstubAllEnvs();
   });
@@ -180,7 +178,7 @@ describe('PricingTable', () => {
 
     renderPricing();
     expect(screen.getByText(/月額プレミアムから即時アップグレード可/)).toBeDefined();
-    expect(screen.getByRole('button', { name: '現在のプラン' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: /プレミアム単体/ })).toBeNull();
   });
 
   it('blocks web checkout for active Apple subscribers', () => {
@@ -196,16 +194,19 @@ describe('PricingTable', () => {
     expect(
       screen.getByText(/iOS版アプリでサブスクリプション契約中のため、上位プラン（プレミアム＋コーチング）への変更や管理は iOS アプリ内/),
     ).toBeDefined();
-    expect(screen.queryByRole('button', { name: 'プレミアムを始める' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /プレミアム単体/ })).toBeNull();
   });
 
   it('disables web checkout CTA and shows regional alert in tax-unsupported countries such as Brazil', () => {
+    vi.stubEnv('VITE_ENABLE_STRIPE_PREMIUM_CHECKOUT', 'true');
+    vi.stubEnv('VITE_ENABLE_STRIPE_COACHING_CHECKOUT', 'true');
     mockState.geoCountry = 'BR';
     renderPricing();
 
     const cta = screen.getByRole('button', { name: 'お住まいの地域では Web 決済非対応' });
     expect((cta as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole('alert').textContent).toContain('BR');
+    vi.unstubAllEnvs();
   });
 
   it('keeps USD prices consistent when billing currency is USD', () => {
@@ -218,5 +219,28 @@ describe('PricingTable', () => {
     expect(screen.getAllByText(/\$24\.99/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/¥9,960/)).toBeNull();
     expect(screen.queryByText(/¥3,980/)).toBeNull();
+  });
+
+  it('shows applications closed instead of a reload error when coaching checkout is off', () => {
+    vi.stubEnv('VITE_ENABLE_STRIPE_PREMIUM_CHECKOUT', 'true');
+    vi.stubEnv('VITE_ENABLE_STRIPE_COACHING_CHECKOUT', 'false');
+    mockState.profile.isAdmin = false;
+    renderPricing();
+
+    expect(screen.getByText('コーチングの申し込みは現在準備中です。')).toBeDefined();
+    expect(screen.queryByText(/読み込めませんでした/)).toBeNull();
+    vi.unstubAllEnvs();
+  });
+
+  it('does not select the premium-only plan when opened with plan=monthly', () => {
+    render(
+      <MemoryRouter initialEntries={['/pricing?plan=monthly']}>
+        <PricingTable />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'プレミアム＋コーチング' })).toBeDefined();
+    expect(screen.queryByRole('heading', { name: 'プレミアム' })).toBeNull();
+    expect(screen.getByRole('button', { name: /プレミアム単体/ })).toBeDefined();
   });
 });

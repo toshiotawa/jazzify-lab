@@ -83,11 +83,31 @@
     "heading": "Jouw eerste mijlpaal: een volledige C-blues spelen",
     "lead": "Volg de stappen in je eigen tempo — het scherm laat altijd zien wat je volgende oefening is.",
     "steps": [
-      { "label": "Stap 1", "title": "Improviseer met 1 à 2 noten", "body": "Maak eigen korte frasen over een echte bluesbegeleiding." },
-      { "label": "Stap 2", "title": "Essentiële akkoorden", "body": "Leer bluesakkoorden en shell voicings blindelings pakken." },
-      { "label": "Stap 3", "title": "Ritme en swing", "body": "Blijf strak in de groove met consistente timing." },
-      { "label": "Stap 4", "title": "De 12-maten vorm volgen", "body": "Verbind akkoorden en frasen door de hele bluesvorm heen." },
-      { "label": "Stap 5", "title": "Van begin tot eind spelen", "body": "Speel een complete C-blues: thema, improvisatie en slot." }
+      {
+        "label": "Stap 1",
+        "title": "Improviseer met 1 à 2 noten",
+        "body": "Maak eigen korte frasen over een echte bluesbegeleiding."
+      },
+      {
+        "label": "Stap 2",
+        "title": "Essentiële akkoorden",
+        "body": "Leer bluesakkoorden en shell voicings blindelings pakken."
+      },
+      {
+        "label": "Stap 3",
+        "title": "Ritme en swing",
+        "body": "Blijf strak in de groove met consistente timing."
+      },
+      {
+        "label": "Stap 4",
+        "title": "De 12-maten vorm volgen",
+        "body": "Verbind akkoorden en frasen door de hele bluesvorm heen."
+      },
+      {
+        "label": "Stap 5",
+        "title": "Van begin tot eind spelen",
+        "body": "Speel een complete C-blues: thema, improvisatie en slot."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Gratis starten"
       },
       {
-        "name": "Premium Maandelijks",
-        "price": "$24.99",
-        "suffix": "/maand",
-        "badge": null,
-        "highlight": false,
-        "summary": "Volledige toegang tot alle cursussen, spelmodi en voortgangsregistratie.",
-        "features": [
-          "Alle cursussen en gerichte drills",
-          "Alle spelmodi (Chord Run, Survival, Battle)",
-          "Internationale Discord-community (alleen betaalde plannen)"
-        ],
-        "cta": "Start Premium op Web"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/maand",
@@ -143,7 +149,8 @@
         ],
         "cta": "Start op Web"
       }
-    ]
+    ],
+    "premiumNote": "Premium Maandelijks: $24.99/maand"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Nederlands) — Jazzpiano, theorie en luistergidsen",

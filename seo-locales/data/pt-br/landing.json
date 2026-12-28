@@ -83,11 +83,31 @@
     "heading": "Seu primeiro marco: tocar um C blues completo",
     "lead": "Avance no seu ritmo — a tela mostra sempre qual é o próximo passo.",
     "steps": [
-      { "label": "Passo 1", "title": "Improvisar com 1 a 2 notas", "body": "Crie frases simples sobre uma base real de blues." },
-      { "label": "Passo 2", "title": "Acordes essenciais", "body": "Pratique acordes de blues e shell voicings até encontrá-los sem hesitar." },
-      { "label": "Passo 3", "title": "Ritmo e swing", "body": "Mantenha a pulsação firme dentro do groove." },
-      { "label": "Passo 4", "title": "Seguir a forma de 12 compassos", "body": "Conecte acordes e frases ao longo de toda a progressão." },
-      { "label": "Passo 5", "title": "Tocar do início ao fim", "body": "Execute um C blues completo: tema, improvisação e encerramento." }
+      {
+        "label": "Passo 1",
+        "title": "Improvisar com 1 a 2 notas",
+        "body": "Crie frases simples sobre uma base real de blues."
+      },
+      {
+        "label": "Passo 2",
+        "title": "Acordes essenciais",
+        "body": "Pratique acordes de blues e shell voicings até encontrá-los sem hesitar."
+      },
+      {
+        "label": "Passo 3",
+        "title": "Ritmo e swing",
+        "body": "Mantenha a pulsação firme dentro do groove."
+      },
+      {
+        "label": "Passo 4",
+        "title": "Seguir a forma de 12 compassos",
+        "body": "Conecte acordes e frases ao longo de toda a progressão."
+      },
+      {
+        "label": "Passo 5",
+        "title": "Tocar do início ao fim",
+        "body": "Execute um C blues completo: tema, improvisação e encerramento."
+      }
     ]
   },
   "community": {

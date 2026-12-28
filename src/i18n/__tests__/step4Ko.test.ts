@@ -18,7 +18,7 @@ describe('Step 4 ko locale integration', () => {
   it('returns Korean landing copy when locale=ko while preserving English fallback for untranslated locales', () => {
     const ko = getLandingCopy(true, { locale: 'ko', inJapan: false });
     expect(ko.header.signup).toBe('가입하기');
-    expect(ko.pricing.monthly.price).toBe('$24.99');
+    expect(ko.pricing.premiumNote).toContain('$24.99');
     expect(ko.seo.title).toContain('Jazzify');
 
     const itLocale = getLandingCopy(true, { locale: 'it', inJapan: false });

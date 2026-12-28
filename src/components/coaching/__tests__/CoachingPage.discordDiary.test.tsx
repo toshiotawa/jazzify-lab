@@ -32,6 +32,9 @@ vi.mock('@/platform/supabaseDiscord', () => ({
   shareCoachingPracticeNote: io.share,
 }));
 vi.mock('@/components/ui/GameHeader', () => ({ default: () => null }));
+vi.mock('@/components/coaching/trial/CoachingTrialInputMethod', () => ({
+  default: () => null,
+}));
 vi.mock('@/components/coaching/CoachingSlidesPanel', () => ({ default: () => null }));
 vi.mock('@/components/coaching/CoachingMessagesPanel', () => ({ default: () => null }));
 vi.mock('@/utils/coachingTaskClearBridge', () => ({ consumePendingCoachingStepCelebration: () => null }));

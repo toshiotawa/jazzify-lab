@@ -5,6 +5,7 @@ import {
 import { isEarTrainingTutorialScriptPayload } from '@/components/earTraining/tutorial/earTrainingTutorialScriptTypes';
 import {
   buildEarTrainingTimingAdjustmentHash,
+  COACHING_TRIAL_RETURN_HASH,
   parseEarTrainingTimingAdjustmentReturnHash,
 } from '@/utils/earTrainingTimingAdjustmentLaunch';
 
@@ -55,6 +56,13 @@ describe('buildOsmdTimingAdjustmentV1Script', () => {
 });
 
 describe('earTrainingTimingAdjustmentLaunch', () => {
+  it('builds trial launch hash and returns to coaching', () => {
+    const hash = buildEarTrainingTimingAdjustmentHash({ entry: 'trial' });
+    expect(hash).toContain('scriptId=osmd-timing-adjustment-v1');
+    expect(hash).toContain('entry=trial');
+    expect(COACHING_TRIAL_RETURN_HASH).toBe('#coaching');
+  });
+
   it('builds quest launch hash with script id', () => {
     const hash = buildEarTrainingTimingAdjustmentHash({
       entry: 'quest',

@@ -146,6 +146,7 @@
 		39F9919A93B3EB69AE4405DC /* TutorialScriptService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DD7AAEB0B06DFDF5DA55749 /* TutorialScriptService.swift */; };
 		3A66F9048BD68514BEA8DF70 /* SurvivalTutorialTapAdvanceHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = 558255A55561354081DACC15 /* SurvivalTutorialTapAdvanceHub.swift */; };
 		3AD138174BAE1E24CAB6689C /* SurvivalTutorialV3StageBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C86FD0A420162EC69DDE355F /* SurvivalTutorialV3StageBuilder.swift */; };
+		1A4A02A22FD35CC3015CF0E6 /* CoachingTodayCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 337091437B68F48CDF1C6732 /* CoachingTodayCardView.swift */; };
 		3B44BAEF0736E20C70029934 /* CoachingTodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D84C2D29BE8749C6206A839 /* CoachingTodayView.swift */; };
 		3BD0C5691E6107E03BF69BB8 /* EarTrainingStageDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BAE352D4750FD9B61D66ACE /* EarTrainingStageDetail.swift */; };
 		3F0C56844A7A330EE69C255E /* DefenseAudioRegistrationMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03FB8865EC5967E066B0FFFE /* DefenseAudioRegistrationMode.swift */; };
@@ -262,6 +263,7 @@
 		7110A125B7F64F5A546D2D80 /* DefenseGameLoopTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F7A966C7DBE6629C4DC5C1C /* DefenseGameLoopTests.swift */; };
 		73404858DC7ED47DE8628CD9 /* EarTrainingChordVoicingGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86B19C7BDC14CCB6328F106D /* EarTrainingChordVoicingGameView.swift */; };
 		73D5C548A7D5FF93706E169D /* SurvivalScenarioOverrides.swift in Sources */ = {isa = PBXBuildFile; fileRef = B89D81207B3C7BA9E51011AC /* SurvivalScenarioOverrides.swift */; };
+		74ABD27533D40B8A1F4ECA78 /* CoachingTrialDayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C291A29AA7F02A76B988A824 /* CoachingTrialDayView.swift */; };
 		74BBB166F8124FF8C834A544 /* SurvivalTutorialV3Scenario.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EF6D7AB70876B273E142748 /* SurvivalTutorialV3Scenario.swift */; };
 		75274698B6F37CD510933908 /* EarTrainingPrecisionAutoPlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFE01F7B16617A21ADF4EBBA /* EarTrainingPrecisionAutoPlayTests.swift */; };
 		7598ED846B4DF9CA25491496 /* AssignmentInputSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4026AD096CD764FDC4FC2C04 /* AssignmentInputSnapshot.swift */; };
@@ -281,6 +283,7 @@
 		7CDA71E7ED7D03027816DCAF /* EarTrainingOSMDScoreWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A5FF15D3E58036925D6A8F7 /* EarTrainingOSMDScoreWebView.swift */; };
 		7CFB37256570B028A4C1E5EA /* LessonJourneyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ADEEF5BE4D7B9249EA43021 /* LessonJourneyView.swift */; };
 		7D20885CA1974C62DCC116E7 /* GuidedSoftLandingPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD951C4626370A46F118349F /* GuidedSoftLandingPreferences.swift */; };
+		7D3724A92E17D5FC3F69B346 /* CoachingTrialTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90B4524B9F92BC3FD52F3009 /* CoachingTrialTests.swift */; };
 		7EA6F740185BF94A107352A8 /* SurvivalChordPadLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D0B7737796079ADD0B4C12D /* SurvivalChordPadLayoutTests.swift */; };
 		7FAB3BBEDAE83F8C4B40875D /* DefenseTutorialAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052691A0717B9BA8FC573708 /* DefenseTutorialAudio.swift */; };
 		7FC19B00C680C4C54197B045 /* ScreenRotationPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A9C1591815401587CD1FDD1 /* ScreenRotationPreferences.swift */; };
@@ -310,7 +313,8 @@
 		8B788E62194BAE931429EDF7 /* DefenseDescentSidePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18FB9A232D8D2F0B09B00AFA /* DefenseDescentSidePanel.swift */; };
 		8C03FF23A9E385B35D418F1C /* DefenseBackingAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB1F17B9838DED0CEE81070 /* DefenseBackingAudio.swift */; };
 		8DADFC134BCFB0152E7C231B /* SurvivalFrameEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35D738F3150F1C41C905B501 /* SurvivalFrameEvent.swift */; };
-		8E78F31D00E07995FAB76DE4 /* CoachingBannerCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A89DFA447BC8E409CDD6330A /* CoachingBannerCard.swift */; };
+		A63FBA255FF5E8FF3AABEBF8 /* CoachingIntroSlidesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCB3EEE82DE2905D9D746E75 /* CoachingIntroSlidesView.swift */; };
+		C68B7012C25786B4EB9D5A59 /* CoachingTrial.swift in Sources */ = {isa = PBXBuildFile; fileRef = 262C024471E0D337C7D8BD68 /* CoachingTrial.swift */; };
 		8E91E128D0C08166E92E5748 /* SurvivalPlaySession.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB4F8FD0D649041D48EFB28E /* SurvivalPlaySession.swift */; };
 		8ED949E86E926024DD13E7DD /* PhraseStreamMatching.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA9D31EF087B30F3292731A /* PhraseStreamMatching.swift */; };
 		8F1A0610AC835B9224D6959D /* BuildDefenseTutorialPhrase.swift in Sources */ = {isa = PBXBuildFile; fileRef = E935582CFE3B466C8432920E /* BuildDefenseTutorialPhrase.swift */; };
@@ -642,6 +646,7 @@
 		22BD2D3BC73DAEB9E0A13AFE /* SurvivalLessonRandomChords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalLessonRandomChords.swift; sourceTree = "<group>"; };
 		235F56B9C1F187793F59B3A1 /* EarTrainingChordOsmdMusicXmlNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingChordOsmdMusicXmlNormalizer.swift; sourceTree = "<group>"; };
 		23BC505AB128D7CCB71C0C07 /* CoachingRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingRootView.swift; sourceTree = "<group>"; };
+		262C024471E0D337C7D8BD68 /* CoachingTrial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingTrial.swift; sourceTree = "<group>"; };
 		23FA13BE1F7B64D53182DB58 /* DefenseTutorialInputViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseTutorialInputViews.swift; sourceTree = "<group>"; };
 		24281F929A930309ED027C2F /* DefenseAudioLoopWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseAudioLoopWindow.swift; sourceTree = "<group>"; };
 		25290FA174EC77D51A6DD958 /* DefenseVoicingKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseVoicingKeys.swift; sourceTree = "<group>"; };
@@ -881,6 +886,7 @@
 		8CA0AF3A213F83FEBD9779B6 /* DefenseTutorialState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseTutorialState.swift; sourceTree = "<group>"; };
 		8CA9A84AB9F7B849C9301F99 /* FantasyStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FantasyStageView.swift; sourceTree = "<group>"; };
 		8D84C2D29BE8749C6206A839 /* CoachingTodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingTodayView.swift; sourceTree = "<group>"; };
+		90B4524B9F92BC3FD52F3009 /* CoachingTrialTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingTrialTests.swift; sourceTree = "<group>"; };
 		8D935C539F16B02473543DCD /* QAHarnessRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QAHarnessRootView.swift; sourceTree = "<group>"; };
 		8DE07F208A0CCD0E9DC6500C /* DefenseTutorialStaffView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseTutorialStaffView.swift; sourceTree = "<group>"; };
 		8E80A364FA44BA2E07326B46 /* SurvivalBossEffectRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalBossEffectRenderer.swift; sourceTree = "<group>"; };
@@ -942,7 +948,9 @@
 		A715C96F2EE7B43E01777DAB /* DefenseProgressionTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseProgressionTimeline.swift; sourceTree = "<group>"; };
 		A76D371097DA4FCC0586D82B /* ScreenRotation180Toggle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenRotation180Toggle.swift; sourceTree = "<group>"; };
 		A88FE49722A0680190C68352 /* EarTrainingTutorialDialogueBattleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingTutorialDialogueBattleView.swift; sourceTree = "<group>"; };
-		A89DFA447BC8E409CDD6330A /* CoachingBannerCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingBannerCard.swift; sourceTree = "<group>"; };
+		337091437B68F48CDF1C6732 /* CoachingTodayCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingTodayCardView.swift; sourceTree = "<group>"; };
+		C291A29AA7F02A76B988A824 /* CoachingTrialDayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingTrialDayView.swift; sourceTree = "<group>"; };
+		CCB3EEE82DE2905D9D746E75 /* CoachingIntroSlidesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingIntroSlidesView.swift; sourceTree = "<group>"; };
 		A8C0222CD608D3D3DA344619 /* PestoDecimatorState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PestoDecimatorState.swift; sourceTree = "<group>"; };
 		AB4F8FD0D649041D48EFB28E /* SurvivalPlaySession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalPlaySession.swift; sourceTree = "<group>"; };
 		ABD2CCB36C97C4D4043E82F9 /* SurvivalScenarioController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalScenarioController.swift; sourceTree = "<group>"; };
@@ -1561,6 +1569,7 @@
 				E9703BFB950CE891C6314C2C /* CoachingAccessTests.swift */,
 				796811C235EE87882929085C /* CoachingCourseGroupingTests.swift */,
 				4BF4A4AACDC66D77AB8F20DC /* CoachingProgressionTests.swift */,
+				90B4524B9F92BC3FD52F3009 /* CoachingTrialTests.swift */,
 				CFBA487B056571CB8125C8DD /* CoachingSlideAudioPlayerTests.swift */,
 				9C1CDD6F743F8BB8AF66BC8E /* CoachingTaskAttemptTests.swift */,
 				282AF253B48C18131D11EA22 /* CoachingTaskLaunchTests.swift */,
@@ -1996,11 +2005,14 @@
 				CDAE1099C88F212AC1E07AF4 /* CoachingNativeTaskLauncher.swift */,
 				7A14A0B2364DA57CB4E2C05C /* CoachingProgression.swift */,
 				23BC505AB128D7CCB71C0C07 /* CoachingRootView.swift */,
+				CCB3EEE82DE2905D9D746E75 /* CoachingIntroSlidesView.swift */,
 				189ED33F7A8612E20C9BD9BB /* CoachingSlideAudioPlayer.swift */,
 				0D17B22CECDBE99E5C014A04 /* CoachingSlidesView.swift */,
 				DC073AE6AFE0A87CAAF95CCE /* CoachingTaskAttempt.swift */,
 				F61BCAB1524B4614401F3518 /* CoachingTaskLaunch.swift */,
 				8D84C2D29BE8749C6206A839 /* CoachingTodayView.swift */,
+				262C024471E0D337C7D8BD68 /* CoachingTrial.swift */,
+				C291A29AA7F02A76B988A824 /* CoachingTrialDayView.swift */,
 				B155D90DD4EF9E7DBE37E0D7 /* CoachingZoomableScrollGeometry.swift */,
 				32EFA0F38311644C6872A4F8 /* CoachingZoomableScrollView.swift */,
 			);
@@ -2133,7 +2145,7 @@
 				9C1C28DE06B5FB9224DDE130 /* AnnouncementListView.swift */,
 				AC8871EF81D2CAE4154F7989 /* AnnouncementMarkdownSegments.swift */,
 				795B57E03FD4DB34A9606AC6 /* AnnouncementRichContent.swift */,
-				A89DFA447BC8E409CDD6330A /* CoachingBannerCard.swift */,
+				337091437B68F48CDF1C6732 /* CoachingTodayCardView.swift */,
 				EE38C55CEC3F2BB9C4F618FD /* CodeRunDescentMapView.swift */,
 				4A6C1376525FFABA4EB47DC8 /* CodeRunDescentSidePanel.swift */,
 				9D0BFF48150745F9971DD1FF /* CodeRunDescentViewComponents.swift */,
@@ -2509,6 +2521,7 @@
 				9C5C91C01C4222B38EE6179F /* CoachingAccessTests.swift in Sources */,
 				FFBACEC242EF597CE74FA83D /* CoachingCourseGroupingTests.swift in Sources */,
 				4C10F0C2F0BCC417C01466F0 /* CoachingProgressionTests.swift in Sources */,
+				7D3724A92E17D5FC3F69B346 /* CoachingTrialTests.swift in Sources */,
 				CB4DB68CD8D090031D59B677 /* CoachingSlideAudioPlayerTests.swift in Sources */,
 				A8922DA40BBD18D893B7C555 /* CoachingTaskAttemptTests.swift in Sources */,
 				CDDB063DC09A65C1C3922989 /* CoachingTaskLaunchTests.swift in Sources */,
@@ -2643,7 +2656,6 @@
 				2B4AB3A59343D5D413F2D279 /* BuildDefenseTutorialStaffDisplay.swift in Sources */,
 				7AD0743A4EE11942973B34A1 /* ChordVoicingStaffView.swift in Sources */,
 				EC464604E11ACEBB8D7CF14B /* CoachingAccess.swift in Sources */,
-				8E78F31D00E07995FAB76DE4 /* CoachingBannerCard.swift in Sources */,
 				DCC322AC200B5771466BF8B3 /* CoachingBlockScheduleView.swift in Sources */,
 				627266360D3B9D4F42788836 /* CoachingCourseGrouping.swift in Sources */,
 				B4259861E5C99021974CB57B /* CoachingHubModels.swift in Sources */,
@@ -2653,11 +2665,15 @@
 				0A8B055594EE0B391E605582 /* CoachingNativeTaskLauncher.swift in Sources */,
 				E358635089A999FB4B522EA8 /* CoachingProgression.swift in Sources */,
 				CA79BA9085617B6B2AE9931D /* CoachingRootView.swift in Sources */,
+				A63FBA255FF5E8FF3AABEBF8 /* CoachingIntroSlidesView.swift in Sources */,
 				3296E4F3FA8DF99099936C77 /* CoachingSlideAudioPlayer.swift in Sources */,
 				FB31F70B9FC0277ECD1D9BB2 /* CoachingSlidesView.swift in Sources */,
 				9349165556AC92056C5E879A /* CoachingTaskAttempt.swift in Sources */,
 				FDC49D721F6995706139BAD3 /* CoachingTaskLaunch.swift in Sources */,
+				1A4A02A22FD35CC3015CF0E6 /* CoachingTodayCardView.swift in Sources */,
 				3B44BAEF0736E20C70029934 /* CoachingTodayView.swift in Sources */,
+				C68B7012C25786B4EB9D5A59 /* CoachingTrial.swift in Sources */,
+				74ABD27533D40B8A1F4ECA78 /* CoachingTrialDayView.swift in Sources */,
 				95F28C1476E0E2645381F25A /* CoachingZoomableScrollGeometry.swift in Sources */,
 				C40D8E7E4AC566E84B1C48E9 /* CoachingZoomableScrollView.swift in Sources */,
 				104D74DA07A3B5652AB78C7D /* CodeRunDescentMapView.swift in Sources */,

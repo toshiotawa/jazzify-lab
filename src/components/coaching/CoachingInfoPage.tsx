@@ -486,7 +486,7 @@ const CoachingInfoPage: React.FC = () => {
                       window.location.hash = '#pricing';
                     }}
                   >
-                    {t('info.viewPremiumOnly')}
+                    {t('info.viewPlans')}
                   </button>
                 </div>
                 {isTaxUnsupportedRegion ? (
@@ -519,7 +519,7 @@ const CoachingInfoPage: React.FC = () => {
             ) : (
               <div className="rounded-lg border border-amber-500/40 bg-amber-950/30 p-4 space-y-3">
                 <p className="text-sm text-amber-100">
-                  {t('info.requirePremium')}
+                  {t('info.requirePaidPlan')}
                 </p>
                 <button
                   type="button"
@@ -528,7 +528,7 @@ const CoachingInfoPage: React.FC = () => {
                     window.location.hash = '#pricing';
                   }}
                 >
-                  {t('info.getPremium')}
+                  {t('info.viewPlans')}
                 </button>
               </div>
             )

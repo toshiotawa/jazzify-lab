@@ -16,6 +16,8 @@ struct DefenseDescentView: View {
     @State private var softLandingOfferCandidate: SoftLandingCandidate?
     @State private var softLandingOfferEntry: SoftLandingOfferEntry = .chapterComplete
     @State private var showBlockCompleteSheet = false
+    @State private var showTraining = false
+    @State private var showCoachingInfo = false
 
     @State private var pendingSelectNodeId: UUID?
     @State private var stageLaunchSession: StageLaunchSession?
@@ -257,6 +259,13 @@ struct DefenseDescentView: View {
                 )
             }
         }
+        .navigationDestination(isPresented: $showTraining) {
+            TrainingListView()
+        }
+        .navigationDestination(isPresented: $showCoachingInfo) {
+            CoachingInfoView(locale: locale)
+                .environmentObject(appState)
+        }
         .sheet(isPresented: $showSubscription, onDismiss: handleSubscriptionSheetDismiss) {
             SubscriptionView(
                 entry: subscriptionEntry,
@@ -271,13 +280,11 @@ struct DefenseDescentView: View {
                 locale: locale,
                 onPremium: {
                     showBlockCompleteSheet = false
-                    subscriptionEntry = .phraseDefense
-                    paywallEntryAtOpen = .phraseDefense
-                    showSubscription = true
+                    showCoachingInfo = true
                 },
                 onTraining: {
                     showBlockCompleteSheet = false
-                    appState.requestedTab = .training
+                    showTraining = true
                 },
                 onDismiss: {
                     showBlockCompleteSheet = false
@@ -332,7 +339,7 @@ struct DefenseDescentView: View {
         case .defenseBlockComplete:
             showBlockCompleteSheet = true
         case .openTraining:
-            appState.requestedTab = .training
+            showTraining = true
         case .none:
             break
         }

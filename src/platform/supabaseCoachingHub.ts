@@ -1,4 +1,4 @@
-import { getSupabaseClient, fetchWithCache, clearSupabaseCache } from '@/platform/supabaseClient';
+import { getSupabaseClient, clearSupabaseCache } from '@/platform/supabaseClient';
 import { requireUserId } from '@/platform/authHelpers';
 import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
 import type { LocalizedI18nMap } from '@/i18n/locales';
@@ -8,22 +8,6 @@ import {
   isMissingSlideAudienceColumn,
   type CoachingSlideAudience,
 } from '@/utils/coachingAccess';
-
-type CoachingDashboardBannerPlatform = 'web' | 'ios';
-type CoachingDashboardAudienceState = 'subscribed' | 'unsubscribed';
-
-export interface CoachingDashboardBanner {
-  id: string;
-  platform: CoachingDashboardBannerPlatform;
-  locale: 'ja' | 'en';
-  audience_state: CoachingDashboardAudienceState;
-  badge_text: string;
-  title: string;
-  body: string;
-  action_label: string;
-  action_target: string;
-  is_published: boolean;
-}
 
 export interface CoachingCycle {
   id: string;
@@ -319,31 +303,6 @@ export interface CoachingMessageRow {
   deleted_at: string | null;
   created_at: string;
 }
-
-export const fetchCoachingDashboardBanner = async (
-  platform: CoachingDashboardBannerPlatform,
-  locale: 'ja' | 'en',
-  audienceState: CoachingDashboardAudienceState,
-): Promise<CoachingDashboardBanner | null> => {
-  const cacheKey = `coaching_banner:${platform}:${locale}:${audienceState}`;
-  const { data, error } = await fetchWithCache(
-    cacheKey,
-    async () =>
-      await getSupabaseClient()
-        .from('coaching_dashboard_banners')
-        .select('*')
-        .eq('platform', platform)
-        .eq('locale', locale)
-        .eq('audience_state', audienceState)
-        .eq('is_published', true)
-        .maybeSingle(),
-    1000 * 60 * 5,
-  );
-  if (error) {
-    throw new Error(error.message);
-  }
-  return data ?? null;
-};
 
 export const fetchCoachingCycles = async (): Promise<CoachingCycle[]> => {
   const userId = await requireUserId();

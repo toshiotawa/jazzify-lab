@@ -83,11 +83,31 @@
     "heading": "Az első mérföldkő: egy teljes C-blues eljátszása",
     "lead": "Haladj a saját tempódban — a képernyő mindig mutatja a következő lépést.",
     "steps": [
-      { "label": "1. lépés", "title": "Improvizáció 1–2 hanggal", "body": "Alkoss rövid frázisokat valódi blues kíséretre." },
-      { "label": "2. lépés", "title": "Alapvető akkordok", "body": "Tanuld meg biztosan a blues akkordokat és shell voicingokat." },
-      { "label": "3. lépés", "title": "Ritmus és swing", "body": "Tartsd stabilan a pulzust és a természetes groove-ot." },
-      { "label": "4. lépés", "title": "A 12 ütemes forma", "body": "Kösd össze az akkordokat és frázisokat a teljes blues körben." },
-      { "label": "5. lépés", "title": "Elejétől a végéig", "body": "Játssz el egy teljes C-bluest: téma, improvizáció és lezárás." }
+      {
+        "label": "1. lépés",
+        "title": "Improvizáció 1–2 hanggal",
+        "body": "Alkoss rövid frázisokat valódi blues kíséretre."
+      },
+      {
+        "label": "2. lépés",
+        "title": "Alapvető akkordok",
+        "body": "Tanuld meg biztosan a blues akkordokat és shell voicingokat."
+      },
+      {
+        "label": "3. lépés",
+        "title": "Ritmus és swing",
+        "body": "Tartsd stabilan a pulzust és a természetes groove-ot."
+      },
+      {
+        "label": "4. lépés",
+        "title": "A 12 ütemes forma",
+        "body": "Kösd össze az akkordokat és frázisokat a teljes blues körben."
+      },
+      {
+        "label": "5. lépés",
+        "title": "Elejétől a végéig",
+        "body": "Játssz el egy teljes C-bluest: téma, improvizáció és lezárás."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Ingyenes kezdés"
       },
       {
-        "name": "Premium Havi",
-        "price": "$24.99",
-        "suffix": "/hó",
-        "badge": null,
-        "highlight": false,
-        "summary": "Teljes hozzáférés minden kurzushoz, játékmódhoz és haladáskövetéshez.",
-        "features": [
-          "Minden kurzus és célzott gyakorlat",
-          "Minden játékmód (Chord Run, Survival, Battle)",
-          "Nemzetközi Discord (csak fizetős csomagok)"
-        ],
-        "cta": "Premium indítása Weben"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/hó",
@@ -143,7 +149,8 @@
         ],
         "cta": "Kezdés Weben"
       }
-    ]
+    ],
+    "premiumNote": "Premium Havi: $24.99/hó"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Magyar) — Jazz-zongora, elmélet és zenehallgatási útmutatók",

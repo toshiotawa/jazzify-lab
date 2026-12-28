@@ -40,10 +40,17 @@ enum DashboardNoticeNavigation {
         guard let tabTarget = DashboardNoticeTabTarget(rawValue: target) else { return nil }
         switch tabTarget {
         case .account: return .account
-        case .quest: return .quest
+        case .quest, .play, .training, .top: return .top
+        }
+    }
+
+    static func homePush(from target: String) -> HomePush? {
+        guard let tabTarget = DashboardNoticeTabTarget(rawValue: target) else { return nil }
+        switch tabTarget {
+        case .quest: return .quests
         case .play: return .play
         case .training: return .training
-        case .top: return .top
+        case .account, .top: return nil
         }
     }
 

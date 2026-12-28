@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { FaArrowLeft, FaCheck, FaTag } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -39,14 +39,12 @@ import {
 } from '@/utils/premiumPricing';
 import {
   FREE_TIER_PHRASE_DEFENSE_LABEL,
-  PREMIUM_BENEFIT_FEATURES,
   type WebPaywallSelectedPlan,
 } from '@/utils/webPaywallCopy';
 import {
   getAppRouteSearchParams,
 } from '@/utils/appPaths';
 import {
-  parseInAppPricingPlan,
   parseInAppPricingReturnTo,
 } from '@/utils/inAppPricingPath';
 import type { PaywallSource } from '@/utils/analytics/paywallSource';
@@ -112,22 +110,13 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
   const geoBillingPending = isGeoBillingContextPending(geoCountry, profile?.country, geoStatus);
 
   const query = useMemo(() => getAppRouteSearchParams(location), [location]);
-  const queryPlan = parseInAppPricingPlan(query.get('plan'));
   const queryReturn = parseInAppPricingReturnTo(query.get('return'));
   const querySourceRaw = query.get('source');
   const paywallSource: PaywallSource = isPaywallSource(querySourceRaw)
     ? querySourceRaw
     : 'pricing_table';
 
-  const [selectedPlan, setSelectedPlan] = useState<WebPaywallSelectedPlan>(
-    queryPlan ?? 'bundle_monthly',
-  );
-
-  useEffect(() => {
-    if (queryPlan != null) {
-      setSelectedPlan(queryPlan);
-    }
-  }, [queryPlan]);
+  const [selectedPlan, setSelectedPlan] = useState<WebPaywallSelectedPlan>('bundle_monthly');
 
   const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
@@ -231,11 +220,6 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     ],
     [audienceLocale, tBilling],
   );
-
-  const premiumFeatures = useMemo(() => {
-    const map = PREMIUM_BENEFIT_FEATURES as Record<AppLocale, readonly string[]>;
-  return [...(map[audienceLocale] ?? (isEnglishCopy ? map.en : map.ja))];
-  }, [audienceLocale, isEnglishCopy]);
 
   const coachingInJapan = resolveCoachingCopyInJapan(
     profile?.country,
@@ -402,14 +386,6 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     (checkoutEnabled && (checkout.billingPending || checkout.billingUnavailable)) ||
     (!isPaidPremiumOnly && canCheckoutBundle && isTaxUnsupportedRegion);
 
-  const premiumCtaLabel = isPaidPremiumOnly
-    ? tBilling('pricing.currentPlan')
-    : hasActiveCoachingSub
-      ? tBilling('pricing.includedInPlan')
-      : isTaxUnsupportedRegion
-        ? tBilling('pricing.unavailableWebRegion')
-        : tBilling('pricing.startPremium');
-
   const bundleCtaLabel = hasActiveCoachingSub
     ? tBilling('pricing.currentPlan')
     : isPaidPremiumOnly
@@ -487,43 +463,16 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-stretch">
-            {/* Premium */}
-            <article
-              className={`iap-card p-6 sm:p-8 flex flex-col relative ${
-                selectedPlan === 'monthly' && mode === 'checkout' ? 'ring-1 ring-white/20' : ''
-              }`}
+          {!canCheckoutCoaching && !isPaidPremiumOnly && !hasActiveCoachingSub ? (
+            <p
+              role="status"
+              className="mb-6 rounded-xl border border-amber-500/45 bg-amber-950/35 px-4 py-3 text-xs text-amber-100 max-w-2xl mx-auto text-center"
             >
-              <div className="flex min-h-8 items-end justify-center pb-3">
-                <span className="iap-pill iap-pill-muted">
-                  {tBilling('pricing.standardBadge')}
-                </span>
-              </div>
-              <h2 className="text-lg font-bold" style={{ color: 'var(--lp-ink)' }}>
-                {tBilling('pricing.premiumName')}
-              </h2>
-              <p className="mt-3 iap-price text-4xl" style={{ color: 'var(--lp-ink)' }}>
-                {premiumPrices.monthly}
-                <span
-                  className="text-sm font-normal ml-1"
-                  style={{ color: 'var(--lp-ink-muted)' }}
-                >
-                  {premiumPrices.monthlySuffix}
-                </span>
-              </p>
-              {renderFeatures(premiumFeatures)}
-              {mode === 'checkout' && (
-                <button
-                  type="button"
-                  className="iap-btn-outline mt-auto"
-                  disabled={premiumCtaDisabled}
-                  onClick={startPremiumFlow}
-                >
-                  {premiumCtaLabel}
-                </button>
-              )}
-            </article>
+              {tBilling('pricing.applicationsClosed')}
+            </p>
+          ) : null}
 
+          <div className="grid grid-cols-1 max-w-xl mx-auto gap-6 items-stretch">
             {/* Coaching bundle — recommended */}
             <article className="iap-card iap-card-recommended p-6 sm:p-8 flex flex-col relative">
               <div className="iap-pill-row">
@@ -697,8 +646,24 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
             </div>
           )}
 
+          {mode === 'checkout' && !isPaidPremiumOnly && !hasActiveCoachingSub ? (
+            <p className="text-center mt-8">
+              <button
+                type="button"
+                className="text-xs underline underline-offset-2"
+                style={{ color: 'var(--lp-ink-muted)' }}
+                disabled={premiumCtaDisabled}
+                onClick={startPremiumFlow}
+              >
+                {tBilling('pricing.premiumOnlyLink', {
+                  price: `${premiumPrices.monthly}${premiumPrices.monthlySuffix}`,
+                })}
+              </button>
+            </p>
+          ) : null}
+
           <p
-            className="text-xs text-center mt-10 max-w-3xl mx-auto leading-relaxed iap-keep"
+            className="text-xs text-center mt-6 max-w-3xl mx-auto leading-relaxed iap-keep"
             style={{ color: 'var(--lp-ink-muted)' }}
           >
             {billingCurrency === 'USD'

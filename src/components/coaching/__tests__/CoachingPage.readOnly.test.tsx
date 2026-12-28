@@ -29,6 +29,16 @@ vi.mock('@/platform/coachingReadOnly', () => ({
   fetchCoachingReadOnly: io.load,
   fetchCoachingFreePreviewSlide: io.loadPreview,
 }));
+vi.mock('@/platform/coachingTrialProgress', () => ({
+  fetchCoachingTrialProgress: async () => ({ introSeenAt: null, completedAt: null }),
+  loadCoachingTrialProgress: async () => ({
+    progress: { introSeenAt: null, completedAt: null },
+    loaded: true,
+  }),
+  recordCoachingTrialEvent: async () => ({ introSeenAt: null, completedAt: null }),
+  persistCoachingTrialEvent: async () => ({ introSeenAt: null, completedAt: null }),
+  recordCoachingTrialEventFireAndForget: () => undefined,
+}));
 vi.mock('@/platform/supabaseCoachingHub', () => ({
   fetchCoachingSlideCatalogAudience: async () => io.audience,
   ensureCoachingOnboarding: io.onboarding,
@@ -37,6 +47,9 @@ vi.mock('@/platform/supabaseCoachingHub', () => ({
   fetchCoachingDaysForUser: async () => [],
 }));
 vi.mock('@/components/ui/GameHeader', () => ({ default: () => null }));
+vi.mock('@/components/coaching/trial/CoachingTrialInputMethod', () => ({
+  default: () => null,
+}));
 vi.mock('../CoachingSlidesPanel', () => ({ default: () => null }));
 vi.mock('../CoachingPlanPanel', () => ({ default: () => <div>契約中のプラン</div> }));
 vi.mock('@/platform/supabaseDiscord', () => ({ fetchMyPracticeDiaryDestination: async () => null }));
@@ -135,17 +148,15 @@ afterEach(() => {
 });
 
 test.each(['free', 'premium'])(
-  '%s sees day count, personalized plan CTA, free preview slide, and message notice',
+  '%s sees the one-day trial, free preview slide, and message notice',
   async (rank) => {
     io.rank = rank;
     openHub();
-    expect(await screen.findByText(/コーチング体験版/)).toBeVisible();
-    expect(screen.getAllByText(/Day 3 \/ 14/)).toHaveLength(2);
-    expect(screen.getByText(/🎯 今回の目標/)).toBeVisible();
-    expect(screen.getByRole('button', { name: '自分専用の練習プランを作ってもらう' })).toBeVisible();
-
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: '2' } });
-    expect(screen.getByText('記録2')).toBeVisible();
+    expect(await screen.findByText(/無料体験/)).toBeVisible();
+    expect((await screen.findAllByText('ドとソでジャズの返事')).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Cブルースでのアドリブにチャレンジする/)).toBeVisible();
+    expect(screen.getByRole('button', { name: '課題を始める' })).toBeVisible();
+    expect(screen.queryByText(/Day 3 \/ 14/)).toBeNull();
 
     fireEvent.click(screen.getByText('スライド'));
     fireEvent.click(screen.getByText(/ブルース/));
@@ -290,7 +301,7 @@ test('admins_only catalog still allows subscriber entry, preview entry, and expi
   io.audience = 'admins_only';
   io.load.mockResolvedValue({ ...view, courses: [] });
   const previewRender = openHub();
-  expect(await screen.findByText(/コーチング体験版/)).toBeVisible();
+  expect(await screen.findByText(/無料体験/)).toBeVisible();
   expect(io.load).toHaveBeenCalledOnce();
   expect(screen.queryByRole('button', { name: 'スライド' })).toBeNull();
   previewRender.unmount();
@@ -323,7 +334,7 @@ test('failed lookup never substitutes a sample', async () => {
   expect(io.load).not.toHaveBeenCalled();
   io.failed = false;
   fireEvent.click(screen.getByText('再試行'));
-  expect(await screen.findByText(/コーチング体験版/)).toBeVisible();
+  expect(await screen.findByText(/無料体験/)).toBeVisible();
 });
 
 test.each(['active', 'cancelled_but_active_until_end', 'payment_issue_with_access'])(

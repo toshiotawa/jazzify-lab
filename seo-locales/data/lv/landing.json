@@ -83,11 +83,31 @@
     "heading": "Jūsu pirmais mērķis: pilns C blūzs",
     "lead": "Virzieties savā tempā — ekrāns vienmēr rāda nākamo soli.",
     "steps": [
-      { "label": "1. solis", "title": "Improvizācija ar 1–2 notīm", "body": "Veidojiet vienkāršas frāzes uz īsta blūza pavadījuma." },
-      { "label": "2. solis", "title": "Pamatakordi", "body": "Apgūstiet blūza akordus un shell voisingus bez vilcināšanās." },
-      { "label": "3. solis", "title": "Ritms un svings", "body": "Saglabājiet stabilu pulsu un dabisku svinga sajūtu." },
-      { "label": "4. solis", "title": "12 takšu forma", "body": "Savienojiet akordus un frāzes visā blūza ciklā." },
-      { "label": "5. solis", "title": "Spēle no sākuma līdz beigām", "body": "Izpildiet pilnu C blūzu: tēmu, solo un noslēgumu." }
+      {
+        "label": "1. solis",
+        "title": "Improvizācija ar 1–2 notīm",
+        "body": "Veidojiet vienkāršas frāzes uz īsta blūza pavadījuma."
+      },
+      {
+        "label": "2. solis",
+        "title": "Pamatakordi",
+        "body": "Apgūstiet blūza akordus un shell voisingus bez vilcināšanās."
+      },
+      {
+        "label": "3. solis",
+        "title": "Ritms un svings",
+        "body": "Saglabājiet stabilu pulsu un dabisku svinga sajūtu."
+      },
+      {
+        "label": "4. solis",
+        "title": "12 takšu forma",
+        "body": "Savienojiet akordus un frāzes visā blūza ciklā."
+      },
+      {
+        "label": "5. solis",
+        "title": "Spēle no sākuma līdz beigām",
+        "body": "Izpildiet pilnu C blūzu: tēmu, solo un noslēgumu."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Sākt bez maksas"
       },
       {
-        "name": "Premium Mēneša",
-        "price": "$24.99",
-        "suffix": "/mēn.",
-        "badge": null,
-        "highlight": false,
-        "summary": "Pilna piekļuve visiem kursiem, spēles režīmiem un progresa izsekošanai.",
-        "features": [
-          "Visi kursi un mērķtiecīgi vingrinājumi",
-          "Visi spēles režīmi (Chord Run, Survival, Battle)",
-          "Starptautiskais Discord (tikai maksas plāni)"
-        ],
-        "cta": "Sākt Premium tīmeklī"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/mēn.",
@@ -143,7 +149,8 @@
         ],
         "cta": "Sākt tīmeklī"
       }
-    ]
+    ],
+    "premiumNote": "Premium Mēneša: $24.99/mēn."
   },
   "blogSection": {
     "pageTitle": "Jazzify Blogs (Latviešu) — Džeza klavieres, teorija un klausīšanās ceļveži",

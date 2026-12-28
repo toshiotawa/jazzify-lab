@@ -83,11 +83,31 @@
     "heading": "Vaš prvi cilj: odsvirati cijeli C blues",
     "lead": "Napredujte vlastitim tempom — zaslon uvijek pokazuje sljedeći korak.",
     "steps": [
-      { "label": "Korak 1", "title": "Improvizacija s 1–2 tona", "body": "Oblikujte jednostavne fraze uz pravu blues pratnju." },
-      { "label": "Korak 2", "title": "Osnovni akordi", "body": "Ovladajte blues akordima i shell voicinima bez oklijevanja." },
-      { "label": "Korak 3", "title": "Ritam i swing", "body": "Održite stabilan puls i prirodan swing osjećaj." },
-      { "label": "Korak 4", "title": "Forma od 12 taktova", "body": "Povežite akorde i fraze kroz cijeli blues ciklus." },
-      { "label": "Korak 5", "title": "Sviranje od početka do kraja", "body": "Izvedite potpun C blues: temu, solo i završetak." }
+      {
+        "label": "Korak 1",
+        "title": "Improvizacija s 1–2 tona",
+        "body": "Oblikujte jednostavne fraze uz pravu blues pratnju."
+      },
+      {
+        "label": "Korak 2",
+        "title": "Osnovni akordi",
+        "body": "Ovladajte blues akordima i shell voicinima bez oklijevanja."
+      },
+      {
+        "label": "Korak 3",
+        "title": "Ritam i swing",
+        "body": "Održite stabilan puls i prirodan swing osjećaj."
+      },
+      {
+        "label": "Korak 4",
+        "title": "Forma od 12 taktova",
+        "body": "Povežite akorde i fraze kroz cijeli blues ciklus."
+      },
+      {
+        "label": "Korak 5",
+        "title": "Sviranje od početka do kraja",
+        "body": "Izvedite potpun C blues: temu, solo i završetak."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Započni besplatno"
       },
       {
-        "name": "Premium Mjesečno",
-        "price": "$24.99",
-        "suffix": "/mj.",
-        "badge": null,
-        "highlight": false,
-        "summary": "Potpun pristup svim tečajevima, načinima igre i praćenju napretka.",
-        "features": [
-          "Svi tečajevi i ciljane vježbe",
-          "Svi načini igre (Chord Run, Survival, Battle)",
-          "Međunarodni Discord (samo plaćeni planovi)"
-        ],
-        "cta": "Pokreni Premium na Webu"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/mj.",
@@ -143,7 +149,8 @@
         ],
         "cta": "Započni na Webu"
       }
-    ]
+    ],
+    "premiumNote": "Premium Mjesečno: $24.99/mj."
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Hrvatski) — Jazz klavir, teorija i vodiči za slušanje",

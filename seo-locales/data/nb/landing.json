@@ -83,11 +83,31 @@
     "heading": "Ditt første mål: spill en hel C-blues",
     "lead": "Følg trinnene i ditt eget tempo — skjermen viser alltid neste øvelse.",
     "steps": [
-      { "label": "Steg 1", "title": "Improviser med 1–2 toner", "body": "Lag enkle fraser over et ekte blueskomp." },
-      { "label": "Steg 2", "title": "Viktige akkorder", "body": "Øv på bluesakkorder og shell voicings til de kommer automatisk." },
-      { "label": "Steg 3", "title": "Rytme og swing", "body": "Hold pulsen stødig og få frasene til å swinge." },
-      { "label": "Steg 4", "title": "Følg 12-taktersformen", "body": "Koble sammen akkorder og linjer gjennom hele bluesrunden." },
-      { "label": "Steg 5", "title": "Spill fra start til slutt", "body": "Fremfør en hel C-blues: tema, improvisasjon og avslutning." }
+      {
+        "label": "Steg 1",
+        "title": "Improviser med 1–2 toner",
+        "body": "Lag enkle fraser over et ekte blueskomp."
+      },
+      {
+        "label": "Steg 2",
+        "title": "Viktige akkorder",
+        "body": "Øv på bluesakkorder og shell voicings til de kommer automatisk."
+      },
+      {
+        "label": "Steg 3",
+        "title": "Rytme og swing",
+        "body": "Hold pulsen stødig og få frasene til å swinge."
+      },
+      {
+        "label": "Steg 4",
+        "title": "Følg 12-taktersformen",
+        "body": "Koble sammen akkorder og linjer gjennom hele bluesrunden."
+      },
+      {
+        "label": "Steg 5",
+        "title": "Spill fra start til slutt",
+        "body": "Fremfør en hel C-blues: tema, improvisasjon og avslutning."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Start gratis"
       },
       {
-        "name": "Premium Månedlig",
-        "price": "$24.99",
-        "suffix": "/måned",
-        "badge": null,
-        "highlight": false,
-        "summary": "Full tilgang til alle kurs, spillmoduser og fremdriftssporing.",
-        "features": [
-          "Alle kurs og fokuserte øvelser",
-          "Alle spillmoduser (Chord Run, Survival, Battle)",
-          "Internasjonal Discord (kun betalende planer)"
-        ],
-        "cta": "Start Premium på nett"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/måned",
@@ -143,7 +149,8 @@
         ],
         "cta": "Start på nett"
       }
-    ]
+    ],
+    "premiumNote": "Premium Månedlig: $24.99/måned"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blogg (Norsk) — Jazzpiano, teori og lytteguider",

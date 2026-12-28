@@ -10,14 +10,14 @@ const jaBundleFeatures = [...BUNDLE_COACHING_FEATURES.ja];
 describe('resolveWebPaywallCopy', () => {
   it('omits free trial copy for standalone Premium monthly plans', () => {
     const monthly = resolveWebPaywallCopy('chapter_complete', false, false, 'JPY', 'monthly');
-    expect(monthly.headline).toBe('プレミアムで続きをプレイ');
+    expect(monthly.headline).toBe('続きをプレイ');
     expect(monthly.features).toEqual(jaPremiumFeatures);
-    expect(monthly.ctaLabel).toBe('プレミアムを始める');
+    expect(monthly.ctaLabel).toBe('プランを見る');
     expect(monthly.ctaFootnote).toBe('月額¥3,980（税込）。いつでも解約できます。');
     expect(monthly.trialUsedNotice).toBeUndefined();
 
     const usdMonthly = resolveWebPaywallCopy('lesson_list', true, false, 'USD', 'monthly');
-    expect(usdMonthly.ctaLabel).toBe('Start Premium');
+    expect(usdMonthly.ctaLabel).toBe('View plans');
     expect(usdMonthly.ctaFootnote).toBe('Billed at $24.99/month. Cancel anytime.');
   });
 

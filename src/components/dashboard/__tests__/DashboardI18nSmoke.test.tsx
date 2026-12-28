@@ -3,19 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Dashboard from '../Dashboard';
-import DefenseGuidanceSection from '../DefenseGuidanceSection';
 import { useAuthStore } from '@/stores/authStore';
 import { useUserStatsStore } from '@/stores/userStatsStore';
 import { loadI18nNamespace, translate, type I18nNamespace } from '@/i18n';
 import type { AppLocale } from '@/i18n/locales';
-import type { PlayMapBlock, PlayMapNode } from '@/platform/supabasePlayMap';
 
 /**
  * 8-locale render smoke test for the logged-in Dashboard (/main/dashboard).
  *
  * Guards against:
- *  - hook-order crashes on the loading -> loaded async transition (the production
- *    DefenseGuidanceSection crash), via a real ErrorBoundary around the tree;
+ *  - hook-order crashes on the loading -> loaded async transition, via a real
+ *    ErrorBoundary around the tree;
  *  - English / Japanese fallback leaks in the default dashboard cards for the six
  *    localized locales, using the real catalogs under src/i18n/catalogs/*.
  */
@@ -71,98 +69,41 @@ vi.mock('@/platform/supabaseDashboardNotices', async (importOriginal) => {
   };
 });
 
-vi.mock('@/platform/supabaseCoachingHub', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/platform/supabaseCoachingHub')>();
-  return {
-    ...actual,
-    fetchCoachingDashboardBanner: vi.fn(async (_platform: string, locale: 'ja' | 'en') => {
-      await gates.current?.banner.promise;
-      const ja = locale === 'ja';
-      return {
-        id: 'banner-1',
-        platform: 'web',
-        locale,
-        audience_state: 'unsubscribed',
-        badge_text: ja ? '個別コーチング' : 'Personal coaching',
-        title: ja ? 'パーソナルコーチングで毎日の練習を' : 'Daily guidance from your coach',
-        body: ja ? '今日やることを指示します。詳細とお申し込みはこちら。' : 'Know exactly what to practice today. See plans and apply on the web.',
-        action_label: ja ? '詳細を見る →' : 'Learn more →',
-        action_target: '/main/coaching',
-        is_published: true,
-      };
-    }),
-  };
-});
+vi.mock('@/platform/coachingTrialProgress', () => ({
+  fetchCoachingTrialProgress: vi.fn(async () => {
+    await gates.current?.banner.promise;
+    return { introSeenAt: '2026-12-01T00:00:00Z', completedAt: null };
+  }),
+  loadCoachingTrialProgress: vi.fn(async () => {
+    await gates.current?.banner.promise;
+    return {
+      progress: { introSeenAt: '2026-12-01T00:00:00Z', completedAt: null },
+      loaded: true,
+    };
+  }),
+  recordCoachingTrialEvent: vi.fn(async () => ({ introSeenAt: null, completedAt: null })),
+  persistCoachingTrialEvent: vi.fn(async () => ({ introSeenAt: null, completedAt: null })),
+  recordCoachingTrialEventFireAndForget: vi.fn(),
+}));
+
+vi.mock('@/platform/coachingReadOnly', () => ({
+  fetchCoachingReadOnly: vi.fn(async () => {
+    await gates.current?.banner.promise;
+    return {
+      owner: 'smoke-user',
+      archive: false,
+      days: [],
+      courses: [],
+      examples: [],
+    };
+  }),
+}));
 
 vi.mock('@/platform/supabaseCoaching', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/platform/supabaseCoaching')>();
   return {
     ...actual,
     fetchOwnCoachingEntitlementState: vi.fn(async () => ({ failed: false, entitlementState: null })),
-  };
-});
-
-const playMapBlock: PlayMapBlock = {
-  id: 'block-1',
-  mode: 'defense',
-  tier: 'advanced',
-  blockKey: 'floor-1',
-  label: '第1階層',
-  labelEn: 'Floor 1',
-  sortOrder: 0,
-};
-
-const tutorialNode: PlayMapNode = {
-  id: 'node-tutorial',
-  blockId: 'block-1',
-  sortOrder: 0,
-  nodeKind: 'tutorial',
-  survivalMapCategory: null,
-  survivalStageNumber: null,
-  defenseStageId: null,
-  lessonId: null,
-  title: '入力設定',
-  titleEn: 'Input setup',
-  requiredRank: 'C' as PlayMapNode['requiredRank'],
-  difficultyLevel: null,
-  tutorialKey: 'defense_input_setup',
-};
-
-const stageNode: PlayMapNode = {
-  ...tutorialNode,
-  id: 'node-stage-1',
-  sortOrder: 1,
-  nodeKind: 'stage',
-  title: 'ステージ1',
-  titleEn: 'Stage 1',
-  tutorialKey: null,
-};
-
-vi.mock('@/platform/supabasePlayMap', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/platform/supabasePlayMap')>();
-  return {
-    ...actual,
-    fetchPlayMapBlocks: vi.fn(async () => {
-      await gates.current?.playMap.promise;
-      return [playMapBlock];
-    }),
-    // Tutorial cleared, stage not cleared -> "next stage" guidance for a free user.
-    fetchPlayMapNodes: vi.fn(async () => {
-      await gates.current?.playMap.promise;
-      return [tutorialNode, stageNode];
-    }),
-    fetchPlayMapNodeClears: vi.fn(async () => {
-      await gates.current?.playMap.promise;
-      return [{
-        nodeId: 'node-tutorial',
-        bestTimeSec: null,
-        bestRank: null,
-        bestSurviveSec: null,
-        bestStarRank: null,
-        bestEndlessEnemiesDefeated: null,
-        clearCount: 1,
-      }];
-    }),
   };
 });
 
@@ -295,10 +236,9 @@ describe('Dashboard 8-locale render smoke test', () => {
       );
 
       // Loading phase: async sections render nothing yet, Dashboard shell is present.
-      const [dashCatalog, commonCatalog, gameCatalog] = await Promise.all([
+      const [dashCatalog, commonCatalog] = await Promise.all([
         catalog(locale, 'dashboard'),
         catalog(locale, 'common'),
-        catalog(locale, 'game'),
       ]);
       expect(await screen.findByText(commonCatalog['dashboard.announcementsTitle'])).toBeTruthy();
       expect(screen.queryByText(dashCatalog['notice.accountSettingsTitle'])).toBeNull();
@@ -312,16 +252,14 @@ describe('Dashboard 8-locale render smoke test', () => {
       });
 
       const noticeTitle = dashCatalog['notice.accountSettingsTitle'];
-      const coachingTitle = dashCatalog['coachingBanner.unsubscribedTitle'];
-      const guidanceTitle = dashCatalog['guidance.recommendedNext'];
-      const continueLabel = gameCatalog['guidance.continueDefense'];
+      const todayTitle = dashCatalog['todayCard.trialBeforeTitle'];
+      const selfStudyTitle = dashCatalog['selfStudy.title'];
       const planLabel = commonCatalog['membership.free'];
 
       await waitFor(() => {
         expect(screen.getByText(noticeTitle)).toBeTruthy();
-        expect(screen.getByText(coachingTitle)).toBeTruthy();
-        expect(screen.getByText(guidanceTitle)).toBeTruthy();
-        expect(screen.getByText(continueLabel)).toBeTruthy();
+        expect(screen.getByText(todayTitle)).toBeTruthy();
+        expect(screen.getByText(selfStudyTitle)).toBeTruthy();
       });
       // Let catalog loads / billing timers settle and re-render.
       await act(async () => {
@@ -335,15 +273,12 @@ describe('Dashboard 8-locale render smoke test', () => {
 
       if (LOCALIZED_LOCALES.has(locale)) {
         const enDash = await catalog('en', 'dashboard');
-        const enGame = await catalog('en', 'game');
         const enCommon = await catalog('en', 'common');
         const englishCandidates = [
           enDash['notice.accountSettingsTitle'],
           enDash['notice.accountSettingsAction'],
-          enDash['coachingBanner.unsubscribedTitle'],
-          enDash['coachingBanner.subscribedTitle'],
-          enDash['guidance.recommendedNext'],
-          enGame['guidance.continueDefense'],
+          enDash['todayCard.trialBeforeTitle'],
+          enDash['selfStudy.title'],
           enCommon['dashboard.announcementsTitle'],
           enCommon['membership.free'],
           "Open today's practice",
@@ -353,9 +288,8 @@ describe('Dashboard 8-locale render smoke test', () => {
         const mustDifferFromEnglish: [string, string][] = [
           [noticeTitle, enDash['notice.accountSettingsTitle']],
           [dashCatalog['notice.accountSettingsAction'], enDash['notice.accountSettingsAction']],
-          [coachingTitle, enDash['coachingBanner.unsubscribedTitle']],
-          [guidanceTitle, enDash['guidance.recommendedNext']],
-          [continueLabel, enGame['guidance.continueDefense']],
+          [todayTitle, enDash['todayCard.trialBeforeTitle']],
+          [selfStudyTitle, enDash['selfStudy.title']],
           [commonCatalog['dashboard.announcementsTitle'], enCommon['dashboard.announcementsTitle']],
         ];
         // German legitimately uses "Free" for the free plan label.
@@ -380,40 +314,4 @@ describe('Dashboard 8-locale render smoke test', () => {
     });
   }
 
-  for (const locale of LOCALES) {
-    it('renders DefenseGuidanceSection alone in "' + locale + '" across loading -> loaded', async () => {
-      await loadI18nNamespace(locale, 'dashboard');
-      await loadI18nNamespace(locale, 'game');
-      setProfileLocale(locale);
-      const playMap = deferred<void>();
-      gates.current = { notice: deferred<void>(), banner: deferred<void>(), playMap };
-
-      const { container } = render(
-        <MemoryRouter initialEntries={['/main/dashboard']}>
-          <TestErrorBoundary>
-            <DefenseGuidanceSection />
-          </TestErrorBoundary>
-        </MemoryRouter>,
-      );
-      expect(container.querySelector('button')).toBeNull();
-      expectNoCrash();
-
-      await act(async () => {
-        playMap.resolve();
-      });
-      const gameCatalog = await catalog(locale, 'game');
-      const dashCatalog = await catalog(locale, 'dashboard');
-      await waitFor(() => {
-        expect(screen.getByText(gameCatalog['guidance.continueDefense'])).toBeTruthy();
-      });
-      expect(screen.getByText(dashCatalog['guidance.recommendedNext'])).toBeTruthy();
-      expectNoCrash();
-      if (LOCALIZED_LOCALES.has(locale)) {
-        const text = container.textContent ?? '';
-        expect(text).not.toContain('Continue Phrase Defense');
-        expect(text).not.toContain('Recommended next step');
-        expect(text).not.toContain('Next up:');
-      }
-    });
-  }
 });

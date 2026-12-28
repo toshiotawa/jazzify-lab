@@ -27,15 +27,6 @@ const GameHeader: React.FC = () => {
             <NavPathButton path="/main/dashboard" onIos={() => sendGameCallback('gameEnd')}>
               {t('nav.home')}
             </NavPathButton>
-            <NavPathButton path="/main/courses">
-              {t('nav.quests')}
-            </NavPathButton>
-            <NavPathButton path="/main/play" excludePathPrefix="/main/play/training">
-              {t('nav.phrase')}
-            </NavPathButton>
-            <NavPathButton path="/main/play/training">
-              {t('nav.training')}
-            </NavPathButton>
           </div>
           <HeaderRightControls accountLabel={t('nav.account')} />
         </div>
@@ -49,15 +40,12 @@ interface NavPathButtonProps {
   path: string;
   children: React.ReactNode;
   onIos?: () => void;
-  /** このプレフィックス配下は別タブ扱いにして active にしない */
-  excludePathPrefix?: string;
 }
 
-const NavPathButton: React.FC<NavPathButtonProps> = ({ path, children, onIos, excludePathPrefix }) => {
+const NavPathButton: React.FC<NavPathButtonProps> = ({ path, children, onIos }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const excluded = excludePathPrefix != null && location.pathname.startsWith(excludePathPrefix);
-  const active = !excluded && (location.pathname === path || location.pathname.startsWith(`${path}/`));
+  const active = location.pathname === path || location.pathname.startsWith(`${path}/`);
 
   return (
     <button

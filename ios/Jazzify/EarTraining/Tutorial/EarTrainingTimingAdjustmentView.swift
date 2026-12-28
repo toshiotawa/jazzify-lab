@@ -3,6 +3,7 @@ import SwiftUI
 enum EarTrainingTimingAdjustmentEntry {
     case quest
     case settings
+    case trial
 }
 
 /// OSMD タイミング調整チュートリアル（Web `EarTrainingTimingAdjustmentExperience` 相当）。
@@ -80,7 +81,7 @@ struct EarTrainingTimingAdjustmentView: View {
         }
         .onChange(of: showFinishCta) { visible in
             // 通常の耳コピチュートリアルと同様、クエスト課題の完了 CTA 表示時にクリアジングルを鳴らす
-            if visible, entry == .quest {
+            if visible, entry == .quest || entry == .trial {
                 QuestJinglePlayer.playComplete()
             }
         }
@@ -279,7 +280,7 @@ struct EarTrainingTimingAdjustmentView: View {
     }
 
     private var bottomCtaLabel: String {
-        entry == .quest ? L10n.t("tutorial.continue", locale: locale, namespace: "game") : L10n.t("tutorial.back", locale: locale, namespace: "game")
+        entry == .quest || entry == .trial ? L10n.t("tutorial.continue", locale: locale, namespace: "game") : L10n.t("tutorial.back", locale: locale, namespace: "game")
     }
 
     /// 進むはタイミング調整 OSMD の読み込み完了後のみ。完了 CTA は中央ボタンを使う

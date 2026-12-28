@@ -10,8 +10,8 @@ final class AppState: ObservableObject {
     @Published var profileSetupError: String?
     @Published var appUpdateNotice: AppUpdateNotice?
     @Published var locale: AppLocale
-    @Published var pendingDefenseGuidanceAutoStart = false
     @Published var requestedTab: Tab?
+    @Published var requestedHomePush: HomePush?
     @Published var pendingDefenseNodeId: UUID?
     @Published var pendingMainQuestCourseId: UUID?
     /// ソフトランディング案内を優先する状態。画面遷移は制限せず、メインクエスト再開シートの抑止にのみ使う
@@ -190,7 +190,6 @@ final class AppState: ObservableObject {
                 throw ProfileSetupError.profileNotFoundAfterCreation
             }
 
-            pendingDefenseGuidanceAutoStart = true
             AnalyticsTracker.trackSignUp()
             if marketingEmailOptIn {
                 Task { await supabase.sendMarketingWelcomeEmail() }

@@ -83,11 +83,31 @@
     "heading": "Twój pierwszy cel: zagrać pełnego C-bluesa",
     "lead": "Idź krok po kroku we własnym tempie — aplikacja zawsze podpowiada kolejne ćwiczenie.",
     "steps": [
-      { "label": "Krok 1", "title": "Improwizacja 1–2 dźwiękami", "body": "Zacznij od prostych motywów nad podkładem bluesowym." },
-      { "label": "Krok 2", "title": "Podstawowe akordy", "body": "Opanuj akordy bluesowe i shell voicings bez zawahania." },
-      { "label": "Krok 3", "title": "Rytm i swing", "body": "Utrzymuj stabilny puls i naturalny groove." },
-      { "label": "Krok 4", "title": "Forma 12-taktowa", "body": "Połącz akordy i frazy w pełnej progresji bluesa." },
-      { "label": "Krok 5", "title": "Gra od początku do końca", "body": "Zagraj kompletnego C-bluesa: temat, improwizacja i zakończenie." }
+      {
+        "label": "Krok 1",
+        "title": "Improwizacja 1–2 dźwiękami",
+        "body": "Zacznij od prostych motywów nad podkładem bluesowym."
+      },
+      {
+        "label": "Krok 2",
+        "title": "Podstawowe akordy",
+        "body": "Opanuj akordy bluesowe i shell voicings bez zawahania."
+      },
+      {
+        "label": "Krok 3",
+        "title": "Rytm i swing",
+        "body": "Utrzymuj stabilny puls i naturalny groove."
+      },
+      {
+        "label": "Krok 4",
+        "title": "Forma 12-taktowa",
+        "body": "Połącz akordy i frazy w pełnej progresji bluesa."
+      },
+      {
+        "label": "Krok 5",
+        "title": "Gra od początku do końca",
+        "body": "Zagraj kompletnego C-bluesa: temat, improwizacja i zakończenie."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Zacznij za darmo"
       },
       {
-        "name": "Premium Miesięczny",
-        "price": "$24.99",
-        "suffix": "/miesiąc",
-        "badge": null,
-        "highlight": false,
-        "summary": "Pełny dostęp do wszystkich kursów, trybów gry i śledzenia postępów.",
-        "features": [
-          "Wszystkie kursy i ćwiczenia tematyczne",
-          "Wszystkie tryby gry (Chord Run, Survival, Battle)",
-          "Międzynarodowy Discord (tylko plany płatne)"
-        ],
-        "cta": "Wybierz Premium (Web)"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/miesiąc",
@@ -143,7 +149,8 @@
         ],
         "cta": "Zacznij przez Web"
       }
-    ]
+    ],
+    "premiumNote": "Premium Miesięczny: $24.99/miesiąc"
   },
   "blogSection": {
     "pageTitle": "Blog Jazzify (Polski) — Pianino jazzowe, teoria i poradniki odsłuchowe",

@@ -252,11 +252,11 @@ describe('PricingTable inline checkout integration', () => {
     expect(assignedHref).toBe('https://checkout.stripe.com/c/pay/cs_test_1');
   });
 
-  it('starts premium checkout when Premium CTA is clicked', async () => {
+  it('starts premium checkout when the premium-only link is clicked', async () => {
     mockState.fetchBillingStatusPayload.mockResolvedValueOnce(freeBillingPayload);
     renderPricing();
 
-    const cta = await screen.findByRole('button', { name: 'プレミアムを始める' });
+    const cta = await screen.findByRole('button', { name: /プレミアム単体/ });
     await waitFor(() => {
       expect(cta).toBeEnabled();
     });
@@ -316,6 +316,6 @@ describe('PricingTable inline checkout integration', () => {
     renderPricing();
     expect(screen.getByText('App Store でお支払い再試行中')).toBeVisible();
     expect(screen.queryByRole('button', { name: '7日間無料で始める' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'プレミアムを始める' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /プレミアム単体/ })).toBeNull();
   });
 });

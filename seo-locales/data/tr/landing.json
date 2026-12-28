@@ -83,11 +83,31 @@
     "heading": "İlk hedefiniz: baştan sona bir C blues çalmak",
     "lead": "Kendi hızınızda ilerleyin — ekran her zaman bir sonraki egzersizi gösterir.",
     "steps": [
-      { "label": "Adım 1", "title": "1–2 nota ile doğaçlama", "body": "Gerçek bir blues eşliği üzerinde sade cümleler kurun." },
-      { "label": "Adım 2", "title": "Temel akorlar", "body": "Blues akorlarını ve shell voicing'leri tereddüt etmeden çalın." },
-      { "label": "Adım 3", "title": "Ritim ve swing", "body": "Sabit nabzı koruyun ve doğal bir swing hissiyatı yakalayın." },
-      { "label": "Adım 4", "title": "12 ölçülük form", "body": "Tüm blues döngüsü boyunca akorları ve cümleleri birbirine bağlayın." },
-      { "label": "Adım 5", "title": "Baştan sona çalım", "body": "Tema, solo ve kapanışla eksiksiz bir C blues icra edin." }
+      {
+        "label": "Adım 1",
+        "title": "1–2 nota ile doğaçlama",
+        "body": "Gerçek bir blues eşliği üzerinde sade cümleler kurun."
+      },
+      {
+        "label": "Adım 2",
+        "title": "Temel akorlar",
+        "body": "Blues akorlarını ve shell voicing'leri tereddüt etmeden çalın."
+      },
+      {
+        "label": "Adım 3",
+        "title": "Ritim ve swing",
+        "body": "Sabit nabzı koruyun ve doğal bir swing hissiyatı yakalayın."
+      },
+      {
+        "label": "Adım 4",
+        "title": "12 ölçülük form",
+        "body": "Tüm blues döngüsü boyunca akorları ve cümleleri birbirine bağlayın."
+      },
+      {
+        "label": "Adım 5",
+        "title": "Baştan sona çalım",
+        "body": "Tema, solo ve kapanışla eksiksiz bir C blues icra edin."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Ücretsiz başla"
       },
       {
-        "name": "Premium Aylık",
-        "price": "$24.99",
-        "suffix": "/ay",
-        "badge": null,
-        "highlight": false,
-        "summary": "Tüm derslere, oyun modlarına ve ilerleme takibine tam erişim.",
-        "features": [
-          "Tüm dersler ve hedefli alıştırmalar",
-          "Tüm oyun modları (Chord Run, Survival, Battle)",
-          "Uluslararası Discord (yalnızca ücretli planlar)"
-        ],
-        "cta": "Web'de Premium'a geç"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/ay",
@@ -143,7 +149,8 @@
         ],
         "cta": "Web'de başla"
       }
-    ]
+    ],
+    "premiumNote": "Premium Aylık: $24.99/ay"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Türkçe) — Caz piyano, teori ve dinleme rehberleri",

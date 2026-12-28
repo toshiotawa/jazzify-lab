@@ -83,11 +83,31 @@
     "heading": "Vaš prvi cilj: odsvirati ceo C bluz",
     "lead": "Napredujte sopstvenim tempom — ekran uvek prikazuje sledeći korak.",
     "steps": [
-      { "label": "Korak 1", "title": "Improvizacija sa 1–2 tona", "body": "Oblikujte jednostavne fraze uz pravu bluz pratnju." },
-      { "label": "Korak 2", "title": "Osnovni akordi", "body": "Savladajte bluz akorde i shell voisinge bez oklevanja." },
-      { "label": "Korak 3", "title": "Ritam i sving", "body": "Održite stabilan puls i prirodan sving osećaj." },
-      { "label": "Korak 4", "title": "Forma od 12 taktova", "body": "Povežite akorde i fraze kroz ceo bluz ciklus." },
-      { "label": "Korak 5", "title": "Sviranje od početka do kraja", "body": "Izvedite kompletan C bluz: temu, solo i završetak." }
+      {
+        "label": "Korak 1",
+        "title": "Improvizacija sa 1–2 tona",
+        "body": "Oblikujte jednostavne fraze uz pravu bluz pratnju."
+      },
+      {
+        "label": "Korak 2",
+        "title": "Osnovni akordi",
+        "body": "Savladajte bluz akorde i shell voisinge bez oklevanja."
+      },
+      {
+        "label": "Korak 3",
+        "title": "Ritam i sving",
+        "body": "Održite stabilan puls i prirodan sving osećaj."
+      },
+      {
+        "label": "Korak 4",
+        "title": "Forma od 12 taktova",
+        "body": "Povežite akorde i fraze kroz ceo bluz ciklus."
+      },
+      {
+        "label": "Korak 5",
+        "title": "Sviranje od početka do kraja",
+        "body": "Izvedite kompletan C bluz: temu, solo i završetak."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Započni besplatno"
       },
       {
-        "name": "Premium Mesečno",
-        "price": "$24.99",
-        "suffix": "/mes.",
-        "badge": null,
-        "highlight": false,
-        "summary": "Pun pristup svim kursevima, režimima igre i praćenju napretka.",
-        "features": [
-          "Svi kursevi i ciljane vežbe",
-          "Svi režimi igre (Chord Run, Survival, Battle)",
-          "Međunarodni Discord (samo plaćeni planovi)"
-        ],
-        "cta": "Pokreni Premium na Webu"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/mes.",
@@ -143,7 +149,8 @@
         ],
         "cta": "Započni na Webu"
       }
-    ]
+    ],
+    "premiumNote": "Premium Mesečno: $24.99/mes."
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Srpski) — Džez klavir, teorija i vodiči za slušanje",

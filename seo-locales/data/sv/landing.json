@@ -83,11 +83,31 @@
     "heading": "Ditt första mål: spela en hel C-blues",
     "lead": "Följ stegen i din egen takt — skärmen visar alltid nästa övning.",
     "steps": [
-      { "label": "Steg 1", "title": "Improvisera med 1–2 toner", "body": "Skapa korta fraser med begränsat tonmaterial över kompet." },
-      { "label": "Steg 2", "title": "Grundläggande ackord", "body": "Öva tills du hittar bluesackord och shell voicings utan att tveka." },
-      { "label": "Steg 3", "title": "Rytm och swing", "body": "Håll pulsen stadigt och låt fraserna svänga." },
-      { "label": "Steg 4", "title": "Följ 12-taktersformen", "body": "Bind ihop ackord och linjer genom hela bluesrundan." },
-      { "label": "Steg 5", "title": "Spela från start till mål", "body": "Framför en komplett C-blues: tema, improvisation och avslut." }
+      {
+        "label": "Steg 1",
+        "title": "Improvisera med 1–2 toner",
+        "body": "Skapa korta fraser med begränsat tonmaterial över kompet."
+      },
+      {
+        "label": "Steg 2",
+        "title": "Grundläggande ackord",
+        "body": "Öva tills du hittar bluesackord och shell voicings utan att tveka."
+      },
+      {
+        "label": "Steg 3",
+        "title": "Rytm och swing",
+        "body": "Håll pulsen stadigt och låt fraserna svänga."
+      },
+      {
+        "label": "Steg 4",
+        "title": "Följ 12-taktersformen",
+        "body": "Bind ihop ackord och linjer genom hela bluesrundan."
+      },
+      {
+        "label": "Steg 5",
+        "title": "Spela från start till mål",
+        "body": "Framför en komplett C-blues: tema, improvisation och avslut."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Börja gratis"
       },
       {
-        "name": "Premium Månadsvis",
-        "price": "$24.99",
-        "suffix": "/månad",
-        "badge": null,
-        "highlight": false,
-        "summary": "Full tillgång till alla kurser, spellägen och framstegsspårning.",
-        "features": [
-          "Alla kurser och fokuserade övningar",
-          "Alla spellägen (Chord Run, Survival, Battle)",
-          "Internationell Discord-community (endast betalplaner)"
-        ],
-        "cta": "Starta Premium på webben"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/månad",
@@ -143,7 +149,8 @@
         ],
         "cta": "Starta på webben"
       }
-    ]
+    ],
+    "premiumNote": "Premium Månadsvis: $24.99/månad"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blogg (Svenska) — Jazzpiano, teori och lyssningsguider",

@@ -83,11 +83,31 @@
     "heading": "Primul tău obiectiv: un blues în Do complet",
     "lead": "Avansează în ritmul tău — ecranul îți arată mereu pasul următor.",
     "steps": [
-      { "label": "Pasul 1", "title": "Improvizație cu 1–2 note", "body": "Creează fraze scurte peste un acompaniament real de blues." },
-      { "label": "Pasul 2", "title": "Acorduri esențiale", "body": "Stăpânește acordurile de blues și shell voicings fără ezitare." },
-      { "label": "Pasul 3", "title": "Ritm și swing", "body": "Păstrează pulsul stabil și un groove natural." },
-      { "label": "Pasul 4", "title": "Forma de 12 măsuri", "body": "Leagă acordurile și frazele pe întreaga progresie de blues." },
-      { "label": "Pasul 5", "title": "De la început la sfârșit", "body": "Interpretează un C blues complet: temă, improvizație și final." }
+      {
+        "label": "Pasul 1",
+        "title": "Improvizație cu 1–2 note",
+        "body": "Creează fraze scurte peste un acompaniament real de blues."
+      },
+      {
+        "label": "Pasul 2",
+        "title": "Acorduri esențiale",
+        "body": "Stăpânește acordurile de blues și shell voicings fără ezitare."
+      },
+      {
+        "label": "Pasul 3",
+        "title": "Ritm și swing",
+        "body": "Păstrează pulsul stabil și un groove natural."
+      },
+      {
+        "label": "Pasul 4",
+        "title": "Forma de 12 măsuri",
+        "body": "Leagă acordurile și frazele pe întreaga progresie de blues."
+      },
+      {
+        "label": "Pasul 5",
+        "title": "De la început la sfârșit",
+        "body": "Interpretează un C blues complet: temă, improvizație și final."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Începe gratuit"
       },
       {
-        "name": "Premium Lunar",
-        "price": "$24.99",
-        "suffix": "/lună",
-        "badge": null,
-        "highlight": false,
-        "summary": "Acces complet la toate cursurile, modurile de joc și urmărirea progresului.",
-        "features": [
-          "Toate cursurile și exercițiile tematice",
-          "Toate modurile de joc (Chord Run, Survival, Battle)",
-          "Discord internațional (doar planuri plătite)"
-        ],
-        "cta": "Începe Premium pe Web"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/lună",
@@ -143,7 +149,8 @@
         ],
         "cta": "Începe pe Web"
       }
-    ]
+    ],
+    "premiumNote": "Premium Lunar: $24.99/lună"
   },
   "blogSection": {
     "pageTitle": "Blog Jazzify (Română) — Pian jazz, teorie și ghiduri de audiție",

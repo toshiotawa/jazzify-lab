@@ -83,11 +83,31 @@
     "heading": "Jūsų pirmasis tikslas: visas C bliuzas",
     "lead": "Judėkite savo tempu — ekranas visada rodo kitą pratimą.",
     "steps": [
-      { "label": "1 žingsnis", "title": "Improvizacija 1–2 natomis", "body": "Kurkite paprastas frazes su tikru bliuzo pritarimu." },
-      { "label": "2 žingsnis", "title": "Pagrindiniai akordai", "body": "Įvaldykite bliuzo akordus ir shell voisingus be dvejonės." },
-      { "label": "3 žingsnis", "title": "Ritmas ir svingas", "body": "Išlaikykite stabilų pulsą ir natūralų svingo pojūtį." },
-      { "label": "4 žingsnis", "title": "12 taktų forma", "body": "Sujunkite akordus ir frazes per visą bliuzo ciklą." },
-      { "label": "5 žingsnis", "title": "Grojimas nuo pradžios iki pabaigos", "body": "Atlikite visą C bliuzą: temą, solo ir pabaigą." }
+      {
+        "label": "1 žingsnis",
+        "title": "Improvizacija 1–2 natomis",
+        "body": "Kurkite paprastas frazes su tikru bliuzo pritarimu."
+      },
+      {
+        "label": "2 žingsnis",
+        "title": "Pagrindiniai akordai",
+        "body": "Įvaldykite bliuzo akordus ir shell voisingus be dvejonės."
+      },
+      {
+        "label": "3 žingsnis",
+        "title": "Ritmas ir svingas",
+        "body": "Išlaikykite stabilų pulsą ir natūralų svingo pojūtį."
+      },
+      {
+        "label": "4 žingsnis",
+        "title": "12 taktų forma",
+        "body": "Sujunkite akordus ir frazes per visą bliuzo ciklą."
+      },
+      {
+        "label": "5 žingsnis",
+        "title": "Grojimas nuo pradžios iki pabaigos",
+        "body": "Atlikite visą C bliuzą: temą, solo ir pabaigą."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Pradėti nemokamai"
       },
       {
-        "name": "Premium Mėnesinis",
-        "price": "$24.99",
-        "suffix": "/mėn.",
-        "badge": null,
-        "highlight": false,
-        "summary": "Visa prieiga prie visų kursų, žaidimo režimų ir pažangos stebėjimo.",
-        "features": [
-          "Visi kursai ir tiksliniai pratimai",
-          "Visi žaidimo režimai (Chord Run, Survival, Battle)",
-          "Tarptautinis Discord (tik mokami planai)"
-        ],
-        "cta": "Pradėti Premium Web"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/mėn.",
@@ -143,7 +149,8 @@
         ],
         "cta": "Pradėti Web"
       }
-    ]
+    ],
+    "premiumNote": "Premium Mėnesinis: $24.99/mėn."
   },
   "blogSection": {
     "pageTitle": "Jazzify Tinklaraštis (Lietuvių) — Džiazo fortepijonas, teorija ir klausymosi gidai",

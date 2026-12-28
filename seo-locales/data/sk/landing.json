@@ -83,11 +83,31 @@
     "heading": "Váš prvý cieľ: zahrať celé C blues",
     "lead": "Postupujte vlastným tempom — obrazovka vždy ukáže ďalšie cvičenie.",
     "steps": [
-      { "label": "Krok 1", "title": "Improvizácia s 1–2 tónmi", "body": "Tvorte jednoduché frázy do skutočného bluesového sprievodu." },
-      { "label": "Krok 2", "title": "Základné akordy", "body": "Zvládnite bluesové akordy a shell voicingy bez zaváhania." },
-      { "label": "Krok 3", "title": "Rytmus a swing", "body": "Udržte pevný pulz a prirodzený swingový groove." },
-      { "label": "Krok 4", "title": "12-taktová forma", "body": "Prepojte akordy a frázy naprieč celým bluesovým cyklom." },
-      { "label": "Krok 5", "title": "Hra od začiatku po koniec", "body": "Zahrajte kompletné C blues: tému, sólo aj záver." }
+      {
+        "label": "Krok 1",
+        "title": "Improvizácia s 1–2 tónmi",
+        "body": "Tvorte jednoduché frázy do skutočného bluesového sprievodu."
+      },
+      {
+        "label": "Krok 2",
+        "title": "Základné akordy",
+        "body": "Zvládnite bluesové akordy a shell voicingy bez zaváhania."
+      },
+      {
+        "label": "Krok 3",
+        "title": "Rytmus a swing",
+        "body": "Udržte pevný pulz a prirodzený swingový groove."
+      },
+      {
+        "label": "Krok 4",
+        "title": "12-taktová forma",
+        "body": "Prepojte akordy a frázy naprieč celým bluesovým cyklom."
+      },
+      {
+        "label": "Krok 5",
+        "title": "Hra od začiatku po koniec",
+        "body": "Zahrajte kompletné C blues: tému, sólo aj záver."
+      }
     ]
   },
   "community": {
@@ -115,20 +135,6 @@
         "cta": "Začať zadarmo"
       },
       {
-        "name": "Premium Mesačne",
-        "price": "$24.99",
-        "suffix": "/mes.",
-        "badge": null,
-        "highlight": false,
-        "summary": "Plný prístup ku všetkým kurzom, herným režimom a sledovaniu pokroku.",
-        "features": [
-          "Všetky kurzy a cielené cvičenia",
-          "Všetky herné režimy (Chord Run, Survival, Battle)",
-          "Medzinárodný Discord (len platené plány)"
-        ],
-        "cta": "Spustiť Premium na Webe"
-      },
-      {
         "name": "Premium + Coaching",
         "price": "$59.99",
         "suffix": "/mes.",
@@ -143,7 +149,8 @@
         ],
         "cta": "Začať na Webe"
       }
-    ]
+    ],
+    "premiumNote": "Premium Mesačne: $24.99/mes."
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Slovenčina) — Jazzový klavír, teória a posluchové sprievodce",

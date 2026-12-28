@@ -137,13 +137,19 @@ export const LpPricing: React.FC = () => {
         </div>
 
         <div
-          className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto items-stretch mb-10"
+          className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto items-stretch mb-10"
           data-animate="alt-cards"
         >
           <PricingCard plan={copy.pricing.free} emphasized={false} />
-          <PricingCard plan={copy.pricing.monthly} emphasized={false} />
           <PricingCard plan={copy.pricing.coachingBundle} emphasized />
         </div>
+
+        <p
+          className="lp-note text-center mb-6"
+          style={{ color: 'var(--lp-ink-muted)' }}
+        >
+          {copy.pricing.premiumNote}
+        </p>
 
         {isTaxUnsupportedRegion && (
           <div
