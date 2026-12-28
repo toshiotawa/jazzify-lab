@@ -48,6 +48,46 @@ final class CoachingTrialTests: XCTestCase {
         )
     }
 
+    func testAutoOpenInputBeforeClear() {
+        XCTAssertTrue(
+            CoachingTrial.shouldAutoOpenInput(
+                startImmediately: true,
+                alreadyApplied: false,
+                completed: false
+            )
+        )
+    }
+
+    func testAutoOpenInputSkippedAfterClear() {
+        XCTAssertFalse(
+            CoachingTrial.shouldAutoOpenInput(
+                startImmediately: true,
+                alreadyApplied: false,
+                completed: true
+            )
+        )
+    }
+
+    func testAutoOpenInputSkippedWhenAlreadyApplied() {
+        XCTAssertFalse(
+            CoachingTrial.shouldAutoOpenInput(
+                startImmediately: true,
+                alreadyApplied: true,
+                completed: false
+            )
+        )
+    }
+
+    func testAutoOpenInputSkippedWhenNotStartingImmediately() {
+        XCTAssertFalse(
+            CoachingTrial.shouldAutoOpenInput(
+                startImmediately: false,
+                alreadyApplied: false,
+                completed: false
+            )
+        )
+    }
+
     func testTodayCardKinds() {
         XCTAssertEqual(
             CoachingTrial.todayCardKind(canOpenCoaching: true, archive: false, completedAt: nil),
