@@ -12,6 +12,12 @@
     <div id="score">0</div>
     <button id="pause" type="button" aria-label="一時停止" hidden>Ⅱ</button>
     <div id="staff" role="img" aria-label="お題の音符"></div>
+    <button id="listen" type="button" aria-label="お題の音を聴く" hidden disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/>
+        <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 0 1 0 4"/>
+      </svg>
+    </button>
     <p id="status" role="status"></p>
     <button id="start" class="primary" type="button">マイクでスタート</button>
   </div>
@@ -20,8 +26,8 @@
     <button id="exitSetup" type="button" aria-label="閉じる" hidden>×</button>
     <h2 id="configTitle">風船ロングトーン</h2>
     <div id="options">
-      <label id="instrumentRow">楽器<select id="instrument"></select></label>
-      <label>移調<select id="transpose">
+      <label id="instrumentRow"><span id="instrumentLabel">楽器</span><select id="instrument"></select></label>
+      <label><span id="transposeLabel">移調</span><select id="transpose">
         <option value="0">C管</option>
         <option value="-2">B♭管</option>
         <option value="-9">E♭管</option>
@@ -35,7 +41,7 @@
         <option value="7">G管（高音）</option>
         <option value="12">C管（高音）</option>
       </select></label>
-      <label id="octaveRow">オクターブ違い<input type="checkbox" id="octaves" checked></label>
+      <label id="octaveRow"><span id="octaveLabel">オクターブ違い</span><input type="checkbox" id="octaves" checked></label>
     </div>
     <div id="preview" hidden>
       <div id="type"></div>
@@ -54,7 +60,7 @@
 
   <dialog id="result">
     <h2 id="message"></h2>
-    <p>ふくらませた風船</p>
+    <p id="inflatedLabel">ふくらませた風船</p>
     <b id="total"></b>
     <button class="primary" id="next" type="button">次へ</button>
     <button class="primary" id="retry" type="button">もう一度</button>
@@ -62,9 +68,9 @@
   </dialog>
 
   <dialog id="promo">
-    <h2>Jazzify で練習を続けよう</h2>
-    <p>楽器に合った音域で、時間を気にせずロングトーンを練習できます。</p>
-    <a class="primary" href="https://jazzify.jp/" target="_blank" rel="noopener">Jazzify を開く</a>
+    <h2 id="promoTitle">Jazzify で練習を続けよう</h2>
+    <p id="promoBody">楽器に合った音域で、時間を気にせずロングトーンを練習できます。</p>
+    <a class="primary" id="promoOpen" href="https://jazzify.jp/" target="_blank" rel="noopener">Jazzify を開く</a>
     <button class="primary" id="back" type="button">デモに戻る</button>
   </dialog>
 

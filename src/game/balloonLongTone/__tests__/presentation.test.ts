@@ -1,25 +1,31 @@
 import { describe, expect, it } from 'vitest';
+import { balloonCopy, balloonLocale, formatShare } from '../copy';
 import {
-  isRainbow,
+  BALLOON_BODY,
+  balloonRing,
   isStableSample,
   lowerQuality,
   nextCombo,
+  nextRainbow,
   parseQuality,
   playfield,
   skyStage,
   stageLayout,
 } from '../presentation';
+import { micStartDecision } from '../mic';
+import { nearestPianoSample, pianoNoteName, pianoPlaybackRate, pianoSampleMidis, pianoSamplesForSounding } from '../piano';
 import { applyCombo, createRun, sampleRun } from '../session';
 import { centsFromTarget, parseNote } from '../rules';
 
 describe('風船ロングトーンの演出判定', () => {
-  it('正解中の安定サンプルが8割以上なら虹色になる', () => {
+  it('今の音程が15セント以内なら虹色になり、外れた状態が0.2秒続くと戻る', () => {
     expect(isStableSample(15, true)).toBe(true);
     expect(isStableSample(15.1, true)).toBe(false);
     expect(isStableSample(0, false)).toBe(false);
-    expect(isRainbow(10, 8)).toBe(true);
-    expect(isRainbow(10, 7)).toBe(false);
-    expect(isRainbow(0, 0)).toBe(false);
+    expect(nextRainbow(false, 0, true, 0.03)).toEqual({ rainbow: true, offFor: 0 });
+    expect(nextRainbow(true, 0, false, 0.1)).toEqual({ rainbow: true, offFor: 0.1 });
+    expect(nextRainbow(true, 0.1, false, 0.1)).toEqual({ rainbow: false, offFor: 0.2 });
+    expect(nextRainbow(true, 0.1, true, 0.03)).toEqual({ rainbow: true, offFor: 0 });
   });
 
   it('連続成功で空が進み、しぼみ切るとコンボが戻る', () => {
@@ -48,7 +54,7 @@ describe('風船ロングトーンの演出判定', () => {
     expect(1080 - (field.x + field.width)).toBeCloseTo(1080 * 0.14);
   });
 
-  it('譜面と最大の風船の輪は重ならず、縦画面では中央帯に収まる', () => {
+  it('譜面と最大の風船の輪は重ならず、輪は満杯の風船を囲む', () => {
     const screens = [
       [390, 844],
       [844, 390],
@@ -56,16 +62,22 @@ describe('風船ロングトーンの演出判定', () => {
     ] as const;
     for (const [width, height] of screens) {
       const layout = stageLayout(width, height);
-      const balloonTop = layout.ringY - layout.ringRadius;
-      const balloonBottom = layout.ringY + layout.ringRadius;
-      const balloonLeft = layout.balloonX - layout.ringRadius;
-      const balloonRight = layout.balloonX + layout.ringRadius;
+      const ring = balloonRing(layout.balloonY, layout.balloonHeight);
+      const balloonTop = ring.y - ring.radius;
+      const balloonBottom = ring.y + ring.radius;
+      const balloonLeft = layout.balloonX - ring.radius;
+      const balloonRight = layout.balloonX + ring.radius;
       const staff = layout.staff;
       const overlaps = staff.x < balloonRight && staff.x + staff.width > balloonLeft
         && staff.y < balloonBottom && staff.y + staff.height > balloonTop;
       expect(overlaps).toBe(false);
       expect(staff.y).toBeGreaterThanOrEqual(0);
       expect(staff.y + staff.height).toBeLessThan(balloonTop);
+      const bodyHalfW = layout.balloonHeight * 0.78 * BALLOON_BODY.halfWidth;
+      const bodyHalfH = layout.balloonHeight * BALLOON_BODY.halfHeight;
+      expect(ring.radius).toBeGreaterThan(Math.max(bodyHalfW, bodyHalfH));
+      expect(ring.y - bodyHalfH).toBeGreaterThan(ring.y - ring.radius);
+      expect(ring.y + bodyHalfH).toBeLessThan(ring.y + ring.radius);
       if (height >= width) {
         expect(staff.y).toBeGreaterThanOrEqual(height * 0.22);
         expect(balloonBottom).toBeLessThanOrEqual(height * 0.69 + 1);
@@ -90,25 +102,71 @@ describe('風船ロングトーンの演出判定', () => {
       const result = sampleRun(run, 60, 0.1, 0, false);
       combo = applyCombo(combo, result);
       expect(result.correct).toBe(true);
+      expect(result.rainbow).toBe(true);
     }
     expect(run.progress).toBe(3);
-    expect(isRainbow(run.correctSamples, run.stableSamples)).toBe(true);
     expect(combo).toBe(3);
 
     const inflating = createRun(note, 0, 3);
-    let midRainbow = false;
-    for (let i = 0; i < 16; i++) {
-      const result = sampleRun(inflating, 60, 0.1, 0, false);
-      if (result.rainbow && !result.completed) midRainbow = true;
-    }
-    expect(inflating.progress).toBeGreaterThan(0.08);
-    expect(inflating.progress).toBeLessThan(3);
-    expect(midRainbow).toBe(true);
+    const first = sampleRun(inflating, 60, 0.1, 0, false);
+    expect(first.rainbow).toBe(true);
 
     const fading = createRun(note, 0, 3);
     sampleRun(fading, 60, 0.4, 0, false);
     const silent = sampleRun(fading, null, 0.8, 0, false);
     expect(silent.deflated).toBe(true);
     expect(applyCombo(4, silent)).toBe(0);
+  });
+
+  it('20セントずれると虹色にならず、聴いている間は進みが変わらない', () => {
+    const note = parseNote('C4');
+    if (!note) throw new Error('C4');
+    const off = createRun(note, 0, 3);
+    const result = sampleRun(off, 60.2, 0.1, 0, false);
+    expect(result.correct).toBe(true);
+    expect(result.rainbow).toBe(false);
+
+    const held = createRun(note, 0, 3);
+    sampleRun(held, 60, 0.4, 0, false);
+    const before = held.progress;
+    const frozen = sampleRun(held, 60, 0.5, 0, false, true);
+    expect(held.progress).toBe(before);
+    expect(frozen.completed).toBe(false);
+    expect(frozen.rainbow).toBe(true);
+  });
+
+  it('ブラウザの第一言語で日英を切り替え、文言の項目が揃う', () => {
+    expect(balloonLocale('ja-JP')).toBe('ja');
+    expect(balloonLocale('en-US')).toBe('en');
+    expect(balloonLocale('fr')).toBe('en');
+    const ja = balloonCopy('ja');
+    const en = balloonCopy('en');
+    expect(Object.keys(ja).sort()).toEqual(Object.keys(en).sort());
+    expect(Object.keys(ja.instruments).sort()).toEqual(Object.keys(en.instruments).sort());
+    expect(Object.keys(ja.transposeLabels).sort()).toEqual(Object.keys(en.transposeLabels).sort());
+    expect(en.instruments.flute).toBe('Flute');
+    expect(en.promoHref).toBe('https://en.jazzify.jp/');
+    expect(formatShare(en, 3)).toContain('3');
+  });
+
+  it('ピアノは近いサンプルを選び、再生速度で高さを合わせる', () => {
+    expect(pianoNoteName(60)).toBe('C4');
+    expect(pianoNoteName(61)).toBe('Db4');
+    expect(pianoSampleMidis()).toContain(60);
+    expect(nearestPianoSample(61)).toBe(60);
+    expect(pianoPlaybackRate(61, 60)).toBeCloseTo(2 ** (1 / 12));
+  });
+
+  it('出題する実音に必要なピアノ音源だけを選ぶ', () => {
+    expect(pianoSamplesForSounding([60, 62, 64, 65, 67])).toEqual([60, 63, 66]);
+    expect(pianoSamplesForSounding([58, 60, 62, 63, 65])).toEqual([57, 60, 63, 66]);
+  });
+
+  it('マイクの音が届くまで開始を待ち、無音のままなら結果の有無で分ける', () => {
+    expect(micStartDecision(true, true, false)).toBe('start');
+    expect(micStartDecision(false, false, false)).toBe('wait');
+    expect(micStartDecision(false, true, false)).toBe('wait');
+    expect(micStartDecision(false, true, true)).toBe('start');
+    expect(micStartDecision(false, false, true)).toBe('fail');
   });
 });

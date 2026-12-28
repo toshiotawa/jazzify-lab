@@ -29,8 +29,9 @@ def reset(gloss: bool = False) -> None:
     camera = bpy.data.objects.new("Camera", camera_data)
     scene.collection.objects.link(camera)
     scene.camera = camera
-    camera.location = (0.0, -4.8, 0.05)
+    camera.location = (0.0, -6.6, 0.12)
     camera.rotation_euler = (math.radians(88), 0.0, 0.0)
+    camera_data.lens = 50
     key_data = bpy.data.lights.new("Key", "AREA")
     key_data.energy = 900 if gloss else 240
     key_data.size = 2.6

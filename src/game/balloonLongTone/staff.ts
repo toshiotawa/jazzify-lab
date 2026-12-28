@@ -88,5 +88,5 @@ export const drawStaff = (host: HTMLElement, note: WrittenNote, instrument: Inst
   }
   svg.append(head);
   host.replaceChildren(svg);
-  host.setAttribute('aria-label', 'お題の音符');
+  host.setAttribute('aria-label', host.getAttribute('data-label') || 'お題の音符');
 };

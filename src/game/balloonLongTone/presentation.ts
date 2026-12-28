@@ -1,7 +1,23 @@
 /** Visual rules for balloon long tone. Pure functions; no DOM and no audio. */
 
 const RAINBOW_CENTS = 15;
-const RAINBOW_RATIO = 0.8;
+const RAINBOW_RELEASE = 0.2;
+
+/** Full balloon body inside its sprite. Width is a fraction of sprite width; height and center are fractions of sprite height. */
+export const BALLOON_BODY = {
+  halfWidth: 0.286,
+  halfHeight: 0.252,
+  centerFromAnchor: 0.442,
+};
+
+export const balloonRing = (balloonY: number, size: number): { y: number; radius: number } => {
+  const halfWidth = size * 0.78 * BALLOON_BODY.halfWidth;
+  const halfHeight = size * BALLOON_BODY.halfHeight;
+  return {
+    y: balloonY - size * BALLOON_BODY.centerFromAnchor,
+    radius: Math.max(halfWidth, halfHeight) + 12,
+  };
+};
 
 export type SkyStage = 'dawn' | 'day' | 'sunset' | 'night';
 export type QualityName = 'low' | 'standard' | 'high';
@@ -40,8 +56,18 @@ export const QUALITY: Record<QualityName, QualityProfile> = {
 export const isStableSample = (cents: number | null, correct: boolean): boolean =>
   correct && cents !== null && Math.abs(cents) <= RAINBOW_CENTS;
 
-export const isRainbow = (correctSamples: number, stableSamples: number): boolean =>
-  correctSamples > 0 && stableSamples / correctSamples >= RAINBOW_RATIO;
+export const nextRainbow = (
+  rainbow: boolean,
+  offFor: number,
+  stable: boolean,
+  dt: number,
+): { rainbow: boolean; offFor: number } => {
+  if (stable) return { rainbow: true, offFor: 0 };
+  if (!rainbow) return { rainbow: false, offFor: 0 };
+  const next = offFor + dt;
+  if (next >= RAINBOW_RELEASE) return { rainbow: false, offFor: next };
+  return { rainbow: true, offFor: next };
+};
 
 export const skyStage = (combo: number): SkyStage => {
   if (combo >= 7) return 'night';
@@ -101,10 +127,10 @@ export const stageLayout = (width: number, height: number): StageLayout => {
   const areaTop = staff.y + staff.height + gap;
   const areaBottom = field.y + field.height - 6;
   const areaHeight = Math.max(80, areaBottom - areaTop);
-  const balloonHeight = Math.min(field.width * (portrait ? 0.56 : 0.46), areaHeight * 0.9);
-  const ringRadius = balloonHeight * 0.3;
+  const balloonHeight = Math.min(field.width * (portrait ? 0.56 : 0.46), areaHeight * 0.86);
+  const ringRadius = balloonRing(0, balloonHeight).radius;
   const ringY = areaTop + ringRadius + 4;
-  const balloonY = ringY + balloonHeight * 0.38;
+  const balloonY = ringY + balloonHeight * BALLOON_BODY.centerFromAnchor;
   return {
     staff,
     balloonX: field.x + field.width * 0.5,
@@ -114,16 +140,6 @@ export const stageLayout = (width: number, height: number): StageLayout => {
     ringY,
   };
 };
-
-const balloonBounds = (layout: StageLayout): Rect => ({
-  x: layout.balloonX - layout.ringRadius,
-  y: layout.ringY - layout.ringRadius,
-  width: layout.ringRadius * 2,
-  height: layout.ringRadius * 2,
-});
-
-const rectsOverlap = (a: Rect, b: Rect): boolean =>
-  a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 
 export const wobbleAmount = (cents: number | null, correct: boolean): number => {
   if (cents === null) return 0;

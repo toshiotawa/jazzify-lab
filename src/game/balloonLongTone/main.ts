@@ -1,5 +1,6 @@
 import './style.css';
 import { createBalloonAudio } from './audio';
+import { balloonCopy, balloonLocale, categoryLabel, formatShare } from './copy';
 import { parseQuality, stageLayout } from './presentation';
 import { balloons, instruments, parseNote, targets, type Instrument, type WrittenNote } from './rules';
 import { applyCombo, createRun, sampleRun, type BalloonRun } from './session';
@@ -30,15 +31,19 @@ const asDialog = (id: string): HTMLDialogElement => {
   return node;
 };
 
+const locale = balloonLocale(navigator.language || 'ja');
+const copy = balloonCopy(locale);
+document.documentElement.lang = locale;
+document.title = `${copy.title} | Jazzify`;
+
 const params = new URLSearchParams(location.search);
 const mode = params.get('mode') === 'practice' || params.get('mode') === 'challenge' ? params.get('mode') : 'demo';
 const demo = mode === 'demo';
 const practice = mode === 'practice';
 const seconds = practice ? Number.POSITIVE_INFINITY : demo ? 60 : Math.min(3600, Math.max(1, Math.floor(Number(params.get('seconds')) || 60)));
 const custom = (params.get('notes') || '').split(',', 128).map(parseNote).filter((note): note is WrittenNote => note !== null && /[3-6]$/.test(note.label));
-const categories: Record<string, string> = { white: '臨時記号なし', black: '臨時記号あり', mixed: '混合' };
 const categoryKey = params.get('category');
-const category = demo ? 'demo' : categoryKey && categoryKey in categories ? categoryKey : null;
+const category = demo ? 'demo' : categoryKey && ['white', 'black', 'mixed'].includes(categoryKey) ? categoryKey : null;
 const random = !demo && params.get('order') === 'random';
 const qualityParam = parseQuality(params.get('quality'));
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,6 +61,7 @@ const clock = byId('clock');
 const scoreLabel = byId('score');
 const startButton = byId('start');
 const pauseButton = byId('pause');
+const listenButton = byId('listen');
 
 let instrument: Instrument | null = category
   ? (instruments.find((item) => item.id === params.get('instrument')) ?? instruments.find((item) => item.id === 'flute') ?? null)
@@ -74,11 +80,52 @@ let lastClock = -1;
 let transitionUntil = 0;
 let run: BalloonRun | null = null;
 let world: BalloonWorld | null = null;
+let wasListening = false;
+
+const applyStaticCopy = (): void => {
+  pauseButton.setAttribute('aria-label', copy.pause);
+  staff.setAttribute('data-label', copy.staff);
+  staff.setAttribute('aria-label', copy.staff);
+  listenButton.setAttribute('aria-label', copy.listen);
+  startButton.textContent = copy.start;
+  byId('exitSetup').setAttribute('aria-label', copy.close);
+  byId('configTitle').textContent = copy.title;
+  byId('instrumentLabel').textContent = copy.instrument;
+  byId('transposeLabel').textContent = copy.transpose;
+  byId('octaveLabel').textContent = copy.octaves;
+  byId('menuTitle').textContent = copy.pause;
+  byId('resume').textContent = copy.resume;
+  byId('settings').textContent = copy.settings;
+  byId('finish').textContent = copy.finish;
+  byId('inflatedLabel').textContent = copy.inflated;
+  byId('next').textContent = copy.next;
+  byId('retry').textContent = copy.retry;
+  byId('share').textContent = copy.share;
+  byId('promoTitle').textContent = copy.promoTitle;
+  byId('promoBody').textContent = copy.promoBody;
+  const promoOpen = byId('promoOpen');
+  promoOpen.textContent = copy.promoOpen;
+  if (promoOpen instanceof HTMLAnchorElement) promoOpen.href = copy.promoHref;
+  byId('back').textContent = copy.promoBack;
+  for (const option of Array.from(transpose.options)) {
+    option.textContent = copy.transposeLabels[option.value] ?? option.textContent;
+  }
+};
+
+applyStaticCopy();
+
+const syncListen = (): void => {
+  const show = running && !paused && !audio.pianoFailed();
+  listenButton.hidden = !show;
+  if (show && audio.pianoReady()) listenButton.removeAttribute('disabled');
+  else listenButton.setAttribute('disabled', 'true');
+};
 
 const enableStart = (): void => {
   startButton.hidden = false;
   startButton.removeAttribute('disabled');
   pauseButton.hidden = true;
+  listenButton.hidden = true;
 };
 
 const haltWorld = (): void => {
@@ -98,12 +145,12 @@ const audio = createBalloonAudio(() => {
   haltWorld();
   enableStart();
   if (world) world.setActive(true);
-  status.textContent = 'マイクの接続が切れました。再接続してください。';
+  status.textContent = copy.micLost;
 });
 
 if (instrument) {
   for (const item of instruments) {
-    selector.add(new Option(item.label.split(' in ')[0]?.replace('単音楽器（コンサートキー）', 'その他の単音楽器').replace('ピアノ / キーボード', 'ピアノ・鍵盤') ?? item.label, item.id));
+    selector.add(new Option(copy.instruments[item.id] ?? item.label, item.id));
   }
   selector.value = instrument.id;
   transpose.value = String(instrument.transpose);
@@ -131,6 +178,17 @@ const placeStaff = (): void => {
   document.documentElement.style.setProperty('--staff-h', `${stage.staff.height}px`);
 };
 
+const soundingMidis = (): number[] => {
+  const shift = Number(transpose.value);
+  return notes.map((note) => note.midi + shift);
+};
+
+const loadPiano = (): void => {
+  void audio.preparePiano(soundingMidis()).then(() => {
+    syncListen();
+  });
+};
+
 const describeSetup = (): void => {
   if (!category) return;
   const choice = instruments[selector.selectedIndex];
@@ -141,17 +199,19 @@ const describeSetup = (): void => {
   const sounding = (note: WrittenNote): string => `${flat[(note.midi + shift) % 12] ?? ''}${Math.floor((note.midi + shift) / 12) - 1}`;
   const apply = byId('apply');
   if (apply instanceof HTMLButtonElement) apply.disabled = pool.length === 0;
-  byId('type').textContent = demo ? '60秒チャレンジ' : `${categories[category] ?? ''} ・ ${practice ? '練習' : `本番 ${seconds}秒`}`;
+  byId('type').textContent = demo
+    ? copy.challenge
+    : `${categoryLabel(locale, category)} ・ ${practice ? copy.practice : `${copy.live} ${seconds}${locale === 'ja' ? '秒' : 's'}`}`;
   const first = pool[0];
   const last = pool[pool.length - 1];
   byId('written').textContent = !first || !last
-    ? '音域内に出題できる音がありません'
-    : demo ? pool.map((note) => note.label).join('  ') : `${first.label} 〜 ${last.label}（${pool.length}音）`;
+    ? copy.emptyRange
+    : demo ? pool.map((note) => note.label).join('  ') : `${first.label} ${copy.writtenRange} ${last.label}（${pool.length}）`;
   byId('concert').textContent = !first || !last
     ? ''
     : demo
-      ? `実音 ${pool.map(sounding).join('  ')}`
-      : `実音 ${sounding(first)} 〜 ${sounding(last)}${category === 'white' ? ` ・ ${flat[(shift + 36) % 12] ?? ''}メジャー` : ''}`;
+      ? `${copy.concertRange} ${pool.map(sounding).join('  ')}`
+      : `${copy.concertRange} ${sounding(first)} ${copy.writtenRange} ${sounding(last)}${category === 'white' ? ` ・ ${flat[(shift + 36) % 12] ?? ''} ${copy.concertKey}` : ''}`;
 };
 
 const pickNote = (): WrittenNote => {
@@ -172,6 +232,7 @@ const resetRun = (): void => {
   const style = balloons[0];
   run = createRun(pickNote(), 0, style?.seconds ?? 3);
   showNote();
+  audio.stopNote();
   if (world) {
     world.snapshot.fraction = 0;
     world.snapshot.combo = 0;
@@ -197,6 +258,7 @@ const updateClock = (value: number): void => {
 const complete = (now: number, rainbow: boolean): void => {
   score += 1;
   scoreLabel.textContent = String(score);
+  audio.stopNote();
   if (world && run) world.release(run.styleIndex, rainbow);
   const styleIndex = score % balloons.length;
   const style = balloons[styleIndex];
@@ -210,7 +272,7 @@ const complete = (now: number, rainbow: boolean): void => {
     world.snapshot.combo = combo;
   }
   transitionUntil = now + 710;
-  status.textContent = rainbow ? '虹色の風船！' : 'できた！';
+  status.textContent = rainbow ? copy.rainbow : copy.done;
 };
 
 const sampleFrame = (now: number): void => {
@@ -221,30 +283,44 @@ const sampleFrame = (now: number): void => {
   lastSample = now;
   updateClock(practice ? Math.floor(elapsed) : Math.max(0, Math.ceil(seconds - elapsed)));
   if (now >= transitionUntil && run) {
-    const heard = audio.latest();
-    const outcome = sampleRun(run, heard.pitch, dt, Number(transpose.value), octaves.checked);
-    combo = applyCombo(combo, outcome);
-    if (world) {
-      world.snapshot.fraction = run.progress / run.duration;
-      world.snapshot.cents = outcome.cents;
-      world.snapshot.correct = outcome.correct;
-      world.snapshot.remain = 1 - run.progress / run.duration;
-      world.snapshot.combo = combo;
-      world.snapshot.rainbow = outcome.rainbow;
+    const holding = audio.listening();
+    if (holding) {
+      wasListening = true;
+      sampleRun(run, null, dt, Number(transpose.value), octaves.checked, true);
+    } else {
+      if (wasListening) {
+        wasListening = false;
+        audio.clearLatest();
+      }
+      const heard = audio.latest();
+      const outcome = sampleRun(run, heard.pitch, dt, Number(transpose.value), octaves.checked);
+      combo = applyCombo(combo, outcome);
+      if (world) {
+        world.snapshot.fraction = run.progress / run.duration;
+        world.snapshot.cents = outcome.cents;
+        world.snapshot.correct = outcome.correct;
+        world.snapshot.remain = 1 - run.progress / run.duration;
+        world.snapshot.combo = combo;
+        world.snapshot.rainbow = outcome.rainbow;
+      }
+      if (outcome.completed) complete(now, outcome.rainbow);
+      else if (outcome.correct) status.textContent = copy.keep;
+      else if (heard.pitch === null) status.textContent = '';
+      else status.textContent = copy.match;
     }
-    if (outcome.completed) complete(now, outcome.rainbow);
-    else if (outcome.correct) status.textContent = 'そのままキープ！';
-    else if (heard.pitch === null) status.textContent = '';
-    else status.textContent = '音を合わせよう';
   }
   if (!practice && elapsed >= seconds) finish(true);
 };
 
 const begin = async (): Promise<void> => {
   startButton.setAttribute('disabled', 'true');
-  status.textContent = 'マイクを準備中…';
+  status.textContent = copy.micPreparing;
   try {
-    await audio.start();
+    const started = await audio.start();
+    if (!started) {
+      if (!running && status.textContent === copy.micPreparing) enableStart();
+      return;
+    }
     running = true;
     paused = false;
     settingsFromPause = false;
@@ -259,16 +335,18 @@ const begin = async (): Promise<void> => {
       world.setActive(true);
     }
     status.textContent = '';
+    syncListen();
+    loadPiano();
   } catch (error) {
     audio.stop();
     enableStart();
     const name = error instanceof Error ? error.name : '';
     const message = error instanceof Error ? error.message : '';
     status.textContent = message === 'unavailable'
-      ? 'マイクに対応したブラウザでHTTPSから開いてください。'
+      ? copy.micUnavailable
       : name === 'NotAllowedError'
-        ? 'マイクへのアクセスを許可して再試行してください。'
-        : 'マイクを開始できません。接続を確認してください。';
+        ? copy.micDenied
+        : copy.micFailed;
   }
 };
 
@@ -278,9 +356,10 @@ const finish = (timedOut = false): void => {
   paused = false;
   audio.stop();
   pauseButton.hidden = true;
+  listenButton.hidden = true;
   haltWorld();
-  byId('total').textContent = `${score} 個`;
-  byId('message').textContent = score >= 10 ? 'よっ風船大職人！' : score >= 6 ? 'いい響き！空まで届け！' : score >= 1 ? '風船がふくらんだ！' : 'まずは青をひとつ！';
+  byId('total').textContent = locale === 'ja' ? `${score} ${copy.total}` : String(score);
+  byId('message').textContent = score >= 10 ? copy.resultHigh : score >= 6 ? copy.resultMid : score >= 1 ? copy.resultLow : copy.resultNone;
   result.showModal();
   if (practice || timedOut) notify('result', { score, mode: mode ?? 'demo', playId: `${Date.now()}` });
 };
@@ -301,12 +380,13 @@ const resumePlay = (): void => {
     world.setActive(true);
   }
   void audio.resume();
+  syncListen();
 };
 
 const openSettings = (): void => {
-  byId('configTitle').textContent = welcome ? '風船ロングトーン' : '設定';
+  byId('configTitle').textContent = welcome ? copy.title : copy.settings;
   byId('exitSetup').hidden = !welcome || demo;
-  byId('apply').textContent = welcome ? 'マイクでスタート' : '閉じる';
+  byId('apply').textContent = welcome ? copy.start : copy.close;
   byId('octaveRow').hidden = welcome;
   selector.disabled = running;
   byId('preview').hidden = !category;
@@ -318,8 +398,12 @@ selector.onchange = () => {
   const choice = instruments[selector.selectedIndex];
   if (choice) transpose.value = String(choice.transpose);
   describeSetup();
+  if (running) loadPiano();
 };
-transpose.onchange = describeSetup;
+transpose.onchange = () => {
+  describeSetup();
+  if (running) loadPiano();
+};
 
 byId('apply').onclick = () => {
   if (category && !running) {
@@ -328,6 +412,7 @@ byId('apply').onclick = () => {
     resetRun();
   }
   config.close();
+  if (running) loadPiano();
   if (welcome) {
     welcome = false;
     void begin();
@@ -354,10 +439,16 @@ config.oncancel = (event) => {
 };
 
 startButton.onclick = () => { void begin(); };
+listenButton.onclick = () => {
+  if (!running || paused || !run || !audio.pianoReady() || audio.listening()) return;
+  const midi = run.note.midi + Number(transpose.value);
+  if (audio.playNote(midi)) audio.clearLatest();
+};
 pauseButton.onclick = () => {
   if (!running || paused) return;
   paused = true;
   pausedAt = performance.now();
+  listenButton.hidden = true;
   if (world) {
     world.snapshot.paused = true;
     world.setActive(false);
@@ -377,6 +468,7 @@ byId('settings').onclick = () => {
 };
 byId('finish').onclick = () => {
   menu.close();
+  audio.stopNote();
   if (mode === 'challenge') {
     running = false;
     paused = false;
@@ -399,7 +491,7 @@ byId('next').onclick = () => {
 };
 byId('back').onclick = () => promo.close();
 byId('share').onclick = () => {
-  const text = `風船ロングトーンで風船を${score}個ふくらませました！ #Jazzify https://jazzify.jp/games/balloon/`;
+  const text = formatShare(copy, score);
   if (demo) window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   else notify('share', { text });
 };
@@ -429,14 +521,14 @@ const boot = async (): Promise<void> => {
     world = await createWorld(host, reducedMotion, sampleFrame);
   } catch {
     startButton.hidden = true;
-    status.textContent = 'この画面を表示できません。別のブラウザで開いてください。';
+    status.textContent = copy.displayFailed;
     return;
   }
   if (qualityParam) world.setQuality(qualityParam, true);
   else if (reducedMotion) world.setQuality('low', true);
   if (!category && notes.length === 0) {
     startButton.hidden = true;
-    status.textContent = '出題する音がありません。課題の設定を確認してください。';
+    status.textContent = copy.noNotes;
     return;
   }
   if (notes.length) resetRun();

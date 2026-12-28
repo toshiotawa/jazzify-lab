@@ -1,4 +1,11 @@
 import workletUrl from 'virtual:balloon-capture-worklet-url';
+import { MIC_WAIT_MS, micStartDecision } from './mic';
+import {
+  nearestPianoSample,
+  pianoPlaybackRate,
+  pianoSampleUrl,
+  pianoSamplesForSounding,
+} from './piano';
 
 interface PitchFrame {
   pitch: number | null;
@@ -6,15 +13,23 @@ interface PitchFrame {
 }
 
 interface BalloonAudio {
-  start: () => Promise<void>;
+  start: () => Promise<boolean>;
   stop: () => void;
   suspend: () => Promise<void>;
   resume: () => Promise<void>;
   latest: () => PitchFrame;
   clearLatest: () => void;
+  preparePiano: (soundingMidis: readonly number[]) => Promise<boolean>;
+  pianoReady: () => boolean;
+  pianoFailed: () => boolean;
+  playNote: (midi: number) => boolean;
+  stopNote: () => void;
+  listening: () => boolean;
 }
 
 const emptyFrame = (): PitchFrame => ({ pitch: null, rms: 0 });
+const NOTE_SECONDS = 1.5;
+const TAIL_SECONDS = 0.18;
 
 export const createBalloonAudio = (onEnded: () => void): BalloonAudio => {
   let stream: MediaStream | null = null;
@@ -24,9 +39,43 @@ export const createBalloonAudio = (onEnded: () => void): BalloonAudio => {
   let source: MediaStreamAudioSourceNode | null = null;
   let frame = emptyFrame();
   let generation = 0;
+  let pianoState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
+  let pianoLoad: Promise<boolean> | null = null;
+  let pianoWanted: number[] = [];
+  const buffers = new Map<number, AudioBuffer>();
+  let voice: AudioBufferSourceNode | null = null;
+  let listenUntil = 0;
+  let waitTimer: ReturnType<typeof setTimeout> | null = null;
+  let waitFinish: ((started: boolean) => void) | null = null;
+  let heardFrame = false;
+
+  const clearWait = (): void => {
+    if (waitTimer !== null) {
+      clearTimeout(waitTimer);
+      waitTimer = null;
+    }
+    waitFinish = null;
+  };
+
+  const stopNote = (): void => {
+    if (voice) {
+      try {
+        voice.stop();
+      } catch {
+        // Already stopped.
+      }
+      voice.disconnect();
+      voice = null;
+    }
+    listenUntil = 0;
+  };
 
   const stop = (): void => {
     generation += 1;
+    const finish = waitFinish;
+    clearWait();
+    finish?.(false);
+    stopNote();
     node?.port.close();
     node?.disconnect();
     source?.disconnect();
@@ -39,9 +88,36 @@ export const createBalloonAudio = (onEnded: () => void): BalloonAudio => {
     node = null;
     source = null;
     frame = emptyFrame();
+    buffers.clear();
+    pianoState = 'idle';
+    pianoLoad = null;
+    pianoWanted = [];
+    heardFrame = false;
   };
 
-  const start = async (): Promise<void> => {
+  const waitForMic = (id: number): Promise<boolean> => new Promise((resolve, reject) => {
+    heardFrame = false;
+    waitFinish = resolve;
+    waitTimer = setTimeout(() => {
+      if (id !== generation) {
+        clearWait();
+        resolve(false);
+        return;
+      }
+      const track = stream?.getAudioTracks()[0];
+      if (!track || track.readyState === 'ended') {
+        stop();
+        onEnded();
+        return;
+      }
+      const decision = micStartDecision(false, heardFrame, true);
+      clearWait();
+      if (decision === 'start') resolve(true);
+      else reject(new Error('silent'));
+    }, MIC_WAIT_MS);
+  });
+
+  const start = async (): Promise<boolean> => {
     stop();
     const id = generation;
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('unavailable');
@@ -53,13 +129,13 @@ export const createBalloonAudio = (onEnded: () => void): BalloonAudio => {
     });
     if (id !== generation) {
       mic.getTracks().forEach((track) => track.stop());
-      return;
+      return false;
     }
     stream = mic;
     await ready;
-    if (id !== generation) return;
+    if (id !== generation) return false;
     await context.audioWorklet.addModule(workletUrl);
-    if (id !== generation) return;
+    if (id !== generation) return false;
     const pitchWorker = new Worker(new URL('./pitch.worker.ts', import.meta.url), { type: 'module' });
     worker = pitchWorker;
     const capture = new AudioWorkletNode(context, 'balloon-capture');
@@ -72,6 +148,18 @@ export const createBalloonAudio = (onEnded: () => void): BalloonAudio => {
       if (id !== generation) return;
       frame = { pitch: event.data.pitch, rms: event.data.rms };
       capture.port.postMessage({ slot: event.data.slot, buffer: event.data.buffer }, [event.data.buffer]);
+      heardFrame = true;
+      const track = stream?.getAudioTracks()[0];
+      if (track?.readyState === 'ended') {
+        stop();
+        onEnded();
+        return;
+      }
+      if (waitFinish && micStartDecision(event.data.rms > 0, true, false) === 'start') {
+        const finish = waitFinish;
+        clearWait();
+        finish(true);
+      }
     };
     source = context.createMediaStreamSource(mic);
     source.connect(capture);
@@ -84,6 +172,74 @@ export const createBalloonAudio = (onEnded: () => void): BalloonAudio => {
       stop();
       onEnded();
     }, { once: true });
+    return waitForMic(id);
+  };
+
+  const loadWanted = async (context: AudioContext): Promise<boolean> => {
+    const missing = pianoWanted.filter((midi) => !buffers.has(midi));
+    await Promise.all(missing.map(async (midi) => {
+      const response = await fetch(pianoSampleUrl(midi));
+      if (!response.ok) throw new Error('piano');
+      const data = await response.arrayBuffer();
+      const buffer = await context.decodeAudioData(data.slice(0));
+      buffers.set(midi, buffer);
+    }));
+    return audio === context && context.state !== 'closed' && pianoWanted.every((midi) => buffers.has(midi));
+  };
+
+  const preparePiano = async (soundingMidis: readonly number[]): Promise<boolean> => {
+    const context = audio;
+    if (!context || context.state === 'closed') return false;
+    pianoWanted = pianoSamplesForSounding(soundingMidis);
+    if (pianoState === 'failed') return false;
+    if (pianoWanted.every((midi) => buffers.has(midi))) {
+      pianoState = 'ready';
+      return true;
+    }
+    pianoState = 'loading';
+    const pending = pianoLoad ?? Promise.resolve(true);
+    pianoLoad = pending.then(async () => {
+      try {
+        const loaded = await loadWanted(context);
+        if (!loaded) return false;
+        pianoState = pianoWanted.every((midi) => buffers.has(midi)) ? 'ready' : 'loading';
+        return pianoState === 'ready';
+      } catch {
+        pianoState = 'failed';
+        buffers.clear();
+        return false;
+      } finally {
+        pianoLoad = null;
+      }
+    });
+    return pianoLoad;
+  };
+
+  const playNote = (midi: number): boolean => {
+    if (!audio || audio.state === 'closed' || pianoState !== 'ready') return false;
+    if (audio.currentTime < listenUntil) return false;
+    const loaded = [...buffers.keys()];
+    if (loaded.length === 0) return false;
+    const sampleMidi = nearestPianoSample(midi, loaded);
+    const buffer = buffers.get(sampleMidi);
+    if (!buffer) return false;
+    stopNote();
+    const voiceNode = audio.createBufferSource();
+    voiceNode.buffer = buffer;
+    voiceNode.playbackRate.value = pianoPlaybackRate(midi, sampleMidi);
+    const gain = audio.createGain();
+    gain.gain.value = 0.72;
+    voiceNode.connect(gain);
+    gain.connect(audio.destination);
+    const now = audio.currentTime;
+    voiceNode.start(now);
+    voiceNode.stop(now + NOTE_SECONDS);
+    voice = voiceNode;
+    listenUntil = now + NOTE_SECONDS + TAIL_SECONDS;
+    voiceNode.onended = () => {
+      if (voice === voiceNode) voice = null;
+    };
+    return true;
   };
 
   return {
@@ -99,5 +255,11 @@ export const createBalloonAudio = (onEnded: () => void): BalloonAudio => {
     clearLatest: () => {
       frame = emptyFrame();
     },
+    preparePiano,
+    pianoReady: () => pianoState === 'ready' && pianoWanted.every((midi) => buffers.has(midi)),
+    pianoFailed: () => pianoState === 'failed',
+    playNote,
+    stopNote,
+    listening: () => Boolean(audio && audio.state !== 'closed' && audio.currentTime < listenUntil),
   };
 };

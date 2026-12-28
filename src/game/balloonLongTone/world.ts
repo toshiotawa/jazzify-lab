@@ -2,6 +2,7 @@ import { Application, Assets, Container, Graphics, Sprite, Texture } from 'pixi.
 import { balloons } from './rules';
 import {
   QUALITY,
+  balloonRing,
   glossAmount,
   lowerQuality,
   skyStage,
@@ -206,8 +207,10 @@ export const createWorld = async (
     const url = frameUrl('gloss', index);
     return url ? Texture.from(url) : bodyFrames[index] ?? Texture.WHITE;
   });
-  const rainbowUrl = artUrl('balloon-rainbow.webp');
-  const rainbowTexture = rainbowUrl ? Texture.from(rainbowUrl) : makeRainbowTexture();
+  const rainbowFrames = Array.from({ length: 12 }, (_, index) => {
+    const url = frameUrl('rainbow', index);
+    return url ? Texture.from(url) : makeRainbowTexture();
+  });
   const tints = balloons.map((item) => Number.parseInt(item.base.slice(1), 16));
 
   const clouds: Sprite[] = [];
@@ -225,6 +228,10 @@ export const createWorld = async (
   shine.anchor.set(0.5, 0.82);
   shine.blendMode = 'add';
   balloonLayer.addChild(shine);
+  const rainbow = new Sprite(rainbowFrames[0] ?? Texture.WHITE);
+  rainbow.anchor.set(0.5, 0.82);
+  rainbow.alpha = 0;
+  balloonLayer.addChild(rainbow);
 
   const ring = new Graphics();
   balloonLayer.addChild(ring);
@@ -275,6 +282,7 @@ export const createWorld = async (
   let ringY = 0;
   let ringRadius = 0;
   let ringVisible = false;
+  let rainbowMix = 0;
   const skySpriteUrl = artUrl('sky.webp');
   const skySprite = skySpriteUrl ? new Sprite(Texture.from(skySpriteUrl)) : null;
   if (skySprite) {
@@ -415,24 +423,33 @@ export const createWorld = async (
     const style = balloons[snapshot.colorIndex] ?? balloons[0];
     const stage = stageLayout(width, height);
     const size = stage.balloonHeight * (style?.scale ?? 1);
-    balloon.texture = snapshot.rainbow ? rainbowTexture : (bodyFrames[frame] ?? balloon.texture);
+    balloon.texture = bodyFrames[frame] ?? balloon.texture;
     shine.texture = glossFrames[frame] ?? shine.texture;
-    balloon.tint = snapshot.rainbow ? 0xffffff : (tints[snapshot.colorIndex] ?? 0xffffff);
+    rainbow.texture = rainbowFrames[frame] ?? rainbow.texture;
+    balloon.tint = tints[snapshot.colorIndex] ?? 0xffffff;
     balloon.position.set(stage.balloonX, stage.balloonY);
     balloon.width = size * 0.78;
     balloon.height = size;
     balloon.rotation = Math.sin(time * (6 + wobble * 10)) * wobble * 0.08;
     balloon.alpha = 0.92;
+    const rainbowTarget = snapshot.rainbow ? 1 : 0;
+    if (reducedMotion) rainbowMix = rainbowTarget;
+    else rainbowMix += (rainbowTarget - rainbowMix) * Math.min(1, dt / 0.12);
+    rainbow.position.copyFrom(balloon.position);
+    rainbow.width = balloon.width;
+    rainbow.height = balloon.height;
+    rainbow.rotation = balloon.rotation;
+    rainbow.alpha = rainbowMix * 0.92;
+    rainbow.visible = rainbow.alpha > 0.02;
     shine.position.copyFrom(balloon.position);
     shine.width = balloon.width;
     shine.height = balloon.height;
     shine.rotation = balloon.rotation;
     shine.alpha = profile.glow ? gloss * 0.55 : gloss * 0.28;
-    shine.visible = shine.alpha > 0.02;
+    shine.visible = shine.alpha > 0.02 && rainbowMix < 0.85;
 
-    const ringRadiusNow = size * 0.3;
-    const ringYNow = balloon.y - size * 0.38;
-    drawRing(balloon.x, ringYNow, ringRadiusNow, snapshot.remain, snapshot.correct, snapshot.playing && !snapshot.paused);
+    const ringNow = balloonRing(balloon.y, size);
+    drawRing(balloon.x, ringNow.y, ringNow.radius, snapshot.remain, snapshot.correct, snapshot.playing && !snapshot.paused);
 
     for (const floater of floaters) {
       if (!floater.active) continue;
@@ -462,7 +479,10 @@ export const createWorld = async (
     }
   });
 
-  const onResize = (): void => layout();
+  const onResize = (): void => {
+    app.renderer.resize(host.clientWidth, host.clientHeight);
+    layout();
+  };
   window.addEventListener('resize', onResize);
   layout();
 
@@ -487,7 +507,7 @@ export const createWorld = async (
       slot.phase = floaterCursor;
       slot.vx = (floaterCursor % 2 === 0 ? -1 : 1) * (6 + (floaterCursor % 5));
       slot.vy = -10 - (floaterCursor % 6);
-      slot.sprite.texture = rainbow ? rainbowTexture : (bodyFrames[11] ?? slot.sprite.texture);
+      slot.sprite.texture = rainbow ? (rainbowFrames[11] ?? slot.sprite.texture) : (bodyFrames[11] ?? slot.sprite.texture);
       slot.sprite.tint = rainbow ? 0xffffff : (tints[colorIndex] ?? 0xffffff);
       slot.sprite.visible = true;
       slot.sprite.alpha = 0.55;

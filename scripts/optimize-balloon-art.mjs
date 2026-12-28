@@ -171,7 +171,15 @@ for (const name of pngs) {
   unlinkSync(input);
 }
 
-await writeRainbow(join(art, 'balloon-11.webp'), join(art, 'balloon-rainbow.webp'));
+for (let index = 0; index < 12; index += 1) {
+  const frame = String(index).padStart(2, '0');
+  await writeRainbow(join(art, `balloon-${frame}.webp`), join(art, `rainbow-${frame}.webp`));
+}
+try {
+  unlinkSync(join(art, 'balloon-rainbow.webp'));
+} catch {
+  // Previous single rainbow frame may already be gone.
+}
 
 const files = readdirSync(art).filter((name) => name.endsWith('.webp'));
 let total = 0;
