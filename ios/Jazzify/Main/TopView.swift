@@ -6,12 +6,11 @@ struct TopView: View {
     @ObservedObject private var playerXpHub = PlayerLevelHub.shared
     @State private var announcements: [AnnouncementRow] = []
     @State private var dashboardNotice: DashboardNoticeRow?
-    @State private var showCoachingHub = false
+    let openCoaching: (Bool) -> Void
     @State private var showCoachingInfo = false
     @State private var coachingSubscribed = false
     @State private var todayCardKind: CoachingTodayCardKind?
     @State private var showIntroSlides = false
-    @State private var startTrialOnOpen = false
     @State private var showQuests = false
     @State private var showPlay = false
     @State private var showTraining = false
@@ -57,8 +56,7 @@ struct TopView: View {
                         }
                         if let todayCardKind {
                             CoachingTodayCardView(locale: locale, kind: todayCardKind) {
-                                startTrialOnOpen = todayCardKind == .trialBefore
-                                showCoachingHub = true
+                                openCoaching(todayCardKind == .trialBefore)
                             }
                         }
                         dashboardNoticeCard
@@ -87,10 +85,6 @@ struct TopView: View {
             .task { await loadData() }
             .onAppear { scheduleGlobalGamePrewarmIfNeeded() }
             .refreshable { await loadData() }
-            .navigationDestination(isPresented: $showCoachingHub) {
-                CoachingRootView(startTrial: startTrialOnOpen)
-                    .environmentObject(appState)
-            }
             .navigationDestination(isPresented: $showQuests) {
                 CourseListView()
             }
@@ -118,8 +112,7 @@ struct TopView: View {
                         }
                     }
                     showIntroSlides = false
-                    startTrialOnOpen = true
-                    showCoachingHub = true
+                    openCoaching(true)
                 }
                 .interactiveDismissDisabled(true)
             }
@@ -176,7 +169,7 @@ struct TopView: View {
                     locale: locale,
                     onOpen: {
                         showCoachingLaunchSheet = false
-                        showCoachingHub = true
+                        openCoaching(false)
                     },
                     onLater: {
                         showCoachingLaunchSheet = false

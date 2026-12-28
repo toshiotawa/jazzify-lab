@@ -19,7 +19,6 @@ enum CoachingHubTab: String, CaseIterable, Identifiable {
 struct CoachingRootView: View {
     var startTrial: Bool = false
     @EnvironmentObject var appState: AppState
-    @Environment(\.dismiss) private var dismiss
     @State private var tab: CoachingHubTab = .today
     @State private var slideDeepLink: CoachingSlideDeepLink?
     @State private var selectedDayId: UUID?
@@ -145,8 +144,10 @@ struct CoachingRootView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(L10n.t("common.close", locale: locale, namespace: "coaching")) { dismiss() }
-                    .tint(Color(hex: "ddd6fe"))
+                Button(L10n.t("common.close", locale: locale, namespace: "coaching")) {
+                    appState.requestedTab = .top
+                }
+                .tint(Color(hex: "ddd6fe"))
             }
         }
         // This hub always uses dark surfaces. Keep semantic colors in sync here

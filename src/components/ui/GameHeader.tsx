@@ -10,7 +10,15 @@ import PaymentIssueBanner from '@/components/ui/PaymentIssueBanner';
 import { cn } from '@/utils/cn';
 
 const GameHeader: React.FC = () => {
-  const { profile } = useAuthStore();
+  const { user, profile } = useAuthStore();
+  const { pathname } = useLocation();
+  const page = pathname.replace(/\/+$/, '');
+  const coachingInfo = page === '/main/coaching-info';
+  const myPage = page === '/main/mypage';
+  const showTabs = user && !isIOSWebView() && (
+    page === '/main/dashboard' || page === '/main/coaching' || coachingInfo ||
+    page === '/main/account' || myPage
+  );
   const geoCountry = useGeoStore((state) => state.country);
   const locale = resolveAudienceLocale({
     rank: profile?.rank,
@@ -27,8 +35,18 @@ const GameHeader: React.FC = () => {
             <NavPathButton path="/main/dashboard" onIos={() => sendGameCallback('gameEnd')}>
               {t('nav.home')}
             </NavPathButton>
+            {showTabs && (
+              <>
+                <NavPathButton path="/main/coaching" relatedPage={coachingInfo}>
+                  {t('membership.coaching')}
+                </NavPathButton>
+                <NavPathButton path="/main/account" relatedPage={myPage}>
+                  {t('nav.account')}
+                </NavPathButton>
+              </>
+            )}
           </div>
-          <HeaderRightControls accountLabel={t('nav.account')} />
+          {!showTabs && <HeaderRightControls accountLabel={t('nav.account')} />}
         </div>
       </header>
       <PaymentIssueBanner />
@@ -39,17 +57,20 @@ const GameHeader: React.FC = () => {
 interface NavPathButtonProps {
   path: string;
   children: React.ReactNode;
+  relatedPage?: boolean;
   onIos?: () => void;
 }
 
-const NavPathButton: React.FC<NavPathButtonProps> = ({ path, children, onIos }) => {
+const NavPathButton: React.FC<NavPathButtonProps> = ({ path, children, onIos, relatedPage = false }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const active = location.pathname === path || location.pathname.startsWith(`${path}/`);
+  const current = location.pathname.replace(/\/+$/, '') === path;
+  const active = relatedPage || current || location.pathname.startsWith(`${path}/`);
 
   return (
     <button
       type="button"
+      aria-current={active ? 'page' : undefined}
       className={cn(
         'px-2 py-1 text-xs sm:text-sm whitespace-nowrap font-accent font-bold',
         active ? 'tab-active' : 'tab-inactive',
@@ -59,7 +80,7 @@ const NavPathButton: React.FC<NavPathButtonProps> = ({ path, children, onIos }) 
           onIos();
           return;
         }
-        navigate(path);
+        if (!current) navigate(path);
       }}
     >
       {children}
