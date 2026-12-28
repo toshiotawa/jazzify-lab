@@ -1,6 +1,15 @@
 import './style.css';
 import { createBalloonAudio } from './audio';
 import { balloonCopy, balloonLocale, categoryLabel, formatShare } from './copy';
+import {
+  canSkipMicTest,
+  emptyMicHold,
+  heardNoteLabel,
+  meterLevel,
+  nearestHeardMidi,
+  nextMicHold,
+  type MicHold,
+} from './mic';
 import { parseQuality, stageLayout } from './presentation';
 import { balloons, instruments, parseNote, targets, type Instrument, type WrittenNote } from './rules';
 import { applyCombo, createRun, sampleRun, type BalloonRun } from './session';
@@ -62,12 +71,18 @@ const scoreLabel = byId('score');
 const startButton = byId('start');
 const pauseButton = byId('pause');
 const listenButton = byId('listen');
+const applyButton = byId('apply');
+const micTest = byId('micTest');
+const meter = byId('meter');
+const heardNote = byId('heardNote');
+const micTestStatus = byId('micTestStatus');
+const meterBars = Array.from(meter.children);
 
 let instrument: Instrument | null = category
   ? (instruments.find((item) => item.id === params.get('instrument')) ?? instruments.find((item) => item.id === 'flute') ?? null)
   : null;
 let notes = custom;
-let welcome = Boolean(category);
+let welcome = true;
 let running = false;
 let paused = false;
 let settingsFromPause = false;
@@ -81,6 +96,9 @@ let transitionUntil = 0;
 let run: BalloonRun | null = null;
 let world: BalloonWorld | null = null;
 let wasListening = false;
+let micHold: MicHold = emptyMicHold();
+let lastMicAt = 0;
+let preparing = false;
 
 const applyStaticCopy = (): void => {
   pauseButton.setAttribute('aria-label', copy.pause);
@@ -93,6 +111,7 @@ const applyStaticCopy = (): void => {
   byId('instrumentLabel').textContent = copy.instrument;
   byId('transposeLabel').textContent = copy.transpose;
   byId('octaveLabel').textContent = copy.octaves;
+  byId('micTestTitle').textContent = copy.micTest;
   byId('menuTitle').textContent = copy.pause;
   byId('resume').textContent = copy.resume;
   byId('settings').textContent = copy.settings;
@@ -106,13 +125,47 @@ const applyStaticCopy = (): void => {
   const promoOpen = byId('promoOpen');
   promoOpen.textContent = copy.promoOpen;
   if (promoOpen instanceof HTMLAnchorElement) promoOpen.href = copy.promoHref;
-  byId('back').textContent = copy.promoBack;
+  byId('back').textContent = copy.promoLater;
   for (const option of Array.from(transpose.options)) {
     option.textContent = copy.transposeLabels[option.value] ?? option.textContent;
   }
 };
 
 applyStaticCopy();
+
+const setMeter = (level: number): void => {
+  for (let i = 0; i < meterBars.length; i++) {
+    meterBars[i]?.classList.toggle('on', i < level);
+  }
+};
+
+const syncApply = (): void => {
+  if (!(applyButton instanceof HTMLButtonElement)) return;
+  if (!welcome) {
+    applyButton.disabled = false;
+    applyButton.textContent = copy.close;
+    return;
+  }
+  if (preparing) {
+    applyButton.disabled = true;
+    applyButton.textContent = copy.micPreparing;
+    return;
+  }
+  if (!audio.live()) {
+    applyButton.disabled = false;
+    applyButton.textContent = copy.permit;
+    return;
+  }
+  applyButton.textContent = copy.gameStart;
+  applyButton.disabled = !micHold.passed || notes.length === 0;
+};
+
+const showMicIdle = (): void => {
+  setMeter(0);
+  heardNote.textContent = '';
+  micTestStatus.textContent = '';
+  syncApply();
+};
 
 const syncListen = (): void => {
   const show = running && !paused && !audio.pianoFailed();
@@ -135,18 +188,50 @@ const haltWorld = (): void => {
   world.setActive(false);
 };
 
+const resetMicTest = (): void => {
+  micHold = emptyMicHold();
+  lastMicAt = 0;
+  preparing = false;
+  showMicIdle();
+};
+
+const onMicFrame = (frame: { pitch: number | null; rms: number }): void => {
+  if (!welcome || !config.open || preparing || !audio.live()) return;
+  setMeter(meterLevel(frame.rms));
+  const now = performance.now();
+  const dtMs = lastMicAt === 0 ? 0 : now - lastMicAt;
+  lastMicAt = now;
+  micHold = nextMicHold(micHold, frame.pitch, dtMs);
+  if (micHold.passed && micHold.midi !== null) {
+    heardNote.textContent = heardNoteLabel(micHold.midi, locale);
+    micTestStatus.textContent = copy.micHeard;
+  } else if (frame.pitch !== null && Number.isFinite(frame.pitch)) {
+    heardNote.textContent = heardNoteLabel(nearestHeardMidi(frame.pitch), locale);
+    micTestStatus.textContent = copy.micPrompt;
+  } else if (!micHold.passed) {
+    heardNote.textContent = '';
+    micTestStatus.textContent = copy.micPrompt;
+  }
+  syncApply();
+};
+
 const audio = createBalloonAudio(() => {
   running = false;
   paused = false;
   settingsFromPause = false;
+  micHold = emptyMicHold();
+  lastMicAt = 0;
+  preparing = false;
   if (menu.open) menu.close();
-  if (config.open && !welcome) config.close();
+  if (result.open) result.close();
+  if (promo.open) promo.close();
   resetRun();
   haltWorld();
   enableStart();
   if (world) world.setActive(true);
   status.textContent = copy.micLost;
-});
+  if (config.open) showMicIdle();
+}, onMicFrame);
 
 if (instrument) {
   for (const item of instruments) {
@@ -197,8 +282,6 @@ const describeSetup = (): void => {
   const shift = Number(transpose.value);
   const flat = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
   const sounding = (note: WrittenNote): string => `${flat[(note.midi + shift) % 12] ?? ''}${Math.floor((note.midi + shift) / 12) - 1}`;
-  const apply = byId('apply');
-  if (apply instanceof HTMLButtonElement) apply.disabled = pool.length === 0;
   byId('type').textContent = demo
     ? copy.challenge
     : `${categoryLabel(locale, category)} ・ ${practice ? copy.practice : `${copy.live} ${seconds}${locale === 'ja' ? '秒' : 's'}`}`;
@@ -245,7 +328,6 @@ const resetRun = (): void => {
   }
   clock.textContent = practice ? '0:00' : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   lastClock = -1;
-  enableStart();
   status.textContent = '';
 };
 
@@ -312,41 +394,72 @@ const sampleFrame = (now: number): void => {
   if (!practice && elapsed >= seconds) finish(true);
 };
 
-const begin = async (): Promise<void> => {
-  startButton.setAttribute('disabled', 'true');
+const showResultActions = (shareReady: boolean): void => {
+  if (!demo) {
+    byId('next').hidden = false;
+    byId('retry').hidden = false;
+    byId('share').hidden = false;
+    return;
+  }
+  byId('next').hidden = shareReady;
+  byId('retry').hidden = !shareReady;
+  byId('share').hidden = !shareReady;
+};
+
+const startGame = (): void => {
+  if (!audio.live() || !micHold.passed) return;
+  welcome = false;
+  running = true;
+  paused = false;
+  settingsFromPause = false;
+  startButton.hidden = true;
+  pauseButton.hidden = false;
+  startedAt = lastSample = performance.now();
+  transitionUntil = 0;
+  audio.clearLatest();
+  if (world) {
+    world.snapshot.paused = false;
+    world.snapshot.playing = true;
+    world.setActive(true);
+  }
+  status.textContent = '';
+  syncListen();
+  loadPiano();
+};
+
+const micErrorText = (error: unknown): string => {
+  const name = error instanceof Error ? error.name : '';
+  const message = error instanceof Error ? error.message : '';
+  if (message === 'unavailable') return copy.micUnavailable;
+  if (name === 'NotAllowedError') return copy.micDenied;
+  return copy.micFailed;
+};
+
+const permitMic = async (): Promise<void> => {
+  if (preparing) return;
+  preparing = true;
+  micTestStatus.textContent = copy.micPreparing;
   status.textContent = copy.micPreparing;
+  syncApply();
   try {
-    const started = await audio.start();
-    if (!started) {
-      if (!running && status.textContent === copy.micPreparing) enableStart();
+    const ready = await audio.prepare();
+    preparing = false;
+    if (!ready) {
+      if (!audio.live()) showMicIdle();
       return;
     }
-    running = true;
-    paused = false;
-    settingsFromPause = false;
-    startButton.hidden = true;
-    pauseButton.hidden = false;
-    startedAt = lastSample = performance.now();
-    transitionUntil = 0;
-    audio.clearLatest();
-    if (world) {
-      world.snapshot.paused = false;
-      world.snapshot.playing = true;
-      world.setActive(true);
-    }
+    lastMicAt = 0;
+    micTestStatus.textContent = micHold.passed ? copy.micHeard : copy.micPrompt;
     status.textContent = '';
-    syncListen();
     loadPiano();
+    syncApply();
   } catch (error) {
+    preparing = false;
     audio.stop();
+    resetMicTest();
+    micTestStatus.textContent = micErrorText(error);
+    status.textContent = micErrorText(error);
     enableStart();
-    const name = error instanceof Error ? error.name : '';
-    const message = error instanceof Error ? error.message : '';
-    status.textContent = message === 'unavailable'
-      ? copy.micUnavailable
-      : name === 'NotAllowedError'
-        ? copy.micDenied
-        : copy.micFailed;
   }
 };
 
@@ -354,12 +467,13 @@ const finish = (timedOut = false): void => {
   if (!running) return;
   running = false;
   paused = false;
-  audio.stop();
+  audio.stopNote();
   pauseButton.hidden = true;
   listenButton.hidden = true;
   haltWorld();
   byId('total').textContent = locale === 'ja' ? `${score} ${copy.total}` : String(score);
   byId('message').textContent = score >= 10 ? copy.resultHigh : score >= 6 ? copy.resultMid : score >= 1 ? copy.resultLow : copy.resultNone;
+  showResultActions(false);
   result.showModal();
   if (practice || timedOut) notify('result', { score, mode: mode ?? 'demo', playId: `${Date.now()}` });
 };
@@ -386,11 +500,22 @@ const resumePlay = (): void => {
 const openSettings = (): void => {
   byId('configTitle').textContent = welcome ? copy.title : copy.settings;
   byId('exitSetup').hidden = !welcome || demo;
-  byId('apply').textContent = welcome ? copy.start : copy.close;
   byId('octaveRow').hidden = welcome;
   selector.disabled = running;
   byId('preview').hidden = !category;
+  micTest.hidden = !welcome;
   describeSetup();
+  if (welcome) {
+    if (audio.live() && micHold.passed) {
+      micTestStatus.textContent = copy.micHeard;
+      if (micHold.midi !== null) heardNote.textContent = heardNoteLabel(micHold.midi, locale);
+    } else if (audio.live()) {
+      micTestStatus.textContent = copy.micPrompt;
+    } else {
+      showMicIdle();
+    }
+  }
+  syncApply();
   config.showModal();
 };
 
@@ -398,14 +523,29 @@ selector.onchange = () => {
   const choice = instruments[selector.selectedIndex];
   if (choice) transpose.value = String(choice.transpose);
   describeSetup();
-  if (running) loadPiano();
+  if (audio.live()) loadPiano();
 };
 transpose.onchange = () => {
   describeSetup();
-  if (running) loadPiano();
+  if (audio.live()) loadPiano();
 };
 
-byId('apply').onclick = () => {
+applyButton.onclick = () => {
+  if (welcome) {
+    if (!audio.live()) {
+      void permitMic();
+      return;
+    }
+    if (!micHold.passed) return;
+    if (category) {
+      instrument = instruments[selector.selectedIndex] ?? instrument;
+      if (instrument && category) notes = targets(instrument, category, custom);
+      resetRun();
+    }
+    config.close();
+    startGame();
+    return;
+  }
   if (category && !running) {
     instrument = instruments[selector.selectedIndex] ?? instrument;
     if (instrument && category) notes = targets(instrument, category, custom);
@@ -413,10 +553,7 @@ byId('apply').onclick = () => {
   }
   config.close();
   if (running) loadPiano();
-  if (welcome) {
-    welcome = false;
-    void begin();
-  } else if (settingsFromPause && running && paused) {
+  if (settingsFromPause && running && paused) {
     settingsFromPause = false;
     menu.showModal();
   }
@@ -438,7 +575,11 @@ config.oncancel = (event) => {
   }
 };
 
-startButton.onclick = () => { void begin(); };
+startButton.onclick = () => {
+  welcome = true;
+  startButton.hidden = true;
+  openSettings();
+};
 listenButton.onclick = () => {
   if (!running || paused || !run || !audio.pianoReady() || audio.listening()) return;
   const midi = run.note.midi + Number(transpose.value);
@@ -483,17 +624,35 @@ result.oncancel = (event) => event.preventDefault();
 byId('retry').onclick = () => {
   result.close();
   resetRun();
-  void begin();
+  if (canSkipMicTest(audio.live(), micHold.passed)) {
+    startButton.hidden = true;
+    startGame();
+    return;
+  }
+  welcome = true;
+  startButton.hidden = true;
+  openSettings();
 };
 byId('next').onclick = () => {
-  if (demo) promo.showModal();
-  else notify('close');
+  if (!demo) {
+    notify('close');
+    return;
+  }
+  result.close();
+  promo.showModal();
 };
-byId('back').onclick = () => promo.close();
+byId('back').onclick = () => {
+  promo.close();
+  showResultActions(true);
+  result.showModal();
+};
 byId('share').onclick = () => {
   const text = formatShare(copy, score);
   if (demo) window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   else notify('share', { text });
+};
+promo.oncancel = (event) => {
+  event.preventDefault();
 };
 
 window.addEventListener('pagehide', () => {
@@ -508,10 +667,13 @@ window.addEventListener('pageshow', (event) => {
   running = false;
   paused = false;
   settingsFromPause = false;
+  welcome = true;
+  resetMicTest();
   resetRun();
   haltWorld();
-  enableStart();
+  startButton.hidden = true;
   if (world) world.setActive(true);
+  openSettings();
 });
 
 const boot = async (): Promise<void> => {
@@ -532,7 +694,8 @@ const boot = async (): Promise<void> => {
     return;
   }
   if (notes.length) resetRun();
-  if (welcome) openSettings();
+  startButton.hidden = true;
+  openSettings();
 };
 
 void boot();

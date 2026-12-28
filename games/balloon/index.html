@@ -48,7 +48,15 @@
       <div id="written"></div>
       <div id="concert"></div>
     </div>
-    <button class="primary" id="apply" type="button">マイクでスタート</button>
+    <div id="micTest">
+      <p id="micTestTitle">マイクテスト</p>
+      <div id="meter" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <p id="heardNote"></p>
+      <p id="micTestStatus" role="status">マイクを許可する</p>
+    </div>
+    <button class="primary" id="apply" type="button">マイクを許可する</button>
   </dialog>
 
   <dialog id="menu" aria-labelledby="menuTitle">
@@ -64,14 +72,14 @@
     <b id="total"></b>
     <button class="primary" id="next" type="button">次へ</button>
     <button class="primary" id="retry" type="button">もう一度</button>
-    <button class="primary" id="share" type="button">𝕏 でシェア</button>
+    <button class="primary" id="share" type="button">シェアする</button>
   </dialog>
 
   <dialog id="promo">
     <h2 id="promoTitle">Jazzify で練習を続けよう</h2>
     <p id="promoBody">楽器に合った音域で、時間を気にせずロングトーンを練習できます。</p>
-    <a class="primary" id="promoOpen" href="https://jazzify.jp/" target="_blank" rel="noopener">Jazzify を開く</a>
-    <button class="primary" id="back" type="button">デモに戻る</button>
+    <a class="primary" id="promoOpen" href="https://jazzify.jp/?utm_source=balloon_demo&utm_medium=web&utm_campaign=balloon_long_tone" target="_blank" rel="noopener">Jazzifyへ</a>
+    <button class="primary" id="back" type="button">あとで</button>
   </dialog>
 
   <script type="module" src="/src/game/balloonLongTone/main.ts"></script>

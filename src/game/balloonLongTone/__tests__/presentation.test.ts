@@ -12,7 +12,7 @@ import {
   skyStage,
   stageLayout,
 } from '../presentation';
-import { micStartDecision } from '../mic';
+import { canSkipMicTest, emptyMicHold, heardNoteLabel, meterLevel, nextMicHold } from '../mic';
 import { nearestPianoSample, pianoNoteName, pianoPlaybackRate, pianoSampleMidis, pianoSamplesForSounding } from '../piano';
 import { applyCombo, createRun, sampleRun } from '../session';
 import { centsFromTarget, parseNote } from '../rules';
@@ -145,7 +145,8 @@ describe('風船ロングトーンの演出判定', () => {
     expect(Object.keys(ja.instruments).sort()).toEqual(Object.keys(en.instruments).sort());
     expect(Object.keys(ja.transposeLabels).sort()).toEqual(Object.keys(en.transposeLabels).sort());
     expect(en.instruments.flute).toBe('Flute');
-    expect(en.promoHref).toBe('https://en.jazzify.jp/');
+    expect(en.promoHref).toBe('https://en.jazzify.jp/?utm_source=balloon_demo&utm_medium=web&utm_campaign=balloon_long_tone');
+    expect(ja.promoHref).toBe('https://jazzify.jp/?utm_source=balloon_demo&utm_medium=web&utm_campaign=balloon_long_tone');
     expect(formatShare(en, 3)).toContain('3');
   });
 
@@ -162,11 +163,24 @@ describe('風船ロングトーンの演出判定', () => {
     expect(pianoSamplesForSounding([58, 60, 62, 63, 65])).toEqual([57, 60, 63, 66]);
   });
 
-  it('マイクの音が届くまで開始を待ち、無音のままなら結果の有無で分ける', () => {
-    expect(micStartDecision(true, true, false)).toBe('start');
-    expect(micStartDecision(false, false, false)).toBe('wait');
-    expect(micStartDecision(false, true, false)).toBe('wait');
-    expect(micStartDecision(false, true, true)).toBe('start');
-    expect(micStartDecision(false, false, true)).toBe('fail');
+  it('同じ音が200ms続くとマイクテストに合格し、その後は維持する', () => {
+    let hold = emptyMicHold();
+    hold = nextMicHold(hold, 67.1, 80);
+    expect(hold.passed).toBe(false);
+    hold = nextMicHold(hold, 67.2, 80);
+    expect(hold.passed).toBe(false);
+    hold = nextMicHold(hold, 66.9, 40);
+    expect(hold).toEqual({ midi: 67, heldMs: 200, passed: true });
+    expect(nextMicHold(hold, null, 80)).toEqual(hold);
+    expect(heardNoteLabel(67, 'ja')).toBe('G4 ソ');
+    expect(heardNoteLabel(67, 'en')).toBe('G4');
+    expect(meterLevel(0)).toBe(0);
+    expect(meterLevel(0.12)).toBe(10);
+  });
+
+  it('マイクが生きていて合格済みならリトライ時のテストを省略する', () => {
+    expect(canSkipMicTest(true, true)).toBe(true);
+    expect(canSkipMicTest(true, false)).toBe(false);
+    expect(canSkipMicTest(false, true)).toBe(false);
   });
 });

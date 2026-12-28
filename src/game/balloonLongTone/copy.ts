@@ -6,6 +6,11 @@ interface BalloonCopy {
   staff: string;
   listen: string;
   start: string;
+  permit: string;
+  gameStart: string;
+  micTest: string;
+  micPrompt: string;
+  micHeard: string;
   close: string;
   settings: string;
   instrument: string;
@@ -20,7 +25,7 @@ interface BalloonCopy {
   promoTitle: string;
   promoBody: string;
   promoOpen: string;
-  promoBack: string;
+  promoLater: string;
   promoHref: string;
   challenge: string;
   practice: string;
@@ -56,6 +61,11 @@ const JA: BalloonCopy = {
   staff: 'お題の音符',
   listen: 'お題の音を聴く',
   start: 'マイクでスタート',
+  permit: 'マイクを許可する',
+  gameStart: 'ゲームスタート',
+  micTest: 'マイクテスト',
+  micPrompt: '何かひとつ音を出してみましょう！',
+  micHeard: '✓ 認識できました！',
   close: '閉じる',
   settings: '設定',
   instrument: '楽器',
@@ -66,12 +76,12 @@ const JA: BalloonCopy = {
   inflated: 'ふくらませた風船',
   next: '次へ',
   retry: 'もう一度',
-  share: '𝕏 でシェア',
+  share: 'シェアする',
   promoTitle: 'Jazzify で練習を続けよう',
   promoBody: '楽器に合った音域で、時間を気にせずロングトーンを練習できます。',
-  promoOpen: 'Jazzify を開く',
-  promoBack: 'デモに戻る',
-  promoHref: 'https://jazzify.jp/',
+  promoOpen: 'Jazzifyへ',
+  promoLater: 'あとで',
+  promoHref: 'https://jazzify.jp/?utm_source=balloon_demo&utm_medium=web&utm_campaign=balloon_long_tone',
   challenge: '60秒チャレンジ',
   practice: '練習',
   live: '本番',
@@ -142,6 +152,11 @@ const EN: BalloonCopy = {
   staff: 'Target note',
   listen: 'Listen to the note',
   start: 'Start with microphone',
+  permit: 'Allow microphone',
+  gameStart: 'Start game',
+  micTest: 'Microphone check',
+  micPrompt: 'Play any one note!',
+  micHeard: '✓ Recognized!',
   close: 'Close',
   settings: 'Settings',
   instrument: 'Instrument',
@@ -152,12 +167,12 @@ const EN: BalloonCopy = {
   inflated: 'Balloons inflated',
   next: 'Next',
   retry: 'Try again',
-  share: 'Share on 𝕏',
+  share: 'Share',
   promoTitle: 'Keep practicing with Jazzify',
   promoBody: 'Practice long tones in your instrument’s range, without a time limit.',
-  promoOpen: 'Open Jazzify',
-  promoBack: 'Back to demo',
-  promoHref: 'https://en.jazzify.jp/',
+  promoOpen: 'Go to Jazzify',
+  promoLater: 'Later',
+  promoHref: 'https://en.jazzify.jp/?utm_source=balloon_demo&utm_medium=web&utm_campaign=balloon_long_tone',
   challenge: '60-second challenge',
   practice: 'Practice',
   live: 'Scored',

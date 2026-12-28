@@ -1,5 +1,5 @@
 import workletUrl from 'virtual:balloon-capture-worklet-url';
-import { MIC_WAIT_MS, micStartDecision } from './mic';
+import { MIC_WAIT_MS } from './mic';
 import {
   nearestPianoSample,
   pianoPlaybackRate,
@@ -13,7 +13,8 @@ interface PitchFrame {
 }
 
 interface BalloonAudio {
-  start: () => Promise<boolean>;
+  prepare: () => Promise<boolean>;
+  live: () => boolean;
   stop: () => void;
   suspend: () => Promise<void>;
   resume: () => Promise<void>;
@@ -28,10 +29,14 @@ interface BalloonAudio {
 }
 
 const emptyFrame = (): PitchFrame => ({ pitch: null, rms: 0 });
-const NOTE_SECONDS = 1.5;
-const TAIL_SECONDS = 0.18;
+const NOTE_SECONDS = 0.5;
+const TAIL_SECONDS = 0.12;
+const NOTE_GAIN = 0.9;
 
-export const createBalloonAudio = (onEnded: () => void): BalloonAudio => {
+export const createBalloonAudio = (
+  onEnded: () => void,
+  onFrame: (frame: PitchFrame) => void,
+): BalloonAudio => {
   let stream: MediaStream | null = null;
   let audio: AudioContext | null = null;
   let worker: Worker | null = null;
@@ -48,6 +53,7 @@ export const createBalloonAudio = (onEnded: () => void): BalloonAudio => {
   let waitTimer: ReturnType<typeof setTimeout> | null = null;
   let waitFinish: ((started: boolean) => void) | null = null;
   let heardFrame = false;
+  let held = false;
 
   const clearWait = (): void => {
     if (waitTimer !== null) {
@@ -56,6 +62,13 @@ export const createBalloonAudio = (onEnded: () => void): BalloonAudio => {
     }
     waitFinish = null;
   };
+
+  const trackLive = (): boolean => {
+    const track = stream?.getAudioTracks()[0];
+    return Boolean(track && track.readyState === 'live');
+  };
+
+  const live = (): boolean => Boolean(audio && audio.state !== 'closed' && trackLive());
 
   const stopNote = (): void => {
     if (voice) {
@@ -93,6 +106,7 @@ export const createBalloonAudio = (onEnded: () => void): BalloonAudio => {
     pianoLoad = null;
     pianoWanted = [];
     heardFrame = false;
+    held = false;
   };
 
   const waitForMic = (id: number): Promise<boolean> => new Promise((resolve, reject) => {
@@ -104,20 +118,22 @@ export const createBalloonAudio = (onEnded: () => void): BalloonAudio => {
         resolve(false);
         return;
       }
-      const track = stream?.getAudioTracks()[0];
-      if (!track || track.readyState === 'ended') {
+      if (!trackLive()) {
         stop();
         onEnded();
         return;
       }
-      const decision = micStartDecision(false, heardFrame, true);
       clearWait();
-      if (decision === 'start') resolve(true);
+      if (heardFrame) resolve(true);
       else reject(new Error('silent'));
     }, MIC_WAIT_MS);
   });
 
-  const start = async (): Promise<boolean> => {
+  const prepare = async (): Promise<boolean> => {
+    if (live()) {
+      if (audio && audio.state !== 'running' && audio.state !== 'closed') await audio.resume();
+      return live();
+    }
     stop();
     const id = generation;
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('unavailable');
@@ -149,13 +165,13 @@ export const createBalloonAudio = (onEnded: () => void): BalloonAudio => {
       frame = { pitch: event.data.pitch, rms: event.data.rms };
       capture.port.postMessage({ slot: event.data.slot, buffer: event.data.buffer }, [event.data.buffer]);
       heardFrame = true;
-      const track = stream?.getAudioTracks()[0];
-      if (track?.readyState === 'ended') {
+      if (!trackLive()) {
         stop();
         onEnded();
         return;
       }
-      if (waitFinish && micStartDecision(event.data.rms > 0, true, false) === 'start') {
+      onFrame(frame);
+      if (waitFinish) {
         const finish = waitFinish;
         clearWait();
         finish(true);
@@ -167,11 +183,20 @@ export const createBalloonAudio = (onEnded: () => void): BalloonAudio => {
     mute.gain.value = 0;
     capture.connect(mute);
     mute.connect(context.destination);
-    mic.getAudioTracks()[0]?.addEventListener('ended', () => {
+    const track = mic.getAudioTracks()[0];
+    track?.addEventListener('ended', () => {
       if (id !== generation) return;
       stop();
       onEnded();
     }, { once: true });
+    track?.addEventListener('mute', () => {
+      if (id !== generation) return;
+      frame = emptyFrame();
+    });
+    context.addEventListener('statechange', () => {
+      if (id !== generation || held || context.state === 'closed' || context.state === 'running') return;
+      void context.resume();
+    });
     return waitForMic(id);
   };
 
@@ -228,7 +253,7 @@ export const createBalloonAudio = (onEnded: () => void): BalloonAudio => {
     voiceNode.buffer = buffer;
     voiceNode.playbackRate.value = pianoPlaybackRate(midi, sampleMidi);
     const gain = audio.createGain();
-    gain.gain.value = 0.72;
+    gain.gain.value = NOTE_GAIN;
     voiceNode.connect(gain);
     gain.connect(audio.destination);
     const now = audio.currentTime;
@@ -243,13 +268,16 @@ export const createBalloonAudio = (onEnded: () => void): BalloonAudio => {
   };
 
   return {
-    start,
+    prepare,
+    live,
     stop,
     suspend: async () => {
+      held = true;
       if (audio && audio.state === 'running') await audio.suspend();
     },
     resume: async () => {
-      if (audio && audio.state === 'suspended') await audio.resume();
+      held = false;
+      if (audio && audio.state !== 'running' && audio.state !== 'closed') await audio.resume();
     },
     latest: () => frame,
     clearLatest: () => {
