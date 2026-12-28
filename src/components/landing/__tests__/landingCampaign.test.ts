@@ -13,13 +13,12 @@ describe('landing marketing campaign copy', () => {
     expect(ja.campaign?.title).toContain('1日約68円・月30日換算');
     expect(en.campaign?.title).not.toContain('68円');
     expect(ja.campaign?.body).toContain('Webからの決済のみ');
-    expect(ja.pricing.notes.join(' ')).toContain('Webからの決済のみ');
+    expect(ja.pricing.notes).toEqual([]);
     expect(ja.pricing.coachingBundle.price).toBe('¥2,027');
     expect(ja.pricing.coachingBundle.badge).toBe('期間限定キャンペーン');
     expect(ja.pricing.coachingBundle.highlights[0]?.text).toBe(
       '期限：2027年1月31日（日）23:59 JST',
     );
-    expect(ja.pricing.trial.heading).toBe('期間限定キャンペーン（コーチングプラン）');
     expect(ja.pricing.lead).toContain('期間限定');
     expect(ja.pricing.monthly.price).toBe('¥3,980');
     expect(ja.community.communities).toEqual([]);
@@ -35,13 +34,12 @@ describe('landing marketing campaign copy', () => {
     expect(en.campaign?.title).toContain('Coaching plan');
     expect(en.campaign?.title).toContain('$13');
     expect(en.campaign?.body).toContain('Web checkout only');
-    expect(en.pricing.notes.join(' ')).toContain('Web checkout only');
+    expect(en.pricing.notes).toEqual(['Prices are charged in US dollars (USD).']);
     expect(en.pricing.coachingBundle.price).toBe('$13');
     expect(en.pricing.coachingBundle.badge).toBe('Limited-time campaign');
     expect(en.pricing.coachingBundle.highlights[0]?.text).toBe(
       'Ends Jan 31, 2027 23:59 US Pacific',
     );
-    expect(en.pricing.trial.heading).toBe('Limited-time campaign (Coaching plan)');
     expect(en.pricing.monthly.price).toBe('$24.99');
     expect(en.pricing.lead).toContain('Limited-time');
     expect(en.pricing.lead).toContain('Jan 31, 2027 23:59 US Pacific');
@@ -109,14 +107,12 @@ describe('landing marketing campaign copy', () => {
         copy.pricing.coachingBundle.priceSuffix,
         ...copy.pricing.coachingBundle.highlights.map((h) => h.text),
         copy.pricing.coachingBundle.cta,
-        copy.pricing.trial.heading,
-        copy.pricing.trial.body[0],
       ].join('\n');
       for (const leftover of englishLeftovers) {
         expect(all, `${locale} still contains "${leftover}"`).not.toContain(leftover);
       }
       expect(all).not.toContain('{');
-      expect(copy.pricing.trial.body[0]).toContain('App Store');
+      expect(copy.campaign?.body).toContain('App Store');
     }
   });
 });

@@ -320,13 +320,6 @@ export const COPY_FR: LandingCopy = {
       'Créez un compte gratuit, branchez votre instrument et découvrez Jazzify immédiatement.',
       'Aucune carte bancaire requise.',
     ],
-    trial: {
-      heading: 'Essai gratuit de 7 jours',
-      body: [
-        'Sur le Web, l’essai gratuit de 7 jours est réservé aux nouveaux abonnements à Premium + Coaching ($59.99/mois) depuis un compte Free. Premium seul, les mises à niveau et les comptes ayant déjà utilisé un essai ne sont pas éligibles.',
-        'L’essai ne démarre pas à l’inscription gratuite. Un moyen de paiement est requis au lancement de l’essai ; si vous annulez avant la fin, rien n’est facturé.',
-      ],
-    },
     free: {
       name: 'Free',
       price: '$0',
@@ -370,10 +363,6 @@ export const COPY_FR: LandingCopy = {
       cta: 'Démarrer l’essai de 7 jours',
     },
     notes: [
-      'Les membres mensuels Stripe Premium peuvent passer immédiatement à Premium + Coaching avec facturation au prorata (sans nouvel essai de 7 jours).',
-      'Résiliable ou modifiable vers Premium à tout moment. L’accès reste actif jusqu’à la fin de la période payée.',
-      'Un seul compte fonctionne sur le Web et iOS, mais la facturation est gérée exclusivement sur une plateforme.',
-      'Les remises promotionnelles s’appliquent uniquement au paiement sur le Web et non aux achats intégrés sur l’App Store iOS.',
       'La facturation est effectuée en dollars américains (USD).',
     ],
   },

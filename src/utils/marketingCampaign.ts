@@ -155,8 +155,6 @@ interface MarketingCampaignDisplayCopy {
   pricingDeadlineHighlight: string;
   pricingHighlight: string;
   pricingLeadAddon: string;
-  trialHeading: string;
-  trialNote: string;
   /** LP banner CTA ("See campaign pricing"). */
   bannerCta: string;
   /** LP Coaching plan card CTA during the campaign. */
@@ -190,8 +188,6 @@ interface LocalizedCampaignTemplates {
   pricingDeadlineHighlight: string;
   pricingHighlight: string;
   pricingLeadAddon: string;
-  trialHeading: string;
-  trialNote: string;
   bannerCta: string;
   startCta: string;
   campaignPriceSuffix: string;
@@ -224,9 +220,6 @@ const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
     pricingDeadlineHighlight: '期限：{deadline}',
     pricingHighlight: '{trialDays}日間無料 → 最初の{months}ヶ月は月額{price}',
     pricingLeadAddon: '期間限定：コーチングプランのキャンペーン価格は{deadline}まで。',
-    trialHeading: '期間限定キャンペーン（コーチングプラン）',
-    trialNote:
-      '期間限定キャンペーン中は、Freeからの初回コーチングプラン（プレミアム＋コーチング）申し込みに{trialDays}日間の無料トライアルが付き、その後最初の{months}ヶ月は月額{price}です。過去に無料トライアルを利用済みの場合も、2回目のトライアルなしで最初の{months}ヶ月のキャンペーン価格は適用されます。プレミアム単体は対象外です。キャンペーン価格はWebからの決済のみ適用され、iOSアプリ内課金（App Store）経由では適用されません。',
     bannerCta: 'キャンペーン料金を見る',
     startCta: 'キャンペーンで始める',
     campaignPriceSuffix: '/月（最初の2ヶ月・税込）',
@@ -246,9 +239,6 @@ const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
     pricingDeadlineHighlight: 'Ends {deadline}',
     pricingHighlight: '{trialDays}-day free trial → first {months} months at {price}/mo',
     pricingLeadAddon: 'Limited-time Coaching plan campaign pricing available through {deadline}.',
-    trialHeading: 'Limited-time campaign (Coaching plan)',
-    trialNote:
-      'During this limited-time campaign, first-time Coaching plan (Premium + Coaching) signups from Free get a {trialDays}-day free trial, then {price}/mo for the first {months} months. If you already used a free trial, you can still get the first-{months}-month campaign price without a second trial. Standalone Premium is not eligible. Campaign pricing applies to Web checkout only and does not apply to iOS App Store in-app purchases.',
     bannerCta: 'See campaign pricing',
     startCta: 'Start campaign offer',
     campaignPriceSuffix: '/mo for first 2 months',
@@ -270,9 +260,6 @@ const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
     pricingHighlight: '{trialDays} Tage kostenlos → erste {months} Monate für {price}/Monat',
     pricingLeadAddon:
       'Zeitlich begrenzt: Die Aktionspreise für den Coaching-Tarif gelten bis {deadline}.',
-    trialHeading: 'Zeitlich begrenzte Aktion (Coaching-Tarif)',
-    trialNote:
-      'Während dieser zeitlich begrenzten Aktion erhalten alle, die aus dem Free-Tarif erstmals den Coaching-Tarif (Premium + Coaching) abonnieren, eine {trialDays}-tägige kostenlose Testphase; danach kostet er in den ersten {months} Monaten {price}/Monat. Wer bereits eine kostenlose Testphase genutzt hat, erhält den Aktionspreis für die ersten {months} Monate trotzdem, ohne eine zweite Testphase. Premium allein ist nicht Teil der Aktion. Die Aktionspreise gelten nur für den Web-Checkout und nicht für In-App-Käufe im iOS App Store.',
     bannerCta: 'Aktionspreise ansehen',
     startCta: 'Mit der Aktion starten',
     campaignPriceSuffix: '/Monat für die ersten 2 Monate',
@@ -294,9 +281,6 @@ const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
     pricingHighlight: '{trialDays} jours d’essai gratuit → {months} premiers mois à {price}/mois',
     pricingLeadAddon:
       'Durée limitée : les tarifs promotionnels de la formule Coaching sont valables jusqu’au {deadline}.',
-    trialHeading: 'Offre à durée limitée (formule Coaching)',
-    trialNote:
-      'Pendant cette offre à durée limitée, la première souscription à la formule Coaching (Premium + Coaching) depuis Free donne droit à un essai gratuit de {trialDays} jours, puis à {price}/mois pendant les {months} premiers mois. Si vous avez déjà utilisé un essai gratuit, vous bénéficiez quand même du tarif promotionnel des {months} premiers mois, sans second essai. Premium seul n’est pas éligible. Les tarifs promotionnels s’appliquent uniquement au paiement sur le Web et non aux achats intégrés de l’App Store iOS.',
     bannerCta: 'Voir les tarifs de l’offre',
     startCta: 'Profiter de l’offre',
     campaignPriceSuffix: '/mois pendant les 2 premiers mois',
@@ -316,9 +300,6 @@ const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
     pricingDeadlineHighlight: '기한: {deadline}',
     pricingHighlight: '{trialDays}일 무료 체험 → 처음 {months}개월은 월 {price}',
     pricingLeadAddon: '기간 한정: 코칭 플랜 캠페인 가격은 {deadline}까지 적용됩니다.',
-    trialHeading: '기간 한정 캠페인(코칭 플랜)',
-    trialNote:
-      '기간 한정 캠페인 기간에는 Free에서 코칭 플랜(프리미엄 + 코칭)을 처음 신청하면 {trialDays}일 무료 체험이 제공되고, 이후 처음 {months}개월은 월 {price}입니다. 이전에 무료 체험을 사용한 경우에도 두 번째 체험 없이 처음 {months}개월 캠페인 가격이 적용됩니다. 프리미엄 단독 플랜은 대상이 아닙니다. 캠페인 가격은 웹 결제에만 적용되며, iOS 앱 내 결제(App Store)에는 적용되지 않습니다.',
     bannerCta: '캠페인 요금 보기',
     startCta: '캠페인으로 시작하기',
     campaignPriceSuffix: '/월(처음 2개월)',
@@ -338,9 +319,6 @@ const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
     pricingDeadlineHighlight: '截止：{deadline}',
     pricingHighlight: '{trialDays} 天免費試用 → 前 {months} 個月每月 {price}',
     pricingLeadAddon: '期間限定：Coaching 方案優惠價格適用至 {deadline}。',
-    trialHeading: '期間限定優惠（Coaching 方案）',
-    trialNote:
-      '期間限定優惠期間，從 Free 首次訂閱 Coaching 方案（Premium + Coaching）可享 {trialDays} 天免費試用，之後前 {months} 個月每月 {price}。若先前已使用過免費試用，仍可享有前 {months} 個月的優惠價格，但不會再次提供試用。單獨訂閱 Premium 不適用。優惠價格僅適用於網頁版結帳，不適用於 iOS App Store 應用程式內購買。',
     bannerCta: '查看優惠價格',
     startCta: '以優惠方案開始',
     campaignPriceSuffix: '/月（前 2 個月）',
@@ -362,9 +340,6 @@ const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
     pricingHighlight: '{trialDays} giorni di prova gratuita → primi {months} mesi a {price}/mese',
     pricingLeadAddon:
       'A tempo limitato: i prezzi promozionali del piano Coaching sono disponibili fino al {deadline}.',
-    trialHeading: 'Promozione a tempo limitato (piano Coaching)',
-    trialNote:
-      'Durante questa promozione a tempo limitato, chi si abbona per la prima volta al piano Coaching (Premium + Coaching) partendo da Free ottiene una prova gratuita di {trialDays} giorni, poi paga {price}/mese per i primi {months} mesi. Se hai già usato una prova gratuita, puoi comunque ottenere il prezzo promozionale dei primi {months} mesi, senza una seconda prova. Il Premium da solo non è incluso. I prezzi promozionali si applicano solo al pagamento via Web e non agli acquisti in-app dell’App Store iOS.',
     bannerCta: 'Vedi i prezzi della promozione',
     startCta: 'Inizia con la promozione',
     campaignPriceSuffix: '/mese per i primi 2 mesi',
@@ -386,9 +361,6 @@ const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
     pricingHighlight: '{trialDays} días de prueba gratis → primeros {months} meses a {price}/mes',
     pricingLeadAddon:
       'Por tiempo limitado: los precios de campaña del plan Coaching están disponibles hasta el {deadline}.',
-    trialHeading: 'Campaña por tiempo limitado (plan Coaching)',
-    trialNote:
-      'Durante esta campaña por tiempo limitado, la primera suscripción al plan Coaching (Premium + Coaching) desde Free incluye una prueba gratis de {trialDays} días y, después, {price}/mes durante los primeros {months} meses. Si ya usaste una prueba gratis, igualmente puedes obtener el precio de campaña de los primeros {months} meses, sin una segunda prueba. Premium por sí solo no está incluido. Los precios de campaña se aplican solo al pago por Web y no a las compras dentro de la app de iOS (App Store).',
     bannerCta: 'Ver precios de la campaña',
     startCta: 'Empezar con la campaña',
     campaignPriceSuffix: '/mes durante los primeros 2 meses',
@@ -434,8 +406,6 @@ export const getMarketingCampaignDisplayCopy = (
     pricingDeadlineHighlight: fill(t.pricingDeadlineHighlight),
     pricingHighlight: fill(t.pricingHighlight),
     pricingLeadAddon: fill(t.pricingLeadAddon),
-    trialHeading: fill(t.trialHeading),
-    trialNote: fill(t.trialNote),
     bannerCta: t.bannerCta,
     startCta: t.startCta,
     campaignPriceSuffix: t.campaignPriceSuffix,

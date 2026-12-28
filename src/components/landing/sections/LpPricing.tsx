@@ -145,18 +145,6 @@ export const LpPricing: React.FC = () => {
           <PricingCard plan={copy.pricing.coachingBundle} emphasized />
         </div>
 
-        <div
-          className="lp-card p-8 max-w-2xl mx-auto mb-10"
-          data-animate="from-behind"
-        >
-          <h3 className="lp-subtitle text-lg mb-4">{copy.pricing.trial.heading}</h3>
-          <div className="space-y-2" style={{ color: 'var(--lp-ink-muted)' }}>
-            {copy.pricing.trial.body.map((paragraph) => (
-              <p key={paragraph} className="lp-card-body">{paragraph}</p>
-            ))}
-          </div>
-        </div>
-
         {isTaxUnsupportedRegion && (
           <div
             role="alert"
@@ -174,14 +162,16 @@ export const LpPricing: React.FC = () => {
           </div>
         )}
 
-        <div
-          className="lp-note text-center space-y-1"
-          style={{ color: 'var(--lp-ink-muted)' }}
-        >
-          {copy.pricing.notes.map((note) => (
-            <p key={note}>{note}</p>
-          ))}
-        </div>
+        {copy.pricing.notes.length > 0 && (
+          <div
+            className="lp-note text-center space-y-1"
+            style={{ color: 'var(--lp-ink-muted)' }}
+          >
+            {copy.pricing.notes.map((note) => (
+              <p key={note}>{note}</p>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

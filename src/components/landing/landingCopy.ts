@@ -247,17 +247,11 @@ export interface LandingPricingPlan {
   cta: string;
 }
 
-interface LandingPricingTrialCopy {
-  heading: string;
-  body: string[];
-}
-
 interface LandingPricingCopy {
   eyebrow: string;
   heading: string;
   lead: string;
   freeIntro: string[];
-  trial: LandingPricingTrialCopy;
   free: LandingPricingPlan;
   monthly: LandingPricingPlan;
   coachingBundle: LandingPricingPlan;
@@ -711,13 +705,6 @@ const COPY_JA: LandingCopy = {
       '無料登録後、MIDIキーボードを接続し、Jazzifyの基本的な練習を体験できます。',
       'クレジットカード登録は不要です。',
     ],
-    trial: {
-      heading: '7日間無料トライアル',
-      body: [
-        'Web版では、Free会員の方が「プレミアム＋コーチング（月額¥9,960）」を初めてお申し込みいただいた際に限り、7日間の無料トライアルが始まります。プレミアム単体プラン、既存プレミアム会員からのアップグレード、過去に無料体験を利用済みの場合は対象外です。',
-        '無料登録だけではトライアルは開始されません。トライアル開始時には支払い方法の登録が必要で、期間中に解約すれば料金は発生しません。',
-      ],
-    },
     free: {
       name: 'フリー',
       price: '¥0',
@@ -762,12 +749,7 @@ const COPY_JA: LandingCopy = {
       ],
       cta: '初回7日間無料で始める',
     },
-    notes: [
-      '既存のStripe月額Premium会員の方は、残期間分の差額のみ日割り請求で即時アップグレードできます（7日間無料の対象外）。',
-      'いつでもプレミアム月額へのダウングレードや解約ができます。手続き後も、支払済み期間の終了までは利用できます。',
-      'WebとiOSで同じアカウントを使えますが、課金はどちらか一方のみです（Webで購読中はiOSの課金画面は表示されず、その逆も同様）。',
-      'キャンペーン割引はWebからの決済のみ対象です（iOSアプリ内課金・App Store経由でのご契約には適用されません）。',
-    ],
+    notes: [],
   },
   fit: {
     heading: '向いている人・向いていない人',
@@ -1177,13 +1159,6 @@ const COPY_EN: LandingCopy = {
       'After free registration, connect your MIDI keyboard and try Jazzify\u2019s core practice experience.',
       'No credit card required.',
     ],
-    trial: {
-      heading: '7-day free trial',
-      body: [
-        'On the Web, the 7-day free trial applies only when a Free member subscribes to Premium + Coaching ($59.99/month) for the first time. Standalone Premium plans, upgrades from existing Premium memberships, and accounts that have already used a trial are excluded.',
-        'It does not start at free signup. A payment method is required when the trial begins, and you will not be charged if you cancel during the trial.',
-      ],
-    },
     free: {
       name: 'Free',
       price: '$0',
@@ -1229,10 +1204,6 @@ const COPY_EN: LandingCopy = {
       cta: 'Start 7-day free trial',
     },
     notes: [
-      'Existing monthly Stripe Premium members can upgrade immediately to Premium + Coaching with the prorated difference billed now (no 7-day free trial).',
-      'Downgrade to Premium or cancel anytime. After scheduling a change or cancellation, you keep access until the end of the period you have paid for.',
-      'You can use the same account on Web and iOS, but billing is exclusive to one platform (if you subscribe on Web, iOS billing is unavailable, and vice versa).',
-      'Campaign discounts apply to Web checkout only and do not apply to iOS App Store in-app purchases.',
       'Prices are charged in US dollars (USD).',
     ],
   },
@@ -1465,10 +1436,6 @@ const applyMarketingCampaign = (
           },
         ],
         cta: campaignTexts.startCta,
-      },
-      trial: {
-        heading: campaignTexts.trialHeading,
-        body: [campaignTexts.trialNote, ...copy.pricing.trial.body],
       },
     },
   };

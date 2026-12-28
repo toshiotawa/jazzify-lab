@@ -320,13 +320,6 @@ export const COPY_IT: LandingCopy = {
       'Crea un account gratuito, collega il tuo strumento e prova subito Jazzify.',
       'Nessuna carta di credito richiesta.',
     ],
-    trial: {
-      heading: 'Prova gratuita di 7 giorni',
-      body: [
-        'Sul Web la prova gratuita di 7 giorni è riservata ai nuovi abbonamenti a Premium + Coaching ($59.99/mese) partendo da un account Free. Il solo piano Premium, gli upgrade e gli account che hanno già usato una prova non sono idonei.',
-        'La prova non inizia alla registrazione gratuita. Per avviare la prova è richiesto un metodo di pagamento; se disdici prima della fine, non viene addebitato nulla.',
-      ],
-    },
     free: {
       name: 'Free',
       price: '$0',
@@ -370,10 +363,6 @@ export const COPY_IT: LandingCopy = {
       cta: 'Avvia la prova di 7 giorni',
     },
     notes: [
-      'Gli abbonati mensili Stripe Premium possono passare subito a Premium + Coaching con addebito proporzionale (senza una nuova prova di 7 giorni).',
-      'Disdicibile o modificabile verso Premium in qualsiasi momento. L’accesso resta attivo fino al termine del periodo pagato.',
-      'Lo stesso account funziona su Web e iOS, ma la fatturazione è gestita esclusivamente su una sola piattaforma.',
-      'Gli sconti promozionali si applicano solo al pagamento via Web e non agli acquisti in-app su App Store iOS.',
       'La fatturazione avviene in dollari statunitensi (USD).',
     ],
   },

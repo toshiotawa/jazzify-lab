@@ -320,13 +320,6 @@ export const COPY_ZH_HANT: LandingCopy = {
       '建立免費帳號、接上樂器，馬上開始體驗 Jazzify。',
       '無需填寫信用卡。',
     ],
-    trial: {
-      heading: '7 天免費試用',
-      body: [
-        '網頁版的 7 天免費試用僅限 Free 帳號首次訂閱 Premium + Coaching（$59.99/月）。單獨訂閱 Premium、從其他付費方案升級或曾使用過試用的帳號不適用。',
-        '免費註冊不會自動開始試用。啟動試用時需綁定付款方式，只要在試用結束前取消就不會扣款。',
-      ],
-    },
     free: {
       name: 'Free',
       price: '$0',
@@ -370,10 +363,6 @@ export const COPY_ZH_HANT: LandingCopy = {
       cta: '開始 7 天免費試用',
     },
     notes: [
-      '透過 Stripe 訂閱 Premium 月繳的會員，可隨時依比例計費立即升級至 Premium + Coaching（不另附 7 天免費試用）。',
-      '隨時可取消或切換回 Premium，權限將維持至目前計費週期結束。',
-      '同一組帳號可跨網頁版與 iOS 同步使用，但訂閱扣款僅限於單一平台管理。',
-      '優惠活動折扣僅適用於網頁版結帳，不適用於 iOS App Store 應用程式內購買。',
       '結帳幣別為美元（USD）。',
     ],
   },
