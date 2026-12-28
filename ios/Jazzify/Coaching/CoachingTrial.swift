@@ -38,6 +38,14 @@ enum CoachingTrial {
         eligible && !isPremium && introSeenAt == nil
     }
 
+    static func shouldAutoOpenInput(
+        startImmediately: Bool,
+        alreadyApplied: Bool,
+        completed: Bool
+    ) -> Bool {
+        startImmediately && !alreadyApplied && !completed
+    }
+
     static func todayCardKind(
         canOpenCoaching: Bool,
         archive: Bool,

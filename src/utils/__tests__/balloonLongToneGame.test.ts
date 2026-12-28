@@ -98,9 +98,8 @@ describe('楽器別の記譜音域', () => {
     expect(white).toEqual(all.filter(note => !note.accidental))
     expect(black).toEqual(all.filter(note => note.accidental))
     expect(all).toEqual(all.map(note => rules.parseNote(note.label)))
-    const octave = instrument.clef !== 'bass' ? 4 : instrument.id === 'tuba' ? 2 : 3
     const demo = rules.targets(instrument, 'demo')
-    expect(demo.map(note => note.label)).toEqual(['C', 'D', 'E', 'F', 'G'].map(name => name + octave))
+    expect(demo.map(note => note.label)).toEqual(['C', 'D', 'E', 'F', 'G'].map(name => name + instrument.demoOctave))
     expect(demo.every(note => note.midi >= instrument.low && note.midi <= instrument.high)).toBe(true)
   })
 
@@ -126,7 +125,7 @@ describe('楽器別の記譜音域', () => {
     const instrument = rules.instruments.find(item => item.id === id)
     if (!instrument) throw new Error(id)
     const [first] = rules.targets(instrument, 'demo')
-    expect(first.midi).toBe(60)
+    expect(first?.midi).toBe(60)
     expect(rules.matches(sounding, first.midi, instrument.transpose, false)).toBe(true)
     expect(rules.matches(60, first.midi, instrument.transpose, false)).toBe(false)
   })

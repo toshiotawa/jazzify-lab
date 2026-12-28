@@ -27,7 +27,11 @@ struct CoachingTrialDayView: View {
         }
         .task(id: appState.profile?.id) {
             await loadProgress()
-            if startImmediately && !didApplyStartImmediately {
+            if CoachingTrial.shouldAutoOpenInput(
+                startImmediately: startImmediately,
+                alreadyApplied: didApplyStartImmediately,
+                completed: completed
+            ) {
                 didApplyStartImmediately = true
                 showInput = true
             }
