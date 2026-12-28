@@ -8,9 +8,12 @@ const el = (name: string, attrs: Record<string, string>): SVGElement => {
   return node;
 };
 
+const staffUsesBassClef = (note: WrittenNote, instrument: Instrument | null): boolean =>
+  instrument && instrument.clef !== 'grand' ? instrument.clef === 'bass' : note.step < 0;
+
 /** Draws one written note on a staff. The note name is intentionally omitted. */
 export const drawStaff = (host: HTMLElement, note: WrittenNote, instrument: Instrument | null): void => {
-  const bass = instrument && instrument.clef !== 'grand' ? instrument.clef === 'bass' : note.step < 0;
+  const bass = staffUsesBassClef(note, instrument);
   let y = (bass ? 20 : 80) - note.step * 5;
   let shift = 0;
   while (y < -5) {

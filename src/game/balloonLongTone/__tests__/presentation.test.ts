@@ -15,7 +15,8 @@ import {
 import { canSkipMicTest, emptyMicHold, heardNoteLabel, meterLevel, nextMicHold } from '../mic';
 import { nearestPianoSample, pianoNoteName, pianoPlaybackRate, pianoSampleMidis, pianoSamplesForSounding } from '../piano';
 import { applyCombo, createRun, sampleRun } from '../session';
-import { centsFromTarget, parseNote } from '../rules';
+import { centsFromTarget, instruments, parseNote, targets } from '../rules';
+import { drawStaff } from '../staff';
 
 describe('風船ロングトーンの演出判定', () => {
   it('今の音程が15セント以内なら虹色になり、外れた状態が0.2秒続くと戻る', () => {
@@ -176,6 +177,39 @@ describe('風船ロングトーンの演出判定', () => {
     expect(heardNoteLabel(67, 'en')).toBe('G4');
     expect(meterLevel(0)).toBe(0);
     expect(meterLevel(0.12)).toBe(10);
+  });
+
+  it('デモのドレミファソは楽器の出しやすい音域で、低音楽器は所定の音部記号になる', () => {
+    const flute = instruments.find((item) => item.id === 'flute');
+    const trombone = instruments.find((item) => item.id === 'trombone');
+    const tuba = instruments.find((item) => item.id === 'tuba');
+    const bassClarinet = instruments.find((item) => item.id === 'bass_clarinet_bb');
+    const baritone = instruments.find((item) => item.id === 'baritone_sax');
+    const cello = instruments.find((item) => item.id === 'cello');
+    const bassoon = instruments.find((item) => item.id === 'bassoon');
+    if (!flute || !trombone || !tuba || !bassClarinet || !baritone || !cello || !bassoon) {
+      throw new Error('instrument');
+    }
+    expect(targets(flute, 'demo').map((note) => note.label)).toEqual(['C5', 'D5', 'E5', 'F5', 'G5']);
+    expect(targets(trombone, 'demo').map((note) => note.label)).toEqual(['C3', 'D3', 'E3', 'F3', 'G3']);
+    expect(targets(tuba, 'demo').map((note) => note.label)).toEqual(['C2', 'D2', 'E2', 'F2', 'G2']);
+    expect(targets(bassClarinet, 'demo').map((note) => note.label)).toEqual(['C4', 'D4', 'E4', 'F4', 'G4']);
+    expect(targets(baritone, 'demo').map((note) => note.label)).toEqual(['C4', 'D4', 'E4', 'F4', 'G4']);
+
+    const drawnClef = (instrument: (typeof instruments)[number]): 'bass' | 'treble' => {
+      const note = targets(instrument, 'demo')[0];
+      if (!note) throw new Error(instrument.id);
+      const host = document.createElement('div');
+      drawStaff(host, note, instrument);
+      return host.querySelector('circle') ? 'bass' : 'treble';
+    };
+    expect(drawnClef(flute)).toBe('treble');
+    expect(drawnClef(trombone)).toBe('bass');
+    expect(drawnClef(tuba)).toBe('bass');
+    expect(drawnClef(cello)).toBe('bass');
+    expect(drawnClef(bassoon)).toBe('bass');
+    expect(drawnClef(bassClarinet)).toBe('treble');
+    expect(drawnClef(baritone)).toBe('treble');
   });
 
   it('マイクが生きていて合格済みならリトライ時のテストを省略する', () => {

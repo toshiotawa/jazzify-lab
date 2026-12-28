@@ -14,6 +14,7 @@ export interface Instrument {
   low: number;
   high: number;
   clef: 'treble' | 'bass' | 'grand';
+  demoOctave: number;
 }
 
 interface BalloonStyle {
@@ -38,28 +39,28 @@ export const balloons: BalloonStyle[] = [
 // Written practice ranges, not absolute instrument limits. Other fields
 // mirror notationInstrument.ts, folding octaveOffset into sounding pitch.
 export const instruments: Instrument[] = [
-  { id: 'piano', label: 'ピアノ / キーボード', transpose: 0, low: 48, high: 84, clef: 'grand' },
-  { id: 'concert_melody', label: '単音楽器（コンサートキー）', transpose: 0, low: 60, high: 79, clef: 'treble' },
-  { id: 'flute', label: 'フルート', transpose: 0, low: 60, high: 84, clef: 'treble' },
-  { id: 'oboe', label: 'オーボエ', transpose: 0, low: 58, high: 86, clef: 'treble' },
-  { id: 'violin', label: 'ヴァイオリン', transpose: 0, low: 55, high: 88, clef: 'treble' },
-  { id: 'guitar', label: 'ギター', transpose: -12, low: 52, high: 88, clef: 'treble' },
-  { id: 'ukulele', label: 'ウクレレ', transpose: 0, low: 60, high: 81, clef: 'treble' },
-  { id: 'trumpet_bb', label: 'トランペット in B♭', transpose: -2, low: 54, high: 79, clef: 'treble' },
-  { id: 'clarinet_bb', label: 'クラリネット in B♭', transpose: -2, low: 52, high: 84, clef: 'treble' },
-  { id: 'soprano_sax', label: 'ソプラノサックス in B♭', transpose: -2, low: 58, high: 89, clef: 'treble' },
-  { id: 'alto_sax', label: 'アルトサックス in E♭', transpose: -9, low: 58, high: 89, clef: 'treble' },
-  { id: 'tenor_sax', label: 'テナーサックス in B♭', transpose: -14, low: 58, high: 89, clef: 'treble' },
-  { id: 'baritone_sax', label: 'バリトンサックス in E♭', transpose: -21, low: 57, high: 89, clef: 'treble' },
-  { id: 'french_horn_f', label: 'ホルン in F', transpose: -7, low: 55, high: 79, clef: 'treble' },
-  { id: 'bass_clarinet_bb', label: 'バスクラリネット in B♭', transpose: -14, low: 51, high: 79, clef: 'treble' },
-  { id: 'trombone', label: 'トロンボーン', transpose: 0, low: 40, high: 70, clef: 'bass' },
-  { id: 'euphonium', label: 'ユーフォニアム', transpose: 0, low: 40, high: 70, clef: 'bass' },
-  { id: 'tuba', label: 'チューバ', transpose: 0, low: 28, high: 53, clef: 'bass' },
-  { id: 'cello', label: 'チェロ', transpose: 0, low: 36, high: 67, clef: 'bass' },
-  { id: 'bassoon', label: 'ファゴット', transpose: 0, low: 34, high: 64, clef: 'bass' },
-  { id: 'electric_bass', label: 'エレキベース', transpose: -12, low: 40, high: 67, clef: 'bass' },
-  { id: 'double_bass', label: 'コントラバス', transpose: -12, low: 40, high: 67, clef: 'bass' },
+  { id: 'piano', label: 'ピアノ / キーボード', transpose: 0, low: 48, high: 84, clef: 'grand', demoOctave: 4 },
+  { id: 'concert_melody', label: '単音楽器（コンサートキー）', transpose: 0, low: 60, high: 79, clef: 'treble', demoOctave: 4 },
+  { id: 'flute', label: 'フルート', transpose: 0, low: 60, high: 84, clef: 'treble', demoOctave: 5 },
+  { id: 'oboe', label: 'オーボエ', transpose: 0, low: 58, high: 86, clef: 'treble', demoOctave: 4 },
+  { id: 'violin', label: 'ヴァイオリン', transpose: 0, low: 55, high: 88, clef: 'treble', demoOctave: 4 },
+  { id: 'guitar', label: 'ギター', transpose: -12, low: 52, high: 88, clef: 'treble', demoOctave: 4 },
+  { id: 'ukulele', label: 'ウクレレ', transpose: 0, low: 60, high: 81, clef: 'treble', demoOctave: 4 },
+  { id: 'trumpet_bb', label: 'トランペット in B♭', transpose: -2, low: 54, high: 79, clef: 'treble', demoOctave: 4 },
+  { id: 'clarinet_bb', label: 'クラリネット in B♭', transpose: -2, low: 52, high: 84, clef: 'treble', demoOctave: 4 },
+  { id: 'soprano_sax', label: 'ソプラノサックス in B♭', transpose: -2, low: 58, high: 89, clef: 'treble', demoOctave: 4 },
+  { id: 'alto_sax', label: 'アルトサックス in E♭', transpose: -9, low: 58, high: 89, clef: 'treble', demoOctave: 4 },
+  { id: 'tenor_sax', label: 'テナーサックス in B♭', transpose: -14, low: 58, high: 89, clef: 'treble', demoOctave: 4 },
+  { id: 'baritone_sax', label: 'バリトンサックス in E♭', transpose: -21, low: 57, high: 89, clef: 'treble', demoOctave: 4 },
+  { id: 'french_horn_f', label: 'ホルン in F', transpose: -7, low: 55, high: 79, clef: 'treble', demoOctave: 4 },
+  { id: 'bass_clarinet_bb', label: 'バスクラリネット in B♭', transpose: -14, low: 51, high: 79, clef: 'treble', demoOctave: 4 },
+  { id: 'trombone', label: 'トロンボーン', transpose: 0, low: 40, high: 70, clef: 'bass', demoOctave: 3 },
+  { id: 'euphonium', label: 'ユーフォニアム', transpose: 0, low: 40, high: 70, clef: 'bass', demoOctave: 3 },
+  { id: 'tuba', label: 'チューバ', transpose: 0, low: 28, high: 53, clef: 'bass', demoOctave: 2 },
+  { id: 'cello', label: 'チェロ', transpose: 0, low: 36, high: 67, clef: 'bass', demoOctave: 3 },
+  { id: 'bassoon', label: 'ファゴット', transpose: 0, low: 34, high: 64, clef: 'bass', demoOctave: 3 },
+  { id: 'electric_bass', label: 'エレキベース', transpose: -12, low: 40, high: 67, clef: 'bass', demoOctave: 3 },
+  { id: 'double_bass', label: 'コントラバス', transpose: -12, low: 40, high: 67, clef: 'bass', demoOctave: 3 },
 ];
 
 export const parseNote = (raw: string): WrittenNote | null => {
@@ -88,11 +89,10 @@ export const targets = (
     ? instruments.find((item) => item.id === instrument)
     : instrument;
   if (!preset) return [];
-  const { low, high, clef } = preset;
+  const { low, high, demoOctave } = preset;
   if (category === 'demo') {
-    const octave = clef === 'bass' ? (high < 55 ? 2 : 3) : 4;
     return ['C', 'D', 'E', 'F', 'G']
-      .map((name) => parseNote(name + octave))
+      .map((name) => parseNote(name + demoOctave))
       .filter((note): note is WrittenNote => note !== null && note.midi >= low && note.midi <= high);
   }
   if (!['white', 'black', 'mixed'].includes(category)) return [];
