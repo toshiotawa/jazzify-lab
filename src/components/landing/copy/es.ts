@@ -47,7 +47,7 @@ export const COPY_ES: LandingCopy = {
     signupCta: 'Registrarse',
     appStoreCta: 'App Store',
     note: 'No necesitas tarjeta para registrarte gratis / teclado en pantalla o teclado MIDI',
-    videoAlt: 'Gameplay del modo Survival de Jazzify',
+    videoAlt: 'Gameplay del modo Battle de Jazzify',
     videoBadge: 'Tu interpretación evaluada en tiempo real',
   },
   campaign: null,

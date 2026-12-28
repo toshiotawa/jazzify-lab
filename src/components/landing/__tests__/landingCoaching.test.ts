@@ -13,8 +13,8 @@ describe('landing coaching copy', () => {
     expect(en.hero.titleLines.join(' ')).toContain('Daily jazz coaching');
     expect(en.hero.subtitle.join(' ').toLowerCase()).toContain('your instrument');
     expect(en.solution.highlights[1]?.paragraphs.join(' ').toLowerCase()).toContain('playing the game');
-    expect(ja.hero.videoAlt).toContain('サバイバル');
-    expect(en.hero.videoAlt).toContain('Survival');
+    expect(ja.hero.videoAlt).toContain('バトル');
+    expect(en.hero.videoAlt).toContain('Battle');
     expect(ja.modes.chordRunVideo?.heading).toContain('コードラン');
     expect(ja.courses.sixNoteScaleVideo?.heading).toContain('6音');
     expect(ja.pricing.coachingBundle.price).toBe('¥9,960');

@@ -4,10 +4,11 @@ import { LpAppStoreButton } from '@/components/landing/LpAppStoreButton';
 import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import { useTranslation } from '@/i18n/useTranslation';
 
-const HERO_POSTER_SRC = '/newLP/hero-poster.webp';
-const HERO_POSTER_MOBILE_SRC = '/newLP/hero-poster-640.webp';
-const HERO_VIDEO_WEBM = '/newLP/hero.webm';
-const HERO_VIDEO_MP4 = '/newLP/hero.mp4';
+const HERO_ASSET_VERSION = 'battle';
+const HERO_POSTER_SRC = `/newLP/hero-poster.webp?v=${HERO_ASSET_VERSION}`;
+const HERO_POSTER_MOBILE_SRC = `/newLP/hero-poster-640.webp?v=${HERO_ASSET_VERSION}`;
+const HERO_VIDEO_WEBM = `/newLP/hero.webm?v=${HERO_ASSET_VERSION}`;
+const HERO_VIDEO_MP4 = `/newLP/hero.mp4?v=${HERO_ASSET_VERSION}`;
 
 interface NetworkConnectionInfo {
   saveData?: boolean;
@@ -173,7 +174,7 @@ export const LpHero: React.FC = () => {
                   src={HERO_POSTER_SRC}
                   alt={copy.hero.videoAlt}
                   width={1280}
-                  height={952}
+                  height={720}
                   loading="eager"
                   decoding="async"
                   fetchPriority="high"

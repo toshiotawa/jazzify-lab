@@ -47,7 +47,7 @@ export const COPY_DE: LandingCopy = {
     signupCta: 'Registrieren',
     appStoreCta: 'App Store',
     note: 'Keine Kreditkarte für die kostenlose Registrierung nötig / Bildschirmtasten oder MIDI-Keyboard',
-    videoAlt: 'Jazzify Survival-Modus Gameplay',
+    videoAlt: 'Jazzify Battle-Modus Gameplay',
     videoBadge: 'Dein Spiel in Echtzeit bewertet',
   },
   campaign: null,

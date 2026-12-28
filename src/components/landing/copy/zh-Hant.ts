@@ -47,7 +47,7 @@ export const COPY_ZH_HANT: LandingCopy = {
     signupCta: '免費註冊',
     appStoreCta: 'App Store',
     note: '免費註冊免填信用卡 / 支援螢幕鍵盤或 MIDI 鍵盤',
-    videoAlt: 'Jazzify Survival 模式實機畫面',
+    videoAlt: 'Jazzify Battle 模式實機畫面',
     videoBadge: '即時判定你的演奏',
   },
   campaign: null,

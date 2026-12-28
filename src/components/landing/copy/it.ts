@@ -47,7 +47,7 @@ export const COPY_IT: LandingCopy = {
     signupCta: 'Registrati',
     appStoreCta: 'App Store',
     note: 'Nessuna carta di credito richiesta per la registrazione gratuita / tastiera su schermo o tastiera MIDI',
-    videoAlt: 'Gameplay della modalità Survival di Jazzify',
+    videoAlt: 'Gameplay della modalità Battle di Jazzify',
     videoBadge: 'Il tuo suono valutato in tempo reale',
   },
   campaign: null,

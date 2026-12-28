@@ -47,7 +47,7 @@ export const COPY_KO: LandingCopy = {
     signupCta: '가입하기',
     appStoreCta: 'App Store',
     note: '무료 가입에 신용카드 필요 없음 / 온스크린 키보드 또는 MIDI 키보드',
-    videoAlt: '재즈파이 서바이벌 모드 게임 플레이',
+    videoAlt: '재즈파이 배틀 모드 게임 플레이',
     videoBadge: '실시간으로 평가되는 귀하의 플레이',
   },
   campaign: null,

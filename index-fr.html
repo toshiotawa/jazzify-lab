@@ -123,8 +123,8 @@
       }
       document.documentElement.classList.add('lp-first-paint');
       var heroPreloads = [
-        { href: '/newLP/hero-poster-640.webp', media: '(max-width: 767px)' },
-        { href: '/newLP/hero-poster.webp', media: '(min-width: 768px)' }
+        { href: '/newLP/hero-poster-640.webp?v=battle', media: '(max-width: 767px)' },
+        { href: '/newLP/hero-poster.webp?v=battle', media: '(min-width: 768px)' }
       ];
       heroPreloads.forEach(function (item) {
         var link = document.createElement('link');
@@ -210,8 +210,8 @@
         </header>
         <figure data-lp-hero style="margin: 2rem 0;">
           <picture>
-            <source srcset="/newLP/hero-poster-640.webp" media="(max-width: 767px)" type="image/webp">
-            <img src="/newLP/hero-poster.webp" alt="Gameplay du mode Survival de Jazzify" width="1280" height="952" fetchpriority="high" decoding="async" style="max-width:100%;height:auto;border-radius:12px;border:1px solid #d8e0ec;">
+            <source srcset="/newLP/hero-poster-640.webp?v=battle" media="(max-width: 767px)" type="image/webp">
+            <img src="/newLP/hero-poster.webp?v=battle" alt="Gameplay du mode Battle de Jazzify" width="1280" height="720" fetchpriority="high" decoding="async" style="max-width:100%;height:auto;border-radius:12px;border:1px solid #d8e0ec;">
           </picture>
         </figure>
         <section id="pricing">
