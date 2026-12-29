@@ -1,7 +1,6 @@
 import React from 'react';
 import { type LandingModeItem } from '@/components/landing/landingCopy';
 import { useLandingCopy } from '@/components/landing/useLandingCopy';
-import { LpChordRunDemo } from '@/components/landing/sections/LpChordRunDemo';
 import { LpChordRunVideo } from '@/components/landing/sections/LpChordRunVideo';
 import { LpViralTweetEmbed } from '@/components/landing/sections/LpViralTweetEmbed';
 
@@ -85,32 +84,20 @@ export const LpModes: React.FC = () => {
         </h2>
 
         {isEnglishCopy ? (
-          <>
-            <div
-              className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto"
-              data-animate="alt-cards"
-            >
-              {modes.map(({ mode, imageSrc, imageWidth, imageHeight }) => (
-                <ModeCard
-                  key={mode.title}
-                  mode={mode}
-                  imageSrc={imageSrc}
-                  imageWidth={imageWidth}
-                  imageHeight={imageHeight}
-                />
-              ))}
-            </div>
-
-            <div className="max-w-3xl mx-auto mt-14" data-animate="from-behind">
-              <LpChordRunDemo
-                copy={copy.modes.chordRunDemo}
-                demoId="demo_2"
-                embedFrom="lp_en"
-                appStoreLabel={copy.platforms.appStoreCta}
-                appStoreAriaLabel={copy.footer.appStoreAria}
+          <div
+            className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto"
+            data-animate="alt-cards"
+          >
+            {modes.map(({ mode, imageSrc, imageWidth, imageHeight }) => (
+              <ModeCard
+                key={mode.title}
+                mode={mode}
+                imageSrc={imageSrc}
+                imageWidth={imageWidth}
+                imageHeight={imageHeight}
               />
-            </div>
-          </>
+            ))}
+          </div>
         ) : null}
 
         {chordRunVideo ? (

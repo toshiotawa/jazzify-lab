@@ -266,15 +266,6 @@ export const COPY_KO: LandingCopy = {
       translationText:
         '재즈를 배우는 게임이 오직 패링에만 기반한다면 어떨까요? 상대가 프레이즈를 연주합니다 → 여러분은 정확히 동일한 음을 리듬에 맞춰 다시 연주합니다 → 방어 성공.',
     },
-    chordRunDemo: {
-      heading: '지금 코드 런을 플레이하세요',
-      caption: '브라우저에서 바로 이용하세요. EASY(단일 음) 또는 NORMAL(ii–V–I 보이싱)을 선택하세요.',
-      startLabel: '코드 런 플레이하기',
-      thumbnailAlt: '코드 런 개요',
-      iframeTitle: '코드 런 데모',
-      midiNote: 'MIDI 키보드 또는 화면 키보드로 연주하세요.',
-      iosNote: 'iPhone 및 iPad의 브라우저는 MIDI를 지원하지 않습니다. 앱을 사용하세요.',
-    },
   },
   platforms: {
     heading: '시작하는 데 필요한 것',
