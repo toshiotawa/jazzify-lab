@@ -2,6 +2,7 @@ import { fetchCachedFullAudioBuffer } from '@/utils/audioFetchCache';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CHORD_VOICING_PHRASE_PLAYER_LEAD_IN_SEC,
+  CHORD_VOICING_PHRASE_SEAMLESS_SCHEDULE_LEAD_SEC,
   EarTrainingChordVoicingPhrasePlayer,
 } from '@/utils/earTrainingChordVoicingPhrasePlayer';
 
@@ -292,6 +293,41 @@ describe('EarTrainingChordVoicingPhrasePlayer', () => {
     const { player } = makePlayer();
     player.stop();
     expect(player.getCurrentTime()).toBe(0);
+    player.dispose();
+  });
+
+  it('連結予約中に stop すると未開始の次フレーズも止まる', async () => {
+    vi.useFakeTimers();
+    const { player, mockCtx } = makePlayer();
+    const createdSources: MockBufferSourceNode[] = [];
+    mockCtx.createBufferSource = vi.fn((): MockBufferSourceNode => {
+      const source = new MockBufferSourceNode();
+      createdSources.push(source);
+      return source;
+    });
+    mockCtx.currentTime = 1;
+    player.schedulePreparedPhraseChainAt({
+      whenCtxTime: 2,
+      prepared: { url: 'https://example.com/chain.mp3', buffer: fakePhraseBuffer },
+    });
+    await flushPromises();
+    expect(createdSources).toHaveLength(1);
+    expect(createdSources[0].start).toHaveBeenCalled();
+    player.stop();
+    expect(createdSources[0].stop).toHaveBeenCalled();
+    player.dispose();
+  });
+
+  it('連結予約は過去時刻を最小リードまで遅らせる', async () => {
+    vi.useFakeTimers();
+    const { player, mockCtx } = makePlayer();
+    mockCtx.currentTime = 5;
+    player.schedulePreparedPhraseChainAt({
+      whenCtxTime: 4,
+      prepared: { url: 'https://example.com/late-chain.mp3', buffer: fakePhraseBuffer },
+    });
+    await flushPromises();
+    expect(phraseStarts.at(-1)).toBeCloseTo(5 + CHORD_VOICING_PHRASE_SEAMLESS_SCHEDULE_LEAD_SEC, 5);
     player.dispose();
   });
 

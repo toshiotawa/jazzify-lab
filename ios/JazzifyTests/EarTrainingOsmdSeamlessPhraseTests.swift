@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 @testable import Jazzify
 
@@ -35,6 +36,71 @@ final class EarTrainingOsmdSeamlessPhraseTests: XCTestCase {
             ),
             4.0,
             accuracy: 1e-9
+        )
+    }
+
+    func testChainRenderHostTimeSubtractsOutputLatency() {
+        let audible = AVAudioTime.hostTime(forSeconds: 12)
+        XCTAssertEqual(
+            EarTrainingOsmdSeamlessPhrase.chainRenderHostTime(audibleHostTime: audible, outputLatencySec: 0),
+            audible
+        )
+        let compensated = EarTrainingOsmdSeamlessPhrase.chainRenderHostTime(
+            audibleHostTime: audible,
+            outputLatencySec: 0.04
+        )
+        let delta = AVAudioTime.seconds(forHostTime: audible) - AVAudioTime.seconds(forHostTime: compensated)
+        XCTAssertEqual(delta, 0.04, accuracy: 0.000_001)
+        XCTAssertEqual(
+            EarTrainingOsmdSeamlessPhrase.chainRenderHostTime(audibleHostTime: audible, outputLatencySec: .nan),
+            audible
+        )
+    }
+
+    func testChainRenderHostTimeIgnoresPracticeSpeed() {
+        let audible = AVAudioTime.hostTime(forSeconds: 8)
+        let compensated = EarTrainingOsmdSeamlessPhrase.chainRenderHostTime(
+            audibleHostTime: audible,
+            outputLatencySec: 0.02
+        )
+        let delta = AVAudioTime.seconds(forHostTime: audible) - AVAudioTime.seconds(forHostTime: compensated)
+        XCTAssertEqual(delta, 0.02, accuracy: 0.000_001)
+    }
+
+    func testChainScheduleRejectsPastRenderTime() {
+        let now = AVAudioTime.hostTime(forSeconds: 5)
+        XCTAssertFalse(
+            EarTrainingOsmdSeamlessPhrase.isChainRenderHostTimeSchedulable(
+                renderHostTime: now,
+                nowHostTime: now
+            )
+        )
+        XCTAssertTrue(
+            EarTrainingOsmdSeamlessPhrase.isChainRenderHostTimeSchedulable(
+                renderHostTime: now &+ AVAudioTime.hostTime(forSeconds: 0.01),
+                nowHostTime: now
+            )
+        )
+    }
+
+    func testFinishDoesNotRestartAfterChainHandoff() {
+        XCTAssertFalse(
+            EarTrainingOsmdSeamlessPhrase.shouldRestartPhraseAfterFinish(
+                seamless: true,
+                didChainHandoff: true
+            )
+        )
+        XCTAssertTrue(
+            EarTrainingOsmdSeamlessPhrase.shouldRestartPhraseAfterFinish(
+                seamless: true,
+                didChainHandoff: false
+            )
+        )
+        XCTAssertTrue(
+            EarTrainingOsmdSeamlessPhrase.shouldRestartPhraseAfterFinish(
+                seamless: false,
+                didChainHandoff: true
+            )
         )
     }
 }

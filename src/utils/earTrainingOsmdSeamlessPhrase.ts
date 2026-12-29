@@ -118,3 +118,9 @@ export const osmdSeamlessCountInBeatsForPhrase = (
   }
   return beats;
 };
+
+/** 連結ハンドオフ後の終了処理では、既に鳴っている次フレーズを止めない */
+export const shouldRestartOsmdPhraseAfterFinish = (
+  seamless: boolean,
+  didChainHandoff: boolean,
+): boolean => !(seamless && didChainHandoff);

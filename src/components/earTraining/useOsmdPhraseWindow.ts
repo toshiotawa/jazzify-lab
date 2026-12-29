@@ -51,6 +51,8 @@ export const useOsmdPhraseWindow = ({
   }, []);
   const pending = useRef<ScoreRequest | null>(null);
   const [request, setRequest] = useState<ScoreRequest | null>(null);
+  const pendingRendered = useRef<ScoreRequest | null>(null);
+  const [renderedRequest, setRenderedRequest] = useState<ScoreRequest | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -107,6 +109,13 @@ export const useOsmdPhraseWindow = ({
     setRequest(pending.current);
   }), []);
 
+  // 連結予約用。次譜面が描画済みなら、表示中でなくても先へ進める。
+  const waitForScoreRendered = useCallback((index: number, xml: string) => new Promise<boolean>(resolve => {
+    pendingRendered.current?.resolve(false);
+    pendingRendered.current = { index, xml, resolve };
+    setRenderedRequest(pendingRendered.current);
+  }), []);
+
   useLayoutEffect(() => {
     if (!request || request !== pending.current || request.index !== activeIndex) return;
     const rendered = renders.get(activeIndex);
@@ -116,9 +125,20 @@ export const useOsmdPhraseWindow = ({
     request.resolve(matches && rendered?.status === 'ready');
   }, [activeIndex, assetState, renders, request]);
 
+  useLayoutEffect(() => {
+    if (!renderedRequest || renderedRequest !== pendingRendered.current) return;
+    const rendered = renders.get(renderedRequest.index);
+    const matches = rendered?.xml === renderedRequest.xml;
+    if (!matches && assetState !== 'error' && rendered?.status !== 'error') return;
+    pendingRendered.current = null;
+    renderedRequest.resolve(matches && rendered?.status === 'ready');
+  }, [assetState, renderedRequest, renders]);
+
   useLayoutEffect(() => () => {
     pending.current?.resolve(false);
     pending.current = null;
+    pendingRendered.current?.resolve(false);
+    pendingRendered.current = null;
   }, []);
 
   const retry = useCallback(() => {
@@ -132,5 +152,5 @@ export const useOsmdPhraseWindow = ({
     const rendered = renders.get(index);
     return rendered?.status === 'ready' && rendered.xml === scores.get(index);
   });
-  return { indices, scores, ready, failed, retry, waitForScore, onRenderState, prepareScore };
+  return { indices, scores, ready, failed, retry, waitForScore, waitForScoreRendered, onRenderState, prepareScore };
 };

@@ -7,6 +7,7 @@ import {
   osmdSeamlessCountInBeatsForPhrase,
   resolveOsmdPhraseSafeLoopDurationSec,
   shouldBeginOsmdSeamlessPreSchedule,
+  shouldRestartOsmdPhraseAfterFinish,
   shouldUseOsmdMultiPhraseSeamlessPlayback,
 } from '@/utils/earTrainingOsmdSeamlessPhrase';
 
@@ -79,5 +80,13 @@ describe('shouldBeginOsmdSeamlessPreSchedule', () => {
 describe('resolveOsmdPhraseSafeLoopDurationSec', () => {
   it('falls back to loop measures when field missing', () => {
     expect(resolveOsmdPhraseSafeLoopDurationSec(0, 120, 4, 24)).toBe(48);
+  });
+});
+
+describe('shouldRestartOsmdPhraseAfterFinish', () => {
+  it('keeps the chained phrase playing after handoff', () => {
+    expect(shouldRestartOsmdPhraseAfterFinish(true, true)).toBe(false);
+    expect(shouldRestartOsmdPhraseAfterFinish(true, false)).toBe(true);
+    expect(shouldRestartOsmdPhraseAfterFinish(false, true)).toBe(true);
   });
 });

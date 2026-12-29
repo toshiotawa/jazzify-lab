@@ -1218,10 +1218,13 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
                     )
                     return
                 }
-                if self.usesOsmdSeamlessPlayback && index == 0 {
+                if self.usesOsmdSeamlessPlayback {
                     let anchor = self.audio.phrasePlaybackAnchorHost()
-                    if anchor != 0 {
+                    if anchor != 0, index == 0 || self.audio.sessionMusicalAnchorHost() == 0 {
                         self.audio.setSessionMusicalAnchor(hostTime: anchor)
+                        if index > 0 {
+                            self.seamlessMusicalDurations = []
+                        }
                     }
                 }
                 onStarted()
@@ -1516,6 +1519,9 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
                 self.seamlessPreScheduleKey = nil
                 return
             }
+            #if DEBUG
+            let cacheHitBeforePreload = self.audio.isDecodedPhraseCached(url: audioURL)
+            #endif
             let assetsReady = await self.preloadAssets(at: nextIndex)
             guard !Task.isCancelled, assetsReady, self.phraseRunId == runId else {
                 self.seamlessPreScheduleKey = nil
@@ -1554,6 +1560,12 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             )
             let scheduleToken = self.audio.currentPlaybackToken()
             let preparedTargets = rhythm.targets
+            #if DEBUG
+            let pcmSec = self.audio.decodedPhraseDurationSec(url: audioURL) ?? -1
+            Log.battle.debug(
+                "OSMD chain \(currentIndex)->\(nextIndex) cacheHit=\(cacheHitBeforePreload) pcmSec=\(pcmSec) musicalSec=\(self.phraseMusicalEndSec)"
+            )
+            #endif
             let scheduled = self.audio.scheduleDecodedPhraseChainAt(
                 url: audioURL,
                 audibleHostTime: audibleHost,
@@ -1581,8 +1593,10 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
                 }
             )
             if !scheduled {
+                #if DEBUG
+                Log.battle.debug("OSMD chain \(currentIndex)->\(nextIndex) schedule failed; keep current phrase")
+                #endif
                 self.seamlessPreScheduleKey = nil
-                await self.startPhrase(at: nextIndex)
             }
         }
     }
@@ -2033,9 +2047,13 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             return
         }
         phraseEnding = true
-        if seamlessChainHandoff {
+        let didChainHandoff = seamlessChainHandoff
+        if didChainHandoff {
             seamlessChainHandoff = false
         } else {
+            #if DEBUG
+            Log.battle.debug("OSMD finish stopPhrase index=\(self.phraseIndex) handoff=false")
+            #endif
             audio.stopPhrase()
         }
         audio.emitNegativePhraseTimelineBeforeAnchor = false
@@ -2070,6 +2088,14 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             ? "Phrase accuracy \(Int(round(accuracy * 100)))%"
             : "フレーズ正解率 \(Int(round(accuracy * 100)))%"
         publishSnapshot()
+        if !EarTrainingOsmdSeamlessPhrase.shouldRestartPhraseAfterFinish(
+            seamless: usesOsmdSeamlessPlayback,
+            didChainHandoff: didChainHandoff
+        ) {
+            phraseEnding = false
+            seamlessPreScheduleKey = nil
+            gameState = .playingPhrase
+        }
 
         if completionDamageAmount > 0 {
             let phraseNoteCount = Self.totalChordOsmdNoteCount(targets)
@@ -2106,6 +2132,17 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
 
         let nextIndex = (phraseIndex + 1) % max(1, phrases.count)
         guard enemyHp > 0, playerHp > 0 else { return }
+        if !EarTrainingOsmdSeamlessPhrase.shouldRestartPhraseAfterFinish(
+            seamless: usesOsmdSeamlessPlayback,
+            didChainHandoff: didChainHandoff
+        ) {
+            phraseEnding = false
+            seamlessPreScheduleKey = nil
+            gameState = .playingPhrase
+            statusText = copy.phraseLabel(indexOneBased: phraseIndex + 1)
+            publishSnapshot()
+            return
+        }
         if usesOsmdSeamlessPlayback && phraseIndex == nextIndex {
             phraseEnding = false
             seamlessPreScheduleKey = nil

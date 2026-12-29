@@ -165,6 +165,7 @@ export class EarTrainingChordVoicingPhrasePlayer {
   private phraseStartCtxTime: number | null = null;
   private sessionMusicalAnchorCtxTime: number | null = null;
   private pendingChainActivations: Array<{ timer: number; gen: number }> = [];
+  private pendingChainSources: AudioBufferSourceNode[] = [];
   private phraseBufferDurationSec = 0;
   private phraseEnded = false;
   private activePhraseSource: AudioBufferSourceNode | null = null;
@@ -302,6 +303,19 @@ export class EarTrainingChordVoicingPhrasePlayer {
       window.clearTimeout(pending.timer);
     }
     this.pendingChainActivations.length = 0;
+    this.stopPendingChainSources();
+  }
+
+  private stopPendingChainSources(): void {
+    for (const source of this.pendingChainSources) {
+      source.onended = null;
+      try {
+        source.stop(0);
+      } catch {
+        // 既に停止済み
+      }
+    }
+    this.pendingChainSources.length = 0;
   }
 
   setSessionMusicalAnchor(ctxTime: number): void {
@@ -735,11 +749,13 @@ export class EarTrainingChordVoicingPhrasePlayer {
       const source = ctx.createBufferSource();
       source.buffer = buffer;
       source.connect(phraseOut);
+      this.pendingChainSources.push(source);
 
       const activate = (): void => {
         if (gen !== this.generation) {
           return;
         }
+        this.pendingChainSources = this.pendingChainSources.filter(pending => pending !== source);
         this.stopPhraseSourceOnly();
         this.phraseStartCtxTime = when;
         this.phraseBufferDurationSec = buffer.duration;
@@ -767,6 +783,7 @@ export class EarTrainingChordVoicingPhrasePlayer {
         source.start(when, 0);
       } catch {
         window.clearTimeout(timer);
+        this.pendingChainSources = this.pendingChainSources.filter(pending => pending !== source);
         if (gen === this.generation) {
           params.onPlaybackError?.();
         }

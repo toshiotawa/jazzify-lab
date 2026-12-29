@@ -878,6 +878,9 @@ final class EarTrainingAudio: NSObject {
         onPhraseStarted: (() -> Void)? = nil
     ) -> Bool {
         guard let cached = Self.decodedPhraseCacheLookup(for: url) else {
+            #if DEBUG
+            Self.outputLog.error("OSMD chain aborted: decoded cache miss")
+            #endif
             return false
         }
         let pcm = cached.pcm
@@ -887,6 +890,32 @@ final class EarTrainingAudio: NSObject {
 
         let outputPCM = pcmBufferForOutput(pcm)
         ensurePhraseGraphConnected(phraseInputFormat: outputPCM.format)
+
+        let outputLatencySec = max(0, phrasePlayer.outputPresentationLatency)
+        let renderHostTime = EarTrainingOsmdSeamlessPhrase.chainRenderHostTime(
+            audibleHostTime: audibleHostTime,
+            outputLatencySec: outputLatencySec
+        )
+        let nowHost = mach_absolute_time()
+        #if DEBUG
+        let pcmDurationSec = outputPCM.format.sampleRate > 0
+            ? Double(outputPCM.frameLength) / outputPCM.format.sampleRate
+            : 0
+        let slackSec = AVAudioTime.seconds(forHostTime: renderHostTime) - AVAudioTime.seconds(forHostTime: nowHost)
+        Self.outputLog.debug(
+            "OSMD chain cache=hit pcmSec=\(pcmDurationSec) latencyMs=\(outputLatencySec * 1000) slackMs=\(slackSec * 1000) playing=\(self.phrasePlayer.isPlaying)"
+        )
+        #endif
+        guard EarTrainingOsmdSeamlessPhrase.isChainRenderHostTimeSchedulable(
+            renderHostTime: renderHostTime,
+            nowHostTime: nowHost
+        ) else {
+            #if DEBUG
+            Self.outputLog.error("OSMD chain aborted: render host already passed")
+            #endif
+            return false
+        }
+
         activePhraseLocalFileURL = cached.localFileURL
         activePhraseSourcePCM = pcm
         loadedPhraseURL = url
@@ -899,7 +928,7 @@ final class EarTrainingAudio: NSObject {
         }
         phrasePlayer.scheduleBuffer(
             outputPCM,
-            at: AVAudioTime(hostTime: audibleHostTime),
+            at: AVAudioTime(hostTime: renderHostTime),
             options: [],
             completionCallbackType: .dataPlayedBack,
             completionHandler: onPhraseCompleted
@@ -909,7 +938,6 @@ final class EarTrainingAudio: NSObject {
         }
         pendingOutputStart = onOutputStart
         pendingChainActivationWork?.cancel()
-        let nowHost = mach_absolute_time()
         let delaySec = max(0, AVAudioTime.seconds(forHostTime: audibleHostTime) - AVAudioTime.seconds(forHostTime: nowHost))
         let work = DispatchWorkItem { [weak self] in
             guard let self, self.playbackToken == scheduleToken else { return }
@@ -920,6 +948,17 @@ final class EarTrainingAudio: NSObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + delaySec, execute: work)
         startTimeTickerIfNeeded()
         return true
+    }
+
+    func isDecodedPhraseCached(url: URL) -> Bool {
+        Self.decodedPhraseCacheLookup(for: url) != nil
+    }
+
+    func decodedPhraseDurationSec(url: URL) -> Double? {
+        guard let cached = Self.decodedPhraseCacheLookup(for: url) else { return nil }
+        let sampleRate = cached.pcm.format.sampleRate
+        guard sampleRate > 0 else { return nil }
+        return Double(cached.pcm.frameLength) / sampleRate
     }
 
     /// フレーズ MP3 を頭から再生する（準備に失敗した場合のフォールバック）。

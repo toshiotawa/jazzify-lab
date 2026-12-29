@@ -59,6 +59,25 @@ describe('OSMDバトルの開始条件', () => {
     await waitFor(() => expect(activated).toHaveBeenCalledWith(true));
   });
 
+  it('連結予約は次譜面が描画済みなら表示切替を待たない', async () => {
+    const { mount } = setup();
+    const { result } = mount();
+    await waitFor(() => expect(result.current.scores.size).toBe(2));
+    act(() => {
+      for (const [index, xml] of result.current.scores) result.current.onRenderState(index, xml, 'ready');
+    });
+    await waitFor(() => expect(result.current.ready).toBe(true));
+
+    const rendered = vi.fn();
+    const activated = vi.fn();
+    act(() => {
+      void result.current.waitForScoreRendered(1, result.current.scores.get(1) ?? '').then(rendered);
+      void result.current.waitForScore(1, result.current.scores.get(1) ?? '').then(activated);
+    });
+    await waitFor(() => expect(rendered).toHaveBeenCalledWith(true));
+    expect(activated).not.toHaveBeenCalled();
+  });
+
   it('音源の取得失敗と描画失敗ではSTARTを解放しない', async () => {
     const { prepare, mount } = setup();
     prepare.mockRejectedValueOnce(new Error('offline'));

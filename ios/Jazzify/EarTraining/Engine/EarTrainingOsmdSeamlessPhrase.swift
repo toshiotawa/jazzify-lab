@@ -64,6 +64,23 @@ enum EarTrainingOsmdSeamlessPhrase {
         return sessionAnchorHostTime &+ AVAudioTime.hostTime(forSeconds: offset)
     }
 
+    /// 可聴開始時刻から出力遅延を引き、初回 `play(at:)` と同じレンダー予約時刻にする。
+    static func chainRenderHostTime(audibleHostTime: UInt64, outputLatencySec: Double) -> UInt64 {
+        let latency = outputLatencySec.isFinite ? max(0, outputLatencySec) : 0
+        guard latency > 0 else { return audibleHostTime }
+        let latencyHost = AVAudioTime.hostTime(forSeconds: latency)
+        return audibleHostTime > latencyHost ? audibleHostTime &- latencyHost : audibleHostTime
+    }
+
+    static func isChainRenderHostTimeSchedulable(renderHostTime: UInt64, nowHostTime: UInt64) -> Bool {
+        renderHostTime > nowHostTime
+    }
+
+    /// 連結ハンドオフ後の終了処理では、既に鳴っている次フレーズを止めない。
+    static func shouldRestartPhraseAfterFinish(seamless: Bool, didChainHandoff: Bool) -> Bool {
+        !(seamless && didChainHandoff)
+    }
+
     static func shouldBeginPreSchedule(
         phraseTimelineSec: Double,
         musicalDurationSec: Double,
