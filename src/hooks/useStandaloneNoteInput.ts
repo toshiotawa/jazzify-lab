@@ -11,7 +11,7 @@ import { ensureBattlePianoAudio } from '@/utils/ensureBattlePianoAudio';
 import { isIOSWebView } from '@/utils/iosbridge';
 import { midiToNoteName } from '@/utils/musicXmlOrnamentExpander';
 import { isVoiceMicrophoneSupported } from '@/utils/pitchInput/voiceMicrophoneSupport';
-import type { GameVoiceInput } from '@/utils/pitchInput/gameVoiceInput';
+import type { GameVoiceInput, HeadphoneTrial } from '@/utils/pitchInput/gameVoiceInput';
 import type { PolyOnsetInstrumentFamily } from '@/utils/pitchInput/polyOnsetInstrumentFamily';
 import {
   normalizeVoiceRecognitionMode,
@@ -46,6 +46,7 @@ interface UseStandaloneNoteInputOptions {
   instrumentFamily?: PolyOnsetInstrumentFamily;
   /** 指定時は gameStore の単音/和音設定を使わない。 */
   voiceRecognitionModeOverride?: VoiceRecognitionMode;
+  headphoneTrial?: HeadphoneTrial;
   /** 指定時は gameStore の低音読み取りを使わない。 */
   voiceLowRegisterOverride?: boolean;
 }
@@ -70,6 +71,7 @@ export const useStandaloneNoteInput = ({
   voiceSensitivityOverride,
   instrumentFamily = 'piano',
   voiceRecognitionModeOverride,
+  headphoneTrial,
   voiceLowRegisterOverride,
 }: UseStandaloneNoteInputOptions): UseStandaloneNoteInputResult => {
   const settings = useGameStore((state) => state.settings);
@@ -226,7 +228,14 @@ export const useStandaloneNoteInput = ({
           setIsConnected(false);
           setConnectionStatus('error');
         },
-      }, deviceId, latest.voiceEchoCancellation ?? true, latest.voiceInputChannel ?? 1, voiceSensitivityOverrideRef.current ?? latest.voiceSensitivity ?? 3, voiceRecognitionModeOverrideRef.current ?? normalizeVoiceRecognitionMode(latest.voiceRecognitionMode));
+      },
+        headphoneTrial ? undefined : deviceId,
+        headphoneTrial ? false : latest.voiceEchoCancellation ?? true,
+        headphoneTrial ? 1 : latest.voiceInputChannel ?? 1,
+        voiceSensitivityOverrideRef.current ?? latest.voiceSensitivity ?? 3,
+        headphoneTrial === 'signalsmith' ? 'signalsmith'
+          : voiceRecognitionModeOverrideRef.current ?? normalizeVoiceRecognitionMode(latest.voiceRecognitionMode),
+      );
       if (connectGenerationRef.current !== generation) return;
       poly.setExpectedPitchClassMask(expectedPitchClassMaskRef.current);
       poly.setInstrumentFamily(instrumentFamilyRef.current);
@@ -260,6 +269,7 @@ export const useStandaloneNoteInput = ({
     inputMethodOverride,
     trackDetectedNoteLabel,
     voiceRecognitionModeOverride,
+    headphoneTrial,
     voiceLowRegisterOverride,
   ]);
 

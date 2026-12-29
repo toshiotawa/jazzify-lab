@@ -28,10 +28,11 @@ vi.mock('@/components/earTraining/EarTrainingChordOSMDScreen', () => ({
   default: ({
     tutorial,
   }: {
-    tutorial?: { onSceneComplete: (result?: { noteHitPercent: number }) => void };
+    tutorial?: { bindings: { playSession?: { headphoneTrial?: string } }; onSceneComplete: (result?: { noteHitPercent: number }) => void };
   }) => (
     <button
       type="button"
+      data-trial={tutorial?.bindings.playSession?.headphoneTrial}
       onClick={() => tutorial?.onSceneComplete({ noteHitPercent: 83 })}
     >
       finish-loop
@@ -88,10 +89,10 @@ vi.mock('@/utils/pitchInput/voiceMicrophoneSupport', async (importOriginal) => {
   };
 });
 
-const renderPage = async (): Promise<void> => {
+const renderPage = async (url = '/'): Promise<void> => {
   const { default: EmbedDoSolPage } = await import('@/embed/EmbedDoSolPage');
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[url]}>
       <EmbedDoSolPage />
     </MemoryRouter>,
   );
@@ -171,6 +172,34 @@ describe('EmbedDoSolPage', () => {
     });
     expect(screen.queryByText('If you like this, come back tomorrow.')).toBeNull();
     expect(screen.getByRole('button', { name: 'Start' })).toBeTruthy();
+  });
+
+  it('keeps the headphone A/B test local to the LP and rejects stale mic results', async () => {
+    await renderPage('/embed/do-sol?from=lp&cta=signup');
+    const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+    expect(screen.queryByText('Signalsmith β')).toBeNull();
+    click('Headphones');
+    click('Check your sound');
+    await waitFor(() => expect(voiceConnect).toHaveBeenCalledTimes(1));
+    expect(voiceConnect).toHaveBeenCalledWith(expect.any(Object), undefined, false, 1, 3, 'single');
+    const oldMic = voiceConnect.mock.calls[0][0];
+    act(() => oldMic.onNoteOn(60));
+    click('Signalsmith β');
+    act(() => oldMic.onNoteOn(67));
+    expect(screen.getByRole('button', { name: 'Start' })).toHaveProperty('disabled', true);
+    click('Check your sound');
+    await waitFor(() => expect(voiceConnect).toHaveBeenCalledTimes(2));
+    expect(voiceConnect).toHaveBeenLastCalledWith(expect.any(Object), undefined, false, 1, 3, 'signalsmith');
+    act(() => voiceConnect.mock.calls[1][0].onNoteOn(67));
+    click('Start');
+    expect((await screen.findByText('finish-loop')).getAttribute('data-trial')).toBe('signalsmith');
+    expect(useGameStore.getState().settings.voiceRecognitionMode).toBe('chord');
+  });
+
+  it('does not expose the experiment on shared embeds', async () => {
+    await renderPage('/embed/do-sol?from=share');
+    fireEvent.click(screen.getByRole('button', { name: 'Headphones' }));
+    expect(screen.queryByText('Signalsmith β')).toBeNull();
   });
 
   it('uses single-note recognition even when saved settings prefer chords', async () => {

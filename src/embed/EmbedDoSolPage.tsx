@@ -41,7 +41,7 @@ import {
   type NotationInstrumentId,
 } from '@/utils/notationInstrument';
 import { isVoiceMicrophoneSupported } from '@/utils/pitchInput/voiceMicrophoneSupport';
-import type { GameVoiceInput } from '@/utils/pitchInput/gameVoiceInput';
+import type { GameVoiceInput, HeadphoneTrial } from '@/utils/pitchInput/gameVoiceInput';
 import { resolvePolyOnsetInstrumentFamily } from '@/utils/pitchInput/polyOnsetInstrumentFamily';
 import {
   DEFAULT_VOICE_OUTPUT_ROUTE,
@@ -103,6 +103,10 @@ const EmbedDoSolPage: React.FC = () => {
   const [voiceOutputRoute, setVoiceOutputRoute] = useState<VoiceOutputRoute>(
     DEFAULT_VOICE_OUTPUT_ROUTE,
   );
+  const [trialEngine, setTrialEngine] = useState<HeadphoneTrial>('pesto');
+  const headphoneTrial = embedFrom === 'lp' && inputMethod === 'voice' && voiceOutputRoute === 'headphones'
+    ? trialEngine : undefined;
+  const micGeneration = useRef(0);
   const [detectedConcertMidi, setDetectedConcertMidi] = useState<number | null>(null);
   const [scorePercent, setScorePercent] = useState(0);
   const [talkIndex, setTalkIndex] = useState(0);
@@ -166,11 +170,13 @@ const EmbedDoSolPage: React.FC = () => {
 
   useEffect(() => () => {
     clearGreatTimer();
+    micGeneration.current += 1;
     void polyRef.current?.disconnect();
     void midiCheckRef.current?.destroy();
   }, [clearGreatTimer]);
 
   const stopMicCheck = useCallback(async () => {
+    micGeneration.current += 1;
     const poly = polyRef.current;
     polyRef.current = null;
     setDetectedConcertMidi(null);
@@ -187,6 +193,12 @@ const EmbedDoSolPage: React.FC = () => {
     }
   }, []);
 
+  const resetMicCheck = (): void => {
+    setMicReady(false);
+    setMicStatus(null);
+    void stopMicCheck();
+  };
+
   const startMicCheck = useCallback(async () => {
     markAudioUserInteraction();
     setMicReady(false);
@@ -195,19 +207,24 @@ const EmbedDoSolPage: React.FC = () => {
       setMicStatus(copy.micFailed);
       return;
     }
-    await stopMicCheck();
+    const stopping = stopMicCheck();
+    const generation = micGeneration.current;
+    await stopping;
     const { GameVoiceInput } = await import('@/utils/pitchInput/gameVoiceInput');
+    if (generation !== micGeneration.current) return;
     const poly = new GameVoiceInput();
     polyRef.current = poly;
     poly.setLowRegister(isLowRegisterNotationInstrument(instrumentId));
     const ok = await poly.connect({
       onNoteOn: (note) => {
+        if (generation !== micGeneration.current) return;
         setDetectedConcertMidi(note);
         setMicReady(true);
         setMicStatus(copy.micHeard);
       },
       onNoteOff: () => undefined,
-    }, undefined, true, 1, voiceSensitivity, 'single');
+    }, undefined, !headphoneTrial, 1, voiceSensitivity, headphoneTrial === 'signalsmith' ? 'signalsmith' : 'single');
+    if (generation !== micGeneration.current) return;
     if (ok) {
       poly.setInstrumentFamily(resolvePolyOnsetInstrumentFamily(instrumentId));
     } else {
@@ -217,6 +234,7 @@ const EmbedDoSolPage: React.FC = () => {
     copy.micFailed,
     copy.micHeard,
     copy.micPrompt,
+    headphoneTrial,
     instrumentId,
     stopMicCheck,
     voiceSensitivity,
@@ -353,11 +371,13 @@ const EmbedDoSolPage: React.FC = () => {
         voiceSensitivity,
         voiceOutputRoute,
         voiceRecognitionMode: 'single',
+        headphoneTrial,
         voiceLowRegister: isLowRegisterNotationInstrument(instrumentId),
       },
     }),
     [
       handleSceneComplete,
+      headphoneTrial,
       inputMethod,
       instrumentId,
       isEnglishCopy,
@@ -542,8 +562,36 @@ const EmbedDoSolPage: React.FC = () => {
               isEnglishCopy={isEnglishCopy}
               locale={locale}
               value={voiceOutputRoute}
-              onChange={setVoiceOutputRoute}
+              onChange={(route) => {
+                if (route === voiceOutputRoute) return;
+                if (embedFrom === 'lp') resetMicCheck();
+                setVoiceOutputRoute(route);
+              }}
             />
+            {headphoneTrial && (
+              <fieldset className="space-y-1">
+                <legend className="text-sm text-purple-200">{tCommon('voice.recognitionMode')}</legend>
+                <div className="flex gap-2">
+                  {(['pesto', 'signalsmith'] satisfies HeadphoneTrial[]).map((engine) => (
+                    <button
+                      key={engine}
+                      type="button"
+                      aria-pressed={trialEngine === engine}
+                      className={`min-h-11 flex-1 rounded-lg px-2 text-sm font-medium ${
+                        trialEngine === engine ? 'bg-purple-600 text-white' : 'bg-gray-700 text-gray-300'
+                      }`}
+                      onClick={() => {
+                        if (trialEngine === engine) return;
+                        resetMicCheck();
+                        setTrialEngine(engine);
+                      }}
+                    >
+                      {engine === 'pesto' ? 'PESTO' : 'Signalsmith β'}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            )}
             <button
               type="button"
               onClick={() => {

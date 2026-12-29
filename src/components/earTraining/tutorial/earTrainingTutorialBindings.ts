@@ -2,6 +2,7 @@ import type { AppLocale } from '@/i18n/locales';
 import type { InputMethod } from '@/types';
 import type { NotationInstrumentId } from '@/utils/notationInstrument';
 import type { VoiceOutputRoute } from '@/utils/voiceOutputRoute';
+import type { HeadphoneTrial } from '@/utils/pitchInput/gameVoiceInput';
 import type { VoiceRecognitionMode } from '@/utils/pitchInput/voiceRecognitionMode';
 import type {
   EarTrainingTutorialOsmdSceneResult,
@@ -42,6 +43,7 @@ export interface EarTrainingPlaySession {
   voiceSensitivity?: number;
   voiceOutputRoute?: VoiceOutputRoute;
   voiceRecognitionMode?: VoiceRecognitionMode;
+  headphoneTrial?: HeadphoneTrial;
   voiceLowRegister?: boolean;
 }
 

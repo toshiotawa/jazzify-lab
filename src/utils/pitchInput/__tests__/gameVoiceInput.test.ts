@@ -71,6 +71,17 @@ describe('GameVoiceInput', () => {
     ]);
   });
 
+  it('selects the experimental worker only when explicitly requested', async () => {
+    const { GameVoiceInput } = await import('@/utils/pitchInput/gameVoiceInput');
+    const input = new GameVoiceInput();
+    const callbacks = { onNoteOn: vi.fn(), onNoteOff: vi.fn() };
+    await input.connect(callbacks, undefined, false, 1, 3, 'signalsmith');
+    expect(pesto.connect).toHaveBeenLastCalledWith(undefined, false, 1, 'signalsmith');
+    await input.connect(callbacks, undefined, false, 1, 3, 'single');
+    expect(pesto.connect).toHaveBeenLastCalledWith(undefined, false, 1, 'pesto');
+    expect(order).toEqual(['pesto-connect', 'pesto-disconnect', 'pesto-connect']);
+  });
+
   it('disconnects the previous single-note controller before reconnecting', async () => {
     const { GameVoiceInput } = await import('@/utils/pitchInput/gameVoiceInput');
     const input = new GameVoiceInput();

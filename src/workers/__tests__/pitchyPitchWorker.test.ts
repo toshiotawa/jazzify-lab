@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { vi } from 'vitest';
 
 const { createSession, loadModel } = vi.hoisted(() => ({ createSession: vi.fn(), loadModel: vi.fn() }));
@@ -10,7 +11,7 @@ interface Outbound {
   diagnostics?: { modelId: string; inferenceIntervalMs: number; lastConcertMidi: number; discontinuities: number };
 }
 
-describe('Pitchy production worker pipeline', () => {
+describe('Non-ONNX single-note worker pipeline', () => {
   let worker: { onmessage?: (event: { data: unknown; ports: unknown[] }) => Promise<void>; postMessage: (message: Outbound) => void };
   let port: { onmessage?: (event: { data: unknown }) => void; postMessage: (message: { type: string }) => void };
   let messages: Outbound[];
@@ -60,6 +61,26 @@ describe('Pitchy production worker pipeline', () => {
     await control({ type: 'connectPort' });
   });
   afterEach(() => vi.unstubAllGlobals());
+
+  it('runs the shipped PitchTrack WASM for quiet C/G and release without ONNX', async () => {
+    const wasm = readFileSync('public/js/audio/pitchtrack-b7ae4297.wasm');
+    const fetchWasm = vi.fn(async () => new Response(wasm));
+    vi.stubGlobal('fetch', fetchWasm);
+    await control({ type: 'init', pitchEngine: 'signalsmith', generationId: 1, sensitivity: 3,
+      shiftSemitones: 0, config: { pitchStableFrames: 4 } });
+    expect(fetchWasm).toHaveBeenCalledWith('/js/audio/pitchtrack-b7ae4297.wasm');
+    expect(messages.some((message) => message.type === 'ready')).toBe(true);
+    await play(60, 30, () => 0);
+    for (const note of [60, 67, 60]) {
+      await play(note, 26, () => 0.006);
+      await play(note, 22, () => 0);
+    }
+    for (const type of ['noteOn', 'noteOff']) {
+      expect(messages.filter((item) => item.type === type).map((item) => item.note)).toEqual([60, 67, 60]);
+    }
+    expect(createSession).not.toHaveBeenCalled();
+    expect(loadModel).not.toHaveBeenCalled();
+  });
 
   it.each([5, 10, 20])('detects pitch changes and release at %sms without loading ONNX', async (interval) => {
     await init(interval);

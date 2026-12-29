@@ -24,7 +24,11 @@ interface VoiceEngineHandle {
   setLowRegister: (enabled: boolean) => void;
 }
 
-const createPestoEngine = async (): Promise<VoiceEngineHandle> => {
+// Transient LP trial, never written to the user's recognition preferences.
+export type HeadphoneTrial = 'pesto' | 'signalsmith';
+type InputMode = VoiceRecognitionMode | 'signalsmith';
+
+const createSingleEngine = async (engine: HeadphoneTrial): Promise<VoiceEngineHandle> => {
   const { PitchInputController } = await import('@/utils/PitchInputController');
   let controller: InstanceType<typeof PitchInputController> | null = null;
   return {
@@ -39,7 +43,7 @@ const createPestoEngine = async (): Promise<VoiceEngineHandle> => {
         onError: callbacks.onError,
       });
       controller.setSensitivity(voiceSensitivity);
-      return controller.connect(deviceId, echoCancellation, inputChannel);
+      return controller.connect(deviceId, echoCancellation, inputChannel, engine);
     },
     disconnect: async () => {
       const current = controller;
@@ -80,10 +84,10 @@ const createPitchPleaseEngine = async (): Promise<VoiceEngineHandle> => {
   };
 };
 
-/** 単音は PESTO、和音は PitchPlease。切替時は旧方式の停止と離音が終わってから次を始める。 */
+/** 単音は標準で PESTO、和音は PitchPlease。切替時は旧方式の停止と離音が終わってから次を始める。 */
 export class GameVoiceInput {
   private engine: VoiceEngineHandle | null = null;
-  private mode: VoiceRecognitionMode | null = null;
+  private mode: InputMode | null = null;
   private operation: Promise<void> = Promise.resolve();
   private sessionId = 0;
   private expectedPitchClassMask = 0;
@@ -97,11 +101,11 @@ export class GameVoiceInput {
     echoCancellation: boolean,
     inputChannel: number,
     voiceSensitivity: number,
-    mode: VoiceRecognitionMode,
+    mode: InputMode,
   ): Promise<boolean> {
     const sessionId = this.sessionId + 1;
     this.sessionId = sessionId;
-    const nextMode = normalizeVoiceRecognitionMode(mode);
+    const nextMode = mode === 'signalsmith' ? mode : normalizeVoiceRecognitionMode(mode);
     const safe = Number.isFinite(voiceSensitivity) ? voiceSensitivity : 3;
     this.sensitivity = Math.max(1, Math.min(5, Math.round(safe)));
     return this.enqueue(async () => {
@@ -112,9 +116,9 @@ export class GameVoiceInput {
         this.mode = null;
       }
       if (!this.engine) {
-        this.engine = nextMode === 'single'
-          ? await createPestoEngine()
-          : await createPitchPleaseEngine();
+        this.engine = nextMode === 'chord'
+          ? await createPitchPleaseEngine()
+          : await createSingleEngine(nextMode === 'signalsmith' ? 'signalsmith' : 'pesto');
         this.mode = nextMode;
       }
       if (sessionId !== this.sessionId) return false;

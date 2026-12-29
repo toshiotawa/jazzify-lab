@@ -2770,6 +2770,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     voiceSensitivityOverride: playSession ? voiceSensitivity : undefined,
     instrumentFamily: judgmentInputMethod === 'voice' ? voiceInstrumentFamily : 'piano',
     voiceRecognitionModeOverride: playSession?.voiceRecognitionMode,
+    headphoneTrial: playSession?.headphoneTrial,
     voiceLowRegisterOverride: playSession
       ? (playSession.voiceLowRegister ?? isLowRegisterNotationInstrument(playSession.notationInstrumentId))
       : undefined,

@@ -3,6 +3,7 @@
  */
 
 import * as ort from 'onnxruntime-web/wasm';
+import { loadSignalsmith, SIGNALSMITH_MODEL_ID } from '@/utils/pitchInput/signalsmithEstimator';
 import { PitchyEstimator, PITCHY_MODEL_ID, PITCHY_WINDOW_SIZE } from '@/utils/pitchInput/pitchyEstimator';
 import { getPestoWasmThreadCount } from '@/utils/pitchInput/pestoRuntime';
 import { loadPestoWebModel } from '@/utils/pitchInput/pestoWebModel';
@@ -191,6 +192,8 @@ type WorkerOutbound =
 
 let pitchEngine: PitchEngine = 'pesto';
 let pitchy: PitchyEstimator | null = null;
+let signalsmith: Awaited<ReturnType<typeof loadSignalsmith>> | null = null;
+const currentModelId = (): string => signalsmith ? SIGNALSMITH_MODEL_ID : pitchy ? PITCHY_MODEL_ID : PESTO_MODEL_ID;
 let session: ort.InferenceSession | null = null;
 let cacheTensor: ort.Tensor | null = null;
 let audioTensor: ort.Tensor | null = null;
@@ -272,7 +275,7 @@ const recycleChunk = (chunk: Pick<CapturedChunk, 'samples' | 'recoveryCache'>): 
 };
 
 const restoreCaptureCache = (chunk: CapturedChunk): boolean => {
-  if (pitchEngine === 'pitchy') return false;
+  if (pitchEngine !== 'pesto') return false;
   const history = chunk.recoveryCache;
   // 低音モードのcacheはフィルタ・間引き後のPCM。原音で上書きしない。
   if (shiftSemitones !== 0 || !cacheData || !history || history.length !== CACHE_SIZE) return false;
@@ -332,7 +335,7 @@ const resetLatencyStats = (): void => {
 
 const applyShiftMode = (shift: PestoShiftSemitones): void => {
   shiftSemitones = shift;
-  periodicity = pitchEngine === 'pesto' && shift === 0 ? new PestoPeriodicity() : undefined;
+  periodicity = pitchEngine !== 'pitchy' && shift === 0 ? new PestoPeriodicity() : undefined;
   const factor = decimationFactorForShift(shift);
   decimationBuffer.reset();
   decimatorState = createPestoDecimatorState(factor);
@@ -350,7 +353,7 @@ const buildTrackerConfig = (): PitchOnsetTrackerConfig => {
     onsetImmediateConfidence: pitchEngine === 'pitchy' ? 0.95 : base.onsetImmediateConfidence,
     fastLegatoConfidence: pitchEngine === 'pitchy' ? 0.95 : base.fastLegatoConfidence,
     retriggerRequiresPitchBandRise: pitchEngine === 'pitchy',
-    pitchStableFrames: pitchStableFramesOverride,
+    pitchStableFrames: signalsmith ? 2 : pitchStableFramesOverride,
     fastResponse: fastResponseEnabled,
     frameDurationMs: frameDurationSec * 1000,
     // Keep time-based guards in source time; stability still requires distinct observations.
@@ -373,6 +376,7 @@ const resetInferenceState = (): void => {
   cacheEpoch += 1;
   cacheData?.fill(0);
   pitchy?.reset();
+  signalsmith?.reset();
   periodicity?.reset();
   frameIndex = 0;
   const warmupFrames = pitchEngine === 'pitchy' ? Math.ceil(PITCHY_WINDOW_SIZE / PESTO_CHUNK_SIZE) : PESTO_WARMUP_FRAMES;
@@ -557,7 +561,7 @@ const runInference = async (chunk: CapturedChunk): Promise<void> => {
   let outputs: ort.InferenceSession.ReturnType | null = null;
   const processingStart = diagnostics ? performance.now() : 0;
   try {
-    if (!tracker || (pitchEngine === 'pitchy' ? !pitchy : !session || !cacheTensor || !audioTensor || !cacheData || !audioData)) {
+    if (!tracker || (!pitchy && !signalsmith && !session)) {
       return;
     }
 
@@ -588,8 +592,9 @@ const runInference = async (chunk: CapturedChunk): Promise<void> => {
       observation.workerQueueAgeMs = workerQueueAgeMs;
     }
     const inferenceStart = performance.now();
-    if (pitchEngine === 'pitchy' && pitchy) {
-      const frame = pitchy.estimate();
+    if (signalsmith || pitchy) {
+      const frame = signalsmith ? signalsmith.process(modelInput) : pitchy?.estimate();
+      if (!frame) return;
       const inferenceMs = performance.now() - inferenceStart;
       emaInferenceMs = updateEma(emaInferenceMs, inferenceMs);
       diagnostics?.recordInference();
@@ -755,7 +760,7 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
     if (data.type === 'setDiagnostics') {
       diagnostics = data.config ? new PitchInputDiagnostics({
         ...data.config,
-        modelId: pitchEngine === 'pitchy' ? PITCHY_MODEL_ID : PESTO_MODEL_ID,
+        modelId: currentModelId(),
         wasmThreads: pitchEngine === 'pesto' ? ort.env.wasm.numThreads : undefined,
         inferenceIntervalMs: frameDurationSec * 1000,
       }) : null;
@@ -777,13 +782,10 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
     }
 
     if (data.type === 'init') {
-      pitchEngine = data.pitchEngine === 'pitchy' ? 'pitchy' : 'pesto';
-      if (pitchEngine === 'pitchy') {
-        pitchy = new PitchyEstimator();
-      } else {
-        pitchy = null;
-        if (!session) await initSession();
-      }
+      pitchEngine = data.pitchEngine ?? 'pesto';
+      signalsmith = pitchEngine === 'signalsmith' ? await loadSignalsmith() : null;
+      pitchy = pitchEngine === 'pitchy' ? new PitchyEstimator() : null;
+      if (pitchEngine === 'pesto' && !session) await initSession();
       generationId = data.generationId;
       sensitivityLevel = data.sensitivity;
       sensitivityScale = data.sensitivityScale ?? 'ui5';
@@ -806,7 +808,7 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
       if (data.diagnostics) {
         diagnostics = new PitchInputDiagnostics({
           ...data.diagnostics,
-          modelId: pitchEngine === 'pitchy' ? PITCHY_MODEL_ID : PESTO_MODEL_ID,
+          modelId: currentModelId(),
           wasmThreads: pitchEngine === 'pesto' ? ort.env.wasm.numThreads : undefined,
           shiftSemitones,
           generationId,
