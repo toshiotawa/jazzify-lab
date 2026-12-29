@@ -3,13 +3,19 @@ import SwiftUI
 struct MainTabView: View {
     @EnvironmentObject var appState: AppState
     @State private var selectedTab: Tab = .top
+    @State private var startCoachingTrial = false
+    @State private var coachingStackID = UUID()
 
     private var locale: AppLocale { appState.locale }
 
     var body: some View {
         ZStack {
             TabView(selection: $selectedTab) {
-                TopView()
+                TopView { startTrial in
+                    startCoachingTrial = startTrial
+                    coachingStackID = UUID()
+                    selectedTab = .coaching
+                }
                     .tabItem {
                         Label(
                             L10n.t("nav.home", locale: locale),
@@ -17,6 +23,18 @@ struct MainTabView: View {
                         )
                     }
                     .tag(Tab.top)
+
+                NavigationStack {
+                    CoachingRootView(startTrial: startCoachingTrial)
+                }
+                .id(coachingStackID)
+                .tabItem {
+                    Label(
+                        L10n.t("nav.title", locale: locale, namespace: "coaching"),
+                        systemImage: "graduationcap.fill"
+                    )
+                }
+                .tag(Tab.coaching)
 
                 SettingsView()
                     .tabItem {
@@ -28,6 +46,9 @@ struct MainTabView: View {
                     .tag(Tab.account)
             }
             .tint(.purple)
+            .onChange(of: selectedTab) { tab in
+                if tab != .coaching { startCoachingTrial = false }
+            }
             .onChange(of: appState.requestedTab) { tab in
                 guard let tab else { return }
                 selectedTab = tab
@@ -46,6 +67,7 @@ struct MainTabView: View {
 
 enum Tab: Hashable {
     case top
+    case coaching
     case account
 }
 
