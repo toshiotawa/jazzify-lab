@@ -1354,4 +1354,85 @@ final class PitchOnsetTrackerTests: XCTestCase {
         }
         XCTAssertEqual(notes, [67])
     }
+
+    /// Web の MKL assisted guided repeats と同じ PCM。PESTO の推論値のみ固定する。
+    private func replayMkl(enabled: Bool, repeats: Bool) -> [Int] {
+        var config = PitchOnsetTrackerConfig()
+        config.repeatRetriggerGuardMs = 80
+        let tracker = PitchOnsetTracker(config: config)
+        XCTAssertFalse(tracker.usesMkl)
+        tracker.setExpectedPitchCandidates(mask: 1 << 9, midis: [69], repeatPitchClassMask: 1 << 9)
+        XCTAssertTrue(tracker.usesMkl)
+        let envelope = PitchAttackEnvelope()
+        let period = PestoPeriodicity()
+        var frames: [Int] = []
+        for frame in 0..<60 {
+            let samples: [Float] = (0..<240).map { offset in
+                let sample = frame * 240 + offset
+                let strike = repeats ? min(3, sample / 3000) : 0
+                let time = Double(sample - strike * 3000) / 48000
+                let phase = 2 * Double.pi * 440 * time
+                let amplitude = (strike == 1 ? 0.07 : 0.2) * exp(-time / (repeats ? 0.03 : 0.12))
+                let click = !repeats && sample == 3000 ? 0.75 : 0.0
+                return Float(amplitude * (sin(phase) + 0.25 * sin(2 * phase)) + click)
+            }
+            envelope.pushSamples(samples, count: samples.count, useMkl: enabled)
+            period.push(samples, count: samples.count)
+            let events = tracker.processPestoFrame(
+                prediction: 69, confidence: 0.9, volume: 0.01,
+                envelope: envelope, periodicity: period, frameIndex: frame
+            )
+            for event in events {
+                if case let .noteOn(note, at, onset) = event {
+                    XCTAssertEqual(note, 69)
+                    XCTAssertLessThanOrEqual(onset, at)
+                    frames.append(at)
+                }
+            }
+        }
+        return frames
+    }
+
+    func testMklConfirmsFourStrikesIncludingSoftSecondStrike() {
+        let frames = replayMkl(enabled: true, repeats: true)
+        XCTAssertEqual(frames.count, 4)
+        for (index, frame) in frames.enumerated() {
+            let latency = Double(frame + 1) * 5 - Double(index) * 62.5
+            XCTAssertGreaterThanOrEqual(latency, 0)
+            XCTAssertLessThanOrEqual(latency, 30)
+        }
+        XCTAssertLessThan(replayMkl(enabled: false, repeats: true).count, frames.count)
+    }
+
+    func testMklRejectsClickOverDecayingTone() {
+        let frames = replayMkl(enabled: true, repeats: false)
+        XCTAssertEqual(frames.count, 1)
+        XCTAssertEqual(frames, replayMkl(enabled: false, repeats: false))
+    }
+
+    func testMklStreamingResetAndDisable() {
+        let samples: [Float] = (0..<2400).map { i in
+            if i < 989 { return 0 }
+            let phase = 2 * Double.pi * 440 * Double(i - 989) / 48000
+            return Float(0.2 * sin(phase))
+        }
+        let envelope = PitchAttackEnvelope()
+        envelope.pushSamples(samples, count: samples.count)
+        let age = envelope.computeMklOnsetAgeMs()
+        XCTAssertEqual(age, Double(samples.count - 989) / 48, accuracy: 4)
+        envelope.reset()
+        XCTAssertEqual(envelope.computeMklOnsetAgeMs(), .infinity)
+        let head = Array(samples.prefix(1213))
+        let tail = Array(samples.dropFirst(1213))
+        envelope.pushSamples(head, count: head.count)
+        envelope.clearMklOnset()
+        envelope.pushSamples(tail, count: tail.count)
+        XCTAssertEqual(envelope.computeMklOnsetAgeMs(), .infinity)
+        envelope.reset()
+        envelope.pushSamples(head, count: head.count)
+        envelope.pushSamples(tail, count: tail.count)
+        XCTAssertEqual(envelope.computeMklOnsetAgeMs(), age)
+        envelope.pushSamples(samples, count: samples.count, useMkl: false)
+        XCTAssertEqual(envelope.computeMklOnsetAgeMs(), .infinity)
+    }
 }

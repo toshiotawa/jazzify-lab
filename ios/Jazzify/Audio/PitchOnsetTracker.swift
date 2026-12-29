@@ -53,6 +53,7 @@ struct PitchFrame {
     let attackDb: Double?
     let rawLevelDb: Double?
     let transientRiseDb: Double?
+    let mklOnsetAgeMs: Double
     let attackMidi: Int?
     let periodicity: PestoPeriodicity?
     /// テスト用。本番は periodicity.clarity を使う。
@@ -65,6 +66,7 @@ struct PitchFrame {
         attackDb: Double? = nil,
         rawLevelDb: Double? = nil,
         transientRiseDb: Double? = nil,
+        mklOnsetAgeMs: Double = .infinity,
         attackMidi: Int? = nil,
         periodicity: PestoPeriodicity? = nil,
         periodicityClarity: Double? = nil
@@ -75,6 +77,7 @@ struct PitchFrame {
         self.attackDb = attackDb
         self.rawLevelDb = rawLevelDb
         self.transientRiseDb = transientRiseDb
+        self.mklOnsetAgeMs = mklOnsetAgeMs
         self.attackMidi = attackMidi
         self.periodicity = periodicity
         self.periodicityClarity = periodicityClarity
@@ -123,6 +126,7 @@ final class PitchOnsetTracker {
     private var guidedVoicingBreakFrame = -1
     /// 期待音経路で直前に処理した frameIndex。PCM欠落ギャップ判定用。
     private var guidedLastProcessedFrame = -1
+    private var mklBlockedFrame = -1
     private var guidedPeriodicitySeen = false
     private var guidedPrevRawDb: Double?
     private var guidedRiseFrame = -1
@@ -238,6 +242,7 @@ final class PitchOnsetTracker {
         guidedBreakFrame = -1
         guidedVoicingBreakFrame = -1
         guidedLastProcessedFrame = -1
+        mklBlockedFrame = -1
         guidedPeriodicitySeen = false
         guidedPrevRawDb = nil
         guidedRiseFrame = -1
@@ -288,6 +293,11 @@ final class PitchOnsetTracker {
         return Int(prediction.rounded())
     }
 
+    var usesMkl: Bool {
+        config.frameDurationMs == 5 && config.instrumentFamily != .sustained
+            && (expectedPitchMask | repeatPitchClassMask) != 0
+    }
+
     func processPestoFrame(
         prediction: Double, confidence: Double, volume: Double,
         envelope: PitchAttackEnvelope, periodicity: PestoPeriodicity?, frameIndex: Int
@@ -298,6 +308,7 @@ final class PitchOnsetTracker {
             attackDb: envelope.computeAttackDb(referenceMidi: reference),
             rawLevelDb: envelope.computeBroadbandDb(),
             transientRiseDb: envelope.computeTransientRiseDb(),
+            mklOnsetAgeMs: envelope.computeMklOnsetAgeMs(),
             attackMidi: reference, periodicity: periodicity
         )
         return processFrame(frame, frameIndex: frameIndex)
@@ -399,6 +410,13 @@ final class PitchOnsetTracker {
             guidedBreakFrame = -1
             guidedVoicingBreakFrame = -1
         }
+        var quantized = Self.quantizePrediction(frame.prediction)
+        let referenceNote = getAttackReferenceNote()
+        if frameIndex != guidedLastProcessedFrame + 1
+            || (frame.confidence >= config.minConfidence && frame.prediction > 0 && quantized != referenceNote
+                && !isMklPitchWobble(predicted: quantized, reference: referenceNote, period: frame.periodicity)) {
+            mklBlockedFrame = frameIndex
+        }
         guidedLastProcessedFrame = frameIndex
         trackGuidedPeriodBreak(frame: frame, frameIndex: frameIndex)
         let attackLevelDb = resolveAttackLevelDb(frame: frame, levelDb: levelDb)
@@ -414,7 +432,6 @@ final class PitchOnsetTracker {
             notePeakAttackDb = attackLevelDb
             noteTroughAttackDb = attackLevelDb
         }
-        var quantized = Self.quantizePrediction(frame.prediction)
         let expectedAssist = isExpectedAssist(
             quantized: quantized,
             confidence: frame.confidence,
@@ -511,7 +528,7 @@ final class PitchOnsetTracker {
                         updateRepeatPeakAndDip(levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex)
                         recordLevels(levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex)
                         if allowsRepeatRetrigger(confidenceVoiced: confidenceVoiced, expectedAssist: expectedAssist) {
-                            tryRetrigger(&events, levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex, frameConfidence: frame.confidence)
+                            tryRetrigger(&events, levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex, frame: frame)
                         }
                     } else {
                         updateRepeatTroughOnly(levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex)
@@ -571,7 +588,7 @@ final class PitchOnsetTracker {
                     recordLevels(levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex)
                 }
                 if allowsRepeatRetrigger(confidenceVoiced: confidenceVoiced, expectedAssist: expectedAssist) {
-                    tryRetrigger(&events, levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex, frameConfidence: frame.confidence)
+                    tryRetrigger(&events, levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex, frame: frame)
                 }
             }
         } else {
@@ -1539,12 +1556,41 @@ final class PitchOnsetTracker {
         return onsetFrameIndex
     }
 
+    /// 一時的な半音揺れでは候補だけを維持する。確定には PESTO の同音復帰も必要。
+    private func isMklPitchWobble(predicted: Int?, reference: Int, period: PestoPeriodicity?) -> Bool {
+        guard let predicted, abs(predicted - reference) == 1, let period else { return false }
+        return period.clarity >= 0.85 && Self.quantizePrediction(period.midi) == reference
+            && (lastStableNote != predicted || pitchStableCount < 2)
+            && !isExpectedPitchClass(predicted)
+    }
+
+    /// 同音待ちで音高と包絡が独立に裏付ける場合だけ、通常の連打ガードを短縮する。
+    private func mklRepeatOnset(frame: PitchFrame, frameIndex: Int, attackLevelDb: Double) -> Int? {
+        let age = frame.mklOnsetAgeMs
+        guard config.frameDurationMs == 5, config.instrumentFamily != .sustained,
+              frameIndex - lastNoteOnFrame >= 10, age >= 10, age <= 30,
+              frame.attackMidi == currentNote, frame.attackDb?.isFinite == true,
+              frame.confidence >= config.minConfidence,
+              Self.quantizePrediction(frame.prediction) == currentNote,
+              let period = frame.periodicity, period.clarity >= 0.85,
+              Self.quantizePrediction(period.midi) == currentNote else { return nil }
+        let onset = frameIndex - Int((age / 5).rounded())
+        let dip = notePeakAttackDb - noteTroughAttackDb
+        let minRise = dip >= 8 && period.clarity >= 0.9 && frame.confidence >= 0.85 ? 1.5 : 2.5
+        guard onset > mklBlockedFrame, onset - lastNoteOnFrame >= 6,
+              dip >= 3,
+              notePeakAttackDb - attackLevelDb <= 15,
+              recentAttackRiseWithinLookback(attackLevelDb: attackLevelDb, lookbackFrames: 7) >= minRise
+        else { return nil }
+        return onset
+    }
+
     private func tryRetrigger(
         _ events: inout [PitchInputEvent],
         levelDb: Double,
         attackLevelDb: Double,
         frameIndex: Int,
-        frameConfidence: Double = 0.0
+        frame: PitchFrame
     ) {
         guard currentNote >= 0 else { return }
         if frameIndex - lastNoteOnFrame < config.retriggerGuardFrames {
@@ -1555,13 +1601,14 @@ final class PitchOnsetTracker {
         }
 
         if isRepeatWaitActive(note: currentNote) {
-            if frameIndex - lastNoteOnFrame < repeatRetriggerGuardFrames() {
+            let mklOnset = mklRepeatOnset(frame: frame, frameIndex: frameIndex, attackLevelDb: attackLevelDb)
+            if mklOnset == nil, frameIndex - lastNoteOnFrame < repeatRetriggerGuardFrames() {
                 recordLevels(levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex)
                 return
             }
-            if hasRepeatModeAttack(attackLevelDb: attackLevelDb, requirePeakRecovery: true, frameConfidence: frameConfidence) {
+            if mklOnset != nil || hasRepeatModeAttack(attackLevelDb: attackLevelDb, requirePeakRecovery: true, frameConfidence: frame.confidence) {
                 let note = currentNote
-                let onsetFrameIndex = resolveRepeatModeOnsetFrameIndex(frameIndex: frameIndex)
+                let onsetFrameIndex = mklOnset ?? resolveRepeatModeOnsetFrameIndex(frameIndex: frameIndex)
                 emitNoteOff(&events, note: note, frameIndex: frameIndex)
                 emitNoteOn(
                     &events,
@@ -1571,7 +1618,8 @@ final class PitchOnsetTracker {
                     levelDb: levelDb,
                     attackLevelDb: attackLevelDb,
                     preserveAttackPeakReference: true,
-                    frameConfidence: frameConfidence
+                    rawLevelDb: mklOnset == nil ? nil : frame.rawLevelDb,
+                    frameConfidence: frame.confidence
                 )
             }
             return
@@ -1592,7 +1640,7 @@ final class PitchOnsetTracker {
                 onsetFrameIndex: onsetFrameIndex,
                 levelDb: levelDb,
                 attackLevelDb: attackLevelDb,
-                frameConfidence: frameConfidence
+                frameConfidence: frame.confidence
             )
         }
     }

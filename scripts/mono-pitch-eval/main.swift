@@ -106,13 +106,8 @@ func replay(_ path: String) throws -> [Event] {
     pcm.withUnsafeBufferPointer { samples in
         guard let base = samples.baseAddress else { preconditionFailure("Missing PCM") }
         for index in 0..<(pcm.count / hop) {
-            envelope.pushSamples(base.advanced(by: index * hop), count: hop)
-            #if !BASELINE
-            periodicity.push(base.advanced(by: index * hop), count: hop)
-            #endif
-            if index < warmup { continue }
-            let sampleNow = (index + 1) * hop
-            let nextCandidates = candidatesAtSample(guided, sample: sampleNow)
+            let sample = (index + 1) * hop
+            let nextCandidates = candidatesAtSample(guided, sample: sample)
             if nextCandidates != lastCandidates {
                 tracker.setExpectedPitchCandidates(
                     mask: nextCandidates.mask,
@@ -121,6 +116,16 @@ func replay(_ path: String) throws -> [Event] {
                 )
                 lastCandidates = nextCandidates
             }
+            #if BEFORE || BASELINE
+            envelope.pushSamples(base.advanced(by: index * hop), count: hop)
+            #else
+            envelope.pushSamples(base.advanced(by: index * hop), count: hop, useMkl: tracker.usesMkl)
+            if index < warmup { envelope.clearMklOnset() }
+            #endif
+            #if !BASELINE
+            periodicity.push(base.advanced(by: index * hop), count: hop)
+            #endif
+            if index < warmup { continue }
             let j = (index - warmup) * 3
             #if BASELINE
             let frame = PitchFrame(
@@ -137,7 +142,6 @@ func replay(_ path: String) throws -> [Event] {
                 envelope: envelope, periodicity: periodicity, frameIndex: index
             )
             #endif
-            let sample = (index + 1) * hop
             for event in detected {
                 switch event {
                 case let .noteOn(note, at, onset):
