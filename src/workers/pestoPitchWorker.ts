@@ -60,6 +60,7 @@ interface WorkerInitMessage {
   config?: Partial<PitchOnsetTrackerConfig>;
   expectedPitchMask?: number;
   expectedPitchMidis?: number[];
+  warmup?: boolean;
   diagnostics?: {
     deviceLabel: string | null;
     sampleRate: number | null;
@@ -200,6 +201,7 @@ let tracker: PitchOnsetTracker | null = null;
 let frameIndex = 0;
 let audioPort: MessagePort | null = null;
 let isInferring = false;
+const idleWaiters: Array<() => void> = [];
 let resetBeforeNextInference = false;
 let lastProcessedSourceEndSample: number | null = null;
 let lastChunkTime = 0;
@@ -428,6 +430,38 @@ const initSession = async (): Promise<void> => {
   cacheTensor = new ort.Tensor('float32', cacheData, [1, CACHE_SIZE]);
   audioData = new Float32Array(PESTO_CHUNK_SIZE);
   audioTensor = new ort.Tensor('float32', audioData, [1, PESTO_CHUNK_SIZE]);
+};
+
+const notifyIdle = (): void => {
+  const waiters = idleWaiters.splice(0, idleWaiters.length);
+  for (const resolve of waiters) {
+    resolve();
+  }
+};
+
+const waitUntilIdle = (): Promise<void> => {
+  if (!isInferring) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    idleWaiters.push(resolve);
+  });
+};
+
+const warmupSilentInference = async (): Promise<void> => {
+  if (!session || !audioData || !cacheData || !audioTensor || !cacheTensor) {
+    return;
+  }
+  audioData.fill(0);
+  cacheData.fill(0);
+  const outputs = await session.run(
+    { audio: audioTensor, cache: cacheTensor },
+    INFERENCE_OUTPUTS,
+  );
+  for (const name in outputs) {
+    outputs[name].dispose();
+  }
+  cacheData.fill(0);
 };
 
 const resolveRejectReason = (
@@ -698,6 +732,7 @@ const drainQueue = async (): Promise<void> => {
     }
   } finally {
     isInferring = false;
+    notifyIdle();
   }
 };
 
@@ -777,12 +812,17 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
     }
 
     if (data.type === 'init') {
+      await waitUntilIdle();
       pitchEngine = data.pitchEngine === 'pitchy' ? 'pitchy' : 'pesto';
       if (pitchEngine === 'pitchy') {
         pitchy = new PitchyEstimator();
       } else {
         pitchy = null;
+        const createdSession = !session;
         if (!session) await initSession();
+        if (createdSession || data.warmup) {
+          await warmupSilentInference();
+        }
       }
       generationId = data.generationId;
       sensitivityLevel = data.sensitivity;

@@ -8,7 +8,7 @@ vi.mock('@/utils/globalAudience', () => ({ shouldUseEnglishCopy: () => false }))
 const constraints = {
   deviceId: { exact: 'external-mic' },
   channelCount: { ideal: 2 },
-  echoCancellation: true,
+  echoCancellation: false,
   noiseSuppression: false,
   autoGainControl: false,
 };
@@ -70,6 +70,7 @@ describe('PitchInputController microphone setup', () => {
 
   afterEach(async () => {
     await controller.disconnect();
+    PitchInputController.disposeSharedPestoWorker();
     PitchInputController.clearCachedPermission();
     PitchInputController.setDiagnosticRecording(false);
     vi.unstubAllGlobals();
@@ -124,7 +125,7 @@ describe('PitchInputController microphone setup', () => {
     getSettings.mockReturnValue({ deviceId: 'external-mic', channelCount: 2 });
     await PitchInputController.requestMicrophonePermission('external-mic');
     PitchInputController.setDiagnosticRecording(true);
-    expect(await controller.connect('external-mic', false, 2)).toBe(true);
+    expect(await controller.connect('external-mic', 2)).toBe(true);
     expect(applyConstraints).toHaveBeenLastCalledWith({ ...constraints, echoCancellation: false, channelCount: { min: 2 } });
     expect(createWorklet).toHaveBeenLastCalledWith(expect.anything(), 'pesto-capture-processor', {
       channelCountMode: 'max', channelInterpretation: 'discrete', processorOptions: { inputChannel: 1 },
@@ -134,14 +135,14 @@ describe('PitchInputController microphone setup', () => {
     });
     worker.dispatchEvent(new MessageEvent('message', { data: { type: 'monitor' } }));
     expect(PitchInputController.getLatencyStats()).toMatchObject({ inputChannel: 2, captureChannelCount: 2 });
-    expect(await controller.connect('external-mic', false, 2)).toBe(true);
+    expect(await controller.connect('external-mic', 2)).toBe(true);
     expect(getUserMedia).toHaveBeenCalledTimes(1);
     expect(applyConstraints).toHaveBeenLastCalledWith({ ...constraints, echoCancellation: false, channelCount: { min: 2 } });
   });
 
   it('rejects Input 2 when actual channel count is 1 and releases the microphone', async () => {
     getSettings.mockReturnValue({ deviceId: 'external-mic', channelCount: 1 });
-    expect(await controller.connect('external-mic', false, 2)).toBe(false);
+    expect(await controller.connect('external-mic', 2)).toBe(false);
     expect(controller.isConnected()).toBe(false);
     expect(stop).toHaveBeenCalled();
     expect(createWorklet).not.toHaveBeenCalled();
@@ -150,7 +151,7 @@ describe('PitchInputController microphone setup', () => {
 
   it('connects Input 3 when the browser reports enough channels', async () => {
     getSettings.mockReturnValue({ deviceId: 'external-mic', channelCount: 4 });
-    expect(await controller.connect('external-mic', false, 3)).toBe(true);
+    expect(await controller.connect('external-mic', 3)).toBe(true);
     expect(getUserMedia).toHaveBeenLastCalledWith({
       audio: { ...constraints, echoCancellation: false, channelCount: { min: 3 } },
       video: false,
@@ -162,38 +163,37 @@ describe('PitchInputController microphone setup', () => {
 
   it('reports unsupported stereo capture separately from microphone permission errors', async () => {
     getUserMedia.mockRejectedValueOnce(Object.assign(new Error('unsupported'), { name: 'OverconstrainedError', constraint: 'channelCount' }));
-    expect(await controller.connect('external-mic', false, 2)).toBe(false);
+    expect(await controller.connect('external-mic', 2)).toBe(false);
     expect(PitchInputController.getLatencyStats().inputError).toContain('入力2を選択できません');
   });
 
-  it('applies OFF to a cached permission stream and retains it on reconnection', async () => {
+  it('always requests echo cancellation off and retains a cached permission stream on reconnection', async () => {
     await PitchInputController.requestMicrophonePermission('external-mic');
-    expect(await controller.connect('external-mic', false)).toBe(true);
-    expect(applyConstraints).toHaveBeenLastCalledWith({ ...constraints, echoCancellation: false });
+    expect(await controller.connect('external-mic')).toBe(true);
+    expect(applyConstraints).toHaveBeenLastCalledWith(constraints);
     expect(getUserMedia).toHaveBeenCalledTimes(1);
-    expect(await controller.connect('external-mic', false)).toBe(true);
-    expect(applyConstraints).toHaveBeenLastCalledWith({ ...constraints, echoCancellation: false });
-    expect(await controller.connect('external-mic', true)).toBe(true);
-    expect(getUserMedia).toHaveBeenLastCalledWith({ audio: constraints, video: false });
+    expect(await controller.connect('external-mic')).toBe(true);
+    expect(applyConstraints).toHaveBeenLastCalledWith(constraints);
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
   });
 
-  it('requests permission without echo cancellation when OFF is selected first', async () => {
-    expect(await PitchInputController.requestMicrophonePermission('external-mic', false)).toBe(true);
+  it('requests permission with echo cancellation off', async () => {
+    expect(await PitchInputController.requestMicrophonePermission('external-mic')).toBe(true);
     expect(getUserMedia).toHaveBeenLastCalledWith({
-      audio: { ...constraints, echoCancellation: false }, video: false,
+      audio: constraints, video: false,
     });
   });
 
   it('records requested and actual echo cancellation separately, including after recording starts', async () => {
     getSettings.mockReturnValue({ deviceId: 'external-mic', echoCancellation: true });
-    await controller.connect('external-mic', false);
+    await controller.connect('external-mic');
     PitchInputController.setDiagnosticRecording(true);
     expect(postMessage).toHaveBeenLastCalledWith({
       type: 'setDiagnostics',
       config: expect.objectContaining({ requestedEchoCancellation: false, actualEchoCancellation: true }),
     });
     getSettings.mockReturnValue({ deviceId: 'external-mic', echoCancellation: false });
-    await controller.connect('external-mic', false);
+    await controller.connect('external-mic');
     expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({
       type: 'init',
       diagnostics: expect.objectContaining({ requestedEchoCancellation: false, actualEchoCancellation: false }),
@@ -260,6 +260,40 @@ describe('PitchInputController microphone setup', () => {
     const events = pitchDiagnosticRecording.snapshot().entries.map((entry) => entry.event);
     expect(events).toContain('exportState');
     expect(events).toContain('workerState');
+  });
+
+  it('reuses the prepared PESTO worker across reconnects until the demo disposes it', async () => {
+    let workerCount = 0;
+    const terminate = vi.fn();
+    vi.stubGlobal('Worker', class {
+      constructor() { workerCount += 1; }
+      addEventListener(...args: Parameters<EventTarget['addEventListener']>) { worker.addEventListener(...args); }
+      removeEventListener(...args: Parameters<EventTarget['removeEventListener']>) { worker.removeEventListener(...args); }
+      postMessage(message: { type: string; warmup?: boolean }) {
+        postMessage(message);
+        if (message.type === 'init') {
+          queueMicrotask(() => worker.dispatchEvent(new MessageEvent('message', { data: { type: 'ready' } })));
+        }
+      }
+      terminate() { terminate(); }
+    });
+
+    await PitchInputController.prepareSharedPestoWorker();
+    expect(workerCount).toBe(1);
+    expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: 'init', warmup: true }));
+
+    expect(await controller.connect('external-mic')).toBe(true);
+    expect(workerCount).toBe(1);
+    await controller.disconnect();
+    expect(terminate).not.toHaveBeenCalled();
+
+    expect(await controller.connect('external-mic')).toBe(true);
+    expect(workerCount).toBe(1);
+    await controller.disconnect();
+    expect(terminate).not.toHaveBeenCalled();
+
+    PitchInputController.disposeSharedPestoWorker();
+    expect(terminate).toHaveBeenCalledTimes(1);
   });
 
 });

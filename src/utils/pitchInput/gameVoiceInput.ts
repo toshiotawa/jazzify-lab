@@ -13,7 +13,6 @@ interface VoiceEngineHandle {
   connect: (
     callbacks: GameVoiceInputCallbacks,
     deviceId: string | undefined,
-    echoCancellation: boolean,
     inputChannel: number,
     voiceSensitivity: number,
   ) => Promise<boolean>;
@@ -28,7 +27,7 @@ const createPestoEngine = async (): Promise<VoiceEngineHandle> => {
   const { PitchInputController } = await import('@/utils/PitchInputController');
   let controller: InstanceType<typeof PitchInputController> | null = null;
   return {
-    connect: async (callbacks, deviceId, echoCancellation, inputChannel, voiceSensitivity) => {
+    connect: async (callbacks, deviceId, inputChannel, voiceSensitivity) => {
       const previous = controller;
       controller = null;
       await previous?.disconnect();
@@ -39,7 +38,7 @@ const createPestoEngine = async (): Promise<VoiceEngineHandle> => {
         onError: callbacks.onError,
       });
       controller.setSensitivity(voiceSensitivity);
-      return controller.connect(deviceId, echoCancellation, inputChannel);
+      return controller.connect(deviceId, inputChannel);
     },
     disconnect: async () => {
       const current = controller;
@@ -63,8 +62,8 @@ const createPitchPleaseEngine = async (): Promise<VoiceEngineHandle> => {
   const { PolyPitchVoiceInput } = await import('@/utils/pitchInput/polyPitchVoiceInput');
   const input = new PolyPitchVoiceInput();
   return {
-    connect: (callbacks, deviceId, echoCancellation, inputChannel, voiceSensitivity) => (
-      input.connect(callbacks, deviceId, echoCancellation, inputChannel, voiceSensitivity)
+    connect: (callbacks, deviceId, inputChannel, voiceSensitivity) => (
+      input.connect(callbacks, deviceId, inputChannel, voiceSensitivity)
     ),
     disconnect: () => input.disconnect(),
     setSensitivity: (level) => {
@@ -94,7 +93,6 @@ export class GameVoiceInput {
   async connect(
     callbacks: GameVoiceInputCallbacks,
     deviceId: string | undefined,
-    echoCancellation: boolean,
     inputChannel: number,
     voiceSensitivity: number,
     mode: VoiceRecognitionMode,
@@ -125,7 +123,6 @@ export class GameVoiceInput {
       const ok = await this.engine.connect(
         callbacks,
         deviceId,
-        echoCancellation,
         inputChannel,
         this.sensitivity,
       );

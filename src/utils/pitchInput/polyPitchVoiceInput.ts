@@ -23,7 +23,6 @@ import {
   extractVoiceConstraintName,
   isVoiceDeviceNotFoundConstraintError,
   normalizeVoiceInputChannel,
-  resolveEffectiveVoiceEchoCancellation,
   voiceMicrophoneConstraints,
 } from '@/utils/pitchInput/voiceMicrophoneSupport';
 import { updateVoiceInputRuntimeStatus } from '@/utils/pitchInput/voiceInputRuntimeStatus';
@@ -182,12 +181,11 @@ const releaseActivePolyNotes = (
 
 const acquireMicrophoneStream = async (
   deviceId: string | undefined,
-  echoCancellation: boolean,
   inputChannel: number,
 ): Promise<MediaStream> => {
   try {
     return await navigator.mediaDevices.getUserMedia({
-      audio: voiceMicrophoneConstraints(deviceId, echoCancellation, inputChannel),
+      audio: voiceMicrophoneConstraints(deviceId, inputChannel),
       video: false,
     });
   } catch (error) {
@@ -195,7 +193,7 @@ const acquireMicrophoneStream = async (
     // 見つからない場合はシステム既定デバイスへフォールバックする。
     if (deviceId && isVoiceDeviceNotFoundConstraintError(error)) {
       return navigator.mediaDevices.getUserMedia({
-        audio: voiceMicrophoneConstraints(undefined, echoCancellation, inputChannel),
+        audio: voiceMicrophoneConstraints(undefined, inputChannel),
         video: false,
       });
     }
@@ -222,7 +220,7 @@ export class PolyPitchVoiceInput {
   private readySampleRate = 0;
   private callbacks: PolyPitchVoiceCallbacks | null = null;
   private inputChannel = 1;
-  private echoCancellation = true;
+  private readonly echoCancellation = false;
   private voiceSensitivity = 3;
   private instrumentFamily: PolyOnsetInstrumentFamily = 'piano';
   private expectedPitchClassMask = 0;
@@ -267,7 +265,6 @@ export class PolyPitchVoiceInput {
   async connect(
     callbacks: PolyPitchVoiceCallbacks,
     deviceId?: string,
-    echoCancellation = true,
     inputChannel = 1,
     voiceSensitivity = 3,
   ): Promise<boolean> {
@@ -280,7 +277,6 @@ export class PolyPitchVoiceInput {
       sessionId,
       callbacks,
       deviceId,
-      echoCancellation,
       normalizedChannel,
     ));
   }
@@ -480,21 +476,14 @@ export class PolyPitchVoiceInput {
     sessionId: number,
     callbacks: PolyPitchVoiceCallbacks,
     deviceId: string | undefined,
-    echoCancellation: boolean,
     inputChannel: number,
   ): Promise<boolean> {
     await this.release();
     this.latencyTracker.reset();
     if (sessionId !== this.sessionId) return false;
 
-    const effectiveEchoCancellation = resolveEffectiveVoiceEchoCancellation(
-      echoCancellation,
-      inputChannel,
-    );
-
     this.activeNotes.fill(0);
     this.inputChannel = inputChannel;
-    this.echoCancellation = effectiveEchoCancellation;
     this.diagFrameBatch.length = 0;
     this.diagInputDbBatch.length = 0;
     this.diagConnectRecorded = false;
@@ -506,7 +495,7 @@ export class PolyPitchVoiceInput {
     let committed = false;
 
     try {
-      const stream = await acquireMicrophoneStream(deviceId, echoCancellation, inputChannel);
+      const stream = await acquireMicrophoneStream(deviceId, inputChannel);
       owned.stream = stream;
       owned.ownsStream = true;
       if (sessionId !== this.sessionId) {

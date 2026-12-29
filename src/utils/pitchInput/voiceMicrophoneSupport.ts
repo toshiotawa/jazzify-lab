@@ -8,35 +8,21 @@ export const normalizeVoiceInputChannel = (value: unknown): number => {
   return floored;
 };
 
-/**
- * 2チャンネル目以降を指定する場合、ブラウザの AEC (echoCancellation: true) は
- * モノラル合成や OverconstrainedError を引き起こすため、制約上は false を強制する。
- */
-export const resolveEffectiveVoiceEchoCancellation = (
-  echoCancellation: boolean,
-  inputChannel: number,
-): boolean => (normalizeVoiceInputChannel(inputChannel) > 1 ? false : echoCancellation);
-
 const microphoneConstraints = (
   deviceId?: string,
-  echoCancellation = true,
   inputChannel = 1,
 ): MediaTrackConstraints => {
   const channel = normalizeVoiceInputChannel(inputChannel);
-  const effectiveEchoCancellation = resolveEffectiveVoiceEchoCancellation(echoCancellation, channel);
   const base: MediaTrackConstraints = {
     deviceId: deviceId ? { exact: deviceId } : undefined,
-    echoCancellation: effectiveEchoCancellation,
+    echoCancellation: false,
     noiseSuppression: false,
     autoGainControl: false,
   };
   if (channel > 1) {
     return { ...base, channelCount: { min: channel } };
   }
-  if (!effectiveEchoCancellation || Boolean(deviceId)) {
-    return { ...base, channelCount: { ideal: 2 } };
-  }
-  return base;
+  return { ...base, channelCount: { ideal: 2 } };
 };
 
 export const isVoiceMicrophoneSupported = (): boolean =>

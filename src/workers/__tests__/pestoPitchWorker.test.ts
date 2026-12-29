@@ -54,8 +54,9 @@ describe('PESTO worker buffer recovery', () => {
     await import('../pestoPitchWorker');
     await control({ type: 'connectPort' });
     await control({ type: 'init', sensitivity: 3, inferenceIntervalMs: 5, generationId: 1, shiftSemitones: 0,
-      diagnostics: { deviceLabel: 'test mic', sampleRate: 48_000, requestedEchoCancellation: true, actualEchoCancellation: true },
+      diagnostics: { deviceLabel: 'test mic', sampleRate: 48_000, requestedEchoCancellation: false, actualEchoCancellation: false },
     });
+    run.mockClear();
   });
 
   afterEach(() => vi.unstubAllGlobals());
@@ -499,5 +500,26 @@ describe('PESTO worker buffer recovery', () => {
     expect(recycled()).toContain(failed);
     expect(worker.postMessage).toHaveBeenCalledWith({ type: 'error', message: 'inference failed' });
     expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it('posts ready only after the first silent inference finishes', async () => {
+    vi.resetModules();
+    let finish: ((value: ReturnType<typeof output>) => void) | undefined;
+    run.mockReset().mockImplementation(() => new Promise<ReturnType<typeof output>>((resolve) => {
+      finish = resolve;
+    }));
+    worker = { onmessage: null, postMessage: vi.fn() };
+    port = { onmessage: null, postMessage: vi.fn() };
+    vi.stubGlobal('self', worker);
+    await import('../pestoPitchWorker');
+    const initPromise = control({
+      type: 'init', sensitivity: 3, generationId: 1, shiftSemitones: 0, warmup: true,
+    });
+    await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(1));
+    expect(worker.postMessage).not.toHaveBeenCalledWith({ type: 'ready' });
+    if (!finish) throw new Error('warmup inference did not start');
+    finish(output());
+    await initPromise;
+    expect(worker.postMessage).toHaveBeenCalledWith({ type: 'ready' });
   });
 });

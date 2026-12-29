@@ -1,7 +1,6 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { MidiDeviceSelector } from '@/components/ui/MidiDeviceManager';
-import { VoiceOutputRouteControl } from '@/components/ui/VoiceOutputRouteControl';
+import { AudioDeviceSelector, MidiDeviceSelector } from '@/components/ui/MidiDeviceManager';
 import { VoiceRecognitionSensitivityControl } from '@/components/ui/VoiceRecognitionSensitivityControl';
 import { NotationInstrumentSelect } from '@/components/settings/NotationInstrumentSelect';
 import {
@@ -43,10 +42,7 @@ import {
 import { isVoiceMicrophoneSupported } from '@/utils/pitchInput/voiceMicrophoneSupport';
 import type { GameVoiceInput } from '@/utils/pitchInput/gameVoiceInput';
 import { resolvePolyOnsetInstrumentFamily } from '@/utils/pitchInput/polyOnsetInstrumentFamily';
-import {
-  DEFAULT_VOICE_OUTPUT_ROUTE,
-  type VoiceOutputRoute,
-} from '@/utils/voiceOutputRoute';
+import { PitchInputController } from '@/utils/PitchInputController';
 import { DEFAULT_AVATAR_URL } from '@/utils/constants';
 
 const LazyOsmdScreen = React.lazy(
@@ -54,6 +50,8 @@ const LazyOsmdScreen = React.lazy(
 );
 
 type EmbedPhase = 'setup' | 'play' | 'great' | 'talk' | 'result';
+type PestoPrepareState = 'loading' | 'ready' | 'error';
+type MicTestPhase = 'idle' | 'connecting' | 'listening' | 'done' | 'error';
 
 const JAJII_AVATAR_URL = '/default_avater/jajii.webp';
 const SCRIPT = buildOsmdTimingAdjustmentV1Script();
@@ -99,10 +97,11 @@ const EmbedDoSolPage: React.FC = () => {
   const [midiStatus, setMidiStatus] = useState<string | null>(null);
   const [micReady, setMicReady] = useState(false);
   const [micStatus, setMicStatus] = useState<string | null>(null);
+  const [micTestPhase, setMicTestPhase] = useState<MicTestPhase>('idle');
+  const [pestoPrepareState, setPestoPrepareState] = useState<PestoPrepareState>('loading');
+  const [pestoPrepareAttempt, setPestoPrepareAttempt] = useState(0);
+  const [audioDeviceId, setAudioDeviceId] = useState('default');
   const [voiceSensitivity, setVoiceSensitivity] = useState(3);
-  const [voiceOutputRoute, setVoiceOutputRoute] = useState<VoiceOutputRoute>(
-    DEFAULT_VOICE_OUTPUT_ROUTE,
-  );
   const [detectedConcertMidi, setDetectedConcertMidi] = useState<number | null>(null);
   const [scorePercent, setScorePercent] = useState(0);
   const [talkIndex, setTalkIndex] = useState(0);
@@ -110,6 +109,11 @@ const EmbedDoSolPage: React.FC = () => {
   const polyRef = useRef<GameVoiceInput | null>(null);
   const midiCheckRef = useRef<MIDIController | null>(null);
   const greatTimerRef = useRef<number | null>(null);
+  const micGenerationRef = useRef(0);
+  const micTestPhaseRef = useRef<MicTestPhase>('idle');
+  const previousAudioDeviceRef = useRef(audioDeviceId);
+  const startMicCheckRef = useRef<() => Promise<void>>(async () => undefined);
+  micTestPhaseRef.current = micTestPhase;
 
   const writtenNotes = useMemo(() => resolveDoSolWrittenNotes(instrumentId), [instrumentId]);
   const detectedNoteNames = useMemo(() => (
@@ -168,9 +172,11 @@ const EmbedDoSolPage: React.FC = () => {
     clearGreatTimer();
     void polyRef.current?.disconnect();
     void midiCheckRef.current?.destroy();
+    PitchInputController.disposeSharedPestoWorker();
   }, [clearGreatTimer]);
 
   const stopMicCheck = useCallback(async () => {
+    micGenerationRef.current += 1;
     const poly = polyRef.current;
     polyRef.current = null;
     setDetectedConcertMidi(null);
@@ -190,37 +196,70 @@ const EmbedDoSolPage: React.FC = () => {
   const startMicCheck = useCallback(async () => {
     markAudioUserInteraction();
     setMicReady(false);
-    setMicStatus(copy.micPrompt);
+    setDetectedConcertMidi(null);
+    if (pestoPrepareState !== 'ready') {
+      return;
+    }
     if (!isVoiceMicrophoneSupported()) {
+      setMicTestPhase('error');
       setMicStatus(copy.micFailed);
       return;
     }
+    setMicTestPhase('connecting');
+    setMicStatus(copy.micConnecting);
     await stopMicCheck();
+    const generation = micGenerationRef.current;
     const { GameVoiceInput } = await import('@/utils/pitchInput/gameVoiceInput');
+    if (micGenerationRef.current !== generation) {
+      return;
+    }
     const poly = new GameVoiceInput();
     polyRef.current = poly;
     poly.setLowRegister(isLowRegisterNotationInstrument(instrumentId));
+    const deviceId = audioDeviceId === 'default' ? undefined : audioDeviceId;
     const ok = await poly.connect({
       onNoteOn: (note) => {
+        if (micGenerationRef.current !== generation) {
+          return;
+        }
         setDetectedConcertMidi(note);
         setMicReady(true);
+        setMicTestPhase('done');
         setMicStatus(copy.micHeard);
       },
       onNoteOff: () => undefined,
-    }, undefined, true, 1, voiceSensitivity, 'single');
+      onError: () => {
+        if (micGenerationRef.current !== generation) {
+          return;
+        }
+        setMicReady(false);
+        setMicTestPhase('error');
+        setMicStatus(copy.micFailed);
+      },
+    }, deviceId, 1, voiceSensitivity, 'single');
+    if (micGenerationRef.current !== generation) {
+      return;
+    }
     if (ok) {
       poly.setInstrumentFamily(resolvePolyOnsetInstrumentFamily(instrumentId));
+      setMicTestPhase('listening');
+      setMicStatus(copy.micPrompt);
     } else {
+      setMicTestPhase('error');
       setMicStatus(copy.micFailed);
     }
   }, [
+    audioDeviceId,
+    copy.micConnecting,
     copy.micFailed,
     copy.micHeard,
     copy.micPrompt,
     instrumentId,
+    pestoPrepareState,
     stopMicCheck,
     voiceSensitivity,
   ]);
+  startMicCheckRef.current = startMicCheck;
 
   useEffect(() => {
     polyRef.current?.setSensitivity(voiceSensitivity);
@@ -230,6 +269,40 @@ const EmbedDoSolPage: React.FC = () => {
     polyRef.current?.setInstrumentFamily(resolvePolyOnsetInstrumentFamily(instrumentId));
     polyRef.current?.setLowRegister(isLowRegisterNotationInstrument(instrumentId));
   }, [instrumentId]);
+
+  useEffect(() => {
+    if (inputMethod !== 'voice') {
+      return undefined;
+    }
+    let cancelled = false;
+    setPestoPrepareState('loading');
+    void PitchInputController.prepareSharedPestoWorker()
+      .then(() => {
+        if (!cancelled) {
+          setPestoPrepareState('ready');
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setPestoPrepareState('error');
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [inputMethod, pestoPrepareAttempt]);
+
+  useEffect(() => {
+    if (previousAudioDeviceRef.current === audioDeviceId) {
+      return;
+    }
+    previousAudioDeviceRef.current = audioDeviceId;
+    if (micTestPhaseRef.current === 'idle') {
+      return;
+    }
+    setMicReady(false);
+    void startMicCheckRef.current();
+  }, [audioDeviceId]);
 
   useEffect(() => {
     if (phase !== 'setup' || inputMethod !== 'midi' || !midiDeviceId || !midiSupported) {
@@ -351,12 +424,14 @@ const EmbedDoSolPage: React.FC = () => {
         midiDeviceId,
         hideSettingsButton: true,
         voiceSensitivity,
-        voiceOutputRoute,
+        voiceAudioDeviceId: audioDeviceId,
+        voiceInputChannel: 1,
         voiceRecognitionMode: 'single',
         voiceLowRegister: isLowRegisterNotationInstrument(instrumentId),
       },
     }),
     [
+      audioDeviceId,
       handleSceneComplete,
       inputMethod,
       instrumentId,
@@ -364,7 +439,6 @@ const EmbedDoSolPage: React.FC = () => {
       locale,
       midiDeviceId,
       returnToSetup,
-      voiceOutputRoute,
       voiceSensitivity,
       writtenNotes.octaveShift,
     ],
@@ -483,6 +557,7 @@ const EmbedDoSolPage: React.FC = () => {
               setInputMethod('touch');
               setMicReady(false);
               setMicStatus(null);
+              setMicTestPhase('idle');
               setMidiReady(false);
               setMidiStatus(null);
               void stopMicCheck();
@@ -500,6 +575,7 @@ const EmbedDoSolPage: React.FC = () => {
               setInputMethod('midi');
               setMicReady(false);
               setMicStatus(null);
+              setMicTestPhase('idle');
               void stopMicCheck();
             }}
             className={`min-h-11 flex-1 rounded-lg px-4 py-2 text-sm font-medium ${
@@ -509,6 +585,16 @@ const EmbedDoSolPage: React.FC = () => {
             {copy.inputMidi}
           </button>
         </div>
+        <label className="block text-sm" htmlFor="do-sol-instrument">
+          {copy.instrument}
+        </label>
+        <NotationInstrumentSelect
+          id="do-sol-instrument"
+          value={instrumentId}
+          onChange={setInstrumentId}
+          isEnglishCopy={isEnglishCopy}
+          locale={locale}
+        />
         {inputMethod === 'midi' ? (
           midiSupported ? (
             <div className="space-y-2">
@@ -527,6 +613,15 @@ const EmbedDoSolPage: React.FC = () => {
           )
         ) : inputMethod === 'voice' ? (
           <div className="space-y-2">
+            <AudioDeviceSelector
+              compact
+              selectId="do-sol-mic"
+              value={audioDeviceId}
+              onChange={(deviceId) => {
+                setAudioDeviceId(deviceId ?? 'default');
+              }}
+              className="w-full"
+            />
             <div className="space-y-1 text-left text-xs leading-relaxed text-slate-300">
               <p className="font-bold text-slate-200">{copy.micHelpTitle}</p>
               <p>{copy.micHelp1}</p>
@@ -538,52 +633,75 @@ const EmbedDoSolPage: React.FC = () => {
               value={voiceSensitivity}
               onChange={setVoiceSensitivity}
             />
-            <VoiceOutputRouteControl
-              isEnglishCopy={isEnglishCopy}
-              locale={locale}
-              value={voiceOutputRoute}
-              onChange={setVoiceOutputRoute}
-            />
-            <button
-              type="button"
-              onClick={() => {
-                void startMicCheck();
-              }}
-              className="min-h-11 w-full rounded-xl bg-slate-700 px-4 py-3 text-sm font-bold hover:bg-slate-600"
-            >
-              {copy.micCheck}
-            </button>
-            {micStatus ? <p className="text-center text-sm text-slate-200">{micStatus}</p> : null}
-            {detectedNoteNames ? (
-              <p className="text-center text-sm text-slate-100">
-                {tCommon('voice.detectedNote')}
-                {': '}
-                {detectedNoteNames.written
-                  ? `${tCommon('voice.detectedConcert', { note: detectedNoteNames.concert })} / ${tCommon('voice.detectedWritten', { note: detectedNoteNames.written })}`
-                  : detectedNoteNames.concert}
-              </p>
+            {micTestPhase === 'done' ? (
+              <div className="rounded-xl border border-emerald-500/60 bg-emerald-950/40 px-4 py-3 text-center">
+                <p className="text-sm font-bold text-emerald-200">{copy.micHeard}</p>
+                {detectedNoteNames ? (
+                  <p className="mt-1 text-sm text-slate-100">
+                    {tCommon('voice.detectedNote')}
+                    {': '}
+                    {detectedNoteNames.written
+                      ? `${tCommon('voice.detectedConcert', { note: detectedNoteNames.concert })} / ${tCommon('voice.detectedWritten', { note: detectedNoteNames.written })}`
+                      : detectedNoteNames.concert}
+                  </p>
+                ) : null}
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={pestoPrepareState === 'loading' || micTestPhase === 'connecting'}
+                onClick={() => {
+                  if (pestoPrepareState === 'error') {
+                    setPestoPrepareAttempt((current) => current + 1);
+                    return;
+                  }
+                  void startMicCheck();
+                }}
+                className={`min-h-11 w-full rounded-xl px-4 py-3 text-sm font-bold ${
+                  pestoPrepareState === 'ready' && micTestPhase !== 'connecting'
+                    ? 'bg-emerald-600 text-white hover:bg-emerald-500'
+                    : 'bg-slate-700 text-slate-200'
+                }`}
+              >
+                {pestoPrepareState === 'loading' ? (
+                  <span className="inline-flex items-center justify-center gap-2">
+                    <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                    {copy.micEnginePreparing}
+                  </span>
+                ) : copy.micTest}
+              </button>
+            )}
+            {pestoPrepareState === 'error' ? (
+              <p className="text-center text-sm text-rose-300">{copy.micEngineFailed}</p>
+            ) : null}
+            {micStatus && micTestPhase !== 'done' ? (
+              <p className="text-center text-sm text-slate-200">{micStatus}</p>
             ) : null}
           </div>
         ) : null}
-        <label className="block text-sm" htmlFor="do-sol-instrument">
-          {copy.instrument}
-        </label>
-        <NotationInstrumentSelect
-          id="do-sol-instrument"
-          value={instrumentId}
-          onChange={setInstrumentId}
-          isEnglishCopy={isEnglishCopy}
-          locale={locale}
-        />
         <button
           type="button"
           disabled={!canStart}
           onClick={() => {
             void beginPlay();
           }}
-          className="min-h-11 w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-500 disabled:cursor-default disabled:opacity-45"
+          className={`min-h-11 w-full rounded-xl px-4 py-3 text-sm font-bold ${
+            canStart
+              ? 'bg-emerald-600 text-white hover:bg-emerald-500'
+              : 'bg-slate-700 text-slate-300'
+          }`}
         >
-          {copy.start}
+          {inputMethod === 'voice' && !canStart ? (
+            <span className="inline-flex items-center justify-center gap-2">
+              <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M10 2a4 4 0 0 0-4 4v2H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-1V6a4 4 0 0 0-4-4Zm-2 6V6a2 2 0 1 1 4 0v2H8Z"
+                />
+              </svg>
+              {copy.startLocked}
+            </span>
+          ) : copy.start}
         </button>
       </div>
     </div>

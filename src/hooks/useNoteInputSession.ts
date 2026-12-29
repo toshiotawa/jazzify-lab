@@ -163,11 +163,10 @@ export const useNoteInputSession = (
         const deviceId = latest.selectedAudioDevice && latest.selectedAudioDevice !== 'default'
           ? latest.selectedAudioDevice
           : undefined;
-        const echoCancellation = latest.voiceEchoCancellation ?? true;
         const inputChannel = latest.voiceInputChannel ?? 1;
         const recognitionMode = normalizeVoiceRecognitionMode(latest.voiceRecognitionMode);
         const lowRegister = Boolean(latest.voiceLowRegister);
-        const voiceKey = `${deviceId ?? ''}|${echoCancellation ? 1 : 0}|${inputChannel}|${recognitionMode}|${lowRegister ? 1 : 0}`;
+        const voiceKey = `${deviceId ?? ''}|${inputChannel}|${recognitionMode}|${lowRegister ? 1 : 0}`;
         if (activeVoiceKeyRef.current === voiceKey && polyRef.current) {
           return;
         }
@@ -191,7 +190,7 @@ export const useNoteInputSession = (
               setIsInputConnected(connected);
             }
           },
-        }, deviceId, echoCancellation, inputChannel, latest.voiceSensitivity ?? 3, recognitionMode);
+        }, deviceId, inputChannel, latest.voiceSensitivity ?? 3, recognitionMode);
         if (!ok && activeVoiceKeyRef.current === voiceKey) {
           activeVoiceKeyRef.current = null;
         }
@@ -216,7 +215,6 @@ export const useNoteInputSession = (
     enabled,
     settings.selectedMidiDevice,
     settings.selectedAudioDevice,
-    settings.voiceEchoCancellation,
     settings.voiceInputChannel,
     settings.voiceRecognitionMode,
     settings.voiceLowRegister,

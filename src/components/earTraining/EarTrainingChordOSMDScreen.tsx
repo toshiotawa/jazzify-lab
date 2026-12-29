@@ -8,10 +8,7 @@ import { loadEarTrainingOsmdUserZoom } from '@/utils/earTrainingOsmdScorePrefere
 import { resolveCurrentSignupDeviceContext } from '@/utils/analytics/deviceContext';
 import { resolvePolyOnsetInstrumentFamily } from '@/utils/pitchInput/polyOnsetInstrumentFamily';
 import { isLowRegisterNotationInstrument } from '@/utils/notationInstrument';
-import {
-  normalizeVoiceOutputRoute,
-  resolveOsmdVoiceAccompanimentVolume,
-} from '@/utils/voiceOutputRoute';
+import { resolveOsmdVoiceAccompanimentVolume } from '@/utils/voiceOutputRoute';
 import EarTrainingChordOSMDScore, { type EarTrainingChordOSMDScoreHandle } from './EarTrainingChordOSMDScore';
 import type {
   ClearConditions,
@@ -318,13 +315,10 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   const notationInstrumentId = playSession?.notationInstrumentId ?? settings.notationInstrumentId;
   const voiceInstrumentFamily = resolvePolyOnsetInstrumentFamily(notationInstrumentId);
   const voiceSensitivity = playSession?.voiceSensitivity ?? settings.voiceSensitivity ?? 3;
-  const voiceOutputRoute = playSession?.voiceOutputRoute
-    ?? normalizeVoiceOutputRoute(settings.voiceOutputRoute);
   const accompanimentVolume = resolveOsmdVoiceAccompanimentVolume(
     settings.musicVolume,
     settings.masterVolume,
     judgmentInputMethod,
-    voiceOutputRoute,
   );
   const { profile } = useAuthStore(state => ({ profile: state.profile }));
   const geoCountry = useGeoStore(state => state.country);
@@ -2773,6 +2767,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     voiceLowRegisterOverride: playSession
       ? (playSession.voiceLowRegister ?? isLowRegisterNotationInstrument(playSession.notationInstrumentId))
       : undefined,
+    audioDeviceIdOverride: playSession ? (playSession.voiceAudioDeviceId ?? 'default') : undefined,
+    voiceInputChannelOverride: playSession ? (playSession.voiceInputChannel ?? 1) : undefined,
   });
   const playSessionInputReady = !playSession
     || playSession.inputMethod === 'touch'
@@ -3149,7 +3145,6 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         osmdTimingAdjustment={osmdTimingAdjustmentConfig}
         onLaunchTimingAdjustment={timingCalibrationMode ? undefined : handleLaunchTimingAdjustment}
         showRecordingLightweightOption={!tutorial}
-        showVoiceOutputRoute
       />
     </div>
   );

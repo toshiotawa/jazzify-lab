@@ -11,7 +11,6 @@ import {
   DEFAULT_VOICE_RECOGNITION_MODE,
   normalizeVoiceRecognitionMode,
 } from '@/utils/pitchInput/voiceRecognitionMode';
-import { normalizeVoiceOutputRoute } from '@/utils/voiceOutputRoute';
 import {
   DEFAULT_NOTATION_INSTRUMENT_ID,
   NOTATION_OCTAVE_SHIFT_MAX,
@@ -56,8 +55,6 @@ const defaultSettings: GameSettings = {
   performanceMode: 'standard',
   voiceSensitivity: 3,
   voiceRecognitionMode: DEFAULT_VOICE_RECOGNITION_MODE,
-  voiceEchoCancellation: true,
-  voiceOutputRoute: 'speaker',
   voiceInputChannel: 1,
   voiceLowRegister: false,
   notationClefOverride: null,
@@ -135,7 +132,6 @@ const validateSettings = (
 
   normalized.webKeyboardDisplayMode = normalizeWebKeyboardDisplayMode(normalized.webKeyboardDisplayMode);
   normalized.voiceInputChannel = normalizeVoiceInputChannel(normalized.voiceInputChannel);
-  normalized.voiceOutputRoute = normalizeVoiceOutputRoute(normalized.voiceOutputRoute);
   normalized.voiceSensitivity = Number.isFinite(normalized.voiceSensitivity)
     ? Math.max(1, Math.min(5, Math.round(normalized.voiceSensitivity)))
     : 3;
@@ -213,6 +209,16 @@ export const useSettingsValidation = () => {
   return { updateSettingsSafe, clearSettingsErrors };
 };
 
+export const stripRetiredVoiceSettings = (
+  settings: {
+    voiceEchoCancellation?: unknown;
+    voiceOutputRoute?: unknown;
+  },
+): void => {
+  delete settings.voiceEchoCancellation;
+  delete settings.voiceOutputRoute;
+};
+
 const VOICE_SENSITIVITY_SCALE_V2_KEY = 'jazzify.voiceSensitivityScaleV2';
 
 const migrateLegacyVoiceSensitivity = (legacyLevel: number): number => {
@@ -234,6 +240,8 @@ if (typeof window !== 'undefined') {
         noteOctaveShift?: number;
         transposingInstrument?: string;
         voicePitchEngine?: unknown;
+        voiceEchoCancellation?: unknown;
+        voiceOutputRoute?: unknown;
       };
       if (typeof parsed.noteOctaveShift === 'number' && parsed.notationOctaveShift === undefined) {
         parsed.notationOctaveShift = parsed.noteOctaveShift;
@@ -247,6 +255,7 @@ if (typeof window !== 'undefined') {
       delete parsed.showSheetMusic;
       delete parsed.sheetMusicChordsOnly;
       delete parsed.voicePitchEngine;
+      stripRetiredVoiceSettings(parsed);
       parsed.voiceRecognitionMode = normalizeVoiceRecognitionMode(parsed.voiceRecognitionMode);
       useGameStore.getState().updateSettings(parsed);
     }

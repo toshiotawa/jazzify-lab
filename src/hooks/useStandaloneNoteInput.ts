@@ -48,6 +48,10 @@ interface UseStandaloneNoteInputOptions {
   voiceRecognitionModeOverride?: VoiceRecognitionMode;
   /** 指定時は gameStore の低音読み取りを使わない。 */
   voiceLowRegisterOverride?: boolean;
+  /** 指定時は gameStore のマイクを使わない。undefined はストア参照。 */
+  audioDeviceIdOverride?: string | null;
+  /** 指定時は gameStore の入力チャンネルを使わない。 */
+  voiceInputChannelOverride?: number;
 }
 
 interface UseStandaloneNoteInputResult {
@@ -71,6 +75,8 @@ export const useStandaloneNoteInput = ({
   instrumentFamily = 'piano',
   voiceRecognitionModeOverride,
   voiceLowRegisterOverride,
+  audioDeviceIdOverride,
+  voiceInputChannelOverride,
 }: UseStandaloneNoteInputOptions): UseStandaloneNoteInputResult => {
   const settings = useGameStore((state) => state.settings);
   const effectiveMethod = inputMethodOverride ?? settings.inputMethod;
@@ -188,9 +194,13 @@ export const useStandaloneNoteInput = ({
       }
       setConnectionStatus('requesting');
       const latest = useGameStore.getState().settings;
-      const deviceId = latest.selectedAudioDevice && latest.selectedAudioDevice !== 'default'
-        ? latest.selectedAudioDevice
+      const selectedDevice = audioDeviceIdOverride !== undefined
+        ? audioDeviceIdOverride
+        : latest.selectedAudioDevice;
+      const deviceId = selectedDevice && selectedDevice !== 'default'
+        ? selectedDevice
         : undefined;
+      const inputChannel = voiceInputChannelOverride ?? latest.voiceInputChannel ?? 1;
       poly.setLowRegister(voiceLowRegisterOverrideRef.current ?? Boolean(latest.voiceLowRegister));
       const ok = await poly.connect({
         onNoteOn: (note, domTimeStampMs) => {
@@ -226,7 +236,7 @@ export const useStandaloneNoteInput = ({
           setIsConnected(false);
           setConnectionStatus('error');
         },
-      }, deviceId, latest.voiceEchoCancellation ?? true, latest.voiceInputChannel ?? 1, voiceSensitivityOverrideRef.current ?? latest.voiceSensitivity ?? 3, voiceRecognitionModeOverrideRef.current ?? normalizeVoiceRecognitionMode(latest.voiceRecognitionMode));
+      }, deviceId, inputChannel, voiceSensitivityOverrideRef.current ?? latest.voiceSensitivity ?? 3, voiceRecognitionModeOverrideRef.current ?? normalizeVoiceRecognitionMode(latest.voiceRecognitionMode));
       if (connectGenerationRef.current !== generation) return;
       poly.setExpectedPitchClassMask(expectedPitchClassMaskRef.current);
       poly.setInstrumentFamily(instrumentFamilyRef.current);
@@ -253,8 +263,9 @@ export const useStandaloneNoteInput = ({
     effectiveMethod,
     selectedMidiDevice,
     settings.selectedAudioDevice,
-    settings.voiceEchoCancellation,
     settings.voiceInputChannel,
+    audioDeviceIdOverride,
+    voiceInputChannelOverride,
     settings.voiceRecognitionMode,
     settings.voiceLowRegister,
     inputMethodOverride,

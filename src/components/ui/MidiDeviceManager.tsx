@@ -8,7 +8,6 @@
 import React, { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { PitchInputController } from '@/utils/PitchInputController';
-import { useGameStore } from '@/stores/gameStore';
 import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { translate } from '@/i18n';
 import { useTranslation } from '@/i18n/useTranslation';
@@ -156,15 +155,9 @@ export const useAudioDevices = () => {
         );
       }
 
-      // 一時的なコントローラーでデバイス一覧取得
-      const tempController = new PitchInputController({
-        onNoteOn: () => {},
-        onNoteOff: () => {}
+      const deviceList = await PitchInputController.getAudioDevices({
+        requestPermission: options?.requestPermission,
       });
-
-      const deviceList = await tempController.getAudioDevices({ requestPermission: options?.requestPermission });
-      tempController.destroy();
-      PitchInputController.releaseCachedStream();
 
       setDevices(deviceList);
     } catch (err) {
@@ -216,12 +209,16 @@ interface AudioDeviceSelectorProps {
   value: string | null;
   onChange: (deviceId: string | null) => void;
   className?: string;
+  compact?: boolean;
+  selectId?: string;
 }
 
 export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
   value,
   onChange,
-  className = ''
+  className = '',
+  compact = false,
+  selectId = 'audio-device-select',
 }) => {
   const { devices, isRefreshing, error, isSupported, refreshDevices } = useAudioDevices();
   const runtimeStatus = useSyncExternalStore(
@@ -243,7 +240,6 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
     if (!PitchInputController.isPermissionGranted()) {
       const permissionOk = await PitchInputController.requestMicrophonePermission(
         newDeviceId === 'default' ? undefined : newDeviceId,
-        useGameStore.getState().settings.voiceEchoCancellation ?? true,
       );
       if (!permissionOk) {
         return;
@@ -262,21 +258,28 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (!runtimeStatus.connected) {
+      return;
+    }
+    void refreshDevices({ requestPermission: false });
+  }, [refreshDevices, runtimeStatus.connected]);
+
   return (
     <div className={`space-y-3 ${className}`}>
       <div>
-        <label htmlFor="audio-device-select" className="block text-xs text-purple-200 mb-1">
+        <label htmlFor={selectId} className="block text-xs text-purple-200 mb-1">
           {t('midi.microphoneLabel')}
         </label>
         <div className="flex gap-2">
           <select
-            id="audio-device-select"
-            value={value || ''}
+            id={selectId}
+            value={value || (compact ? 'default' : '')}
             onChange={(e) => void handleDeviceChange(e.target.value || null)}
             className="select select-bordered select-sm flex-1 bg-gray-800 text-white border-purple-600 lp-mobile-select"
             disabled={isRefreshing || !isSupported}
           >
-            <option value="">{t('midi.micOff')}</option>
+            {compact ? null : <option value="">{t('midi.micOff')}</option>}
             <option value="default">{t('midi.default')}</option>
             {devices
               .filter((device) => device.deviceId !== 'default' && device.deviceId !== '')
@@ -300,19 +303,23 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
       </div>
 
       <div className="text-xs text-purple-200 space-y-1">
-        <div className="flex justify-between">
-          <span>{t('midi.devicesFound')}</span>
-          <span className="font-mono">{devices.length}</span>
-        </div>
+        {compact ? null : (
+          <>
+            <div className="flex justify-between">
+              <span>{t('midi.devicesFound')}</span>
+              <span className="font-mono">{devices.length}</span>
+            </div>
 
-        <div className="flex justify-between">
-          <span>{t('midi.statusLabel')}</span>
-          {value ? (
-            <span className="text-green-400">{t('midi.selected')}</span>
-          ) : (
-            <span className="text-gray-400">{t('midi.disconnected')}</span>
-          )}
-        </div>
+            <div className="flex justify-between">
+              <span>{t('midi.statusLabel')}</span>
+              {value ? (
+                <span className="text-green-400">{t('midi.selected')}</span>
+              ) : (
+                <span className="text-gray-400">{t('midi.disconnected')}</span>
+              )}
+            </div>
+          </>
+        )}
 
         {PitchInputController.isIOS() && (
           <div className="text-yellow-400 text-xs mt-2 p-2 bg-yellow-900 bg-opacity-30 rounded">

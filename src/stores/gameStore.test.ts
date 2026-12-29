@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useGameStore } from '@/stores/gameStore';
+import { stripRetiredVoiceSettings, useGameStore } from '@/stores/gameStore';
 
 describe('useGameStore updateSettings', () => {
   beforeEach(() => {
@@ -35,5 +35,15 @@ describe('useGameStore updateSettings', () => {
     expect(useGameStore.getState().settings.voiceRecognitionMode).toBe('chord');
     useGameStore.getState().updateSettings({ voiceRecognitionMode: 'single' });
     expect(useGameStore.getState().settings.voiceRecognitionMode).toBe('single');
+  });
+
+  it('discards retired echo cancellation and output route settings', () => {
+    const saved = {
+      voiceEchoCancellation: true,
+      voiceOutputRoute: 'headphones',
+      voiceSensitivity: 4,
+    };
+    stripRetiredVoiceSettings(saved);
+    expect(saved).toEqual({ voiceSensitivity: 4 });
   });
 });

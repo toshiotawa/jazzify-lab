@@ -62,8 +62,8 @@ describe('GameVoiceInput', () => {
     const { GameVoiceInput } = await import('@/utils/pitchInput/gameVoiceInput');
     const input = new GameVoiceInput();
     const callbacks = { onNoteOn: vi.fn(), onNoteOff: vi.fn() };
-    expect(await input.connect(callbacks, undefined, true, 1, 3, 'chord')).toBe(true);
-    expect(await input.connect(callbacks, undefined, true, 1, 3, 'single')).toBe(true);
+    expect(await input.connect(callbacks, undefined, 1, 3, 'chord')).toBe(true);
+    expect(await input.connect(callbacks, undefined, 1, 3, 'single')).toBe(true);
     expect(order).toEqual([
       'pitchplease-connect',
       'pitchplease-disconnect',
@@ -75,8 +75,8 @@ describe('GameVoiceInput', () => {
     const { GameVoiceInput } = await import('@/utils/pitchInput/gameVoiceInput');
     const input = new GameVoiceInput();
     const callbacks = { onNoteOn: vi.fn(), onNoteOff: vi.fn() };
-    expect(await input.connect(callbacks, undefined, true, 1, 3, 'single')).toBe(true);
-    expect(await input.connect(callbacks, 'external-mic', false, 2, 3, 'single')).toBe(true);
+    expect(await input.connect(callbacks, undefined, 1, 3, 'single')).toBe(true);
+    expect(await input.connect(callbacks, 'external-mic', 2, 3, 'single')).toBe(true);
     expect(order).toEqual([
       'pesto-connect',
       'pesto-disconnect',

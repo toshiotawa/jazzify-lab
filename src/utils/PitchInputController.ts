@@ -25,7 +25,6 @@ import {
 import {
   isVoiceDeviceNotFoundConstraintError,
   normalizeVoiceInputChannel,
-  resolveEffectiveVoiceEchoCancellation,
   voiceMicrophoneConstraints,
 } from '@/utils/pitchInput/voiceMicrophoneSupport';
 import { updateVoiceInputRuntimeStatus } from '@/utils/pitchInput/voiceInputRuntimeStatus';
@@ -150,6 +149,9 @@ export class PitchInputController {
 
   private static _permissionGranted = false;
   private static _cachedStream: MediaStream | null = null;
+  private static sharedPestoWorker: Worker | null = null;
+  private static sharedPestoReady: Promise<void> | null = null;
+  private static sharedPestoPrepareToken = 0;
   private static _latestLatencyStats: PitchInputLatencyStats = {
     inputChannel: null,
     captureChannelCount: null,
@@ -229,6 +231,72 @@ export class PitchInputController {
     PitchInputController._permissionGranted = false;
   }
 
+  static prepareSharedPestoWorker(): Promise<void> {
+    if (PitchInputController.sharedPestoReady) {
+      return PitchInputController.sharedPestoReady;
+    }
+    const token = PitchInputController.sharedPestoPrepareToken + 1;
+    PitchInputController.sharedPestoPrepareToken = token;
+    const worker = new Worker(
+      new URL('../workers/pestoPitchWorker.ts', import.meta.url),
+      { type: 'module' },
+    );
+    PitchInputController.sharedPestoWorker = worker;
+    PitchInputController.sharedPestoReady = new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        reject(new Error('Worker init timeout'));
+      }, 30000);
+      const onMessage = (event: MessageEvent): void => {
+        if (event.data?.type === 'ready') {
+          clearTimeout(timeout);
+          worker.removeEventListener('message', onMessage);
+          resolve();
+          return;
+        }
+        if (event.data?.type === 'error') {
+          clearTimeout(timeout);
+          worker.removeEventListener('message', onMessage);
+          reject(new Error(
+            typeof event.data.message === 'string' ? event.data.message : 'Worker init failed',
+          ));
+        }
+      };
+      worker.addEventListener('message', onMessage);
+      worker.addEventListener('error', () => {
+        clearTimeout(timeout);
+        reject(new Error('Worker init failed'));
+      });
+      worker.postMessage({
+        type: 'init',
+        pitchEngine: 'pesto',
+        warmup: true,
+        sensitivity: 3,
+        sensitivityScale: 'ui5',
+        generationId: 0,
+        shiftSemitones: 0,
+        config: {
+          pitchStableFrames: 4,
+          fastResponse: false,
+        },
+      });
+    }).catch((error: unknown) => {
+      if (PitchInputController.sharedPestoPrepareToken === token) {
+        worker.terminate();
+        PitchInputController.sharedPestoWorker = null;
+        PitchInputController.sharedPestoReady = null;
+      }
+      throw error;
+    });
+    return PitchInputController.sharedPestoReady;
+  }
+
+  static disposeSharedPestoWorker(): void {
+    PitchInputController.sharedPestoPrepareToken += 1;
+    PitchInputController.sharedPestoWorker?.terminate();
+    PitchInputController.sharedPestoWorker = null;
+    PitchInputController.sharedPestoReady = null;
+  }
+
   private onNoteOn: (note: number, velocity?: number, domTimeStampMs?: number) => void;
   private onNoteOff: (note: number) => void;
   private onConnectionChange?: (connected: boolean) => void;
@@ -243,8 +311,10 @@ export class PitchInputController {
   private workerChannel: MessageChannel | null = null;
   private currentDeviceId: string | null = null;
   private isProcessing = false;
-  private echoCancellation = true;
+  private readonly echoCancellation = false;
   private inputChannel = 1;
+  private usingSharedWorker = false;
+  private workerMessageHandler: ((event: MessageEvent) => void) | null = null;
   private pitchEngine: PitchEngine = 'pesto';
   private captureChannelCount: number | null = null;
   private sensitivityLevel = 3;
@@ -343,7 +413,7 @@ export class PitchInputController {
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
 
-  async getAudioDevices(options?: GetAudioDevicesOptions): Promise<AudioDeviceInfo[]> {
+  static async getAudioDevices(options?: GetAudioDevicesOptions): Promise<AudioDeviceInfo[]> {
     if (!navigator.mediaDevices?.enumerateDevices) {
       return [];
     }
@@ -367,7 +437,7 @@ export class PitchInputController {
     }
   }
 
-  static async requestMicrophonePermission(deviceId?: string, echoCancellation = true): Promise<boolean> {
+  static async requestMicrophonePermission(deviceId?: string): Promise<boolean> {
     if (!isVoiceInputSupported() || !navigator.mediaDevices?.getUserMedia) {
       return false;
     }
@@ -392,7 +462,7 @@ export class PitchInputController {
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        audio: voiceMicrophoneConstraints(deviceId, echoCancellation),
+        audio: voiceMicrophoneConstraints(deviceId),
         video: false,
       });
       if (PitchInputController._cachedStream) {
@@ -416,11 +486,11 @@ export class PitchInputController {
     return result;
   }
 
-  async connect(deviceId?: string, echoCancellation = true, inputChannel = 1, pitchEngine: PitchEngine = 'pesto'): Promise<boolean> {
-    return this.enqueue(() => this.connectInternal(deviceId, echoCancellation, inputChannel, pitchEngine));
+  async connect(deviceId?: string, inputChannel = 1, pitchEngine: PitchEngine = 'pesto'): Promise<boolean> {
+    return this.enqueue(() => this.connectInternal(deviceId, inputChannel, pitchEngine));
   }
 
-  private async connectInternal(deviceId: string | undefined, echoCancellation: boolean, inputChannel: number, pitchEngine: PitchEngine): Promise<boolean> {
+  private async connectInternal(deviceId: string | undefined, inputChannel: number, pitchEngine: PitchEngine): Promise<boolean> {
     if (this.destroyed) {
       return false;
     }
@@ -439,7 +509,6 @@ export class PitchInputController {
       await this.disconnectInternal(false, true);
       this.pitchEngine = pitchEngine;
       const normalizedChannel = normalizeVoiceInputChannel(inputChannel);
-      this.echoCancellation = resolveEffectiveVoiceEchoCancellation(echoCancellation, normalizedChannel);
       this.inputChannel = normalizedChannel;
       this.captureChannelCount = null;
       PitchInputController.activeControllers.add(this);
@@ -454,7 +523,7 @@ export class PitchInputController {
         if (isAlive && deviceMatch) {
           this.mediaStream = cached;
           PitchInputController._cachedStream = null;
-          await tracks[0].applyConstraints(voiceMicrophoneConstraints(deviceId, this.echoCancellation, this.inputChannel));
+          await tracks[0].applyConstraints(voiceMicrophoneConstraints(deviceId, this.inputChannel));
         } else {
           cached.getTracks().forEach((t) => t.stop());
           PitchInputController._cachedStream = null;
@@ -464,13 +533,13 @@ export class PitchInputController {
       if (!this.mediaStream) {
         try {
           this.mediaStream = await navigator.mediaDevices.getUserMedia({
-            audio: voiceMicrophoneConstraints(deviceId, this.echoCancellation, this.inputChannel),
+            audio: voiceMicrophoneConstraints(deviceId, this.inputChannel),
             video: false,
           });
         } catch (error) {
           if (deviceId && isVoiceDeviceNotFoundConstraintError(error)) {
             this.mediaStream = await navigator.mediaDevices.getUserMedia({
-              audio: voiceMicrophoneConstraints(undefined, this.echoCancellation, this.inputChannel),
+              audio: voiceMicrophoneConstraints(undefined, this.inputChannel),
               video: false,
             });
           } else {
@@ -621,69 +690,90 @@ export class PitchInputController {
     return performance.now() + deltaSec * 1000;
   }
 
+  private detachWorkerListeners(): void {
+    if (this.worker && this.workerMessageHandler) {
+      this.worker.removeEventListener('message', this.workerMessageHandler);
+    }
+    this.workerMessageHandler = null;
+  }
+
+  private handleWorkerMessage(event: MessageEvent): void {
+    const data = event.data;
+    if (data?.type === 'noteOn') {
+      if (this.currentNote !== -1 && this.currentNote !== data.note) {
+        this.onNoteOff(this.currentNote);
+      }
+      this.currentNote = data.note;
+      this.lastNoteAtMs = performance.now();
+      if (pitchDiagnosticRecording.enabled) {
+        this.recordDiagnostic('noteOn', { note: data.note, audioContextTimeOfNote: data.audioContextTime });
+      }
+      const domTimeStampMs = this.resolveDomTimeStampMs(data.audioContextTime);
+      this.onNoteOn(data.note, 64, domTimeStampMs);
+    } else if (data?.type === 'noteOff') {
+      if (pitchDiagnosticRecording.enabled) this.recordDiagnostic('noteOff', { note: data.note });
+      if (this.currentNote === data.note) {
+        this.onNoteOff(data.note);
+        this.currentNote = -1;
+      }
+    } else if (data?.type === 'monitor') {
+      if (pitchDiagnosticRecording.enabled) this.recordDiagnostic('monitor', { monitor: data });
+      this.lastMonitorAtMs = performance.now();
+      PitchInputController._latestLatencyStats = {
+        inputChannel: this.inputChannel,
+        captureChannelCount: this.captureChannelCount,
+        inputError: null,
+        captureIntervalMs: typeof data.captureIntervalMs === 'number'
+          ? data.captureIntervalMs
+          : null,
+        inferenceMs: typeof data.inferenceMs === 'number'
+          ? data.inferenceMs
+          : null,
+        inputLevelDb: typeof data.inputLevelDb === 'number' && Number.isFinite(data.inputLevelDb)
+          ? data.inputLevelDb
+          : null,
+        captureQueueAgeMs: typeof data.captureQueueAgeMs === 'number' && Number.isFinite(data.captureQueueAgeMs)
+          ? data.captureQueueAgeMs
+          : null,
+        workerQueueAgeMs: typeof data.workerQueueAgeMs === 'number' && Number.isFinite(data.workerQueueAgeMs)
+          ? data.workerQueueAgeMs
+          : null,
+        diagnostics: (isPitchDiagnosticsEnabled() || pitchDiagnosticRecording.enabled) && data.diagnostics
+          ? data.diagnostics as PitchInputDiagnosticSnapshot
+          : null,
+      };
+    } else if (data?.type === 'error') {
+      this.recordDiagnostic('inferenceError', { message: data.message });
+      this.onError?.(data.message);
+    }
+  }
+
   private async setupWorker(): Promise<void> {
-    this.worker = new Worker(
-      new URL('../workers/pestoPitchWorker.ts', import.meta.url),
-      { type: 'module' },
-    );
+    const sharedWorker = PitchInputController.sharedPestoWorker;
+    if (sharedWorker && this.pitchEngine === 'pesto') {
+      await PitchInputController.sharedPestoReady;
+      this.worker = sharedWorker;
+      this.usingSharedWorker = true;
+    } else {
+      this.worker = new Worker(
+        new URL('../workers/pestoPitchWorker.ts', import.meta.url),
+        { type: 'module' },
+      );
+      this.usingSharedWorker = false;
+      this.worker.addEventListener('error', (event: ErrorEvent) => {
+        this.recordDiagnostic('workerError', { message: event.message });
+      });
+      this.worker.addEventListener('messageerror', () => this.recordDiagnostic('workerMessageError'));
+    }
 
     this.workerChannel = new MessageChannel();
     this.worker.postMessage({ type: 'connectPort' }, [this.workerChannel.port1]);
-    this.worker.addEventListener('error', (event: ErrorEvent) => {
-      this.recordDiagnostic('workerError', { message: event.message });
-    });
-    this.worker.addEventListener('messageerror', () => this.recordDiagnostic('workerMessageError'));
 
-    this.worker.addEventListener('message', (event: MessageEvent) => {
-      const data = event.data;
-      if (data?.type === 'noteOn') {
-        if (this.currentNote !== -1 && this.currentNote !== data.note) {
-          this.onNoteOff(this.currentNote);
-        }
-        this.currentNote = data.note;
-        this.lastNoteAtMs = performance.now();
-        if (pitchDiagnosticRecording.enabled) {
-          this.recordDiagnostic('noteOn', { note: data.note, audioContextTimeOfNote: data.audioContextTime });
-        }
-        const domTimeStampMs = this.resolveDomTimeStampMs(data.audioContextTime);
-        this.onNoteOn(data.note, 64, domTimeStampMs);
-      } else if (data?.type === 'noteOff') {
-        if (pitchDiagnosticRecording.enabled) this.recordDiagnostic('noteOff', { note: data.note });
-        if (this.currentNote === data.note) {
-          this.onNoteOff(data.note);
-          this.currentNote = -1;
-        }
-      } else if (data?.type === 'monitor') {
-        if (pitchDiagnosticRecording.enabled) this.recordDiagnostic('monitor', { monitor: data });
-        this.lastMonitorAtMs = performance.now();
-        PitchInputController._latestLatencyStats = {
-          inputChannel: this.inputChannel,
-          captureChannelCount: this.captureChannelCount,
-          inputError: null,
-          captureIntervalMs: typeof data.captureIntervalMs === 'number'
-            ? data.captureIntervalMs
-            : null,
-          inferenceMs: typeof data.inferenceMs === 'number'
-            ? data.inferenceMs
-            : null,
-          inputLevelDb: typeof data.inputLevelDb === 'number' && Number.isFinite(data.inputLevelDb)
-            ? data.inputLevelDb
-            : null,
-          captureQueueAgeMs: typeof data.captureQueueAgeMs === 'number' && Number.isFinite(data.captureQueueAgeMs)
-            ? data.captureQueueAgeMs
-            : null,
-          workerQueueAgeMs: typeof data.workerQueueAgeMs === 'number' && Number.isFinite(data.workerQueueAgeMs)
-            ? data.workerQueueAgeMs
-            : null,
-          diagnostics: (isPitchDiagnosticsEnabled() || pitchDiagnosticRecording.enabled) && data.diagnostics
-            ? data.diagnostics as PitchInputDiagnosticSnapshot
-            : null,
-        };
-      } else if (data?.type === 'error') {
-        this.recordDiagnostic('inferenceError', { message: data.message });
-        this.onError?.(data.message);
-      }
-    });
+    this.detachWorkerListeners();
+    this.workerMessageHandler = (event: MessageEvent): void => {
+      this.handleWorkerMessage(event);
+    };
+    this.worker.addEventListener('message', this.workerMessageHandler);
 
     await new Promise<void>((resolve, reject) => {
       const timeout = setTimeout(() => reject(new Error('Worker init timeout')), 30000);
@@ -877,10 +967,14 @@ export class PitchInputController {
     // 参照を捨てるだけでよく、close() を呼ぶ意味はない。
     this.workerChannel = null;
 
+    this.detachWorkerListeners();
     if (this.worker) {
-      this.worker.terminate();
+      if (!this.usingSharedWorker) {
+        this.worker.terminate();
+      }
       this.worker = null;
     }
+    this.usingSharedWorker = false;
 
     if (this.silentGainNode) {
       try {

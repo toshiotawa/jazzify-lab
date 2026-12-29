@@ -157,7 +157,7 @@ describe('PolyPitchVoiceInput', () => {
   it('入力2では echoCancellation: false と channelCount: { min: 2 } で要求し、不足時は接続しない', async () => {
     const input = new PolyPitchVoiceInput();
     const hooks = callbacks();
-    const pending = input.connect(hooks, undefined, true, 2);
+    const pending = input.connect(hooks, undefined, 2);
     await vi.waitFor(() => {
       expect(getUserMedia).toHaveBeenCalledTimes(1);
     });
@@ -175,7 +175,7 @@ describe('PolyPitchVoiceInput', () => {
   it('4ch オーディオインターフェースで入力3を指定でき、Worklet に 0-based index 2 を渡す', async () => {
     const input = new PolyPitchVoiceInput();
     const hooks = callbacks();
-    const pending = input.connect(hooks, 'iface-4ch', true, 3);
+    const pending = input.connect(hooks, 'iface-4ch', 3);
     await vi.waitFor(() => {
       expect(getUserMedia).toHaveBeenCalledTimes(1);
     });
@@ -202,7 +202,7 @@ describe('PolyPitchVoiceInput', () => {
   it('getSettings().channelCount が未返却でも接続を進め、Worklet 側でチャンネル不足を検知する', async () => {
     const input = new PolyPitchVoiceInput();
     const hooks = callbacks();
-    const pending = input.connect(hooks, undefined, false, 2);
+    const pending = input.connect(hooks, undefined, 2);
     await vi.waitFor(() => {
       expect(getUserMedia).toHaveBeenCalledTimes(1);
     });
@@ -224,7 +224,7 @@ describe('PolyPitchVoiceInput', () => {
     );
     const input = new PolyPitchVoiceInput();
     const hooks = callbacks();
-    const pending = input.connect(hooks, 'disconnected-usb-if', false, 1);
+    const pending = input.connect(hooks, 'disconnected-usb-if', 1);
     await vi.waitFor(() => {
       expect(getUserMedia).toHaveBeenCalledTimes(2);
     });
@@ -238,7 +238,7 @@ describe('PolyPitchVoiceInput', () => {
   it('Worker ready 後に capture Worklet を構成する', async () => {
     const input = new PolyPitchVoiceInput();
     const hooks = callbacks();
-    const pending = input.connect(hooks, undefined, true, 2);
+    const pending = input.connect(hooks, undefined, 2);
     await vi.waitFor(() => {
       expect(getUserMedia).toHaveBeenCalledTimes(1);
     });

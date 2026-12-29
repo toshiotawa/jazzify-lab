@@ -20,7 +20,6 @@ export const VoiceInputChannelControl = ({
   const inputChannel = normalizeVoiceInputChannel(
     useGameStore((state) => state.settings.voiceInputChannel ?? 1),
   );
-  const echoCancellation = useGameStore((state) => state.settings.voiceEchoCancellation ?? true);
   const updateSettings = useGameStore((state) => state.updateSettings);
   const runtimeStatus = useSyncExternalStore(
     subscribeVoiceInputRuntimeStatus,
@@ -71,11 +70,6 @@ export const VoiceInputChannelControl = ({
             count: runtimeStatus.detectedChannelCount,
             rate: runtimeStatus.sampleRate ? ` (${Math.round(runtimeStatus.sampleRate / 100) / 10} kHz)` : '',
           })}
-        </p>
-      )}
-      {inputChannel > 1 && echoCancellation && (
-        <p className="text-xs text-amber-300">
-          {t('voice.chEchoNote')}
         </p>
       )}
       {runtimeStatus.lastError && (
