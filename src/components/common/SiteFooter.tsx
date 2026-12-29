@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { LpAppStoreButton } from '@/components/landing/LpAppStoreButton';
 import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import {
   HELP_IOS_MIDI_PATH,
@@ -23,6 +24,11 @@ const SiteFooter: React.FC = () => {
             <p className="text-gray-400 text-sm leading-relaxed">
               {copy.blurb}
             </p>
+            <LpAppStoreButton
+              label={landingCopy.platforms.appStoreCta}
+              ariaLabel={copy.appStoreAria}
+              className="mt-4"
+            />
           </div>
 
           <div>

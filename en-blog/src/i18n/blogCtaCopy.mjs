@@ -26,6 +26,8 @@ export const BLOG_CTA_COPY = {
     evergreenOffer: 'Coaching plan: 7-day free trial for first-time signups',
     button: 'Start Coaching plan free trial',
     webOnlyNote: 'Campaign discount applies to Web checkout only, not to iOS App Store in-app purchases.',
+    appStoreKicker: 'Download on the',
+    appStoreLabel: 'Download on the App Store',
   },
   de: {
     eyebrow: 'Jazzify · Jazz-Klavier üben',
@@ -36,6 +38,8 @@ export const BLOG_CTA_COPY = {
     evergreenOffer: 'Coaching-Tarif: 7 Tage kostenlos testen für Neuanmeldungen',
     button: 'Coaching-Tarif kostenlos testen',
     webOnlyNote: 'Aktionsrabatte gelten nur für den Web-Checkout und nicht für iOS-App-Store-In-App-Käufe.',
+    appStoreKicker: 'Laden im',
+    appStoreLabel: 'Im App Store laden',
   },
   fr: {
     eyebrow: 'Jazzify · Pratique du piano jazz',
@@ -46,6 +50,8 @@ export const BLOG_CTA_COPY = {
     evergreenOffer: 'Formule Coaching : essai gratuit de 7 jours pour une première inscription',
     button: 'Commencer l’essai gratuit Coaching',
     webOnlyNote: 'Les remises promotionnelles s’appliquent uniquement au paiement sur le Web et non aux achats intégrés sur l’App Store iOS.',
+    appStoreKicker: 'Télécharger dans l’',
+    appStoreLabel: 'Télécharger dans l’App Store',
   },
   ko: {
     eyebrow: 'Jazzify · 재즈 피아노 연습',
@@ -56,6 +62,8 @@ export const BLOG_CTA_COPY = {
     evergreenOffer: 'Coaching 플랜: 첫 구독 시 7일 무료 체험',
     button: 'Coaching 플랜 무료 체험 시작',
     webOnlyNote: '캠페인 할인은 웹 결제에만 적용되며, iOS 앱 내 결제(App Store)에는 적용되지 않습니다.',
+    appStoreKicker: '다운로드',
+    appStoreLabel: 'App Store에서 다운로드',
   },
   'zh-Hant': {
     eyebrow: 'Jazzify · 爵士鋼琴練習',
@@ -66,6 +74,8 @@ export const BLOG_CTA_COPY = {
     evergreenOffer: 'Coaching 方案：首次訂閱可享 7 天免費試用',
     button: '開始 Coaching 方案免費試用',
     webOnlyNote: '優惠活動折扣僅適用於網頁版結帳，不適用於 iOS App Store 應用程式內購買。',
+    appStoreKicker: '下載請至',
+    appStoreLabel: '前往 App Store 下載',
   },
   it: {
     eyebrow: 'Jazzify · Pratica del pianoforte jazz',
@@ -76,6 +86,8 @@ export const BLOG_CTA_COPY = {
     evergreenOffer: 'Piano Coaching: prova gratuita di 7 giorni per i nuovi iscritti',
     button: 'Inizia la prova gratuita Coaching',
     webOnlyNote: 'Gli sconti promozionali si applicano solo al pagamento via Web e non agli acquisti in-app su App Store iOS.',
+    appStoreKicker: 'Scarica su',
+    appStoreLabel: 'Scarica su App Store',
   },
   es: {
     eyebrow: 'Jazzify · Práctica de piano jazz',
@@ -86,6 +98,8 @@ export const BLOG_CTA_COPY = {
     evergreenOffer: 'Plan Coaching: prueba gratis de 7 días para nuevas suscripciones',
     button: 'Empieza la prueba gratis de Coaching',
     webOnlyNote: 'Los descuentos de campaña aplican solo al pago por Web y no a las compras dentro de la app de iOS (App Store).',
+    appStoreKicker: 'Descargar en',
+    appStoreLabel: 'Descargar en App Store',
   },
 };
 

@@ -151,7 +151,14 @@ export const LpHero: React.FC = () => {
                 </Link>
               </>
             ) : (
-              <Link to="/signup" className="lp-btn-gold px-8 py-4 text-lg">{copy.hero.signupCta}</Link>
+              <>
+                <Link to="/signup" className="lp-btn-gold px-8 py-4 text-lg">{copy.hero.signupCta}</Link>
+                <LpAppStoreButton
+                  label={copy.platforms.appStoreCta}
+                  ariaLabel={copy.footer.appStoreAria}
+                  size="md"
+                />
+              </>
             )}
           </div>
           {isTaxUnsupportedRegion && (

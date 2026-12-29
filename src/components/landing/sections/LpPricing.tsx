@@ -168,6 +168,16 @@ export const LpPricing: React.FC = () => {
           </div>
         )}
 
+        {!isTaxUnsupportedRegion && (
+          <div className="flex justify-center mb-8">
+            <LpAppStoreButton
+              label={copy.platforms.appStoreCta}
+              ariaLabel={copy.footer.appStoreAria}
+              size="md"
+            />
+          </div>
+        )}
+
         {copy.pricing.notes.length > 0 && (
           <div
             className="lp-note text-center space-y-1"

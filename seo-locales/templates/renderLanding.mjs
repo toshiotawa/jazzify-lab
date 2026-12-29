@@ -1,4 +1,4 @@
-import { APP_STORE_URL, DEFAULT_OG_IMAGE, SITE_ORIGIN } from '../registry.mjs';
+import { APP_STORE_ICON_SVG, APP_STORE_URL, DEFAULT_OG_IMAGE, SITE_ORIGIN } from '../registry.mjs';
 
 export function escapeHtml(str = '') {
   return String(str)
@@ -53,16 +53,16 @@ export function renderLandingHtml({ localeMeta, data, alternates, blogPosts, css
 
   const ctaButtonsHtml = isIap
     ? `
-      <a class="btn btn-primary" href="${APP_STORE_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.cta.appStorePrimary)}</a>
+      <a class="btn btn-primary" href="${APP_STORE_URL}" target="_blank" rel="noopener noreferrer">${APP_STORE_ICON_SVG}${escapeHtml(data.cta.appStorePrimary)}</a>
       <a class="btn btn-secondary" href="${blogUrl}">${escapeHtml(data.nav.blog)}</a>
     `
     : `
       <a class="btn btn-primary" href="${escapeHtml(webSignupUrl)}">${escapeHtml(data.cta.webPrimary)}</a>
-      <a class="btn btn-secondary" href="${APP_STORE_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.cta.appStoreSecondary)}</a>
+      <a class="btn btn-secondary" href="${APP_STORE_URL}" target="_blank" rel="noopener noreferrer">${APP_STORE_ICON_SVG}${escapeHtml(data.cta.appStoreSecondary)}</a>
     `;
 
   const navCtaHtml = isIap
-    ? `<a class="btn btn-primary btn-sm" href="${APP_STORE_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.cta.appStorePrimary)}</a>`
+    ? `<a class="btn btn-primary btn-sm" href="${APP_STORE_URL}" target="_blank" rel="noopener noreferrer">${APP_STORE_ICON_SVG}${escapeHtml(data.cta.appStorePrimary)}</a>`
     : `<a class="btn btn-primary btn-sm" href="${escapeHtml(webSignupUrl)}">${escapeHtml(data.cta.webPrimary)}</a>`;
 
   const pricingCardsHtml = data.pricing.plans

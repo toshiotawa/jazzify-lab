@@ -216,3 +216,32 @@ a:hover { color: #f2c977; }
   .blog-cta-card__visual { order: -1; aspect-ratio: 16 / 7; }
   .blog-cta-card__button { width: 100%; justify-content: center; }
 }
+
+.blog-cta-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+  width: 100%;
+  margin-block: 2.5rem;
+}
+.article-content .blog-cta-stack a.blog-cta-card { margin-block: 0; width: 100%; }
+.blog-app-store-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.7rem;
+  padding: 0.4rem 0.85rem 0.4rem 0.7rem;
+  border-radius: 0.7rem;
+  background: #0a0a0a;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  text-decoration: none;
+  line-height: 1.05;
+}
+.blog-app-store-badge:hover { color: #ffffff; filter: brightness(1.08); }
+.blog-app-store-badge:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.blog-app-store-badge__icon { flex: 0 0 auto; }
+.blog-app-store-badge__text { display: flex; flex-direction: column; align-items: flex-start; }
+.blog-app-store-badge__kicker { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.02em; opacity: 0.88; }
+.blog-app-store-badge__store { font-size: 1.05rem; font-weight: 700; }
