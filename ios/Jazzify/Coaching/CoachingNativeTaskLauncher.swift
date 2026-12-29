@@ -491,7 +491,7 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
         }
         let clearConditions = clearConditionsWithoutRank
 
-        if task.taskType == "training", config["miniGame"]?.stringValue == "balloon_long_tone" {
+        if CoachingTaskLaunch.isWebOnlyMiniGame(taskType: task.taskType, launchConfig: config) {
             balloonWebPrompt = true
             return
         }

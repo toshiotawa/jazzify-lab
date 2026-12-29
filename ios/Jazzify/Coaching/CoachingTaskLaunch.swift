@@ -124,6 +124,11 @@ enum CoachingTaskLaunch {
         }
     }
 
+    /// Mini-games that are authored as coaching/slide/review tasks but are played on Web only.
+    static func isWebOnlyMiniGame(taskType: String, launchConfig: [String: CoachingJSONValue]?) -> Bool {
+        taskType == "training" && launchConfig?["miniGame"]?.stringValue == "balloon_long_tone"
+    }
+
     static func resolveLessonIds(_ task: CoachingDayTaskRow) -> (UUID, UUID) {
         let config = task.launchConfig
         if let lessonId = config["lessonId"]?.stringValue.flatMap(UUID.init(uuidString:)),
