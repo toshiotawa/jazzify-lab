@@ -8,6 +8,8 @@ import {
   type HelpLocale,
 } from '@/components/help/helpContent';
 import { HELP_MIDI_KEYBOARD_CHOICE_PATH } from '@/components/landing/landingLinks';
+import { LpAppStoreButton } from '@/components/landing/LpAppStoreButton';
+import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { resolveAudienceLocale } from '@/utils/globalAudience';
@@ -117,6 +119,7 @@ const HelpIosMidi: React.FC = () => {
     preferredLocale: profile?.preferred_locale,
   });
   const copy = getHelpIosMidiCopy(locale);
+  const { copy: landingCopy } = useLandingCopy();
 
   useEffect(() => {
     CONNECTION_IMAGE_FILES.forEach((file) => {
@@ -151,6 +154,11 @@ const HelpIosMidi: React.FC = () => {
 
           <div className="space-y-8 text-gray-300 leading-relaxed">
             <p>{copy.intro}</p>
+            <LpAppStoreButton
+              label={landingCopy.platforms.appStoreCta}
+              ariaLabel={landingCopy.footer.appStoreAria}
+              size="md"
+            />
 
             <section aria-labelledby="midi-usbc-heading">
               <h2 id="midi-usbc-heading" className="text-xl font-semibold text-white mb-3">

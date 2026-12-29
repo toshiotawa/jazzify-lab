@@ -50,7 +50,7 @@ export const LpFooter: React.FC = () => {
             </p>
 
             <LpAppStoreButton
-              label="App Store"
+              label={copy.platforms.appStoreCta}
               ariaLabel={copy.footer.appStoreAria}
               className="mt-4"
             />

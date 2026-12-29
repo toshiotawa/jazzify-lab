@@ -1,10 +1,12 @@
 ---
+import AppStoreBadge from './AppStoreBadge.astro';
 import { ACTIVE_BLOG_CONFIG, BLOG_PATH } from '../lib/blog';
 ---
 
 <footer class="site-footer">
   <div class="site-shell site-footer__inner">
     <span>© {new Date().getFullYear()} Jazzify</span>
+    <AppStoreBadge />
     <nav class="site-nav" aria-label="Footer navigation">
       <a href={BLOG_PATH}>Blog</a>
       <a href={`${ACTIVE_BLOG_CONFIG.origin}/contact`}>{ACTIVE_BLOG_CONFIG.contactLabel}</a>

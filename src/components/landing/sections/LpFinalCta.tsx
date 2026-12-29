@@ -36,9 +36,16 @@ export const LpFinalCta: React.FC = () => {
               emphasis="primary"
             />
           ) : (
-            <Link to="/coaching" className="lp-btn-gold px-10 py-5 text-lg">
-              {copy.finalCta.cta}
-            </Link>
+            <>
+              <Link to="/coaching" className="lp-btn-gold px-10 py-5 text-lg">
+                {copy.finalCta.cta}
+              </Link>
+              <LpAppStoreButton
+                label={copy.platforms.appStoreCta}
+                ariaLabel={copy.footer.appStoreAria}
+                size="md"
+              />
+            </>
           )}
         </div>
 
