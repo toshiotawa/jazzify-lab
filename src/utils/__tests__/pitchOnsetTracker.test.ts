@@ -2126,6 +2126,32 @@ describe('MKL assisted guided repeats', () => {
     expect(onsets).toEqual(replay(false, false).onsets);
   });
 
+  it.each([
+    { wobble: 2, dip: 10, clarity: 0.93, confidence: 0.95, count: 2 },
+    { wobble: 3, dip: 10, clarity: 0.93, confidence: 0.95, count: 1 },
+    { wobble: 2, dip: 6, clarity: 0.93, confidence: 0.95, count: 1 },
+    { wobble: 2, dip: 10, clarity: 0.88, confidence: 0.95, count: 1 },
+    { wobble: 2, dip: 10, clarity: 0.93, confidence: 0.80, count: 1 },
+  ])('checks the returning pitch before accepting a weak strike %o', ({ wobble, dip, clarity, confidence, count }) => {
+    const tracker = new PitchOnsetTracker({ repeatRetriggerGuardMs: 80 });
+    tracker.setExpectedPitchCandidates(1 << 9, [69], 1 << 9);
+    const frames: number[] = [];
+    for (let i = 0; i < 16; i++) {
+      const events = tracker.processFrame({
+        prediction: i >= 10 && i < 10 + wobble ? 69.7 : 69,
+        confidence: i < 10 ? 0.95 : confidence, volume: 0.01,
+        attackMidi: 69, attackDb: i < 8 ? -10 : -10 - dip + (i >= 11 ? 1.7 : 0),
+        periodicity: { midi: 69.2, clarity, upperHarmonicsDominate: false },
+        mklOnsetAgeMs: i < 9 ? Infinity : (i - 9) * 5,
+      }, i);
+      for (const event of events) {
+        if (event.type === 'noteOn') frames.push(i);
+      }
+    }
+    expect(frames).toHaveLength(count);
+    if (count === 2) expect(frames[1]).toBe(12);
+  });
+
   it.each(['gap', 'other pitch', 'sustained', 'period mismatch'])('rejects a candidate after %s', reason => {
     const tracker = new PitchOnsetTracker({
       repeatRetriggerGuardMs: 80,

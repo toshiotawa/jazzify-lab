@@ -92,6 +92,8 @@ class MklDetector {
   private lastTrigger = -Infinity;
   private mean = 0;
   private previousPower = 0;
+  private prevHigh = 0;
+  private prev2High = 0;
   private quietUntil = FFT_SIZE;
   private pending = -Infinity;
 
@@ -104,6 +106,8 @@ class MklDetector {
     this.lastTrigger = -Infinity;
     this.mean = 0;
     this.previousPower = 0;
+    this.prevHigh = 0;
+    this.prev2High = 0;
     this.quietUntil = FFT_SIZE;
   }
 
@@ -179,14 +183,23 @@ class MklDetector {
       this.pending = -Infinity;
     }
     // 初窓は復帰時の持続音を基準とし、以後は無音明けか高域の立ち上がりを要求。
-    if (this.count > FFT_SIZE && audible && this.pending === -Infinity
-      && windowPower > 1.05 * this.previousPower
+    const powerAttack = windowPower > 1.05 * this.previousPower
       && score > Math.max(2, 2.5 * this.mean)
-      && (highScore > 3 || this.count <= this.quietUntil)
+      && (highScore > 3 || this.count <= this.quietUntil);
+    // 高速連打で残響と新音が打ち消し合う場合、直近 3 hop 中 2 回の高域上昇で補う。
+    // 長い減衰音や低レベル雑音を拾わないよう、直前の発音から 150 ms 内、-40 dBFS 超に限定。
+    const highAttack = this.count - this.lastTrigger <= 0.150 * PITCH_ATTACK_SAMPLE_RATE
+      && power > FFT_SIZE * 1e-4
+      && highScore > Math.max(4, 1.8 * this.mean)
+      && Math.max(this.prevHigh, this.prev2High) > Math.max(3, 1.25 * this.mean);
+    if (this.count > FFT_SIZE && audible && this.pending === -Infinity
+      && (powerAttack || highAttack)
       && this.count - this.lastTrigger >= MKL_MIN_INTERVAL) {
       this.pending = this.count;
     }
     this.mean += (score - this.mean) / 16;
+    this.prev2High = this.prevHigh;
+    this.prevHigh = highScore;
     this.previousPower = windowPower;
   }
 }

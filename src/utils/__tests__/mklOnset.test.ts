@@ -40,6 +40,19 @@ describe('ストリーミング MKL', () => {
     }
   });
 
+  it('残響と弱打が重なり全体の電力が下がっても、高域が続けて立ち上がれば再検出する', () => {
+    const envelope = new PitchAttackEnvelope();
+    const pcm = Float32Array.from({ length: 7500 }, (_, n) => {
+      if (n < 960) return 0;
+      const attack = Math.min(1, Math.max(0, n - 4560) / 128);
+      const phase = n * 2 * Math.PI * 440 / 48000;
+      return 0.15 * (1 - attack * 0.5) * Math.sin(phase) + 0.03 * attack * Math.sin(9 * phase);
+    });
+    envelope.pushSamples(pcm);
+    const estimated = pcm.length - envelope.computeMklOnsetAgeMs() * samplesPerMs;
+    expect(Math.abs(estimated - 4560)).toBeLessThan(4 * samplesPerMs);
+  });
+
   it('窓を超える一括入力と不定長の入力で端数まで一致する', () => {
     const whole = new PitchAttackEnvelope();
     const split = new PitchAttackEnvelope();

@@ -410,9 +410,11 @@ final class PitchOnsetTracker {
             guidedBreakFrame = -1
             guidedVoicingBreakFrame = -1
         }
+        var quantized = Self.quantizePrediction(frame.prediction)
+        let referenceNote = getAttackReferenceNote()
         if frameIndex != guidedLastProcessedFrame + 1
-            || (frame.confidence >= config.minConfidence && frame.prediction > 0
-                && Self.quantizePrediction(frame.prediction) != getAttackReferenceNote()) {
+            || (frame.confidence >= config.minConfidence && frame.prediction > 0 && quantized != referenceNote
+                && !isMklPitchWobble(predicted: quantized, reference: referenceNote, period: frame.periodicity)) {
             mklBlockedFrame = frameIndex
         }
         guidedLastProcessedFrame = frameIndex
@@ -430,7 +432,6 @@ final class PitchOnsetTracker {
             notePeakAttackDb = attackLevelDb
             noteTroughAttackDb = attackLevelDb
         }
-        var quantized = Self.quantizePrediction(frame.prediction)
         let expectedAssist = isExpectedAssist(
             quantized: quantized,
             confidence: frame.confidence,
@@ -1555,6 +1556,14 @@ final class PitchOnsetTracker {
         return onsetFrameIndex
     }
 
+    /// 一時的な半音揺れでは候補だけを維持する。確定には PESTO の同音復帰も必要。
+    private func isMklPitchWobble(predicted: Int?, reference: Int, period: PestoPeriodicity?) -> Bool {
+        guard let predicted, abs(predicted - reference) == 1, let period else { return false }
+        return period.clarity >= 0.85 && Self.quantizePrediction(period.midi) == reference
+            && (lastStableNote != predicted || pitchStableCount < 2)
+            && !isExpectedPitchClass(predicted)
+    }
+
     /// 同音待ちで音高と包絡が独立に裏付ける場合だけ、通常の連打ガードを短縮する。
     private func mklRepeatOnset(frame: PitchFrame, frameIndex: Int, attackLevelDb: Double) -> Int? {
         let age = frame.mklOnsetAgeMs
@@ -1566,10 +1575,12 @@ final class PitchOnsetTracker {
               let period = frame.periodicity, period.clarity >= 0.85,
               Self.quantizePrediction(period.midi) == currentNote else { return nil }
         let onset = frameIndex - Int((age / 5).rounded())
+        let dip = notePeakAttackDb - noteTroughAttackDb
+        let minRise = dip >= 8 && period.clarity >= 0.9 && frame.confidence >= 0.85 ? 1.5 : 2.5
         guard onset > mklBlockedFrame, onset - lastNoteOnFrame >= 6,
-              notePeakAttackDb - noteTroughAttackDb >= 3,
+              dip >= 3,
               notePeakAttackDb - attackLevelDb <= 15,
-              recentAttackRiseWithinLookback(attackLevelDb: attackLevelDb, lookbackFrames: 7) >= 2.5
+              recentAttackRiseWithinLookback(attackLevelDb: attackLevelDb, lookbackFrames: 7) >= minRise
         else { return nil }
         return onset
     }

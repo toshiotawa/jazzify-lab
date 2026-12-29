@@ -207,6 +207,7 @@ final class PitchAttackEnvelope {
         private static let half = size / 2
         private static let silencePower = pow(10.0, -51.7 / 10.0)
         private static let minInterval = PitchAttackEnvelopeConstants.sampleRate * 35 / 1000
+        private static let highRiseInterval = PitchAttackEnvelopeConstants.sampleRate * 150 / 1000
         private let window = PitchAttackEnvelope.buildHannWindow(size: size)
         private let reverse: [Int]
         private let cosine: [Double]
@@ -216,9 +217,11 @@ final class PitchAttackEnvelope {
         private var imag = [Double](repeating: 0, count: size)
         private var previous = [Double](repeating: 0, count: half + 1)
         private var count = 0
-        private var lastTrigger = -minInterval
+        private var lastTrigger = -highRiseInterval - 1
         private var mean = 0.0
         private var previousPower = 0.0
+        private var prevHigh = 0.0
+        private var prev2High = 0.0
         private var quietUntil = size
         private var pending: Int?
         private var onset: Int?
@@ -250,9 +253,11 @@ final class PitchAttackEnvelope {
             count = 0
             clear()
             quietUntil = Self.size
-            lastTrigger = -Self.minInterval
+            lastTrigger = -Self.highRiseInterval - 1
             mean = 0
             previousPower = 0
+            prevHigh = 0
+            prev2High = 0
         }
 
         mutating func push(_ samples: UnsafePointer<Float>, count length: Int) {
@@ -316,15 +321,22 @@ final class PitchAttackEnvelope {
                 }
                 pending = nil
             }
+            let attack = windowPower > 1.05 * previousPower
+                && score > max(2, 2.5 * mean)
+                && (highScore > 3 || count <= quietUntil)
+            // 直前の発音に続く弱い打鍵では、複数窓の高域上昇も候補にする。
+            let highRise = count - lastTrigger <= Self.highRiseInterval
+                && power > Double(Self.size) * 1e-4
+                && highScore > max(4, 1.8 * mean)
+                && max(prevHigh, prev2High) > max(3, 1.25 * mean)
             if audible, pending == nil, count > Self.size,
-               windowPower > 1.05 * previousPower,
-               score > max(2, 2.5 * mean),
-               highScore > 3 || count <= quietUntil,
-               count - lastTrigger >= Self.minInterval {
+               attack || highRise, count - lastTrigger >= Self.minInterval {
                 pending = count
             }
             mean += (score - mean) / 16
             previousPower = windowPower
+            prev2High = prevHigh
+            prevHigh = highScore
         }
     }
 }

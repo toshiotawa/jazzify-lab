@@ -439,8 +439,7 @@ export class PitchOnsetTracker {
     }
     // 欠落前や、別音への遷移中に検出した候補は、同音へ戻っても使わない。
     if (frameIndex !== this.guidedLastProcessedFrame + 1
-      || (frame.confidence >= this.config.minConfidence && frame.prediction > 0
-        && quantizeMidi(frame.prediction) !== this.getAttackReferenceNote())) {
+      || this.blocksMklCandidate(frame)) {
       this.mklBlockedFrame = frameIndex;
     }
     this.guidedLastProcessedFrame = frameIndex;
@@ -1728,6 +1727,19 @@ export class PitchOnsetTracker {
     return onsetFrameIndex;
   }
 
+  private blocksMklCandidate(frame: PitchFrame): boolean {
+    if (frame.confidence < this.config.minConfidence || !(frame.prediction > 0)) return false;
+    const predicted = quantizeMidi(frame.prediction);
+    const held = this.getAttackReferenceNote();
+    if (predicted === held) return false;
+    // 周期は同音のまま、モデルだけが半音揺れた場合は最大 2 観測まで候補を保留。
+    // 譜面上の半音進行は保留しない。確定にはモデルも同音に戻る必要がある。
+    return Math.abs(predicted - held) !== 1 || this.isExpectedPitchClass(predicted)
+      || (this.lastStableNote === predicted && this.pitchStableCount >= 2)
+      || !frame.periodicity || !(frame.periodicity.clarity >= 0.85)
+      || quantizeMidi(frame.periodicity.midi) !== held;
+  }
+
   /** 短いスペクトル変化を、同音の周期復帰とその帯域の再上昇で確認する。 */
   private mklRepeatOnset(frame: PitchFrame, frameIndex: number, attackLevelDb: number): number {
     const age = frame.mklOnsetAgeMs ?? Infinity;
@@ -1742,9 +1754,10 @@ export class PitchOnsetTracker {
       || quantizeMidi(frame.prediction) !== this.currentNote
       || !frame.periodicity || !(frame.periodicity.clarity >= 0.85)
       || quantizeMidi(frame.periodicity.midi) !== this.currentNote) return -1;
-    return this.notePeakAttackDb - this.noteTroughAttackDb >= 3
-      && this.notePeakAttackDb - attackLevelDb <= 15
-      && this.recentAttackRiseWithinLookback(attackLevelDb, 7) >= 2.5
+    const dip = this.notePeakAttackDb - this.noteTroughAttackDb;
+    const weakStrike = dip >= 8 && frame.periodicity.clarity >= 0.9 && frame.confidence >= 0.85;
+    return dip >= 3 && this.notePeakAttackDb - attackLevelDb <= 15
+      && this.recentAttackRiseWithinLookback(attackLevelDb, 7) >= (weakStrike ? 1.5 : 2.5)
       ? onset : -1;
   }
 
