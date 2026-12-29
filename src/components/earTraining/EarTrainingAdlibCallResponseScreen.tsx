@@ -716,6 +716,11 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
   const finishStageClear = useCallback(async (rank: EarTrainingRank) => {
     pendingImpactHandlersRef.current.clear();
     clearScheduledTimers();
+    runtimeByTargetIdRef.current.forEach((state) => {
+      if (state.osuCircleEffectId !== undefined) {
+        dismissOsuCircleForState(state);
+      }
+    });
     gameStateRef.current = 'stageClear';
     stopPhraseAudio();
     tutorialDrumLoopRef.current?.stop();
@@ -736,6 +741,7 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
   }, [
     clearScheduledTimers,
     copy.stageClear,
+    dismissOsuCircleForState,
     lessonContext,
     onLessonStageClear,
     practiceMode,
@@ -746,6 +752,11 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
   const finishGameOver = useCallback((message: string, failureReason?: 'lose' | 'time_over') => {
     pendingImpactHandlersRef.current.clear();
     clearScheduledTimers();
+    runtimeByTargetIdRef.current.forEach((state) => {
+      if (state.osuCircleEffectId !== undefined) {
+        dismissOsuCircleForState(state);
+      }
+    });
     gameStateRef.current = 'gameOver';
     stopPhraseAudio();
     setGameState('gameOver');
@@ -757,7 +768,7 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
         metrics: { result: failureReason },
       });
     }
-  }, [clearScheduledTimers, lessonContext, onLessonStageFail, practiceMode, stopPhraseAudio]);
+  }, [clearScheduledTimers, dismissOsuCircleForState, lessonContext, onLessonStageFail, practiceMode, stopPhraseAudio]);
 
   const applyEnemyDamage = useCallback((damage: number, rankForClear: EarTrainingRank | null) => {
     if (damage <= 0 || practiceMode) {
@@ -873,6 +884,11 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
   }, []);
 
   const resetPhraseRuntime = useCallback((nextTargets: readonly AdlibCallResponseTarget[]) => {
+    runtimeByTargetIdRef.current.forEach((state) => {
+      if (state.osuCircleEffectId !== undefined) {
+        dismissOsuCircleForState(state);
+      }
+    });
     const runtime = new Map<string, RuntimeTargetState>();
     nextTargets.forEach(target => {
       runtime.set(target.id, {
@@ -889,7 +905,7 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
     pianoOverlayRef.current?.clearVoicingHints();
     setTargets([...nextTargets]);
     setCompletedTargetCount(0);
-  }, [resetPhraseTimelineIndices]);
+  }, [dismissOsuCircleForState, resetPhraseTimelineIndices]);
 
   const handleHammerImpact = useCallback((targetId: string) => {
     const state = runtimeByTargetIdRef.current.get(targetId);
@@ -1426,7 +1442,6 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
     setPlayerHp(stage.player_hp);
     enemyHpRef.current = stage.enemy_hp;
     playerHpRef.current = stage.player_hp;
-    battleEffectIdRef.current = 0;
     startPhrase(0);
   }, [copy.noPhrases, ensureBattleAudioReady, finishGameOver, phrases.length, stage.enemy_hp, stage.player_hp, startPhrase]);
 

@@ -37,8 +37,10 @@ vi.mock('@/utils/pitchInput/voiceMicrophoneSupport', () => ({
   isVoiceMicrophoneSupported: () => true,
 }));
 
+const ensureBattlePianoAudioMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+
 vi.mock('@/utils/ensureBattlePianoAudio', () => ({
-  ensureBattlePianoAudio: () => Promise.resolve(),
+  ensureBattlePianoAudio: ensureBattlePianoAudioMock,
 }));
 
 vi.mock('@/utils/MidiController', () => ({
@@ -115,5 +117,43 @@ describe('useStandaloneNoteInput imperative expectedPitchCandidates', () => {
       await Promise.resolve();
     });
     expect(voiceMocks.setExpectedPitchCandidates).toHaveBeenCalledWith(next);
+  });
+
+  it('skips ensureBattlePianoAudio in voice mode and runs it in midi mode with playMidiSound', async () => {
+    const { rerender } = renderHook(
+      ({ inputMethod, playMidiSound }: { inputMethod: 'voice' | 'midi' | 'touch'; playMidiSound: boolean }) => (
+        useStandaloneNoteInput({
+          onNoteOn: vi.fn(),
+          inputMethod,
+          playMidiSound,
+        })
+      ),
+      { initialProps: { inputMethod: 'voice' as 'voice' | 'midi' | 'touch', playMidiSound: true } },
+    );
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(ensureBattlePianoAudioMock).not.toHaveBeenCalled();
+
+    rerender({ inputMethod: 'touch', playMidiSound: true });
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(ensureBattlePianoAudioMock).not.toHaveBeenCalled();
+
+    rerender({ inputMethod: 'midi', playMidiSound: false });
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(ensureBattlePianoAudioMock).not.toHaveBeenCalled();
+
+    rerender({ inputMethod: 'midi', playMidiSound: true });
+    await waitFor(() => {
+      expect(ensureBattlePianoAudioMock).toHaveBeenCalledTimes(1);
+    });
   });
 });

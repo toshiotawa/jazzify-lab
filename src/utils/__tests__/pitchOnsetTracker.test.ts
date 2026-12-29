@@ -1981,4 +1981,88 @@ describe('PitchOnsetTracker', () => {
     expect(notes).toEqual([60, 60]);
   });
 
+  it('detects vocal repeat with voiceless /s/ and 95ms slow vowel rise under speaker backing', () => {
+    const tracker = new PitchOnsetTracker({
+      ...scaleOnsetConfigForSensitivity(5),
+      repeatRetriggerGuardMs: 80,
+      legatoReturnGuardMs: 100,
+    });
+    tracker.setExpectedPitchCandidates(1 << 7, [67], 1 << 7);
+    const notes: number[] = [];
+    const push = (i: number, levelDb: number, confidence: number) => {
+      const events = tracker.processFrame({
+        prediction: 67,
+        confidence,
+        volume: 10 ** (levelDb / 10),
+        attackDb: levelDb,
+        rawLevelDb: levelDb - 20,
+        attackMidi: tracker.getAttackReferenceNote(),
+        periodicity: { midi: 67, clarity: 0.97, upperHarmonicsDominate: false },
+      }, i);
+      for (const ev of events) if (ev.type === 'noteOn') notes.push(ev.note);
+    };
+    // First "ソ"
+    for (let i = 0; i < 30; i += 1) push(i, -21, 0.88);
+    // Voiceless /s/ (40ms = 8 frames) with speaker backing keeping clarity 0.97 and levelDb > releaseLevelDb
+    for (let i = 30; i < 38; i += 1) push(i, -40, 0.08);
+    // 95ms (19 frames) slow vowel rise from -40 dB to -21 dB
+    for (let i = 38; i < 57; i += 1) {
+      const levelDb = -40 + ((i - 38) / 18) * 19;
+      push(i, levelDb, 0.85);
+    }
+    for (let i = 57; i < 70; i += 1) push(i, -21, 0.88);
+    expect(notes).toEqual([67, 67]);
+  });
+
+  it('detects flat sustained vocal repeat with shallow 2.2 dB dip and confidence drop', () => {
+    const tracker = new PitchOnsetTracker({
+      ...scaleOnsetConfigForSensitivity(5),
+      repeatRetriggerGuardMs: 80,
+      legatoReturnGuardMs: 100,
+    });
+    tracker.setExpectedPitchCandidates(1 << 7, [67], 1 << 7);
+    const notes: number[] = [];
+    const push = (i: number, levelDb: number, confidence: number) => {
+      const events = tracker.processFrame({
+        prediction: 67,
+        confidence,
+        volume: 10 ** (levelDb / 10),
+        attackDb: levelDb,
+        rawLevelDb: levelDb - 20,
+        attackMidi: tracker.getAttackReferenceNote(),
+        periodicity: { midi: 67, clarity: 0.97, upperHarmonicsDominate: false },
+      }, i);
+      for (const ev of events) if (ev.type === 'noteOn') notes.push(ev.note);
+    };
+    for (let i = 0; i < 30; i += 1) push(i, -20, 0.88);
+    for (let i = 30; i < 34; i += 1) push(i, -22.2, 0.28);
+    for (let i = 34; i < 50; i += 1) push(i, -20.1, 0.85);
+    expect(notes).toEqual([67, 67]);
+  });
+
+  it('does not retrigger on sustained vibrato singing with ±1.5 dB wobble', () => {
+    const tracker = new PitchOnsetTracker({
+      ...scaleOnsetConfigForSensitivity(5),
+      repeatRetriggerGuardMs: 80,
+      legatoReturnGuardMs: 100,
+    });
+    tracker.setExpectedPitchCandidates(1 << 7, [67], 1 << 7);
+    const notes: number[] = [];
+    for (let i = 0; i < 120; i += 1) {
+      const vibrato = Math.sin(i * 0.45) * 0.2;
+      const levelDb = -20 + Math.sin(i * 0.45) * 1.5;
+      const events = tracker.processFrame({
+        prediction: 67 + vibrato,
+        confidence: 0.88,
+        volume: 10 ** (levelDb / 10),
+        attackDb: levelDb,
+        rawLevelDb: levelDb - 20,
+        attackMidi: tracker.getAttackReferenceNote(),
+        periodicity: { midi: 67 + vibrato, clarity: 0.72, upperHarmonicsDominate: false },
+      }, i);
+      for (const ev of events) if (ev.type === 'noteOn') notes.push(ev.note);
+    }
+    expect(notes).toEqual([67]);
+  });
+
 });

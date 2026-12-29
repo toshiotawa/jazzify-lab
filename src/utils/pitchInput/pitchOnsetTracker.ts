@@ -103,6 +103,16 @@ const WEAK_REPEAT_MAX_DROP_DB = 12;
 const WEAK_REPEAT_MIN_BREAK_CLARITY = 0.90;
 const SUSTAINED_REPEAT_CLARITY = 0.90;
 const SUSTAINED_REPEAT_DEEP_DIP_CLARITY = 0.92;
+const GUIDED_REPEAT_LATCH_MAX_MS = 135.0;
+const GUIDED_REPEAT_BREAK_ATTACK_WINDOW_MS = 120.0;
+const GUIDED_MAX_CONTINUOUS_FRAME_GAP_MS = 25.0;
+const VOCAL_REPEAT_DIP_DB = 1.8;
+const VOCAL_REPEAT_RISE_DB = 1.8;
+const VOCAL_REPEAT_PEAK_RECOVERY_MAX_DROP_DB = 12.0;
+const VOCAL_BREAK_CONFIDENCE_FLOOR = 0.35;
+const VOCAL_BREAK_CONFIDENCE_DROP = 0.35;
+const VOCAL_BREAK_MIN_PEAK_CONFIDENCE = 0.55;
+const VOCAL_REVOICING_MIN_CONFIDENCE = 0.45;
 
 /** UI の保存値と、単音エンジンの校正値は別のスケール。 */
 export type PitchSensitivityScale = 'ui5' | 'mono10';
@@ -225,6 +235,10 @@ export class PitchOnsetTracker {
   private dippedFromPeak = false;
   /** 周期乱れ時の緩和谷閾値（2.5 dB）以上下がった。 */
   private guidedDippedFromPeak = false;
+  /** 声の浅い谷閾値（1.8 dB）以上下がった。 */
+  private vocalDippedFromPeak = false;
+  /** 持続中ノートのピーク confidence。 */
+  private notePeakConfidence = 0;
   /** 谷候補以降の最小 dB。 */
   private noteTroughDb = Infinity;
   /** 谷候補を更新した frameIndex。 */
@@ -262,6 +276,10 @@ export class PitchOnsetTracker {
   private previousPeriodMidi = 0;
   /** 期待音経路で周期が乱れた直近フレーム。周期情報が無いときは -1。 */
   private guidedBreakFrame = -1;
+  /** 期待音経路で声のブレーク（無声・confidence低下）が起きた直近フレーム。 */
+  private guidedVoicingBreakFrame = -1;
+  /** 期待音経路で直前に処理した frameIndex。PCM欠落ギャップ判定用。 */
+  private guidedLastProcessedFrame = -1;
   private guidedPeriodicitySeen = false;
   private guidedPrevRawDb: number | null = null;
   private guidedRiseFrame = -1;
@@ -337,6 +355,8 @@ export class PitchOnsetTracker {
     this.suspendedNoteExpectedAtOnset = false;
     this.legatoFromNoteExpectedAtOnset = false;
     this.guidedBreakFrame = -1;
+    this.guidedVoicingBreakFrame = -1;
+    this.guidedLastProcessedFrame = -1;
     this.guidedPeriodicitySeen = false;
     this.guidedPrevRawDb = null;
     this.guidedRiseFrame = -1;
@@ -346,6 +366,10 @@ export class PitchOnsetTracker {
     this.notePeakDb = -Infinity;
     this.dippedFromPeak = false;
     this.guidedDippedFromPeak = false;
+    this.vocalDippedFromPeak = false;
+    this.notePeakConfidence = 0;
+    this.guidedBreakFrame = -1;
+    this.guidedVoicingBreakFrame = -1;
     this.noteTroughDb = Infinity;
     this.noteTroughFrame = -1;
     this.notePeakAttackDb = -Infinity;
@@ -402,6 +426,14 @@ export class PitchOnsetTracker {
       return events;
     }
     if (this.periodFrame >= 0) this.resetPeriodEvidence();
+    if (
+      this.guidedLastProcessedFrame >= 0
+      && (frameIndex - this.guidedLastProcessedFrame) * this.config.frameDurationMs > GUIDED_MAX_CONTINUOUS_FRAME_GAP_MS
+    ) {
+      this.guidedBreakFrame = -1;
+      this.guidedVoicingBreakFrame = -1;
+    }
+    this.guidedLastProcessedFrame = frameIndex;
     this.trackGuidedPeriodBreak(frame, frameIndex);
     const attackLevelDb = this.resolveAttackLevelDb(frame, levelDb);
     const belowRawRelease = this.isBelowRawRelease(frame.rawLevelDb);
@@ -439,10 +471,18 @@ export class PitchOnsetTracker {
       && pitchMatch(frame.prediction, this.currentNote, this.config.centsTolerance)
     );
     const voiced = expectedAssist || periodicExpectedAssist || confidenceVoiced || sustainingSameNote;
+    this.trackGuidedVoicingBreak(frame, attackLevelDb, voiced, frameIndex);
     this.pushLegatoHit(voiced ? quantized : -1);
 
     if (voiced) {
       this.unvoicedAfterOffFrames = 0;
+      if (
+        this.currentNote >= 0
+        && (quantized === this.currentNote || this.isSamePitchClass(quantized, this.currentNote))
+        && frame.confidence > this.notePeakConfidence
+      ) {
+        this.notePeakConfidence = frame.confidence;
+      }
       if (this.lastStableNote === quantized) {
         this.pitchStableCount += 1;
       } else {
@@ -471,6 +511,7 @@ export class PitchOnsetTracker {
             && this.hasRepeatModeAttack(
               attackLevelDb,
               false,
+              frame.confidence,
             )
           ) {
             this.suspendedNote = -1;
@@ -483,6 +524,7 @@ export class PitchOnsetTracker {
               attackLevelDb,
               false,
               frame.rawLevelDb,
+              frame.confidence,
             );
           } else {
             this.resumeSuspendedNote(this.suspendedNote, frameIndex);
@@ -505,6 +547,7 @@ export class PitchOnsetTracker {
             attackLevelDb,
             false,
             frame.rawLevelDb,
+            frame.confidence,
           );
         }
       } else if (
@@ -519,7 +562,7 @@ export class PitchOnsetTracker {
             this.updateRepeatPeakAndDip(levelDb, attackLevelDb, frameIndex);
             this.recordLevels(levelDb, attackLevelDb, frameIndex);
             if (this.allowsRepeatRetrigger(confidenceVoiced, expectedAssist)) {
-              this.tryRetrigger(events, levelDb, attackLevelDb, frameIndex);
+              this.tryRetrigger(events, levelDb, attackLevelDb, frameIndex, frame.confidence);
             }
           } else {
             this.updateRepeatTroughOnly(levelDb, attackLevelDb, frameIndex);
@@ -567,6 +610,7 @@ export class PitchOnsetTracker {
               attackLevelDb,
               false,
               frame.rawLevelDb,
+              frame.confidence,
             );
           }
         }
@@ -576,7 +620,7 @@ export class PitchOnsetTracker {
           this.recordLevels(levelDb, attackLevelDb, frameIndex);
         }
         if (this.allowsRepeatRetrigger(confidenceVoiced, expectedAssist)) {
-          this.tryRetrigger(events, levelDb, attackLevelDb, frameIndex);
+          this.tryRetrigger(events, levelDb, attackLevelDb, frameIndex, frame.confidence);
         }
       }
     } else {
@@ -676,10 +720,67 @@ export class PitchOnsetTracker {
     }
   }
 
+  private trackGuidedVoicingBreak(
+    frame: PitchFrame,
+    attackLevelDb: number,
+    voiced: boolean,
+    frameIndex: number,
+  ): void {
+    const refNote = this.getAttackReferenceNote();
+    if (!this.isRepeatPitchClassActive(refNote) || this.notePeakConfidence < VOCAL_BREAK_MIN_PEAK_CONFIDENCE) {
+      return;
+    }
+    const repeatGuardFrames = Math.max(
+      7,
+      this.config.minNoteFrames,
+      this.config.retriggerGuardFrames,
+      this.repeatRetriggerGuardFrames(),
+    );
+    if (frameIndex - this.lastNoteOnFrame < repeatGuardFrames) {
+      return;
+    }
+    const lowConfidence = frame.confidence < Math.min(VOCAL_BREAK_CONFIDENCE_FLOOR, this.config.minConfidence);
+    const confidenceDropWithDip = (
+      this.notePeakConfidence - frame.confidence >= VOCAL_BREAK_CONFIDENCE_DROP
+      && Number.isFinite(this.notePeakAttackDb)
+      && this.notePeakAttackDb - attackLevelDb >= VOCAL_REPEAT_DIP_DB
+    );
+    if (!voiced || lowConfidence || confidenceDropWithDip) {
+      this.guidedVoicingBreakFrame = frameIndex;
+    }
+  }
+
   private hasRecentGuidedPeriodBreak(): boolean {
     if (!this.guidedPeriodicitySeen || this.guidedBreakFrame < 0) return false;
-    return (this.processingFrameIndex - this.guidedBreakFrame) * this.config.frameDurationMs
-      <= GUIDED_REPEAT_BREAK_MS;
+    const hopMs = this.config.frameDurationMs;
+    if ((this.processingFrameIndex - this.guidedBreakFrame) * hopMs <= GUIDED_REPEAT_BREAK_MS) {
+      return true;
+    }
+    const preTroughFrames = Math.round(30 / Math.max(1, hopMs));
+    return (
+      (this.guidedDippedFromPeak || this.dippedFromPeak)
+      && this.noteTroughAttackFrame >= 0
+      && (this.processingFrameIndex - this.noteTroughAttackFrame) * hopMs <= GUIDED_REPEAT_LATCH_MAX_MS
+      && this.guidedBreakFrame >= this.noteTroughAttackFrame - preTroughFrames
+    );
+  }
+
+  private hasRecentGuidedVoicingBreak(frameConfidence: number): boolean {
+    if (this.guidedVoicingBreakFrame < 0) return false;
+    if (frameConfidence < Math.max(this.config.expectedAssistConfidence, VOCAL_REVOICING_MIN_CONFIDENCE)) {
+      return false;
+    }
+    const hopMs = this.config.frameDurationMs;
+    if ((this.processingFrameIndex - this.guidedVoicingBreakFrame) * hopMs <= GUIDED_REPEAT_BREAK_MS) {
+      return true;
+    }
+    const preTroughFrames = Math.round(30 / Math.max(1, hopMs));
+    return (
+      this.vocalDippedFromPeak
+      && this.noteTroughAttackFrame >= 0
+      && (this.processingFrameIndex - this.noteTroughAttackFrame) * hopMs <= GUIDED_REPEAT_LATCH_MAX_MS
+      && this.guidedVoicingBreakFrame >= this.noteTroughAttackFrame - preTroughFrames
+    );
   }
 
   private resetPeriodEvidence(): void {
@@ -957,7 +1058,7 @@ export class PitchOnsetTracker {
       const onset = same ? this.rawAttackFrame : Math.max(this.pitchStableStartFrame, frameIndex - required + 1);
       if (this.currentNote >= 0) this.emitNoteOff(events, this.currentNote, frameIndex);
       this.emitNoteOn(events, note, frameIndex, Math.max(onset, this.lastNoteOnFrame + 1),
-        levelDb, frame.attackDb, false, rawDb);
+        levelDb, frame.attackDb, false, rawDb, frame.confidence);
       this.rawAttackFrame = -1;
       this.rawTroughFrame = -1;
       this.minBreakClarity = 1;
@@ -1080,6 +1181,7 @@ export class PitchOnsetTracker {
         return this.hasRepeatModeAttack(
           attackLevelDb,
           quantized === this.currentNote,
+          confidence,
         );
       }
       if (this.expectedPitchMidis.includes(quantized)) {
@@ -1155,7 +1257,7 @@ export class PitchOnsetTracker {
       ) {
         return true;
       }
-      return !this.hasRepeatModeAttack(attackLevelDb, false);
+      return !this.hasRepeatModeAttack(attackLevelDb, false, confidence);
     }
 
     if (this.expectedPitchMidis.includes(quantized)) {
@@ -1199,6 +1301,7 @@ export class PitchOnsetTracker {
     attackLevelDb?: number,
     preserveAttackPeakReference = false,
     rawLevelDb?: number,
+    frameConfidence?: number,
   ): void {
     const prevPeakAttackDb = this.notePeakAttackDb;
     const pitchClass = ((note % 12) + 12) % 12;
@@ -1216,6 +1319,9 @@ export class PitchOnsetTracker {
     this.suspendedNote = -1;
     this.suspendedNoteOffFrame = -1;
     this.resetRepeatPeakState();
+    if (frameConfidence !== undefined && Number.isFinite(frameConfidence) && frameConfidence > 0) {
+      this.notePeakConfidence = frameConfidence;
+    }
     if (levelDb !== undefined && Number.isFinite(levelDb)) {
       this.notePeakDb = levelDb;
       this.noteTroughDb = levelDb;
@@ -1429,13 +1535,16 @@ export class PitchOnsetTracker {
     frameIndex: number,
   ): void {
     const dipDb = this.notePeakAttackDb - attackLevelDb;
+    if (dipDb >= VOCAL_REPEAT_DIP_DB) {
+      this.vocalDippedFromPeak = true;
+    }
     if (dipDb >= Math.min(this.config.repeatDipDb, GUIDED_REPEAT_DIP_DB)) {
       this.guidedDippedFromPeak = true;
     }
     if (dipDb >= this.config.repeatDipDb) {
       this.dippedFromPeak = true;
     }
-    if ((this.dippedFromPeak || this.guidedDippedFromPeak) && attackLevelDb <= this.noteTroughAttackDb) {
+    if ((this.dippedFromPeak || this.guidedDippedFromPeak || this.vocalDippedFromPeak) && attackLevelDb <= this.noteTroughAttackDb) {
       this.noteTroughAttackDb = attackLevelDb;
       this.noteTroughAttackFrame = frameIndex;
     }
@@ -1446,6 +1555,13 @@ export class PitchOnsetTracker {
     return Math.max(
       this.config.retriggerLookbackFrames,
       Math.round(this.config.repeatAttackWindowMs / frameMs),
+    );
+  }
+
+  private guidedBreakAttackLookbackFrames(): number {
+    return Math.max(
+      this.repeatAttackLookbackFrames(),
+      Math.round(GUIDED_REPEAT_BREAK_ATTACK_WINDOW_MS / Math.max(1, this.config.frameDurationMs)),
     );
   }
 
@@ -1462,15 +1578,28 @@ export class PitchOnsetTracker {
   private hasRepeatModeAttack(
     attackLevelDb: number,
     requirePeakRecovery = false,
+    frameConfidence = 0,
   ): boolean {
     const periodBreak = this.hasRecentGuidedPeriodBreak();
+    const vocalBreak = this.hasRecentGuidedVoicingBreak(frameConfidence);
     // 周期情報がある同音待ちでは、音量だけの揺れを再発音にしない。
-    if (this.guidedPeriodicitySeen && !periodBreak) return false;
-    if (periodBreak ? !this.guidedDippedFromPeak : !this.dippedFromPeak) return false;
-    const riseDb = periodBreak ? GUIDED_REPEAT_RISE_DB : this.config.repeatRiseDb;
-    const peakDropDb = periodBreak
-      ? GUIDED_REPEAT_PEAK_RECOVERY_MAX_DROP_DB
-      : this.config.repeatPeakRecoveryMaxDropDb;
+    if (this.guidedPeriodicitySeen && !periodBreak && !vocalBreak) return false;
+    const hasDip = vocalBreak
+      ? this.vocalDippedFromPeak
+      : periodBreak
+        ? this.guidedDippedFromPeak
+        : this.dippedFromPeak;
+    if (!hasDip) return false;
+    const riseDb = vocalBreak
+      ? VOCAL_REPEAT_RISE_DB
+      : periodBreak
+        ? GUIDED_REPEAT_RISE_DB
+        : this.config.repeatRiseDb;
+    const peakDropDb = vocalBreak
+      ? VOCAL_REPEAT_PEAK_RECOVERY_MAX_DROP_DB
+      : periodBreak
+        ? GUIDED_REPEAT_PEAK_RECOVERY_MAX_DROP_DB
+        : this.config.repeatPeakRecoveryMaxDropDb;
     if (attackLevelDb - this.noteTroughAttackDb < riseDb) return false;
     if (
       requirePeakRecovery
@@ -1479,9 +1608,12 @@ export class PitchOnsetTracker {
     ) {
       return false;
     }
+    const lookbackFrames = (periodBreak || vocalBreak)
+      ? this.guidedBreakAttackLookbackFrames()
+      : this.repeatAttackLookbackFrames();
     return this.recentAttackRiseWithinLookback(
       attackLevelDb,
-      this.repeatAttackLookbackFrames(),
+      lookbackFrames,
     ) >= riseDb;
   }
 
@@ -1547,6 +1679,7 @@ export class PitchOnsetTracker {
       this.config.retriggerGuardFrames,
       this.repeatRetriggerGuardFrames(),
       this.repeatAttackLookbackFrames(),
+      this.guidedBreakAttackLookbackFrames(),
     );
     if (this.recentFrameRing.length > maxRing) {
       this.recentFrameRing.shift();
@@ -1590,6 +1723,7 @@ export class PitchOnsetTracker {
     levelDb: number,
     attackLevelDb: number,
     frameIndex: number,
+    frameConfidence = 0,
   ): void {
     if (this.currentNote < 0) return;
     if (frameIndex - this.lastNoteOnFrame < this.config.retriggerGuardFrames) {
@@ -1604,7 +1738,7 @@ export class PitchOnsetTracker {
         this.recordLevels(levelDb, attackLevelDb, frameIndex);
         return;
       }
-      if (this.hasRepeatModeAttack(attackLevelDb, true)) {
+      if (this.hasRepeatModeAttack(attackLevelDb, true, frameConfidence)) {
         const note = this.currentNote;
         const onsetFrameIndex = this.resolveRepeatModeOnsetFrameIndex(frameIndex);
         this.emitNoteOff(events, note, frameIndex);
@@ -1616,6 +1750,8 @@ export class PitchOnsetTracker {
           levelDb,
           attackLevelDb,
           true,
+          undefined,
+          frameConfidence,
         );
       }
       return;
@@ -1636,7 +1772,7 @@ export class PitchOnsetTracker {
         Math.min(frameIndex, this.recentFrameRing[trough] + 1),
       );
       this.emitNoteOff(events, note, frameIndex);
-      this.emitNoteOn(events, note, frameIndex, onsetFrameIndex, levelDb, attackLevelDb);
+      this.emitNoteOn(events, note, frameIndex, onsetFrameIndex, levelDb, attackLevelDb, false, undefined, frameConfidence);
     }
   }
 

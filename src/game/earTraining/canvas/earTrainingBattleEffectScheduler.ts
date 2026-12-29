@@ -54,6 +54,7 @@ import {
 } from './earTrainingBattleOsuCircleLayout';
 import {
   burstOsuCircle,
+  clearOsuCircles,
   dismissOsuCircle,
   pruneOsuCircles,
   spawnOsuCircle,
@@ -63,6 +64,7 @@ import {
   OSU_CIRCLE_OUTER_START_RADIUS_PX,
 } from './earTrainingBattleOsuCircleTiming';
 import {
+  clearOsuCircleShatter,
   pruneOsuCircleShatter,
   spawnOsuCircleShatter,
 } from './earTrainingBattleOsuCircleShatterPool';
@@ -1237,6 +1239,19 @@ export const scheduleEarTrainingBattleEffect = (
       break;
   }
   ctx.onDirty();
+};
+
+export const clearTransientBattleEffectsForRunChange = (
+  runtime: EarTrainingBattleDrawRuntime,
+  nowMs: number,
+): void => {
+  clearOsuCircles(runtime.osuCirclePool);
+  clearOsuCircleShatter(runtime.osuCircleShatterPool);
+  clearParrySparkPool(runtime.parrySparkPool);
+  clearParryMotionTimers(runtime);
+  endVisualSlowAndResyncReflectHammers(runtime, nowMs);
+  clearParryZoom(runtime.camera);
+  clearGuardParryPresentation(runtime);
 };
 
 export const pruneExpiredEffects = (runtime: EarTrainingBattleDrawRuntime, now: number): void => {

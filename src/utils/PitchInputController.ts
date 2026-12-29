@@ -1024,8 +1024,8 @@ export class PitchInputController {
     return this.currentDeviceId;
   }
 
-  async disconnect(): Promise<void> {
-    await this.enqueue(() => this.disconnectInternal(true, false));
+  async disconnect(options?: { retainStream?: boolean }): Promise<void> {
+    await this.enqueue(() => this.disconnectInternal(true, options?.retainStream ?? false));
   }
 
   private async disconnectInternal(notify: boolean, retainStream = true): Promise<void> {

@@ -1261,4 +1261,97 @@ final class PitchOnsetTrackerTests: XCTestCase {
         for i in 29..<40 { push(i, -43.5, 0.99) }
         XCTAssertEqual(notes, [60, 60])
     }
+
+    func testDetectsVocalRepeatWithVoicelessSAndSlowRiseUnderSpeakerBacking() {
+        var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
+        config.repeatRetriggerGuardMs = 80
+        config.legatoReturnGuardMs = 100
+        let tracker = PitchOnsetTracker(config: config)
+        tracker.setExpectedPitchCandidates(mask: 1 << 7, midis: [67], repeatPitchClassMask: 1 << 7)
+        var notes: [Int] = []
+        func push(_ i: Int, _ levelDb: Double, _ confidence: Double) {
+            let events = tracker.processFrame(
+                PitchFrame(
+                    prediction: 67,
+                    confidence: confidence,
+                    volume: pow(10, levelDb / 10),
+                    attackDb: levelDb,
+                    rawLevelDb: levelDb - 20,
+                    attackMidi: tracker.getAttackReferenceNote(),
+                    periodicityClarity: 0.97
+                ),
+                frameIndex: i
+            )
+            for ev in events {
+                if case let .noteOn(note, _, _) = ev { notes.append(note) }
+            }
+        }
+        for i in 0..<30 { push(i, -21, 0.88) }
+        for i in 30..<38 { push(i, -40, 0.08) }
+        for i in 38..<57 {
+            let levelDb = -40.0 + Double(i - 38) / 18.0 * 19.0
+            push(i, levelDb, 0.85)
+        }
+        for i in 57..<70 { push(i, -21, 0.88) }
+        XCTAssertEqual(notes, [67, 67])
+    }
+
+    func testDetectsFlatSustainedVocalRepeatWithShallowDipAndConfidenceDrop() {
+        var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
+        config.repeatRetriggerGuardMs = 80
+        config.legatoReturnGuardMs = 100
+        let tracker = PitchOnsetTracker(config: config)
+        tracker.setExpectedPitchCandidates(mask: 1 << 7, midis: [67], repeatPitchClassMask: 1 << 7)
+        var notes: [Int] = []
+        func push(_ i: Int, _ levelDb: Double, _ confidence: Double) {
+            let events = tracker.processFrame(
+                PitchFrame(
+                    prediction: 67,
+                    confidence: confidence,
+                    volume: pow(10, levelDb / 10),
+                    attackDb: levelDb,
+                    rawLevelDb: levelDb - 20,
+                    attackMidi: tracker.getAttackReferenceNote(),
+                    periodicityClarity: 0.97
+                ),
+                frameIndex: i
+            )
+            for ev in events {
+                if case let .noteOn(note, _, _) = ev { notes.append(note) }
+            }
+        }
+        for i in 0..<30 { push(i, -20, 0.88) }
+        for i in 30..<34 { push(i, -22.2, 0.28) }
+        for i in 34..<50 { push(i, -20.1, 0.85) }
+        XCTAssertEqual(notes, [67, 67])
+    }
+
+    func testDoesNotRetriggerOnSustainedVibratoSinging() {
+        var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
+        config.repeatRetriggerGuardMs = 80
+        config.legatoReturnGuardMs = 100
+        let tracker = PitchOnsetTracker(config: config)
+        tracker.setExpectedPitchCandidates(mask: 1 << 7, midis: [67], repeatPitchClassMask: 1 << 7)
+        var notes: [Int] = []
+        for i in 0..<120 {
+            let vibrato = sin(Double(i) * 0.45) * 0.2
+            let levelDb = -20.0 + sin(Double(i) * 0.45) * 1.5
+            let events = tracker.processFrame(
+                PitchFrame(
+                    prediction: 67 + vibrato,
+                    confidence: 0.88,
+                    volume: pow(10, levelDb / 10),
+                    attackDb: levelDb,
+                    rawLevelDb: levelDb - 20,
+                    attackMidi: tracker.getAttackReferenceNote(),
+                    periodicityClarity: 0.72
+                ),
+                frameIndex: i
+            )
+            for ev in events {
+                if case let .noteOn(note, _, _) = ev { notes.append(note) }
+            }
+        }
+        XCTAssertEqual(notes, [67])
+    }
 }

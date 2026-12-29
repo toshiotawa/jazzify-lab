@@ -145,18 +145,6 @@ export const useStandaloneNoteInput = ({
     });
     midiRef.current = midi;
 
-    const { midiVolume, soundEffectVolume, rootSoundVolume } = useGameStore.getState().settings;
-    void ensureBattlePianoAudio({ midiVolume: midiVolume * masterVolumeRef.current, soundEffectVolume, rootSoundVolume })
-      .then(() => {
-        const latestSettings = useGameStore.getState().settings;
-        updateGlobalVolume(latestSettings.midiVolume * masterVolumeRef.current);
-        if (!isIOSWebView()) {
-          return midi.initialize();
-        }
-        return undefined;
-      })
-      .catch(() => undefined);
-
     return () => {
       connectGenerationRef.current += 1;
       void midi.destroy();
@@ -165,6 +153,41 @@ export const useStandaloneNoteInput = ({
       polyRef.current = null;
     };
   }, [playMidiSound, inputMethodOverride]);
+
+  useEffect(() => {
+    if (!enabled || effectiveMethod !== 'midi') {
+      return;
+    }
+    const midi = midiRef.current;
+    if (!midi) {
+      return;
+    }
+    let cancelled = false;
+    const initMidi = async (): Promise<void> => {
+      try {
+        if (playMidiSound) {
+          const { midiVolume, soundEffectVolume, rootSoundVolume } = useGameStore.getState().settings;
+          await ensureBattlePianoAudio({
+            midiVolume: midiVolume * masterVolumeRef.current,
+            soundEffectVolume,
+            rootSoundVolume,
+          });
+          if (cancelled) return;
+          const latestSettings = useGameStore.getState().settings;
+          updateGlobalVolume(latestSettings.midiVolume * masterVolumeRef.current);
+        }
+        if (!isIOSWebView() && !cancelled) {
+          await midi.initialize();
+        }
+      } catch {
+        // MIDI 初期化失敗は無視
+      }
+    };
+    void initMidi();
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, effectiveMethod, playMidiSound]);
 
   useEffect(() => {
     updateGlobalVolume((settings.midiVolume ?? 0.8) * masterVolume);

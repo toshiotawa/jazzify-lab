@@ -396,4 +396,28 @@ describe('PitchInputController microphone setup', () => {
     expect(activeTarget).toBeDefined();
   });
 
+  it('retains MediaStream across disconnect when retainStream is true and stops it on releaseCachedStream', async () => {
+    getUserMedia.mockClear();
+    expect(await controller.connect('external-mic')).toBe(true);
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+
+    await controller.disconnect({ retainStream: true });
+    expect(stop).not.toHaveBeenCalled();
+
+    // Next connect reuses retained stream without calling getUserMedia again
+    expect(await controller.connect('external-mic')).toBe(true);
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+
+    await controller.disconnect();
+    expect(stop).toHaveBeenCalledTimes(1);
+
+    // Explicitly releasing cached stream when retained
+    stop.mockClear();
+    expect(await controller.connect('external-mic')).toBe(true);
+    await controller.disconnect({ retainStream: true });
+    expect(stop).not.toHaveBeenCalled();
+    PitchInputController.releaseCachedStream();
+    expect(stop).toHaveBeenCalledTimes(1);
+  });
+
 });

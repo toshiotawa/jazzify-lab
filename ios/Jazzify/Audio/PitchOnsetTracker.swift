@@ -119,6 +119,10 @@ final class PitchOnsetTracker {
     private var steadyBackground = true
     /// 期待音経路で周期が乱れた直近フレーム。周期情報が無いときは -1。
     private var guidedBreakFrame = -1
+    /// 期待音経路で声のブレーク（無声・confidence低下）が起きた直近フレーム。
+    private var guidedVoicingBreakFrame = -1
+    /// 期待音経路で直前に処理した frameIndex。PCM欠落ギャップ判定用。
+    private var guidedLastProcessedFrame = -1
     private var guidedPeriodicitySeen = false
     private var guidedPrevRawDb: Double?
     private var guidedRiseFrame = -1
@@ -143,6 +147,16 @@ final class PitchOnsetTracker {
     private static let weakRepeatMinBreakClarity = 0.90
     private static let sustainedRepeatClarity = 0.90
     private static let sustainedRepeatDeepDipClarity = 0.92
+    private static let guidedRepeatLatchMaxMs = 135.0
+    private static let guidedRepeatBreakAttackWindowMs = 120.0
+    private static let guidedMaxContinuousFrameGapMs = 25.0
+    private static let vocalRepeatDipDb = 1.8
+    private static let vocalRepeatRiseDb = 1.8
+    private static let vocalRepeatPeakRecoveryMaxDropDb = 12.0
+    private static let vocalBreakConfidenceFloor = 0.35
+    private static let vocalBreakConfidenceDrop = 0.35
+    private static let vocalBreakMinPeakConfidence = 0.55
+    private static let vocalRevoicingMinConfidence = 0.45
     private var lastStableNote = -1
     private var releaseCount = 0
     private var recentLevels: [(db: Double, frame: Int)] = []
@@ -159,6 +173,8 @@ final class PitchOnsetTracker {
     private var notePeakDb = -Double.infinity
     private var dippedFromPeak = false
     private var guidedDippedFromPeak = false
+    private var vocalDippedFromPeak = false
+    private var notePeakConfidence = 0.0
     private var noteTroughDb = Double.infinity
     private var noteTroughFrame = -1
     private var notePeakAttackDb = -Double.infinity
@@ -220,6 +236,8 @@ final class PitchOnsetTracker {
         suspendedNoteExpectedAtOnset = false
         legatoFromNoteExpectedAtOnset = false
         guidedBreakFrame = -1
+        guidedVoicingBreakFrame = -1
+        guidedLastProcessedFrame = -1
         guidedPeriodicitySeen = false
         guidedPrevRawDb = nil
         guidedRiseFrame = -1
@@ -229,6 +247,10 @@ final class PitchOnsetTracker {
         notePeakDb = -.infinity
         dippedFromPeak = false
         guidedDippedFromPeak = false
+        vocalDippedFromPeak = false
+        notePeakConfidence = 0.0
+        guidedBreakFrame = -1
+        guidedVoicingBreakFrame = -1
         noteTroughDb = .infinity
         noteTroughFrame = -1
         notePeakAttackDb = -.infinity
@@ -372,6 +394,12 @@ final class PitchOnsetTracker {
             }
         }
         if periodFrame >= 0 { resetPeriodEvidence() }
+        if guidedLastProcessedFrame >= 0,
+           Double(frameIndex - guidedLastProcessedFrame) * config.frameDurationMs > Self.guidedMaxContinuousFrameGapMs {
+            guidedBreakFrame = -1
+            guidedVoicingBreakFrame = -1
+        }
+        guidedLastProcessedFrame = frameIndex
         trackGuidedPeriodBreak(frame: frame, frameIndex: frameIndex)
         let attackLevelDb = resolveAttackLevelDb(frame: frame, levelDb: levelDb)
         let belowRawRelease = isBelowRawRelease(rawLevelDb: frame.rawLevelDb)
@@ -406,10 +434,16 @@ final class PitchOnsetTracker {
             && !belowRawRelease
             && pitchMatch(frame.prediction, Double(currentNote), config.centsTolerance)
         let voiced = expectedAssist || periodicExpectedAssist || confidenceVoiced || sustainingSameNote
+        trackGuidedVoicingBreak(frame: frame, attackLevelDb: attackLevelDb, voiced: voiced, frameIndex: frameIndex)
         pushLegatoHit(voiced ? quantized ?? -1 : -1)
 
         if voiced, let quantized {
             unvoicedAfterOffFrames = 0
+            if currentNote >= 0,
+               quantized == currentNote || isSamePitchClass(quantized, currentNote),
+               frame.confidence > notePeakConfidence {
+                notePeakConfidence = frame.confidence
+            }
             if lastStableNote == quantized {
                 pitchStableCount += 1
             } else {
@@ -430,7 +464,8 @@ final class PitchOnsetTracker {
                     if !withinRepeatRetriggerGuard,
                        hasRepeatModeAttack(
                         attackLevelDb: attackLevelDb,
-                        requirePeakRecovery: false
+                        requirePeakRecovery: false,
+                        frameConfidence: frame.confidence
                        ) {
                         suspendedNote = -1
                         emitNoteOn(
@@ -440,7 +475,8 @@ final class PitchOnsetTracker {
                             onsetFrameIndex: resolveRepeatModeOnsetFrameIndex(frameIndex: frameIndex),
                             levelDb: levelDb,
                             attackLevelDb: attackLevelDb,
-                            rawLevelDb: frame.rawLevelDb
+                            rawLevelDb: frame.rawLevelDb,
+                            frameConfidence: frame.confidence
                         )
                     } else {
                         resumeSuspendedNote(note: suspendedNote, frameIndex: frameIndex)
@@ -464,7 +500,8 @@ final class PitchOnsetTracker {
                         onsetFrameIndex: pitchStableStartFrame,
                         levelDb: levelDb,
                         attackLevelDb: attackLevelDb,
-                        rawLevelDb: frame.rawLevelDb
+                        rawLevelDb: frame.rawLevelDb,
+                        frameConfidence: frame.confidence
                     )
                 }
             } else if quantized != currentNote
@@ -474,7 +511,7 @@ final class PitchOnsetTracker {
                         updateRepeatPeakAndDip(levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex)
                         recordLevels(levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex)
                         if allowsRepeatRetrigger(confidenceVoiced: confidenceVoiced, expectedAssist: expectedAssist) {
-                            tryRetrigger(&events, levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex)
+                            tryRetrigger(&events, levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex, frameConfidence: frame.confidence)
                         }
                     } else {
                         updateRepeatTroughOnly(levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex)
@@ -523,7 +560,8 @@ final class PitchOnsetTracker {
                             onsetFrameIndex: pitchStableStartFrame,
                             levelDb: levelDb,
                             attackLevelDb: attackLevelDb,
-                            rawLevelDb: frame.rawLevelDb
+                            rawLevelDb: frame.rawLevelDb,
+                            frameConfidence: frame.confidence
                         )
                     }
                 }
@@ -533,7 +571,7 @@ final class PitchOnsetTracker {
                     recordLevels(levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex)
                 }
                 if allowsRepeatRetrigger(confidenceVoiced: confidenceVoiced, expectedAssist: expectedAssist) {
-                    tryRetrigger(&events, levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex)
+                    tryRetrigger(&events, levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex, frameConfidence: frame.confidence)
                 }
             }
         } else {
@@ -649,10 +687,58 @@ final class PitchOnsetTracker {
         }
     }
 
+    private func trackGuidedVoicingBreak(
+        frame: PitchFrame,
+        attackLevelDb: Double,
+        voiced: Bool,
+        frameIndex: Int
+    ) {
+        let refNote = getAttackReferenceNote()
+        guard isRepeatPitchClassActive(note: refNote),
+              notePeakConfidence >= Self.vocalBreakMinPeakConfidence else { return }
+        let repeatGuardFrames = max(
+            7,
+            config.minNoteFrames,
+            config.retriggerGuardFrames,
+            repeatRetriggerGuardFrames()
+        )
+        guard frameIndex - lastNoteOnFrame >= repeatGuardFrames else { return }
+        let lowConfidence = frame.confidence < min(Self.vocalBreakConfidenceFloor, config.minConfidence)
+        let confidenceDropWithDip = notePeakConfidence - frame.confidence >= Self.vocalBreakConfidenceDrop
+            && notePeakAttackDb.isFinite
+            && notePeakAttackDb - attackLevelDb >= Self.vocalRepeatDipDb
+        if !voiced || lowConfidence || confidenceDropWithDip {
+            guidedVoicingBreakFrame = frameIndex
+        }
+    }
+
     private func hasRecentGuidedPeriodBreak() -> Bool {
         guard guidedPeriodicitySeen, guidedBreakFrame >= 0 else { return false }
-        return Double(processingFrameIndex - guidedBreakFrame) * config.frameDurationMs
-            <= Self.guidedRepeatBreakMs
+        let hopMs = config.frameDurationMs
+        if Double(processingFrameIndex - guidedBreakFrame) * hopMs <= Self.guidedRepeatBreakMs {
+            return true
+        }
+        let preTroughFrames = Int((30.0 / max(1.0, hopMs)).rounded())
+        return (guidedDippedFromPeak || dippedFromPeak)
+            && noteTroughAttackFrame >= 0
+            && Double(processingFrameIndex - noteTroughAttackFrame) * hopMs <= Self.guidedRepeatLatchMaxMs
+            && guidedBreakFrame >= noteTroughAttackFrame - preTroughFrames
+    }
+
+    private func hasRecentGuidedVoicingBreak(frameConfidence: Double) -> Bool {
+        guard guidedVoicingBreakFrame >= 0 else { return false }
+        guard frameConfidence >= max(config.expectedAssistConfidence, Self.vocalRevoicingMinConfidence) else {
+            return false
+        }
+        let hopMs = config.frameDurationMs
+        if Double(processingFrameIndex - guidedVoicingBreakFrame) * hopMs <= Self.guidedRepeatBreakMs {
+            return true
+        }
+        let preTroughFrames = Int((30.0 / max(1.0, hopMs)).rounded())
+        return vocalDippedFromPeak
+            && noteTroughAttackFrame >= 0
+            && Double(processingFrameIndex - noteTroughAttackFrame) * hopMs <= Self.guidedRepeatLatchMaxMs
+            && guidedVoicingBreakFrame >= noteTroughAttackFrame - preTroughFrames
     }
 
     private func resetPeriodEvidence() {
@@ -884,7 +970,8 @@ final class PitchOnsetTracker {
             if currentNote >= 0 { emitNoteOff(&events, note: currentNote, frameIndex: frameIndex) }
             emitNoteOn(
                 &events, note: note, frameIndex: frameIndex, onsetFrameIndex: max(onset, lastNoteOnFrame + 1),
-                levelDb: levelDb, attackLevelDb: frame.attackDb, rawLevelDb: rawDb
+                levelDb: levelDb, attackLevelDb: frame.attackDb, rawLevelDb: rawDb,
+                frameConfidence: frame.confidence
             )
             rawAttackFrame = -1
             rawTroughFrame = -1
@@ -1002,7 +1089,8 @@ final class PitchOnsetTracker {
                 }
                 return hasRepeatModeAttack(
                     attackLevelDb: attackLevelDb,
-                    requirePeakRecovery: quantized == currentNote
+                    requirePeakRecovery: quantized == currentNote,
+                    frameConfidence: confidence
                 )
             }
             if expectedPitchMidis.contains(quantized) {
@@ -1068,7 +1156,7 @@ final class PitchOnsetTracker {
             if quantized > currentNote, !expectedPitchMidis.contains(quantized) {
                 return true
             }
-            return !hasRepeatModeAttack(attackLevelDb: attackLevelDb, requirePeakRecovery: false)
+            return !hasRepeatModeAttack(attackLevelDb: attackLevelDb, requirePeakRecovery: false, frameConfidence: confidence)
         }
 
         if expectedPitchMidis.contains(quantized) {
@@ -1119,7 +1207,8 @@ final class PitchOnsetTracker {
         levelDb: Double? = nil,
         attackLevelDb: Double? = nil,
         preserveAttackPeakReference: Bool = false,
-        rawLevelDb: Double? = nil
+        rawLevelDb: Double? = nil,
+        frameConfidence: Double? = nil
     ) {
         let prevPeakAttackDb = notePeakAttackDb
         let pitchClass = ((note % 12) + 12) % 12
@@ -1135,6 +1224,9 @@ final class PitchOnsetTracker {
         suspendedNoteOffFrame = -1
         unvoicedAfterOffFrames = 0
         resetRepeatPeakState()
+        if let frameConfidence, frameConfidence.isFinite, frameConfidence > 0 {
+            notePeakConfidence = frameConfidence
+        }
         if let levelDb, levelDb.isFinite {
             notePeakDb = levelDb
             noteTroughDb = levelDb
@@ -1284,13 +1376,16 @@ final class PitchOnsetTracker {
 
     private func updateRepeatTroughOnly(levelDb: Double, attackLevelDb: Double, frameIndex: Int) {
         let dipDb = notePeakAttackDb - attackLevelDb
+        if dipDb >= Self.vocalRepeatDipDb {
+            vocalDippedFromPeak = true
+        }
         if dipDb >= min(config.repeatDipDb, Self.guidedRepeatDipDb) {
             guidedDippedFromPeak = true
         }
         if dipDb >= config.repeatDipDb {
             dippedFromPeak = true
         }
-        if dippedFromPeak || guidedDippedFromPeak, attackLevelDb <= noteTroughAttackDb {
+        if dippedFromPeak || guidedDippedFromPeak || vocalDippedFromPeak, attackLevelDb <= noteTroughAttackDb {
             noteTroughAttackDb = attackLevelDb
             noteTroughAttackFrame = frameIndex
         }
@@ -1304,27 +1399,50 @@ final class PitchOnsetTracker {
         )
     }
 
+    private func guidedBreakAttackLookbackFrames() -> Int {
+        max(
+            repeatAttackLookbackFrames(),
+            Int((Self.guidedRepeatBreakAttackWindowMs / max(1.0, config.frameDurationMs)).rounded())
+        )
+    }
+
     private func hasRepeatModeAttack(
         attackLevelDb: Double,
-        requirePeakRecovery: Bool = false
+        requirePeakRecovery: Bool = false,
+        frameConfidence: Double = 0.0
     ) -> Bool {
         let periodBreak = hasRecentGuidedPeriodBreak()
+        let vocalBreak = hasRecentGuidedVoicingBreak(frameConfidence: frameConfidence)
         // 周期情報がある同音待ちでは、音量だけの揺れを再発音にしない。
-        if guidedPeriodicitySeen, !periodBreak { return false }
-        guard periodBreak ? guidedDippedFromPeak : dippedFromPeak else { return false }
-        let riseDb = periodBreak ? Self.guidedRepeatRiseDb : config.repeatRiseDb
-        let peakDropDb = periodBreak
-            ? Self.guidedRepeatPeakRecoveryMaxDropDb
-            : config.repeatPeakRecoveryMaxDropDb
+        if guidedPeriodicitySeen, !periodBreak, !vocalBreak { return false }
+        let hasDip = vocalBreak
+            ? vocalDippedFromPeak
+            : periodBreak
+                ? guidedDippedFromPeak
+                : dippedFromPeak
+        guard hasDip else { return false }
+        let riseDb = vocalBreak
+            ? Self.vocalRepeatRiseDb
+            : periodBreak
+                ? Self.guidedRepeatRiseDb
+                : config.repeatRiseDb
+        let peakDropDb = vocalBreak
+            ? Self.vocalRepeatPeakRecoveryMaxDropDb
+            : periodBreak
+                ? Self.guidedRepeatPeakRecoveryMaxDropDb
+                : config.repeatPeakRecoveryMaxDropDb
         guard attackLevelDb - noteTroughAttackDb >= riseDb else { return false }
         if requirePeakRecovery,
            notePeakAttackDb.isFinite,
            attackLevelDb < notePeakAttackDb - peakDropDb {
             return false
         }
+        let lookbackFrames = (periodBreak || vocalBreak)
+            ? guidedBreakAttackLookbackFrames()
+            : repeatAttackLookbackFrames()
         return recentAttackRiseWithinLookback(
             attackLevelDb: attackLevelDb,
-            lookbackFrames: repeatAttackLookbackFrames()
+            lookbackFrames: lookbackFrames
         ) >= riseDb
     }
 
@@ -1385,7 +1503,8 @@ final class PitchOnsetTracker {
             config.retriggerLookbackFrames,
             config.retriggerGuardFrames,
             repeatRetriggerGuardFrames(),
-            repeatAttackLookbackFrames()
+            repeatAttackLookbackFrames(),
+            guidedBreakAttackLookbackFrames()
         )
         if recentLevels.count > maxRing {
             recentLevels.removeFirst()
@@ -1424,7 +1543,8 @@ final class PitchOnsetTracker {
         _ events: inout [PitchInputEvent],
         levelDb: Double,
         attackLevelDb: Double,
-        frameIndex: Int
+        frameIndex: Int,
+        frameConfidence: Double = 0.0
     ) {
         guard currentNote >= 0 else { return }
         if frameIndex - lastNoteOnFrame < config.retriggerGuardFrames {
@@ -1439,7 +1559,7 @@ final class PitchOnsetTracker {
                 recordLevels(levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex)
                 return
             }
-            if hasRepeatModeAttack(attackLevelDb: attackLevelDb, requirePeakRecovery: true) {
+            if hasRepeatModeAttack(attackLevelDb: attackLevelDb, requirePeakRecovery: true, frameConfidence: frameConfidence) {
                 let note = currentNote
                 let onsetFrameIndex = resolveRepeatModeOnsetFrameIndex(frameIndex: frameIndex)
                 emitNoteOff(&events, note: note, frameIndex: frameIndex)
@@ -1450,7 +1570,8 @@ final class PitchOnsetTracker {
                     onsetFrameIndex: onsetFrameIndex,
                     levelDb: levelDb,
                     attackLevelDb: attackLevelDb,
-                    preserveAttackPeakReference: true
+                    preserveAttackPeakReference: true,
+                    frameConfidence: frameConfidence
                 )
             }
             return
@@ -1470,7 +1591,8 @@ final class PitchOnsetTracker {
                 frameIndex: frameIndex,
                 onsetFrameIndex: onsetFrameIndex,
                 levelDb: levelDb,
-                attackLevelDb: attackLevelDb
+                attackLevelDb: attackLevelDb,
+                frameConfidence: frameConfidence
             )
         }
     }

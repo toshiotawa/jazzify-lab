@@ -20,7 +20,7 @@ interface VoiceEngineHandle {
     inputChannel: number,
     voiceSensitivity: number,
   ) => Promise<boolean>;
-  disconnect: () => Promise<void>;
+  disconnect: (options?: { retainStream?: boolean }) => Promise<void>;
   setSensitivity: (level: number) => void;
   setExpectedPitchCandidates: (candidates: ExpectedPitchCandidates) => void;
   setInstrumentFamily: (family: PolyOnsetInstrumentFamily) => void;
@@ -44,10 +44,10 @@ const createPestoEngine = async (): Promise<VoiceEngineHandle> => {
       controller.setSensitivity(voiceSensitivity);
       return controller.connect(deviceId, inputChannel);
     },
-    disconnect: async () => {
+    disconnect: async (options) => {
       const current = controller;
       controller = null;
-      await current?.disconnect();
+      await current?.disconnect(options);
     },
     setSensitivity: (level) => {
       controller?.setSensitivity(level);
@@ -71,7 +71,7 @@ const createPitchPleaseEngine = async (): Promise<VoiceEngineHandle> => {
     connect: (callbacks, deviceId, inputChannel, voiceSensitivity) => (
       input.connect(callbacks, deviceId, inputChannel, voiceSensitivity)
     ),
-    disconnect: () => input.disconnect(),
+    disconnect: (_options) => input.disconnect(),
     setSensitivity: (level) => {
       input.setSensitivity(level);
     },
@@ -144,13 +144,13 @@ export class GameVoiceInput {
     });
   }
 
-  async disconnect(): Promise<void> {
+  async disconnect(options?: { retainStream?: boolean }): Promise<void> {
     this.sessionId += 1;
     return this.enqueue(async () => {
       const current = this.engine;
       this.engine = null;
       this.mode = null;
-      await current?.disconnect();
+      await current?.disconnect(options);
     });
   }
 
