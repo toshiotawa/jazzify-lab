@@ -272,6 +272,8 @@ const observation: PitchObservation = {
   preprocessMs: 0, captureQueueAgeMs: 0, workerQueueAgeMs: 0, portTransitMs: 0,
 };
 const attackEnvelope = new PitchAttackEnvelope();
+const isMklEnabled = (): boolean => pitchEngine === 'pesto' && shiftSemitones === 0
+  && instrumentFamily !== 'sustained' && (expectedPitchMask | repeatPitchClassMask) !== 0;
 let periodicity: PestoPeriodicity | undefined;
 let frameTraceEnabled = isPitchDiagnosticsEnabled();
 
@@ -337,13 +339,13 @@ const restoreCaptureCache = (chunk: CapturedChunk, gapSamples: number): boolean 
     const seedLen = Math.max(0, CACHE_SIZE - missedSamples);
     if (seedLen > 0) {
       const seed = history.subarray(0, seedLen);
-      attackEnvelope.pushSamples(seed);
+      attackEnvelope.pushSamples(seed, isMklEnabled());
       periodicity?.push(seed);
     }
     for (let h = 0; h < missedHops; h += 1) {
       const hopStart = seedLen + h * PESTO_CHUNK_SIZE;
       const hop = history.subarray(hopStart, hopStart + PESTO_CHUNK_SIZE);
-      attackEnvelope.pushSamples(hop);
+      attackEnvelope.pushSamples(hop, isMklEnabled());
       periodicity?.push(hop);
       const hopEndSample = chunk.sourceStartSample - (missedHops - 1 - h) * PESTO_CHUNK_SIZE;
       const hopFrameIndex = Math.round(hopEndSample / PESTO_CHUNK_SIZE);
@@ -355,9 +357,10 @@ const restoreCaptureCache = (chunk: CapturedChunk, gapSamples: number): boolean 
       );
     }
   } else {
-    attackEnvelope.pushSamples(history);
+    attackEnvelope.pushSamples(history, isMklEnabled());
     periodicity?.push(history);
   }
+  attackEnvelope.clearMklOnset();
   diagnostics?.recordCacheRecovery();
   return true;
 };
@@ -616,6 +619,7 @@ const emitTrackerEvents = (
   }
 
   if (suppressTracker) {
+    attackEnvelope.clearMklOnset();
     if (warmupFramesRemaining > 0) {
       warmupFramesRemaining -= 1;
       diagnostics?.tickWarmup();
@@ -636,6 +640,7 @@ const emitTrackerEvents = (
     attackMidi,
     rawLevelDb: attackEnvelope.computeBroadbandDb(),
     transientRiseDb: attackEnvelope.computeTransientRiseDb(),
+    mklOnsetAgeMs: isMklEnabled() ? attackEnvelope.computeMklOnsetAgeMs() : Infinity,
     periodicity,
   };
 
@@ -690,7 +695,7 @@ const runInference = async (chunk: CapturedChunk): Promise<void> => {
     const queueAgeMs = lastCaptureQueueAgeMs + workerQueueAgeMs;
     const preprocessStart = performance.now();
     // All captured PCM reaches the attack window, including non-inferred/decimated frames.
-    attackEnvelope.pushSamples(chunk.samples);
+    attackEnvelope.pushSamples(chunk.samples, isMklEnabled());
     if (shiftSemitones === 0) periodicity?.push(chunk.samples);
     const accumulated = decimationBuffer.push(chunk.samples);
     if (!accumulated) {

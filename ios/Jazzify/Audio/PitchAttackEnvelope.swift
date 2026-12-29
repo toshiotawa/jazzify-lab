@@ -8,6 +8,8 @@ enum PitchAttackEnvelopeConstants {
 }
 
 final class PitchAttackEnvelope {
+    private var mkl = MklDetector()
+    private var mklActive = false
     private var orderedScratch: [Float]
     private let hannWindow: [Float]
     private var writeIndex = 0
@@ -30,7 +32,13 @@ final class PitchAttackEnvelope {
         hannWindow = Self.buildHannWindow(size: windowSamples)
     }
 
+    func computeMklOnsetAgeMs() -> Double { mkl.ageMs }
+
+    func clearMklOnset() { mkl.clear() }
+
     func reset() {
+        mkl.reset()
+        mklActive = false
         writeIndex = 0
         filled = 0
         ordered = false
@@ -46,7 +54,13 @@ final class PitchAttackEnvelope {
         }
     }
 
-    func pushSamples(_ samples: UnsafePointer<Float>, count: Int) {
+    func pushSamples(_ samples: UnsafePointer<Float>, count: Int, useMkl: Bool = true) {
+        if useMkl {
+            if count > 0 { mkl.push(samples, count: count) }
+        } else if mklActive {
+            mkl.reset()
+        }
+        mklActive = useMkl
         let capacity = mutableRing.count
         let copied = min(count, capacity)
         guard copied > 0 else { return }
@@ -184,5 +198,133 @@ final class PitchAttackEnvelope {
             sumSq += sample * sample
         }
         return sumSq / Double(max(1, sampleCount))
+    }
+
+    // pitchAttackEnvelope.ts と同じ片側 MKL。窓末からではなく窓中心からの経過時間を返す。
+    private struct MklDetector {
+        private static let size = 256
+        private static let hop = 64
+        private static let half = size / 2
+        private static let silencePower = pow(10.0, -51.7 / 10.0)
+        private static let minInterval = PitchAttackEnvelopeConstants.sampleRate * 35 / 1000
+        private let window = PitchAttackEnvelope.buildHannWindow(size: size)
+        private let reverse: [Int]
+        private let cosine: [Double]
+        private let sine: [Double]
+        private var pcm = [Float](repeating: 0, count: size)
+        private var real = [Double](repeating: 0, count: size)
+        private var imag = [Double](repeating: 0, count: size)
+        private var previous = [Double](repeating: 0, count: half + 1)
+        private var count = 0
+        private var lastTrigger = -minInterval
+        private var mean = 0.0
+        private var previousPower = 0.0
+        private var quietUntil = size
+        private var pending: Int?
+        private var onset: Int?
+
+        mutating func clear() {
+            pending = nil
+            onset = nil
+        }
+
+        init() {
+            var indices = [Int](repeating: 0, count: Self.size)
+            for i in 0..<Self.size {
+                indices[i] = (indices[i >> 1] >> 1) | ((i & 1) * Self.half)
+            }
+            reverse = indices
+            let step = -2 * Double.pi / Double(Self.size)
+            cosine = (0..<Self.half).map { cos(step * Double($0)) }
+            sine = (0..<Self.half).map { sin(step * Double($0)) }
+        }
+
+        var ageMs: Double {
+            guard let onset else { return .infinity }
+            return Double(count - onset) * 1000 / Double(PitchAttackEnvelopeConstants.sampleRate)
+        }
+
+        mutating func reset() {
+            pcm.withUnsafeMutableBufferPointer { $0.update(repeating: 0) }
+            previous.withUnsafeMutableBufferPointer { $0.update(repeating: 0) }
+            count = 0
+            clear()
+            quietUntil = Self.size
+            lastTrigger = -Self.minInterval
+            mean = 0
+            previousPower = 0
+        }
+
+        mutating func push(_ samples: UnsafePointer<Float>, count length: Int) {
+            for i in 0..<length {
+                pcm[count % Self.size] = samples[i]
+                count += 1
+                if count % Self.hop == 0 { analyze() }
+            }
+        }
+
+        private mutating func analyze() {
+            var power = 0.0
+            var windowPower = 0.0
+            for i in 0..<Self.size {
+                let sample = Double(pcm[(count + i) % Self.size])
+                let value = sample * Double(window[i])
+                power += sample * sample
+                windowPower += value * value
+                real[reverse[i]] = value
+            }
+            imag.withUnsafeMutableBufferPointer { $0.update(repeating: 0) }
+            // 基数 2 の in-place FFT。ビット反転は上記の窓掛けと同時に行う。
+            var half = 1
+            while half < Self.size {
+                let step = Self.half / half
+                for start in stride(from: 0, to: Self.size, by: 2 * half) {
+                    for j in 0..<half {
+                        let a = start + j
+                        let b = a + half
+                        let c = cosine[j * step]
+                        let s = sine[j * step]
+                        let re = c * real[b] - s * imag[b]
+                        let im = s * real[b] + c * imag[b]
+                        real[b] = real[a] - re
+                        imag[b] = imag[a] - im
+                        real[a] += re
+                        imag[a] += im
+                    }
+                }
+                half *= 2
+            }
+            var score = 0.0
+            var highScore = 0.0
+            for k in 1...Self.half {
+                let magnitude = sqrt(real[k] * real[k] + imag[k] * imag[k]) * 4 / Double(Self.size)
+                let prior = previous[k]
+                if magnitude > prior {
+                    let rise = log1p((magnitude - prior) / (2 * (prior + 0.0001)))
+                    score += rise
+                    if k >= 8 { highScore += rise }
+                }
+                previous[k] = magnitude
+            }
+            let audible = power >= Double(Self.size) * Self.silencePower
+            if !audible { quietUntil = count + Self.size }
+            // 直後の非重複窓でも音量が続いた場合に限り、元の窓中心を採用する。
+            if let candidate = pending, count - candidate == Self.size {
+                if audible {
+                    lastTrigger = candidate
+                    onset = max(0, candidate - Self.half)
+                }
+                pending = nil
+            }
+            if audible, pending == nil, count > Self.size,
+               windowPower > 1.05 * previousPower,
+               score > max(2, 2.5 * mean),
+               highScore > 3 || count <= quietUntil,
+               count - lastTrigger >= Self.minInterval {
+                pending = count
+            }
+            mean += (score - mean) / 16
+            previousPower = windowPower
+        }
     }
 }

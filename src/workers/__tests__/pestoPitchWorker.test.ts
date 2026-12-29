@@ -137,6 +137,29 @@ describe('PESTO worker buffer recovery', () => {
     for (const tensor of Object.values(result)) expect(tensor.dispose).toHaveBeenCalledTimes(1);
   });
 
+  it('enables fast repeated strikes when a repeat-only mask is set after warmup', async () => {
+    run.mockImplementation(async () => output(69));
+    for (let sequence = 0; sequence < 48; sequence++) {
+      if (sequence === 4) {
+        await control({ type: 'setExpectedPitchCandidates', mask: 0, midis: [], repeatPitchClassMask: 1 << 9 });
+      }
+      const samples = Float32Array.from({ length: 240 }, (_, offset) => {
+        if (sequence < 4) return 0;
+        const sample = (sequence - 4) * 240 + offset;
+        const strike = Math.min(2, Math.floor(sample / 3000)); // 62.5 ms
+        const time = (sample - strike * 3000) / 48000;
+        const phase = 2 * Math.PI * 440 * time;
+        const level = (strike === 1 ? 0.07 : 0.2) * Math.exp(-time / 0.03);
+        return level * (Math.sin(phase) + 0.25 * Math.sin(2 * phase));
+      });
+      const buffer = send(sequence, sequence * 240, 1, 0, undefined, samples);
+      await vi.waitFor(() => expect(recycled()).toContain(buffer), { interval: 1 });
+    }
+    const notes = worker.postMessage.mock.calls
+      .filter(([message]) => message.type === 'noteOn').map(([message]) => message.note);
+    expect(notes).toEqual([69, 69, 69]);
+  });
+
   it('does not emit another noteOn for a sustained repeat pitch after a sequence gap', async () => {
     await control({ type: 'setExpectedPitchCandidates', mask: 1 << 4, midis: [64], repeatPitchClassMask: 1 << 4 });
     for (let sequence = 0; sequence < 10; sequence += 1) {
