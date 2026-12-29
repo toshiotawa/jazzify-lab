@@ -59,18 +59,15 @@ import {
   isDefenseSharedProgressionSeparateTracksStage,
   isDefenseSharedProgressionStage,
 } from '@/game/defense/defenseAudioRegistrationMode';
+import { defenseBackingDeck } from '@/game/defense/defenseBackingDeck';
+import { defenseSeparateTracksDeck } from '@/game/defense/defenseSeparateTracksDeck';
+import { defenseSharedProgressionDeck } from '@/game/defense/defenseSharedProgressionDeck';
 import {
-  defenseBackingDeck,
-  unlockDefenseBackingAudioContext,
-} from '@/game/defense/defenseBackingDeck';
-import {
-  defenseSeparateTracksDeck,
-  unlockDefenseSeparateTracksAudioContext,
-} from '@/game/defense/defenseSeparateTracksDeck';
-import {
-  defenseSharedProgressionDeck,
-  unlockDefenseSharedProgressionAudioContext,
-} from '@/game/defense/defenseSharedProgressionDeck';
+  ensureDefensePlaybackAudioRunning,
+  getDefensePlaybackAudioState,
+  unlockDefensePlaybackAudio,
+} from '@/game/defense/defensePlaybackAudio';
+import { resolveDefensePlaybackGate } from '@/game/defense/defensePlaybackGate';
 import {
   resolveDefensePhrasePreloadUrls,
   type DefensePhraseBackingPlayback,
@@ -290,7 +287,7 @@ const LISTEN_NOTE_INDICES: ReadonlySet<number> = new Set();
 const HINT_FADE_TRACK_LIMIT_SEC = 16;
 const DEFAULT_TUTORIAL_CONCERT_MIDIS: readonly [number, number, number] = [60, 62, 64];
 
-type DefenseGamePhase = 'loading' | 'loadError' | 'countdown' | 'playing';
+type DefenseGamePhase = 'loading' | 'loadError' | 'audioBlocked' | 'countdown' | 'playing';
 
 export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   stage: suppliedStage,
@@ -496,6 +493,9 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   const effectiveProgressionChordsRef = useRef<readonly DefenseStageProgressionChord[]>([]);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const isSettingsOpenRef = useRef(false);
+  const pendingBeginAfterUnlockRef = useRef(false);
+  const playbackUnlockInFlightRef = useRef(false);
+  const beginPlayRef = useRef<() => void>(() => undefined);
   const profile = useAuthStore((state) => state.profile);
   const userId = useAuthStore((state) => state.user?.id ?? null);
   const userIdRef = useRef(userId);
@@ -886,6 +886,13 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   }, [practiceSpeedPercent]);
 
   const beginPlay = useCallback((): void => {
+    if (resolveDefensePlaybackGate(getDefensePlaybackAudioState()) !== 'ready') {
+      pendingBeginAfterUnlockRef.current = true;
+      phaseRef.current = 'audioBlocked';
+      setPhase('audioBlocked');
+      return;
+    }
+    pendingBeginAfterUnlockRef.current = false;
     const ratio = defensePracticeSpeedRatio(practiceSpeedPercentRef.current);
     const activePracticeMode = practiceModeRef.current;
     const activeWeakReview = isWeakReviewRef.current;
@@ -1028,6 +1035,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     activePhrases,
     beginQuestionAttempt,
   ]);
+  beginPlayRef.current = beginPlay;
 
   const trackElapsedForHints = !practiceMode && (
     stage.productionStaffHintMode === 'fade_15s'
@@ -1852,6 +1860,46 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     };
   }, [voiceInput, isTutorialSession, settings.bgmVolume, settings.musicVolume, settings.masterVolume, isSharedProgressionStage, isSeparateTracksStage]);
 
+  const enterCountdownOrBlockAudio = useCallback(async (loadGen: number): Promise<boolean> => {
+    const state = await ensureDefensePlaybackAudioRunning();
+    if (audioLoadGenRef.current !== loadGen) return false;
+    if (resolveDefensePlaybackGate(state) !== 'ready') {
+      pendingBeginAfterUnlockRef.current = false;
+      phaseRef.current = 'audioBlocked';
+      setPhase('audioBlocked');
+      return false;
+    }
+    return true;
+  }, []);
+
+  const startCountdownPhase = useCallback((): void => {
+    phaseRef.current = 'countdown';
+    setPhase('countdown');
+    setCountdownSec(defenseStartCountdownDisplaySec(DEFENSE_START_COUNTDOWN_SEC));
+    setRunId((id) => id + 1);
+  }, []);
+
+  const retryPlaybackUnlock = useCallback((): void => {
+    if (playbackUnlockInFlightRef.current) return;
+    playbackUnlockInFlightRef.current = true;
+    markAudioUserInteraction();
+    unlockDefensePlaybackAudio();
+    const loadGen = audioLoadGenRef.current;
+    void (async () => {
+      try {
+        const ready = await enterCountdownOrBlockAudio(loadGen);
+        if (!ready || audioLoadGenRef.current !== loadGen) return;
+        if (pendingBeginAfterUnlockRef.current) {
+          beginPlayRef.current();
+          return;
+        }
+        startCountdownPhase();
+      } finally {
+        playbackUnlockInFlightRef.current = false;
+      }
+    })();
+  }, [enterCountdownOrBlockAudio, startCountdownPhase]);
+
   const prepareAndStartCountdown = useCallback((): void => {
     const loadGen = audioLoadGenRef.current + 1;
     audioLoadGenRef.current = loadGen;
@@ -1870,13 +1918,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     defenseBackingDeck.setTransportConfig(stage.bpm * initialRatio, stage.beatsPerBar);
 
     void (async () => {
-      unlockDefenseBackingAudioContext();
-      if (isSharedProgressionStage) {
-        unlockDefenseSharedProgressionAudioContext();
-      }
-      if (isSeparateTracksStage) {
-        unlockDefenseSeparateTracksAudioContext();
-      }
+      unlockDefensePlaybackAudio();
       const firstPhrase = stage.phrases[0];
       if (!firstPhrase) return;
 
@@ -1906,10 +1948,8 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
         preparedAudioRef.current = true;
         preparedRatioRef.current = initialRatio;
         pendingPlaybackRef.current = null;
-        phaseRef.current = 'countdown';
-        setPhase('countdown');
-        setCountdownSec(defenseStartCountdownDisplaySec(DEFENSE_START_COUNTDOWN_SEC));
-        setRunId((id) => id + 1);
+        if (!(await enterCountdownOrBlockAudio(loadGen))) return;
+        startCountdownPhase();
         return;
       }
 
@@ -1926,10 +1966,8 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
         preparedAudioRef.current = true;
         preparedRatioRef.current = initialRatio;
         pendingPlaybackRef.current = null;
-        phaseRef.current = 'countdown';
-        setPhase('countdown');
-        setCountdownSec(defenseStartCountdownDisplaySec(DEFENSE_START_COUNTDOWN_SEC));
-        setRunId((id) => id + 1);
+        if (!(await enterCountdownOrBlockAudio(loadGen))) return;
+        startCountdownPhase();
         return;
       }
 
@@ -1975,10 +2013,8 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       preparedAudioRef.current = true;
       preparedRatioRef.current = initialRatio;
       pendingPlaybackRef.current = playback;
-      phaseRef.current = 'countdown';
-      setPhase('countdown');
-      setCountdownSec(defenseStartCountdownDisplaySec(DEFENSE_START_COUNTDOWN_SEC));
-      setRunId((id) => id + 1);
+      if (!(await enterCountdownOrBlockAudio(loadGen))) return;
+      startCountdownPhase();
     })();
   }, [
     stage,
@@ -1986,6 +2022,8 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     isSharedProgressionStage,
     isSeparateTracksStage,
     useCallResponseTierRecording,
+    enterCountdownOrBlockAudio,
+    startCountdownPhase,
   ]);
 
   useEffect(() => {
@@ -2093,15 +2131,9 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       preparedRatio: preparedRatioRef.current,
       nextRatio: ratio,
     });
-    if (audioPlan.deckKind === 'separateTracks') {
-      unlockDefenseSeparateTracksAudioContext();
-    } else if (audioPlan.deckKind === 'sharedProgression') {
-      unlockDefenseSharedProgressionAudioContext();
-    } else {
-      unlockDefenseBackingAudioContext();
-      if (audioPlan.shouldResumeBackingDeck) {
-        defenseBackingDeck.resume();
-      }
+    unlockDefensePlaybackAudio();
+    if (audioPlan.shouldResumeBackingDeck) {
+      defenseBackingDeck.resume();
     }
     if (audioPlan.shouldReprepare) {
       prepareAndStartCountdown();
@@ -2110,10 +2142,13 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       pendingPlaybackRef.current = !isSharedProgressionStage && !isSeparateTracksStage && firstPhrase
         ? defenseBackingDeck.getCachedPhraseBacking(stage, firstPhrase, ratio)
         : null;
-      phaseRef.current = 'countdown';
-      setPhase('countdown');
-      setCountdownSec(defenseStartCountdownDisplaySec(DEFENSE_START_COUNTDOWN_SEC));
-      setRunId((id) => id + 1);
+      if (resolveDefensePlaybackGate(getDefensePlaybackAudioState()) !== 'ready') {
+        pendingBeginAfterUnlockRef.current = false;
+        phaseRef.current = 'audioBlocked';
+        setPhase('audioBlocked');
+      } else {
+        startCountdownPhase();
+      }
     }
 
     if (requestedPracticeMode !== undefined) {
@@ -2134,6 +2169,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     prepareAndStartCountdown,
     applyDrillRun,
     weakQuestionLog,
+    startCountdownPhase,
   ]);
 
   const startWeakReview = useCallback((queue: DefenseWeakReviewQueue): void => {
@@ -2227,15 +2263,9 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       preparedRatio: preparedRatioRef.current,
       nextRatio: ratio,
     });
-    if (audioPlan.deckKind === 'separateTracks') {
-      unlockDefenseSeparateTracksAudioContext();
-    } else if (audioPlan.deckKind === 'sharedProgression') {
-      unlockDefenseSharedProgressionAudioContext();
-    } else {
-      unlockDefenseBackingAudioContext();
-      if (audioPlan.shouldResumeBackingDeck) {
-        defenseBackingDeck.resume();
-      }
+    unlockDefensePlaybackAudio();
+    if (audioPlan.shouldResumeBackingDeck) {
+      defenseBackingDeck.resume();
     }
     if (audioPlan.shouldReprepare) {
       prepareAndStartCountdown();
@@ -2244,10 +2274,13 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       pendingPlaybackRef.current = !isSharedProgressionStage && !isSeparateTracksStage && initialPhrase
         ? defenseBackingDeck.getCachedPhraseBacking(stage, initialPhrase, ratio)
         : null;
-      phaseRef.current = 'countdown';
-      setPhase('countdown');
-      setCountdownSec(defenseStartCountdownDisplaySec(DEFENSE_START_COUNTDOWN_SEC));
-      setRunId((id) => id + 1);
+      if (resolveDefensePlaybackGate(getDefensePlaybackAudioState()) !== 'ready') {
+        pendingBeginAfterUnlockRef.current = false;
+        phaseRef.current = 'audioBlocked';
+        setPhase('audioBlocked');
+      } else {
+        startCountdownPhase();
+      }
     }
   }, [
     isTutorialSession,
@@ -2259,6 +2292,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     isSeparateTracksStage,
     prepareAndStartCountdown,
     applyDrillRun,
+    startCountdownPhase,
   ]);
 
   useEffect(() => {
@@ -2281,7 +2315,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
 
   useEffect(() => {
     if (isSettingsOpen) return undefined;
-    if (phase === 'loading' || phase === 'loadError') return undefined;
+    if (phase === 'loading' || phase === 'loadError' || phase === 'audioBlocked') return undefined;
     if (phase === 'countdown') {
       lastFrameRef.current = null;
     }
@@ -3019,6 +3053,18 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
             onClick={() => restartInPlace()}
           >
             {t('controls.retry')}
+          </button>
+        </div>
+      )}
+
+      {phase === 'audioBlocked' && (
+        <div className="pointer-events-auto absolute inset-0 z-40 flex flex-col items-center justify-center gap-4 bg-black/60 px-6">
+          <button
+            type="button"
+            className="rounded-md bg-slate-700 px-4 py-2 text-sm text-white hover:bg-slate-600"
+            onClick={retryPlaybackUnlock}
+          >
+            {t('defense.tapToStartAudio')}
           </button>
         </div>
       )}

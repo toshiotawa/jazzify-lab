@@ -17,32 +17,12 @@ import {
 import type { SeparateTracksPreparedSet } from '@/game/defense/defenseSeparateTracksMix';
 import type { DefenseStage } from '@/game/defense/defenseTypes';
 import { VOICE_INPUT_BGM_DUCK } from '@/utils/voiceInputBgmDuck';
+import {
+  getDefensePlaybackAudioContext,
+  peekDefensePlaybackAudioContext,
+} from '@/game/defense/defensePlaybackAudio';
 
-let sharedAudioContext: AudioContext | null = null;
-
-const getAudioContext = (): AudioContext => {
-  if (sharedAudioContext && sharedAudioContext.state !== 'closed') {
-    return sharedAudioContext;
-  }
-  const Ctor = window.AudioContext
-    ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctor) {
-    throw new Error('AudioContext is not available');
-  }
-  sharedAudioContext = new Ctor();
-  return sharedAudioContext;
-};
-
-export const unlockDefenseSeparateTracksAudioContext = (): void => {
-  try {
-    const ctx = getAudioContext();
-    if (ctx.state !== 'running') {
-      void ctx.resume();
-    }
-  } catch {
-    /* unavailable */
-  }
-};
+const getAudioContext = (): AudioContext => getDefensePlaybackAudioContext();
 
 interface Snapshot {
   readonly absoluteCycle: number;
@@ -254,6 +234,10 @@ class DefenseSeparateTracksDeck {
     this.paused = false;
     this.snapshot = null;
     this.workletNode?.port.postMessage({ type: 'resume' });
+    const ctx = peekDefensePlaybackAudioContext();
+    if (ctx && ctx.state !== 'running') {
+      void ctx.resume();
+    }
   }
 
   stop(): void {
@@ -279,10 +263,11 @@ class DefenseSeparateTracksDeck {
 
   getBeatInForm(): number | null {
     const snap = this.snapshot;
-    if (!snap || !sharedAudioContext || this.paused) return null;
+    const ctx = peekDefensePlaybackAudioContext();
+    if (!snap || !ctx || this.paused) return null;
     const { grid } = snap;
     const frames = snap.absoluteCycle * grid.cycleFrames + snap.phaseFrame
-      + (defenseOutputTime(sharedAudioContext) - snap.audioTime) * grid.sampleRate;
+      + (defenseOutputTime(ctx) - snap.audioTime) * grid.sampleRate;
     if (frames < 0) return null;
     const position = advanceTransportByElapsedFrames(0, 0, grid.cycleFrames, frames);
     return computeBeatInForm(
@@ -316,7 +301,7 @@ class DefenseSeparateTracksDeck {
   }
 
   getAudioContextState(): AudioContextState | null {
-    return sharedAudioContext?.state ?? null;
+    return peekDefensePlaybackAudioContext()?.state ?? null;
   }
 }
 

@@ -56,6 +56,8 @@ export interface PitchInputLatencyStats {
   captureIntervalMs: number | null;
   inferenceMs: number | null;
   inputLevelDb: number | null;
+  captureQueueAgeMs: number | null;
+  workerQueueAgeMs: number | null;
   diagnostics: PitchInputDiagnosticSnapshot | null;
 }
 
@@ -155,6 +157,8 @@ export class PitchInputController {
     captureIntervalMs: null,
     inferenceMs: null,
     inputLevelDb: null,
+    captureQueueAgeMs: null,
+    workerQueueAgeMs: null,
     diagnostics: null,
   };
 
@@ -211,6 +215,8 @@ export class PitchInputController {
       captureIntervalMs: null,
       inferenceMs: null,
       inputLevelDb: null,
+      captureQueueAgeMs: null,
+      workerQueueAgeMs: null,
       diagnostics: null,
     };
   }
@@ -662,6 +668,12 @@ export class PitchInputController {
             : null,
           inputLevelDb: typeof data.inputLevelDb === 'number' && Number.isFinite(data.inputLevelDb)
             ? data.inputLevelDb
+            : null,
+          captureQueueAgeMs: typeof data.captureQueueAgeMs === 'number' && Number.isFinite(data.captureQueueAgeMs)
+            ? data.captureQueueAgeMs
+            : null,
+          workerQueueAgeMs: typeof data.workerQueueAgeMs === 'number' && Number.isFinite(data.workerQueueAgeMs)
+            ? data.workerQueueAgeMs
             : null,
           diagnostics: (isPitchDiagnosticsEnabled() || pitchDiagnosticRecording.enabled) && data.diagnostics
             ? data.diagnostics as PitchInputDiagnosticSnapshot

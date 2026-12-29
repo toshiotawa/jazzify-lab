@@ -17,6 +17,10 @@ import {
 import { beatSeconds, defenseOutputTime } from '@/game/defense/defenseTransport';
 import type { DefenseStage } from '@/game/defense/defenseTypes';
 import { VOICE_INPUT_BGM_DUCK } from '@/utils/voiceInputBgmDuck';
+import {
+  getDefensePlaybackAudioContext,
+  peekDefensePlaybackAudioContext,
+} from '@/game/defense/defensePlaybackAudio';
 
 const START_LEAD_SEC = 0.15;
 const FADE_OUT_LEAD_SEC = 0.006;
@@ -25,31 +29,7 @@ const STOP_AFTER_FADE_SEC = 0.05;
 const SPEED_RATIO_EPSILON = 0.0001;
 const PREPARE_CONCURRENCY_LIMIT = 4;
 
-let sharedAudioContext: AudioContext | null = null;
-
-const getSharedAudioContext = (): AudioContext => {
-  if (sharedAudioContext && sharedAudioContext.state !== 'closed') {
-    return sharedAudioContext;
-  }
-  const Ctor = window.AudioContext
-    ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctor) {
-    throw new Error('AudioContext is not available');
-  }
-  sharedAudioContext = new Ctor();
-  return sharedAudioContext;
-};
-
-export const unlockDefenseSharedProgressionAudioContext = (): void => {
-  try {
-    const ctx = getSharedAudioContext();
-    if (ctx.state !== 'running') {
-      void ctx.resume();
-    }
-  } catch {
-    /* AudioContext unavailable */
-  }
-};
+const getSharedAudioContext = (): AudioContext => getDefensePlaybackAudioContext();
 
 interface DeckGraph {
   readonly ctx: AudioContext;
@@ -286,7 +266,7 @@ class DefenseSharedProgressionDeck {
   }
 
   getAudioContextState(): AudioContextState | null {
-    return this.graph?.ctx.state ?? sharedAudioContext?.state ?? null;
+    return this.graph?.ctx.state ?? peekDefensePlaybackAudioContext()?.state ?? null;
   }
 
   isPaused(): boolean {
@@ -380,6 +360,9 @@ class DefenseSharedProgressionDeck {
 
   start(initialPhraseIndex: number): void {
     const graph = this.ensureGraph();
+    if (graph.ctx.state !== 'running') {
+      void graph.ctx.resume();
+    }
     this.generation += 1;
     this.stopInternal(false);
     this.activeIsA = true;
@@ -535,6 +518,9 @@ class DefenseSharedProgressionDeck {
     const graph = this.graph;
     if (!graph || !this.paused || !this.stage) {
       return;
+    }
+    if (graph.ctx.state !== 'running') {
+      void graph.ctx.resume();
     }
     this.paused = false;
     this.generation += 1;

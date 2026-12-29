@@ -354,6 +354,33 @@ describe('PolyPitchVoiceInput', () => {
     await input.disconnect();
   });
 
+  it('noteOn の待ち時間を区間別に記録する', async () => {
+    const input = new PolyPitchVoiceInput();
+    const pending = input.connect(callbacks());
+    await vi.waitFor(() => {
+      expect(pendingMics.length).toBeGreaterThan(0);
+    });
+    pendingMics[0]?.(createStream().stream);
+    await expect(pending).resolves.toBe(true);
+
+    dispatchWorker({
+      type: 'noteOn',
+      note: 64,
+      audioContextTime: 0,
+      level: 88,
+      captureQueueAgeMs: 5,
+      workerQueueAgeMs: 2,
+      processMs: 3,
+    });
+    expect(input.getLatencyStats()).toMatchObject({
+      captureQueueAgeMs: 5,
+      workerQueueAgeMs: 2,
+      processMs: 3,
+      firstNoteDeliveryMs: 0,
+    });
+    await input.disconnect();
+  });
+
   it('setExpectedPitchClassMask を Worker へ送る', async () => {
     const input = new PolyPitchVoiceInput();
     const pending = input.connect(callbacks());

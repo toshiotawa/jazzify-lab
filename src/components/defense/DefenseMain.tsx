@@ -12,7 +12,7 @@ import LoadingScreen from '@/components/ui/LoadingScreen';
 import { resolveDefenseCallResponseGuardedDifficulty } from '@/game/defense/defenseCallResponseCombat';
 import { clampDefenseCallResponseTierLevel } from '@/game/defense/defenseCallResponseTier';
 import type { DefenseDifficulty, DefenseStage } from '@/game/defense/defenseTypes';
-import { unlockDefenseBackingAudioContext } from '@/game/defense/defenseBackingDeck';
+import { unlockDefensePlaybackAudio } from '@/game/defense/defensePlaybackAudio';
 import { getWindow } from '@/platform';
 import {
   fetchDefenseStageClearSummary,
@@ -155,7 +155,7 @@ const DefenseMain: React.FC = () => {
 
   const startSession = useCallback((practiceMode: boolean) => {
     markAudioUserInteraction();
-    unlockDefenseBackingAudioContext();
+    unlockDefensePlaybackAudio();
     setSession({ practiceMode });
     if (!practiceMode && lessonContext && profile?.id) {
       recordAssignmentStartFireAndForget(profile.id, {

@@ -56,6 +56,7 @@
   "defense.increaseSpeedAria": "Aumentar velocidad",
   "defense.koUnit": " KO",
   "defense.loadingBacking": "Cargando pista de acompañamiento…",
+  "defense.tapToStartAudio": "Toca para empezar",
   "defense.loopsCount": "{{count}} vueltas",
   "defense.lowerOctave": "Bajar octava",
   "defense.missesCount": "{{count}} fallos",

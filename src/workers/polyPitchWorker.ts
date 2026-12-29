@@ -92,6 +92,9 @@ interface NoteEventMessage {
   note: number;
   audioContextTime?: number;
   level?: number;
+  captureQueueAgeMs?: number;
+  workerQueueAgeMs?: number;
+  processMs?: number;
 }
 
 interface WorkerReadyMessage {
@@ -129,6 +132,9 @@ let lastSourceEndSample = 0;
 let pushedSamplesToDetector = 0;
 let consecutiveSilentSamples = 0;
 let activeNoteCount = 0;
+let lastCaptureQueueAgeMs = 0;
+let lastWorkerQueueAgeMs = 0;
+let lastProcessMs = 0;
 
 const tracker = createPolyOnsetTracker();
 const levels = new Float32Array(128);
@@ -215,6 +221,9 @@ const emitPolyNotes = (audioContextTime: number, frame: PolyPitchFrame): void =>
         note: midi,
         audioContextTime,
         level: Math.round(levels[midi] * 100),
+        captureQueueAgeMs: lastCaptureQueueAgeMs,
+        workerQueueAgeMs: lastWorkerQueueAgeMs,
+        processMs: lastProcessMs,
       });
     },
     (midi) => {
@@ -231,7 +240,7 @@ const emitPolyNotes = (audioContextTime: number, frame: PolyPitchFrame): void =>
 };
 
 const shouldSkipSilentChunk = (chunk: CapturedChunk): boolean => {
-  if (diagnosticsEnabled || activeNoteCount > 0) {
+  if (activeNoteCount > 0) {
     consecutiveSilentSamples = 0;
     return false;
   }
@@ -248,7 +257,13 @@ const processChunk = (chunk: CapturedChunk): void => {
     recycleChunk(chunk);
     return;
   }
+  const processStart = performance.now();
+  lastCaptureQueueAgeMs = chunk.captureQueueAgeMs ?? 0;
+  lastWorkerQueueAgeMs = chunk.receivedTimeMs === undefined
+    ? 0
+    : Math.max(0, processStart - chunk.receivedTimeMs);
   if (shouldSkipSilentChunk(chunk)) {
+    lastProcessMs = 0;
     recycleChunk(chunk);
     return;
   }
@@ -259,6 +274,7 @@ const processChunk = (chunk: CapturedChunk): void => {
     - pushedSamplesToDetector / PESTO_TARGET_SAMPLE_RATE;
   try {
     const frames = engine.detector.push(chunk.samples);
+    lastProcessMs = Math.max(0, performance.now() - processStart);
     for (const frame of frames) {
       fillLevelsFromPitchPleaseProbs(levels, frame.probs);
       recordDiagFrame(chunk.rawRmsDbfs);
@@ -348,9 +364,6 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
 
     if (data.type === 'setDiagnostics') {
       diagnosticsEnabled = data.enabled;
-      if (diagnosticsEnabled) {
-        consecutiveSilentSamples = 0;
-      }
       return;
     }
 

@@ -113,6 +113,9 @@ describe('polyPitchWorker', () => {
       audioContextTime: 0.04,
       level: 95,
     });
+    expect(typeof noteOn?.[0].captureQueueAgeMs).toBe('number');
+    expect(typeof noteOn?.[0].workerQueueAgeMs).toBe('number');
+    expect(typeof noteOn?.[0].processMs).toBe('number');
   });
 
   it('無音が一定時間続くと推論をスキップし、音量復帰で即座に推論を再開する', () => {
@@ -145,6 +148,32 @@ describe('polyPitchWorker', () => {
     const callsBeforeWake = workerEngineMocks.push.mock.calls.length;
     sendSilent(50, -25);
     expect(workerEngineMocks.push.mock.calls.length).toBe(callsBeforeWake + 1);
+  });
+
+  it('診断ONでも無音スキップの判定は変えない', async () => {
+    workerEngineMocks.push.mockImplementation(() => []);
+    await control({ type: 'setDiagnostics', enabled: true });
+    const sendSilent = (sequence: number) => {
+      const start = sequence * 480;
+      port.onmessage?.({
+        data: {
+          type: 'audioChunk',
+          generationId: 1,
+          sequence,
+          sourceStartSample: start,
+          sourceEndSample: start + 480,
+          sourceEndTimeSec: (start + 480) / 48_000,
+          samples: new Float32Array(480),
+          rawRmsDbfs: -90,
+          rawPeak: 0,
+          clipCount: 0,
+        },
+      });
+    };
+    for (let i = 0; i < 50; i += 1) {
+      sendSilent(i);
+    }
+    expect(workerEngineMocks.push.mock.calls.length).toBeLessThan(50);
   });
 
   it('ドロップ後の frame.t が永久ドリフトせず最新チャンク基準で計算される', () => {

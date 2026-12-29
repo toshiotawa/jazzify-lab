@@ -23,37 +23,17 @@ import {
 import { elapsedSecToBeatInLoop } from '@/game/defense/defenseProgressionTimeline';
 import type { DefensePhrase, DefenseStage } from '@/game/defense/defenseTypes';
 import { VOICE_INPUT_BGM_DUCK } from '@/utils/voiceInputBgmDuck';
+import {
+  getDefensePlaybackAudioContext,
+  peekDefensePlaybackAudioContext,
+} from '@/game/defense/defensePlaybackAudio';
 
 const START_LEAD_SEC = 0.15;
 const FADE_OUT_LEAD_SEC = 0.006;
 const FADE_IN_SEC = 0.003;
 const STOP_AFTER_FADE_SEC = 0.05;
 
-let sharedAudioContext: AudioContext | null = null;
-
-const getSharedAudioContext = (): AudioContext => {
-  if (sharedAudioContext && sharedAudioContext.state !== 'closed') {
-    return sharedAudioContext;
-  }
-  const Ctor = window.AudioContext
-    ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctor) {
-    throw new Error('AudioContext is not available');
-  }
-  sharedAudioContext = new Ctor();
-  return sharedAudioContext;
-};
-
-export const unlockDefenseBackingAudioContext = (): void => {
-  try {
-    const ctx = getSharedAudioContext();
-    if (ctx.state !== 'running') {
-      void ctx.resume();
-    }
-  } catch {
-    /* AudioContext unavailable; playback is simply skipped */
-  }
-};
+const getSharedAudioContext = (): AudioContext => getDefensePlaybackAudioContext();
 
 interface DeckSlot {
   source: AudioBufferSourceNode;
@@ -174,7 +154,7 @@ class DefenseBackingDeck {
   }
 
   getAudioContextState(): AudioContextState | null {
-    return this.graph?.ctx.state ?? sharedAudioContext?.state ?? null;
+    return this.graph?.ctx.state ?? peekDefensePlaybackAudioContext()?.state ?? null;
   }
 
   isPaused(): boolean {
@@ -353,6 +333,9 @@ class DefenseBackingDeck {
 
   start(playback: DefensePhraseBackingPlayback): void {
     const graph = this.ensureGraph();
+    if (graph.ctx.state !== 'running') {
+      void graph.ctx.resume();
+    }
     this.stopInternal(false);
     this.activeIsA = true;
     this.barSec = this.barSecFromPlayback(playback);
@@ -522,7 +505,7 @@ class DefenseBackingDeck {
   }
 
   resume(): void {
-    const ctx = this.graph?.ctx ?? sharedAudioContext;
+    const ctx = this.graph?.ctx ?? peekDefensePlaybackAudioContext();
     if (ctx && ctx.state === 'suspended') {
       void ctx.resume();
     }
@@ -540,7 +523,8 @@ class DefenseBackingDeck {
 
   stop(): void {
     this.stopInternal(true);
-    const ctx = this.graph?.ctx ?? sharedAudioContext;
+    // 共有コンテキストは他デッキが使うことがあるので、ここでは suspend 解除だけ行う。
+    const ctx = this.graph?.ctx ?? peekDefensePlaybackAudioContext();
     if (ctx && ctx.state === 'suspended') {
       void ctx.resume();
     }

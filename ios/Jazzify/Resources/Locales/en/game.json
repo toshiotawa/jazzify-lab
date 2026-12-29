@@ -56,6 +56,7 @@
   "defense.increaseSpeedAria": "Increase speed",
   "defense.koUnit": " KO",
   "defense.loadingBacking": "Loading backing track…",
+  "defense.tapToStartAudio": "Tap to start",
   "defense.loopsCount": "{{count}} loops",
   "defense.lowerOctave": "Lower written octave",
   "defense.missesCount": "{{count}} misses",

@@ -56,6 +56,7 @@
   "defense.increaseSpeedAria": "속도 높이기",
   "defense.koUnit": " 격파",
   "defense.loadingBacking": "반주 불러오는 중…",
+  "defense.tapToStartAudio": "탭하여 시작",
   "defense.loopsCount": "{{count}}회",
   "defense.lowerOctave": "기보 옥타브 내리기",
   "defense.missesCount": "실수 {{count}}회",

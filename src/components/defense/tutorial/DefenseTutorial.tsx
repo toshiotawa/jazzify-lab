@@ -42,6 +42,8 @@ import { useGeoStore } from '@/stores/geoStore';
 import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { isLowRegisterNotationInstrument } from '@/utils/notationInstrument';
 import { cn } from '@/utils/cn';
+import { markAudioUserInteraction } from '@/utils/MidiController';
+import { unlockDefensePlaybackAudio } from '@/game/defense/defensePlaybackAudio';
 import type { InputMethod } from '@/types';
 import { recordPlayMapNodeClear } from '@/platform/supabasePlayMap';
 import { updateLessonRequirementProgress } from '@/platform/supabaseLessonRequirements';
@@ -247,6 +249,8 @@ export const DefenseTutorial: React.FC<DefenseTutorialProps> = ({
   }, [updateSettings]);
 
   const handleStartPlay = useCallback(() => {
+    markAudioUserInteraction();
+    unlockDefensePlaybackAudio();
     setPlayNonce((value) => value + 1);
     setSession((prev) => advanceDefenseTutorialScreen(prev, 'play'));
   }, []);

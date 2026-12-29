@@ -45,7 +45,7 @@ import {
   type DefenseTrainingGuidance,
 } from '@/utils/defenseTrainingGuidance';
 import { loadTodayTrainingStreakUpdated } from '@/utils/todayTrainingStreak';
-import { unlockDefenseBackingAudioContext } from '@/game/defense/defenseBackingDeck';
+import { unlockDefensePlaybackAudio } from '@/game/defense/defensePlaybackAudio';
 import { markAudioUserInteraction } from '@/utils/MidiController';
 import { useToast } from '@/stores/toastStore';
 import { useSoftLandingOffer } from '@/hooks/useSoftLandingOffer';
@@ -162,7 +162,7 @@ const DefenseMapMain: React.FC = () => {
 
   const startSession = useCallback((practiceMode: boolean) => {
     markAudioUserInteraction();
-    unlockDefenseBackingAudioContext();
+    unlockDefensePlaybackAudio();
     mapRunTokenRef.current += 1;
     setResultNextStepLabel(null);
     setSession({ practiceMode });
@@ -170,6 +170,8 @@ const DefenseMapMain: React.FC = () => {
   }, []);
 
   const startFromNode = useCallback(async (node: PlayMapNode, practiceMode: boolean) => {
+    markAudioUserInteraction();
+    unlockDefensePlaybackAudio();
     if (node.nodeKind === 'tutorial') {
       setActiveNode(node);
       setLoaded(null);

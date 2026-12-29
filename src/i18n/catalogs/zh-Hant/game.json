@@ -56,6 +56,7 @@
   "defense.increaseSpeedAria": "提高速度",
   "defense.koUnit": " 擊破",
   "defense.loadingBacking": "正在載入伴奏…",
+  "defense.tapToStartAudio": "點一下開始",
   "defense.loopsCount": "{{count}} 輪",
   "defense.lowerOctave": "降低記譜八度",
   "defense.missesCount": "失誤 {{count}} 次",

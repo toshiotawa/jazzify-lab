@@ -16,6 +16,10 @@ import {
 } from '@/utils/pitchInput/polyInputLevelMeter';
 import { parsePolyPitchWorkerMessage } from '@/utils/pitchInput/polyPitchWorkerMessages';
 import {
+  PolyPitchLatencyTracker,
+  type PolyPitchLatencyStats,
+} from '@/utils/pitchInput/polyPitchLatencyStats';
+import {
   extractVoiceConstraintName,
   isVoiceDeviceNotFoundConstraintError,
   normalizeVoiceInputChannel,
@@ -231,6 +235,11 @@ export class PolyPitchVoiceInput {
   private workerReadyTimeoutId: ReturnType<typeof globalThis.setTimeout> | null = null;
   private diagnosticUnsubscribe: (() => void) | null = null;
   private trackedAudioTrack: MediaStreamTrack | null = null;
+  private readonly latencyTracker = new PolyPitchLatencyTracker();
+
+  getLatencyStats(): PolyPitchLatencyStats {
+    return this.latencyTracker.snapshot();
+  }
 
   setExpectedPitchClassMask(mask: number): void {
     this.expectedPitchClassMask = mask & 0xfff;
@@ -431,6 +440,15 @@ export class PolyPitchVoiceInput {
         this.audioContext,
         this.cachedInputLatencySec,
       );
+      const noteDeliveryMs = typeof data.audioContextTime === 'number' && this.audioContext
+        ? Math.max(0, (this.audioContext.currentTime - data.audioContextTime) * 1000)
+        : null;
+      this.latencyTracker.record({
+        captureQueueAgeMs: data.captureQueueAgeMs ?? 0,
+        workerQueueAgeMs: data.workerQueueAgeMs ?? 0,
+        processMs: data.processMs ?? 0,
+        noteDeliveryMs,
+      });
       this.activeNotes[data.note] = 1;
       callbacks.onNoteOn(data.note, domTimeStampMs);
       return;
@@ -466,6 +484,7 @@ export class PolyPitchVoiceInput {
     inputChannel: number,
   ): Promise<boolean> {
     await this.release();
+    this.latencyTracker.reset();
     if (sessionId !== this.sessionId) return false;
 
     const effectiveEchoCancellation = resolveEffectiveVoiceEchoCancellation(
@@ -741,6 +760,7 @@ export class PolyPitchVoiceInput {
     this.stream = null;
     this.ownsStream = false;
     this.cachedInputLatencySec = 0;
+    this.latencyTracker.reset();
     const callbacks = this.callbacks;
     releaseActivePolyNotes(this.activeNotes, (midi) => callbacks?.onNoteOff(midi));
     callbacks?.onConnectionChange?.(false);

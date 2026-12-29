@@ -18,6 +18,9 @@ export interface PolyPitchWorkerOutbound {
   readonly sampleRate?: number;
   readonly levels?: number[][];
   readonly inputDb?: number | null;
+  readonly captureQueueAgeMs?: number;
+  readonly workerQueueAgeMs?: number;
+  readonly processMs?: number;
 }
 
 export const parsePolyPitchWorkerMessage = (data: unknown): PolyPitchWorkerOutbound | null => {
@@ -32,5 +35,8 @@ export const parsePolyPitchWorkerMessage = (data: unknown): PolyPitchWorkerOutbo
     sampleRate: typeof data.sampleRate === 'number' ? data.sampleRate : undefined,
     levels: isDiagLevels(data.levels) ? data.levels : undefined,
     inputDb: typeof data.inputDb === 'number' ? data.inputDb : data.inputDb === null ? null : undefined,
+    captureQueueAgeMs: typeof data.captureQueueAgeMs === 'number' ? data.captureQueueAgeMs : undefined,
+    workerQueueAgeMs: typeof data.workerQueueAgeMs === 'number' ? data.workerQueueAgeMs : undefined,
+    processMs: typeof data.processMs === 'number' ? data.processMs : undefined,
   };
 };

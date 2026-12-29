@@ -161,6 +161,8 @@ interface WorkerMonitorMessage {
   captureIntervalMs: number;
   inferenceMs: number;
   inputLevelDb: number | null;
+  captureQueueAgeMs?: number;
+  workerQueueAgeMs?: number;
   diagnostics?: ReturnType<PitchInputDiagnostics['snapshot']>;
 }
 
@@ -205,6 +207,8 @@ let lastSourceEndSample = 0;
 let latestInputLevelDb: number | null = null;
 let emaCaptureIntervalMs = 0;
 let emaInferenceMs = 0;
+let lastCaptureQueueAgeMs = 0;
+let lastWorkerQueueAgeMs = 0;
 let monitorFrameCounter = 0;
 let sensitivityLevel = 3;
 let sensitivityScale: PitchSensitivityScale = 'ui5';
@@ -310,6 +314,8 @@ const maybePostMonitor = (): void => {
     captureIntervalMs: emaCaptureIntervalMs,
     inferenceMs: emaInferenceMs,
     inputLevelDb: latestInputLevelDb,
+    captureQueueAgeMs: lastCaptureQueueAgeMs,
+    workerQueueAgeMs: lastWorkerQueueAgeMs,
     diagnostics: diagnostics?.snapshot(chunkQueue.depthMs()),
   });
 };
@@ -319,6 +325,8 @@ const resetLatencyStats = (): void => {
   latestInputLevelDb = null;
   emaCaptureIntervalMs = 0;
   emaInferenceMs = 0;
+  lastCaptureQueueAgeMs = 0;
+  lastWorkerQueueAgeMs = 0;
   monitorFrameCounter = 0;
 };
 
@@ -556,7 +564,9 @@ const runInference = async (chunk: CapturedChunk): Promise<void> => {
     const workerQueueAgeMs = chunk.receivedTimeMs === undefined
       ? 0
       : Math.max(0, performance.now() - chunk.receivedTimeMs);
-    const queueAgeMs = (chunk.captureQueueAgeMs ?? 0) + workerQueueAgeMs;
+    lastCaptureQueueAgeMs = chunk.captureQueueAgeMs ?? 0;
+    lastWorkerQueueAgeMs = workerQueueAgeMs;
+    const queueAgeMs = lastCaptureQueueAgeMs + workerQueueAgeMs;
     const preprocessStart = performance.now();
     // All captured PCM reaches the attack window, including non-inferred/decimated frames.
     attackEnvelope.pushSamples(chunk.samples);
