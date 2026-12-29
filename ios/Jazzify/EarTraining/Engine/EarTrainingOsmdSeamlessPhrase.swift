@@ -104,4 +104,45 @@ enum EarTrainingOsmdSeamlessPhrase {
         }
         return beats
     }
+
+    /// フレーズ切替直前のターゲット状態。消す円と、着弾処理を付け替えるハンマーの判定に使う。
+    struct HandoffTargetState: Equatable {
+        let completed: Bool
+        let failed: Bool
+        let osuCircleEffectId: Int?
+        let hammerEffectId: Int?
+    }
+
+    struct HandoffCleanup: Equatable {
+        /// まだ判定されていないターゲット。切替時にミス確定する。
+        let failTargetIndices: [Int]
+        let dismissCircleEffectIds: [Int]
+        /// 未完了ターゲットのハンマー。切替後は旧フレーズの番号で着弾させない。
+        let retargetHammerEffectIds: [Int]
+    }
+
+    /// 連結切替でターゲット配列を差し替える前に、残っている円と飛行中ハンマーを拾う。
+    /// 完了済みは対象外。ミス確定済みで着弾前ならハンマーだけを対象にする。
+    static func collectHandoffCleanup(_ targets: [HandoffTargetState]) -> HandoffCleanup {
+        var failTargetIndices: [Int] = []
+        var dismissCircleEffectIds: [Int] = []
+        var retargetHammerEffectIds: [Int] = []
+        for (index, target) in targets.enumerated() {
+            if target.completed { continue }
+            if !target.failed {
+                failTargetIndices.append(index)
+            }
+            if let circleId = target.osuCircleEffectId {
+                dismissCircleEffectIds.append(circleId)
+            }
+            if let hammerId = target.hammerEffectId {
+                retargetHammerEffectIds.append(hammerId)
+            }
+        }
+        return HandoffCleanup(
+            failTargetIndices: failTargetIndices,
+            dismissCircleEffectIds: dismissCircleEffectIds,
+            retargetHammerEffectIds: retargetHammerEffectIds
+        )
+    }
 }

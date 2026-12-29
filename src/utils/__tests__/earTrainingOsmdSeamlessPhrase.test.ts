@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  collectOsmdSeamlessHandoffCleanup,
   computeOsmdPhraseJudgmentEndSec,
   computeOsmdPhraseMusicalDurationSec,
   computeOsmdSeamlessNextPhraseOffsetSec,
@@ -88,5 +89,52 @@ describe('shouldRestartOsmdPhraseAfterFinish', () => {
     expect(shouldRestartOsmdPhraseAfterFinish(true, true)).toBe(false);
     expect(shouldRestartOsmdPhraseAfterFinish(true, false)).toBe(true);
     expect(shouldRestartOsmdPhraseAfterFinish(false, true)).toBe(true);
+  });
+});
+
+describe('collectOsmdSeamlessHandoffCleanup', () => {
+  it('ignores completed targets even if effect ids remain', () => {
+    expect(collectOsmdSeamlessHandoffCleanup([
+      {
+        completed: true,
+        failed: false,
+        osuCircleEffectId: 11,
+        hammerEffectId: 12,
+      },
+    ])).toEqual({
+      failTargetIndices: [],
+      dismissCircleEffectIds: [],
+      retargetHammerEffectIds: [],
+    });
+  });
+
+  it('collects circle and hammer for an unresolved target', () => {
+    expect(collectOsmdSeamlessHandoffCleanup([
+      { completed: true, failed: false },
+      {
+        completed: false,
+        failed: false,
+        osuCircleEffectId: 21,
+        hammerEffectId: 22,
+      },
+    ])).toEqual({
+      failTargetIndices: [1],
+      dismissCircleEffectIds: [21],
+      retargetHammerEffectIds: [22],
+    });
+  });
+
+  it('retargets only the hammer when the miss is already settled', () => {
+    expect(collectOsmdSeamlessHandoffCleanup([
+      {
+        completed: false,
+        failed: true,
+        hammerEffectId: 32,
+      },
+    ])).toEqual({
+      failTargetIndices: [],
+      dismissCircleEffectIds: [],
+      retargetHammerEffectIds: [32],
+    });
   });
 });

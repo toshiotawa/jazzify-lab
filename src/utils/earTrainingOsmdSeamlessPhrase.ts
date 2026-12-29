@@ -124,3 +124,47 @@ export const shouldRestartOsmdPhraseAfterFinish = (
   seamless: boolean,
   didChainHandoff: boolean,
 ): boolean => !(seamless && didChainHandoff);
+
+/** フレーズ切替直前のターゲット状態。消す円と、着弾処理を付け替えるハンマーの判定に使う */
+interface OsmdSeamlessHandoffTargetState {
+  completed: boolean;
+  failed: boolean;
+  osuCircleEffectId?: number;
+  hammerEffectId?: number;
+}
+
+interface OsmdSeamlessHandoffCleanup {
+  /** まだ判定されていないターゲット。切替時にミス確定する */
+  failTargetIndices: number[];
+  dismissCircleEffectIds: number[];
+  /** 未完了ターゲットのハンマー。切替後は旧フレーズの番号や ID で着弾させない */
+  retargetHammerEffectIds: number[];
+}
+
+/**
+ * 連結切替でターゲット配列を差し替える前に、残っている円と飛行中ハンマーを拾う。
+ * 完了済みは対象外。ミス確定済みで着弾前ならハンマーだけを対象にする。
+ */
+export const collectOsmdSeamlessHandoffCleanup = (
+  targets: readonly OsmdSeamlessHandoffTargetState[],
+): OsmdSeamlessHandoffCleanup => {
+  const failTargetIndices: number[] = [];
+  const dismissCircleEffectIds: number[] = [];
+  const retargetHammerEffectIds: number[] = [];
+  for (let index = 0; index < targets.length; index += 1) {
+    const target = targets[index];
+    if (target === undefined || target.completed) {
+      continue;
+    }
+    if (!target.failed) {
+      failTargetIndices.push(index);
+    }
+    if (target.osuCircleEffectId !== undefined) {
+      dismissCircleEffectIds.push(target.osuCircleEffectId);
+    }
+    if (target.hammerEffectId !== undefined) {
+      retargetHammerEffectIds.push(target.hammerEffectId);
+    }
+  }
+  return { failTargetIndices, dismissCircleEffectIds, retargetHammerEffectIds };
+};

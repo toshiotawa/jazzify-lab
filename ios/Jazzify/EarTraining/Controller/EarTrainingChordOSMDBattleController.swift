@@ -1572,6 +1572,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
                 scheduleToken: scheduleToken,
                 onPhraseStarted: { [weak self] in
                     guard let self, self.phraseRunId == runId else { return }
+                    self.retireTargetsForSeamlessHandoff()
                     self.seamlessPendingGradeTargets = self.targets
                     self.seamlessPendingCompletedCount = self.runtimeCompletedTargetCount
                     self.seamlessMusicalDurations.append(self.phraseMusicalEndSec)
@@ -2012,12 +2013,51 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             updateTargetCounters(publish: false)
         }
         resetParryChainState()
+        applyMissedHammerDamage()
+    }
+
+    /// 連結切替後に着弾した旧フレーズのハンマー。次フレーズのターゲットには触れず、ミスダメージだけ与える。
+    private func applyMissedHammerDamage() {
         guard practiceMode == false, tutorialNoCombat == false else { return }
         let damage = usesOsmdAutoCombat ? EarTrainingOsmdCombatStats.missDamage : stage.missDamage
         guard damage > 0 else { return }
         playerHp = max(0, playerHp - damage)
         if playerHp <= 0 {
             finishGameOver(message: copy.gameOver, failureReason: "lose")
+        }
+    }
+
+    /// ターゲット差し替え前に、残っている円を消し、未判定をミス確定し、飛行中ハンマーを旧フレーズから切り離す。
+    private func retireTargetsForSeamlessHandoff() {
+        let cleanup = EarTrainingOsmdSeamlessPhrase.collectHandoffCleanup(
+            targets.map {
+                EarTrainingOsmdSeamlessPhrase.HandoffTargetState(
+                    completed: $0.completed,
+                    failed: $0.failed,
+                    osuCircleEffectId: $0.osuCircleEffectId,
+                    hammerEffectId: $0.hammerEffectId
+                )
+            }
+        )
+        for circleId in cleanup.dismissCircleEffectIds {
+            guard let index = targets.firstIndex(where: { $0.osuCircleEffectId == circleId }) else { continue }
+            dismissOsuCircle(for: index)
+        }
+        if !cleanup.failTargetIndices.isEmpty {
+            for index in cleanup.failTargetIndices where targets.indices.contains(index) {
+                guard targets[index].completed == false, targets[index].failed == false else { continue }
+                targets[index].failed = true
+            }
+            resetParryChainState()
+            triggerFeedback(.miss)
+            statusText = L10n.t("earTraining.miss", locale: locale, namespace: "game")
+            updateTargetCounters(publish: false)
+        }
+        for hammerId in cleanup.retargetHammerEffectIds {
+            guard pendingImpactHandlers[hammerId] != nil else { continue }
+            pendingImpactHandlers[hammerId] = { [weak self] in
+                self?.applyMissedHammerDamage()
+            }
         }
     }
 

@@ -95,6 +95,7 @@ import {
   computeOsmdSeamlessPhraseStartCtxTime,
   osmdSeamlessCountInBeatsForPhrase,
   resolveOsmdPhraseSafeLoopDurationSec,
+  collectOsmdSeamlessHandoffCleanup,
   shouldBeginOsmdSeamlessPreSchedule,
   shouldRestartOsmdPhraseAfterFinish,
   shouldUseOsmdMultiPhraseSeamlessPlayback,
@@ -1172,6 +1173,12 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     [stage.hammer_lead_measures],
   );
 
+  const applyMissedHammerDamage = useCallback(() => {
+    if (!tutorialNoCombat) {
+      applyPlayerDamage(activeDamageConfig.miss);
+    }
+  }, [activeDamageConfig.miss, applyPlayerDamage, tutorialNoCombat]);
+
   const handleHammerImpact = useCallback((targetId: string) => {
     const state = runtimeByTargetIdRef.current.get(targetId);
     if (!state || state.completed) {
@@ -1183,10 +1190,64 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     }
     parryChainAnchorRef.current = null;
     clearParryVisualSlow();
-    if (!tutorialNoCombat) {
-      applyPlayerDamage(activeDamageConfig.miss);
+    applyMissedHammerDamage();
+  }, [applyMissedHammerDamage, clearParryVisualSlow, dismissOsuCircleForState]);
+
+  /** ターゲット差し替え前に、残っている円を消し、未判定をミス確定し、飛行中ハンマーを旧フレーズから切り離す。 */
+  const retireTargetsForSeamlessHandoff = useCallback(() => {
+    const phraseTargets = targetsRef.current;
+    const cleanup = collectOsmdSeamlessHandoffCleanup(
+      phraseTargets.map((target) => {
+        const state = runtimeByTargetIdRef.current.get(target.id);
+        return {
+          completed: state?.completed === true,
+          failed: state?.failed === true,
+          osuCircleEffectId: state?.osuCircleEffectId,
+          hammerEffectId: state?.hammerEffectId,
+        };
+      }),
+    );
+    for (const circleId of cleanup.dismissCircleEffectIds) {
+      const target = phraseTargets.find(item => (
+        runtimeByTargetIdRef.current.get(item.id)?.osuCircleEffectId === circleId
+      ));
+      const state = target ? runtimeByTargetIdRef.current.get(target.id) : undefined;
+      if (state) {
+        dismissOsuCircleForState(state);
+      }
     }
-  }, [activeDamageConfig.miss, applyPlayerDamage, clearParryVisualSlow, dismissOsuCircleForState, tutorialNoCombat]);
+    if (cleanup.failTargetIndices.length > 0) {
+      for (const index of cleanup.failTargetIndices) {
+        const target = phraseTargets[index];
+        if (!target) {
+          continue;
+        }
+        const state = runtimeByTargetIdRef.current.get(target.id);
+        if (!state || state.completed || state.failed) {
+          continue;
+        }
+        state.failed = true;
+      }
+      parryChainAnchorRef.current = null;
+      clearParryVisualSlow();
+      syncPracticeVoicingHints();
+      triggerFeedback('miss');
+      setStatusText(t('earTraining.miss'));
+    }
+    for (const hammerId of cleanup.retargetHammerEffectIds) {
+      if (!pendingImpactHandlersRef.current.has(hammerId)) {
+        continue;
+      }
+      pendingImpactHandlersRef.current.set(hammerId, applyMissedHammerDamage);
+    }
+  }, [
+    applyMissedHammerDamage,
+    clearParryVisualSlow,
+    dismissOsuCircleForState,
+    syncPracticeVoicingHints,
+    t,
+    triggerFeedback,
+  ]);
 
   const finishCurrentPhrase = useCallback((runId: number) => {
     if (
@@ -1618,6 +1679,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
           if (phraseRunIdRef.current !== runId) {
             return;
           }
+          retireTargetsForSeamlessHandoff();
           seamlessPendingGradeRef.current = {
             targets: targetsRef.current,
             runtime: cloneOsmdRuntimeByTargetId(runtimeByTargetIdRef.current),
@@ -1658,6 +1720,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     practiceTransposeEnabled,
     resetPhraseRuntime,
     resolveEffectivePracticeBpm,
+    retireTargetsForSeamlessHandoff,
     scores,
     stage,
     waitForScoreRendered,

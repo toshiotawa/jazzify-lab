@@ -103,4 +103,35 @@ final class EarTrainingOsmdSeamlessPhraseTests: XCTestCase {
             )
         )
     }
+
+    func testHandoffCleanupIgnoresCompletedTargets() {
+        let cleanup = EarTrainingOsmdSeamlessPhrase.collectHandoffCleanup([
+            .init(completed: true, failed: false, osuCircleEffectId: 11, hammerEffectId: 12),
+        ])
+        XCTAssertEqual(
+            cleanup,
+            .init(failTargetIndices: [], dismissCircleEffectIds: [], retargetHammerEffectIds: [])
+        )
+    }
+
+    func testHandoffCleanupCollectsCircleAndHammerForUnresolvedTarget() {
+        let cleanup = EarTrainingOsmdSeamlessPhrase.collectHandoffCleanup([
+            .init(completed: true, failed: false, osuCircleEffectId: nil, hammerEffectId: nil),
+            .init(completed: false, failed: false, osuCircleEffectId: 21, hammerEffectId: 22),
+        ])
+        XCTAssertEqual(
+            cleanup,
+            .init(failTargetIndices: [1], dismissCircleEffectIds: [21], retargetHammerEffectIds: [22])
+        )
+    }
+
+    func testHandoffCleanupRetargetsHammerOnlyWhenMissAlreadySettled() {
+        let cleanup = EarTrainingOsmdSeamlessPhrase.collectHandoffCleanup([
+            .init(completed: false, failed: true, osuCircleEffectId: nil, hammerEffectId: 32),
+        ])
+        XCTAssertEqual(
+            cleanup,
+            .init(failTargetIndices: [], dismissCircleEffectIds: [], retargetHammerEffectIds: [32])
+        )
+    }
 }
