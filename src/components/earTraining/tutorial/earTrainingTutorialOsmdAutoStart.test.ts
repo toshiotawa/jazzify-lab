@@ -34,4 +34,10 @@ describe('shouldAutoStartTutorialOsmdBattle', () => {
       autoStartBattle: true,
     })).toBe(true);
   });
+
+  it('waits for embed input only when inputReady is false', () => {
+    expect(shouldAutoStartTutorialOsmdBattle({ ...readyParams, inputReady: false })).toBe(false);
+    expect(shouldAutoStartTutorialOsmdBattle({ ...readyParams, inputReady: true })).toBe(true);
+    expect(shouldAutoStartTutorialOsmdBattle(readyParams)).toBe(true);
+  });
 });

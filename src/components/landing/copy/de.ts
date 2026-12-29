@@ -69,6 +69,14 @@ export const COPY_DE: LandingCopy = {
     sub: ['Sieh dir an, wie sich Jazz-Üben wie ein Spiel anfühlt – mit Ton.'],
     videoAlt: 'Jazzify Werbevideo',
   },
+  tryPlay: {
+    eyebrow: 'AUSPROBIEREN',
+    heading: 'Spiel zuerst einfach los',
+    body: 'Antworte im Jazz nur mit Do und Sol. Das dauert eine Minute.',
+    start: 'Spielen',
+    imageAlt: 'Jazz mit Do und Sol üben',
+    close: 'Schließen',
+  },
   demo: {
     eyebrow: 'DEMO SPIELEN',
     heading: 'Spiele eine Minute lang, bevor du weiterliest.',

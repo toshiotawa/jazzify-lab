@@ -69,6 +69,14 @@ export const COPY_ZH_HANT: LandingCopy = {
     sub: ['開啟聲音，看看爵士練習如何變成一場遊戲。'],
     videoAlt: 'Jazzify 介紹影片',
   },
+  tryPlay: {
+    eyebrow: 'TRY PLAY',
+    heading: '先玩看看',
+    body: '只用 Do 和 Sol 回覆爵士。一分鐘就能體驗。',
+    start: '開始玩',
+    imageAlt: '用 Do 和 Sol 練習爵士',
+    close: '關閉',
+  },
   demo: {
     eyebrow: '互動試玩',
     heading: '先彈一分鐘，再繼續往下看。',

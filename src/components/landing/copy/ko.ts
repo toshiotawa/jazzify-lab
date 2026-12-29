@@ -69,6 +69,14 @@ export const COPY_KO: LandingCopy = {
     sub: ['재즈 연주가 어떻게 소리를 가지고 노는 놀이가 되는지 보세요.'],
     videoAlt: 'Jazzify 소개 동영상',
   },
+  tryPlay: {
+    eyebrow: 'TRY PLAY',
+    heading: '먼저 놀아 보세요',
+    body: '도와 솔만으로 재즈에 답합니다. 1분이면 체험할 수 있습니다.',
+    start: '플레이하기',
+    imageAlt: '도와 솔로 재즈 연습',
+    close: '닫기',
+  },
   demo: {
     eyebrow: '대화형 데모',
     heading: '나머지를 읽기 전에 잠시 플레이해 보세요.',

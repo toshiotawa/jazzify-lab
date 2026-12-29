@@ -8,6 +8,8 @@ export const shouldAutoStartTutorialOsmdBattle = (params: {
   scoreErrorText: string | null;
   audioPrepared: boolean;
   targetCount: number;
+  /** 埋め込み体験だけ、入力の接続が終わるまで開始しない。省略時は従来どおり。 */
+  inputReady?: boolean;
 }): boolean => {
   if (!params.hideLobby && !params.autoStartBattle) {
     return false;
@@ -25,6 +27,9 @@ export const shouldAutoStartTutorialOsmdBattle = (params: {
     return false;
   }
   if (params.targetCount <= 0) {
+    return false;
+  }
+  if (params.inputReady === false) {
     return false;
   }
   return true;

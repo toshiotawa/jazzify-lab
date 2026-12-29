@@ -182,4 +182,19 @@ final class CoachingTrialTests: XCTestCase {
         CoachingTrialPendingStore.clear(userId: userId, event: .introSeen)
         CoachingTrialPendingStore.clear(userId: userId, event: .completed)
     }
+
+    func testTrialClosingReplacesOnlyAfterDoSol() {
+        XCTAssertTrue(CoachingTrialClosing.replaces(entry: .trial, previousContentRef: "mq-b1-q1-osmd"))
+        XCTAssertFalse(CoachingTrialClosing.replaces(entry: .quest, previousContentRef: "mq-b1-q1-osmd"))
+        XCTAssertFalse(CoachingTrialClosing.replaces(entry: .trial, previousContentRef: "osmd-timing-adjustment"))
+        XCTAssertEqual(CoachingTrialClosing.closingLines().count, 2)
+        XCTAssertEqual(CoachingTrialClosing.closingLines()[0].ja, "これが気に入ったら明日も来るといい")
+        XCTAssertEqual(CoachingTrialClosing.closingLines()[1].ja, "お主にふさわしい課題を用意して待っておるぞ")
+    }
+
+    func testClearJingleOnlyForQuestEntry() {
+        XCTAssertTrue(CoachingTrialClosing.playsClearJingle(entry: .quest))
+        XCTAssertFalse(CoachingTrialClosing.playsClearJingle(entry: .trial))
+        XCTAssertFalse(CoachingTrialClosing.playsClearJingle(entry: .settings))
+    }
 }

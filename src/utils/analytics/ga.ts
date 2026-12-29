@@ -20,6 +20,10 @@ const LP_CONTEXT_EVENT_NAMES = new Set([
   'code_run_demo_clear',
   'code_run_demo_timeout',
   'code_run_demo_cta_click',
+  'do_sol_demo_play',
+  'do_sol_demo_clear',
+  'do_sol_demo_cta_click',
+  'lp_do_sol_demo_open',
 ]);
 
 const PAYWALL_FUNNEL_EVENT_NAMES = new Set([

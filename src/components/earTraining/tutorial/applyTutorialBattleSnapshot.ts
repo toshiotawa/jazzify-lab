@@ -4,6 +4,7 @@ import { isEarTrainingTutorialNoCombat } from './earTrainingTutorialBindings';
 
 export interface ApplyTutorialBattleSnapshotOptions {
   timingCalibrationMode?: boolean;
+  forceHideSettingsButton?: boolean;
 }
 
 export const applyTutorialBattleSnapshot = (
@@ -13,7 +14,11 @@ export const applyTutorialBattleSnapshot = (
 ): EarTrainingBattleSnapshot => ({
   ...snapshot,
   hidePlayerHpBar: ui.hidePlayerHpBar,
-  hideSettingsButton: options?.timingCalibrationMode ? ui.hideSettingsButton : false,
+  hideSettingsButton: options?.forceHideSettingsButton
+    ? true
+    : options?.timingCalibrationMode
+      ? ui.hideSettingsButton
+      : false,
   hideBackButton: ui.hideBackButton,
   hideLobbyControls: ui.hideLobby,
   hideMidiStatus: ui.hideMidiToggle,

@@ -45,6 +45,7 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Cache-Control = "public, max-age=0, must-revalidate"
+    Permissions-Policy = "microphone=*, midi=*"
 
 # The training player embeds this same-origin game from /main/play/*, which sets
 # COEP credentialless. Nested documents must send a compatible COEP header.

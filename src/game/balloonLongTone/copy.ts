@@ -22,10 +22,6 @@ interface BalloonCopy {
   next: string;
   retry: string;
   share: string;
-  promoTitle: string;
-  promoBody: string;
-  promoOpen: string;
-  promoLater: string;
   promoHref: string;
   challenge: string;
   practice: string;
@@ -51,6 +47,12 @@ interface BalloonCopy {
   resultNone: string;
   total: string;
   shareText: string;
+  demoHeadline: string;
+  demoShare: string;
+  demoBody1: string;
+  demoBody2: string;
+  demoBody3: string;
+  demoCta: string;
   transposeLabels: Record<string, string>;
   instruments: Record<string, string>;
 }
@@ -77,10 +79,6 @@ const JA: BalloonCopy = {
   next: '次へ',
   retry: 'もう一度',
   share: 'シェアする',
-  promoTitle: 'Jazzify で練習を続けよう',
-  promoBody: '楽器に合った音域で、時間を気にせずロングトーンを練習できます。',
-  promoOpen: 'Jazzifyへ',
-  promoLater: 'あとで',
   promoHref: 'https://jazzify.jp/?utm_source=balloon_demo&utm_medium=web&utm_campaign=balloon_long_tone',
   challenge: '60秒チャレンジ',
   practice: '練習',
@@ -106,6 +104,12 @@ const JA: BalloonCopy = {
   resultNone: 'まずは青をひとつ！',
   total: '個',
   shareText: '風船ロングトーンで風船を{score}個ふくらませました！ #Jazzify https://jazzify.jp/games/balloon/',
+  demoHeadline: '🎈 風船を{score}個ふくらませました！',
+  demoShare: 'Xでシェア',
+  demoBody1: 'その一音から、いつかアドリブが始まる。',
+  demoBody2: '音を伸ばす。リズムを変える。フレーズを覚える。自分の音楽になる。',
+  demoBody3: 'あなたの楽器で、ジャズを自由に演奏できるように。',
+  demoCta: 'ジャズに挑戦する',
   transposeLabels: {
     '0': 'C管',
     '-2': 'B♭管',
@@ -168,10 +172,6 @@ const EN: BalloonCopy = {
   next: 'Next',
   retry: 'Try again',
   share: 'Share',
-  promoTitle: 'Keep practicing with Jazzify',
-  promoBody: 'Practice long tones in your instrument’s range, without a time limit.',
-  promoOpen: 'Go to Jazzify',
-  promoLater: 'Later',
   promoHref: 'https://en.jazzify.jp/?utm_source=balloon_demo&utm_medium=web&utm_campaign=balloon_long_tone',
   challenge: '60-second challenge',
   practice: 'Practice',
@@ -197,6 +197,12 @@ const EN: BalloonCopy = {
   resultNone: 'Start with one blue balloon!',
   total: '',
   shareText: 'I inflated {score} balloons in Balloon Long Tone! #Jazzify https://jazzify.jp/games/balloon/',
+  demoHeadline: '🎈 You inflated {score} balloons!',
+  demoShare: 'Share on X',
+  demoBody1: 'From that one note, improvisation can begin.',
+  demoBody2: 'Hold the note. Change the rhythm. Learn a phrase. Make it your music.',
+  demoBody3: 'Play jazz freely on your instrument.',
+  demoCta: 'Try jazz',
   transposeLabels: {
     '0': 'C',
     '-2': 'B♭',
@@ -244,6 +250,25 @@ export const balloonCopy = (locale: BalloonLocale): BalloonCopy => (locale === '
 
 export const formatShare = (copy: BalloonCopy, score: number): string =>
   copy.shareText.replace('{score}', String(score));
+
+export const balloonDemoHeadline = (copy: BalloonCopy, score: number): string =>
+  copy.demoHeadline.replace('{score}', String(score));
+
+export const balloonDemoShowsStory = (score: number): boolean => score >= 1;
+
+export const balloonDemoCtaHref = (
+  cta: string | null,
+  origin: string,
+  fallback: string,
+): string => {
+  if (cta === 'signup') {
+    return '/signup';
+  }
+  if (origin.includes('jazzify')) {
+    return `${origin.replace(/\/$/, '')}/?utm_source=balloon_demo&utm_medium=web&utm_campaign=balloon_long_tone`;
+  }
+  return fallback;
+};
 
 export const categoryLabel = (locale: BalloonLocale, category: string): string => {
   if (locale === 'en') {

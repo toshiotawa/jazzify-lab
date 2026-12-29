@@ -4,7 +4,7 @@ import { isPestoIsolatedPath } from '../pestoIsolation';
 it.each(['/main/play', '/main/play/', '/main/play/ear-training', '/main/play/fantasy'])('isolates game route %s', (path) => {
   expect(isPestoIsolatedPath(path)).toBe(true);
 });
-it.each(['/', '/login', '/main', '/main/dashboard', '/main/lessons/abc', '/main/account', '/main/playback', '/embed/code-run', '/blog/abc'])('keeps page %s outside isolation', (path) => {
+it.each(['/', '/login', '/main', '/main/dashboard', '/main/lessons/abc', '/main/account', '/main/playback', '/embed/code-run', '/embed/do-sol', '/blog/abc'])('keeps page %s outside isolation', (path) => {
   expect(isPestoIsolatedPath(path)).toBe(false);
 });
 it('matches the deployed document paths and allows nested WASM workers', () => {

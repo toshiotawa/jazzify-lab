@@ -18,6 +18,7 @@ import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import {
   applyNotationInstrumentToMusicXml,
   getNotationInstrumentPreset,
+  type NotationInstrumentId,
 } from '@/utils/notationInstrument';
 import { simplifyMusicXmlEnharmonics } from '@/utils/enharmonicSimplify';
 import {
@@ -96,6 +97,10 @@ interface EarTrainingChordOSMDScoreProps {
   drawMeasureNumbers?: boolean;
   /** 描画後のコンテンツ高さ（px）を親へ通知（精密モードの帯自動調整）。 */
   onContentHeightFit?: (heightPx: number) => void;
+  /** 指定時は gameStore の譜面楽器を使わない。 */
+  notationInstrumentId?: NotationInstrumentId;
+  /** 指定時は gameStore のオクターブシフトを使わない。 */
+  notationOctaveShift?: number;
 }
 
 export interface OsmdPlayheadSyncParams {
@@ -286,10 +291,14 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
   scrollLayout = OSMD_SCROLL_LAYOUT_BATTLE_DEFAULT,
   drawMeasureNumbers = false,
   onContentHeightFit,
+  notationInstrumentId: notationInstrumentIdOverride,
+  notationOctaveShift: notationOctaveShiftOverride,
 }, ref) {
   const { t } = useTranslation(resolveFallbackAppLocale(isEnglishCopy, locale), 'game');
-  const notationInstrumentId = useGameStore((state) => state.settings.notationInstrumentId);
-  const notationOctaveShift = useGameStore((state) => state.settings.notationOctaveShift);
+  const storeNotationInstrumentId = useGameStore((state) => state.settings.notationInstrumentId);
+  const storeNotationOctaveShift = useGameStore((state) => state.settings.notationOctaveShift);
+  const notationInstrumentId = notationInstrumentIdOverride ?? storeNotationInstrumentId;
+  const notationOctaveShift = notationOctaveShiftOverride ?? storeNotationOctaveShift;
   const simpleDisplayMode = useGameStore((state) => state.settings.simpleDisplayMode);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const scoreContentRef = useRef<HTMLDivElement | null>(null);

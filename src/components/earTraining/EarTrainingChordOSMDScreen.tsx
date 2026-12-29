@@ -173,6 +173,9 @@ import {
   isEarTrainingTutorialNoCombat,
   shouldTutorialBlockGameOver,
 } from '@/components/earTraining/tutorial/earTrainingTutorialBindings';
+import { writtenCircleLabel } from '@/embed/doSolOctaveFit';
+import { doSolCopy } from '@/embed/doSolCopy';
+import { getNotationInstrumentPreset, getWrittenSemitoneOffset } from '@/utils/notationInstrument';
 import type { EarTrainingTutorialOsmdSceneResult } from '@/components/earTraining/tutorial/earTrainingTutorialScriptTypes';
 import type { EarTrainingTutorialOsmdConfig } from '@/components/earTraining/tutorial/earTrainingTutorialSceneConfig';
 import {
@@ -268,6 +271,13 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   const navigateAppHash = useNavigateAppHash();
   const tutorialUi = tutorial?.bindings.ui;
   const timingCalibrationMode = tutorial?.bindings.timingCalibrationMode === true;
+  const playSession = tutorial?.bindings.playSession;
+  const playSessionWrittenOffset = playSession
+    ? getWrittenSemitoneOffset(
+      getNotationInstrumentPreset(playSession.notationInstrumentId),
+      playSession.notationOctaveShift,
+    )
+    : 0;
   const tutorialNoCombat = isEarTrainingTutorialNoCombat(tutorialUi);
   const usesOsmdAutoCombat = usesEarTrainingOsmdAutoCombatStats(stage, Boolean(tutorial));
   const osmdHpPasses = usesOsmdAutoCombat ? resolveEarTrainingOsmdHpPasses(stage) : null;
@@ -290,6 +300,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     tutorial?.bindings.onBattleReady?.();
   }, [timingCalibrationMode, tutorial]);
   const { settings, updateSettings } = useGameStore();
+  const judgmentInputMethod = playSession?.inputMethod ?? settings.inputMethod;
   const monophonicVoice = false;
   const { profile } = useAuthStore(state => ({ profile: state.profile }));
   const geoCountry = useGeoStore(state => state.country);
@@ -478,6 +489,23 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   const enemyHpRef = useRef(usesOsmdAutoCombat ? 0 : stage.enemy_hp);
   const playerHpRef = useRef(stage.player_hp);
   const targetsRef = useRef<ChordOsmdRhythmTarget[]>([]);
+  const writtenCircleLabelsRef = useRef<Map<string, readonly string[]>>(new Map());
+  useEffect(() => {
+    const labels = new Map<string, readonly string[]>();
+    for (const target of targets) {
+      const concertLabels = resolveOsuCircleNoteLabels(
+        target.midiCounts.map((item) => item.midi),
+        target.noteSpellings,
+      );
+      labels.set(
+        target.id,
+        playSessionWrittenOffset % 12 === 0
+          ? concertLabels
+          : concertLabels.map((label) => writtenCircleLabel(label, playSessionWrittenOffset)),
+      );
+    }
+    writtenCircleLabelsRef.current = labels;
+  }, [playSessionWrittenOffset, targets]);
   const runtimeByTargetIdRef = useRef<Map<string, RuntimeTargetState>>(new Map());
   const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
   const pendingImpactHandlersRef = useRef<Map<number, PendingImpactHandler>>(new Map());
@@ -1363,7 +1391,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         approachStartPhraseSec: timing.approachStartPhraseSec,
         judgedPhraseSec: timing.judgedPhraseSec,
         osuCircleLayoutIndex: nextApproachTargetIndexRef.current,
-        osuCircleNoteLabels: resolveOsuCircleNoteLabels(
+        osuCircleNoteLabels: writtenCircleLabelsRef.current.get(target.id) ?? resolveOsuCircleNoteLabels(
           target.midiCounts.map(item => item.midi),
           target.noteSpellings,
         ),
@@ -1379,7 +1407,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
 
   const failExpiredTargets = useCallback((phraseTimeSec: number) => {
     const phraseTargets = targetsRef.current;
-    const arrivalGraceSec = settings.inputMethod === 'voice' ? VOICE_JUDGMENT_ARRIVAL_GRACE_SEC : 0;
+    const arrivalGraceSec = judgmentInputMethod === 'voice' ? VOICE_JUDGMENT_ARRIVAL_GRACE_SEC : 0;
     while (nextMissTargetIndexRef.current < phraseTargets.length) {
       const target = phraseTargets[nextMissTargetIndexRef.current];
       const judged = resolveCalibratedTargetTimeSec(target.targetTimeSec);
@@ -1390,7 +1418,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       failTargetIfNeeded(target.id);
       nextMissTargetIndexRef.current += 1;
     }
-  }, [failTargetIfNeeded, resolveCalibratedTargetTimeSec, resolveEffectiveTimingWindowSec, settings.inputMethod]);
+  }, [failTargetIfNeeded, judgmentInputMethod, resolveCalibratedTargetTimeSec, resolveEffectiveTimingWindowSec]);
 
   const applyMusicXmlLyricQuotes = useCallback((phraseTimeSec: number) => {
     const lyrics = phraseLyricsRef.current;
@@ -2606,12 +2634,19 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     handleNoteInputRef.current = handleNoteInput;
   }, [handleNoteInput]);
 
-  const { isConnected: isStandaloneInputConnected } = useStandaloneNoteInput({
+  const {
+    isConnected: isStandaloneInputConnected,
+    connectionStatus: standaloneInputStatus,
+  } = useStandaloneNoteInput({
     onNoteOn: (note, domTimeStampMs) => {
       handleMidiNoteOn(note, domTimeStampMs);
     },
     onKeyHighlight: (note, active) => pianoOverlayRef.current?.highlightKey(note, active),
+    inputMethod: playSession?.inputMethod,
+    midiDeviceIdOverride: playSession ? playSession.midiDeviceId : undefined,
   });
+  const playSessionInputReady = !playSession || standaloneInputStatus === 'ready';
+  const playSessionCopy = playSession ? doSolCopy(audienceLocale) : null;
 
   useEffect(() => {
     setIsMidiConnected(isStandaloneInputConnected);
@@ -2688,6 +2723,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       scoreErrorText,
       audioPrepared: lobbyReady,
       targetCount: targets.length,
+      inputReady: playSessionInputReady,
     })) {
       return undefined;
     }
@@ -2700,6 +2736,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     gameState,
     lobbyReady,
     musicXmlText,
+    playSessionInputReady,
     scoreErrorText,
     targets.length,
     tutorial?.bindings.ui.hideLobby,
@@ -2770,6 +2807,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     keyboardHintsDefault: false,
   }, {
     timingCalibrationMode,
+    forceHideSettingsButton: playSession?.hideSettingsButton === true,
   }), [
     canChangePracticeMode,
     clearConditionLine,
@@ -2803,6 +2841,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     targets.length,
     timeLabel,
     timingCalibrationMode,
+    playSession?.hideSettingsButton,
   ]);
 
   const practiceRunModeConfig = useMemo(
@@ -2887,6 +2926,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
             onRenderState={onRenderState}
             useImperativePlayhead
             showScoreLyrics={stage.show_score_lyrics_in_battle === true}
+            notationInstrumentId={playSession?.notationInstrumentId}
+            notationOctaveShift={playSession?.notationOctaveShift}
           />
         );
       })}
@@ -2896,7 +2937,24 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         </button>
       )}
 
-      {!timingCalibrationMode ? (
+      {playSession && playSessionCopy && gameState === 'idle' && !playSessionInputReady ? (
+        <div className="absolute inset-0 z-[60] flex flex-col items-center justify-center gap-4 bg-slate-950/80 px-4 text-center text-white">
+          <p className="text-base font-bold">
+            {standaloneInputStatus === 'error' ? playSessionCopy.inputFailed : playSessionCopy.inputPreparing}
+          </p>
+          {standaloneInputStatus === 'error' ? (
+            <button
+              type="button"
+              onClick={onBack}
+              className="rounded-lg bg-white/15 px-4 py-2 text-sm font-bold"
+            >
+              {playSessionCopy.backToSetup}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {!timingCalibrationMode && playSession?.hidePiano !== true ? (
         <DeferredEarTrainingPianoOverlay
           ref={pianoOverlayRef}
           minMidi={keyboardRange.minMidi}

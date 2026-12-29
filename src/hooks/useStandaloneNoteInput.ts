@@ -29,6 +29,8 @@ interface UseStandaloneNoteInputOptions {
   masterVolume?: number;
   enabled?: boolean;
   inputMethod?: InputMethod;
+  /** 指定時は gameStore の MIDI デバイスを使わない。undefined はストア参照。 */
+  midiDeviceIdOverride?: string | null;
   /** Phrase Defense 音声入力: 次に期待する pitch class のビットマスク。 */
   expectedPitchClassMask?: number;
   /** true のときだけ検出音名ラベルを React state に反映する（チュートリアル入力設定など）。 */
@@ -49,11 +51,15 @@ export const useStandaloneNoteInput = ({
   masterVolume = 1,
   enabled = true,
   inputMethod: inputMethodOverride,
+  midiDeviceIdOverride,
   expectedPitchClassMask = 0,
   trackDetectedNoteLabel = false,
 }: UseStandaloneNoteInputOptions): UseStandaloneNoteInputResult => {
   const settings = useGameStore((state) => state.settings);
   const effectiveMethod = inputMethodOverride ?? settings.inputMethod;
+  const selectedMidiDevice = midiDeviceIdOverride !== undefined
+    ? midiDeviceIdOverride
+    : settings.selectedMidiDevice;
   const [isConnected, setIsConnected] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<StandaloneInputConnectionStatus>('idle');
   const [detectedNoteLabel, setDetectedNoteLabel] = useState<string | null>(null);
@@ -204,8 +210,8 @@ export const useStandaloneNoteInput = ({
 
     await polyRef.current?.disconnect();
     setDetectedNoteLabel(null);
-    if (settings.selectedMidiDevice) {
-      const ok = await midi.connectDevice(settings.selectedMidiDevice);
+    if (selectedMidiDevice) {
+      const ok = await midi.connectDevice(selectedMidiDevice);
       if (connectGenerationRef.current !== generation) return;
       setIsConnected(Boolean(ok));
       setConnectionStatus(ok ? 'ready' : 'disconnected');
@@ -217,7 +223,7 @@ export const useStandaloneNoteInput = ({
   }, [
     enabled,
     effectiveMethod,
-    settings.selectedMidiDevice,
+    selectedMidiDevice,
     settings.selectedAudioDevice,
     settings.voiceEchoCancellation,
     settings.voiceInputChannel,

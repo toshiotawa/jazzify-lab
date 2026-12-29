@@ -80,6 +80,13 @@ describe('applyTutorialBattleSnapshot', () => {
     expect(result.hideSettingsButton).toBe(true);
   });
 
+  it('hides the settings button when the embed session forces it', () => {
+    const result = applyTutorialBattleSnapshot(baseSnapshot, tutorialUi, {
+      forceHideSettingsButton: true,
+    });
+    expect(result.hideSettingsButton).toBe(true);
+  });
+
   it('still applies other tutorial ui overrides', () => {
     const result = applyTutorialBattleSnapshot(baseSnapshot, tutorialUi);
     expect(result.hidePlayerHpBar).toBe(true);

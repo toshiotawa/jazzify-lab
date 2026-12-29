@@ -67,6 +67,15 @@ interface LandingPromoVideoCopy {
   videoAlt: string;
 }
 
+interface LandingTryPlayCopy {
+  eyebrow: string;
+  heading: string;
+  body: string;
+  start: string;
+  imageAlt: string;
+  close: string;
+}
+
 interface LandingPainCopy {
   heading: string[];
   cards: string[];
@@ -340,6 +349,7 @@ export interface LandingCopy {
   /** Present only while the limited-time marketing campaign is active for this audience. */
   campaign: LandingCampaignCopy | null;
   promoVideo: LandingPromoVideoCopy;
+  tryPlay: LandingTryPlayCopy;
   demo: LandingDemoCopy;
   pain: LandingPainCopy;
   solution: LandingSolutionCopy;
@@ -420,6 +430,14 @@ const COPY_JA: LandingCopy = {
       'ゲーム感覚でジャズピアノを学ぶ様子を、音声付きでご覧ください。',
     ],
     videoAlt: 'Jazzify 宣伝動画',
+  },
+  tryPlay: {
+    eyebrow: 'TRY PLAY',
+    heading: 'まずは遊んでみよう',
+    body: 'ドとソだけで、ジャズの返事。1分で体験できます。',
+    start: '遊んでみる',
+    imageAlt: 'ドとソでジャズの練習',
+    close: '閉じる',
   },
   demo: {
     eyebrow: 'DEMO PLAY',
@@ -876,6 +894,14 @@ const COPY_EN: LandingCopy = {
       'Watch how jazz piano practice feels like a game — with sound.',
     ],
     videoAlt: 'Jazzify promotional video',
+  },
+  tryPlay: {
+    eyebrow: 'TRY PLAY',
+    heading: 'Try it first',
+    body: 'Answer in jazz with just Do and Sol. It takes one minute.',
+    start: 'Play',
+    imageAlt: 'Practice jazz with Do and Sol',
+    close: 'Close',
   },
   demo: {
     eyebrow: 'DEMO PLAY',

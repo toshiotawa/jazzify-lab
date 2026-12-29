@@ -1,6 +1,14 @@
 import './style.css';
 import { createBalloonAudio } from './audio';
-import { balloonCopy, balloonLocale, categoryLabel, formatShare } from './copy';
+import {
+  balloonCopy,
+  balloonDemoCtaHref,
+  balloonDemoHeadline,
+  balloonDemoShowsStory,
+  balloonLocale,
+  categoryLabel,
+  formatShare,
+} from './copy';
 import {
   canSkipMicTest,
   emptyMicHold,
@@ -63,7 +71,6 @@ const octaves = asInput('octaves');
 const config = asDialog('config');
 const menu = asDialog('menu');
 const result = asDialog('result');
-const promo = asDialog('promo');
 const staff = byId('staff');
 const status = byId('status');
 const clock = byId('clock');
@@ -120,12 +127,6 @@ const applyStaticCopy = (): void => {
   byId('next').textContent = copy.next;
   byId('retry').textContent = copy.retry;
   byId('share').textContent = copy.share;
-  byId('promoTitle').textContent = copy.promoTitle;
-  byId('promoBody').textContent = copy.promoBody;
-  const promoOpen = byId('promoOpen');
-  promoOpen.textContent = copy.promoOpen;
-  if (promoOpen instanceof HTMLAnchorElement) promoOpen.href = copy.promoHref;
-  byId('back').textContent = copy.promoLater;
   for (const option of Array.from(transpose.options)) {
     option.textContent = copy.transposeLabels[option.value] ?? option.textContent;
   }
@@ -224,7 +225,6 @@ const audio = createBalloonAudio(() => {
   preparing = false;
   if (menu.open) menu.close();
   if (result.open) result.close();
-  if (promo.open) promo.close();
   resetRun();
   haltWorld();
   enableStart();
@@ -394,16 +394,46 @@ const sampleFrame = (now: number): void => {
   if (!practice && elapsed >= seconds) finish(true);
 };
 
-const showResultActions = (shareReady: boolean): void => {
+const applyDemoResult = (): void => {
+  const story = byId('demoStory');
+  if (!demo) {
+    story.hidden = true;
+    byId('inflatedLabel').hidden = false;
+    byId('total').hidden = false;
+    return;
+  }
+  byId('next').hidden = true;
+  byId('retry').hidden = false;
+  byId('share').hidden = false;
+  byId('share').textContent = copy.demoShare;
+  byId('inflatedLabel').hidden = true;
+  byId('total').hidden = true;
+  if (balloonDemoShowsStory(score)) {
+    byId('message').textContent = balloonDemoHeadline(copy, score);
+    story.hidden = false;
+    byId('demoBody1').textContent = copy.demoBody1;
+    byId('demoBody2').textContent = copy.demoBody2;
+    byId('demoBody3').textContent = copy.demoBody3;
+    const demoCta = byId('demoCta');
+    demoCta.textContent = copy.demoCta;
+    if (demoCta instanceof HTMLAnchorElement) {
+      demoCta.href = balloonDemoCtaHref(params.get('cta'), location.origin, copy.promoHref);
+      demoCta.target = params.get('cta') === 'signup' ? '_top' : '_blank';
+    }
+    return;
+  }
+  byId('message').textContent = copy.resultNone;
+  story.hidden = true;
+};
+
+const showResultActions = (_shareReady: boolean): void => {
   if (!demo) {
     byId('next').hidden = false;
     byId('retry').hidden = false;
     byId('share').hidden = false;
     return;
   }
-  byId('next').hidden = shareReady;
-  byId('retry').hidden = !shareReady;
-  byId('share').hidden = !shareReady;
+  applyDemoResult();
 };
 
 const startGame = (): void => {
@@ -474,6 +504,7 @@ const finish = (timedOut = false): void => {
   byId('total').textContent = locale === 'ja' ? `${score} ${copy.total}` : String(score);
   byId('message').textContent = score >= 10 ? copy.resultHigh : score >= 6 ? copy.resultMid : score >= 1 ? copy.resultLow : copy.resultNone;
   showResultActions(false);
+  if (demo) applyDemoResult();
   result.showModal();
   if (practice || timedOut) notify('result', { score, mode: mode ?? 'demo', playId: `${Date.now()}` });
 };
@@ -638,21 +669,11 @@ byId('next').onclick = () => {
     notify('close');
     return;
   }
-  result.close();
-  promo.showModal();
-};
-byId('back').onclick = () => {
-  promo.close();
-  showResultActions(true);
-  result.showModal();
 };
 byId('share').onclick = () => {
   const text = formatShare(copy, score);
   if (demo) window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   else notify('share', { text });
-};
-promo.oncancel = (event) => {
-  event.preventDefault();
 };
 
 window.addEventListener('pagehide', () => {

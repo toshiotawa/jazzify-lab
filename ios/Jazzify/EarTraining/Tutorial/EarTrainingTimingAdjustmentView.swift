@@ -81,7 +81,7 @@ struct EarTrainingTimingAdjustmentView: View {
         }
         .onChange(of: showFinishCta) { visible in
             // 通常の耳コピチュートリアルと同様、クエスト課題の完了 CTA 表示時にクリアジングルを鳴らす
-            if visible, entry == .quest || entry == .trial {
+            if visible, CoachingTrialClosing.playsClearJingle(entry: entry) {
                 QuestJinglePlayer.playComplete()
             }
         }
@@ -124,7 +124,12 @@ struct EarTrainingTimingAdjustmentView: View {
                                 EarTrainingTutorialDialogueBattleView(
                                     drumLoopUrl: script.audioTracks?.drum_loop?.url,
                                     locale: locale,
-                                    lines: dialogue.lines,
+                                    lines: CoachingTrialClosing.lines(
+                                        entry: entry,
+                                        scenes: scenes,
+                                        sceneIndex: sceneIndex,
+                                        fallback: dialogue.lines
+                                    ),
                                     intervalSeconds: dialogue.lineIntervalSeconds ?? 4,
                                     fixedLandscapeSize: landscapeSize,
                                     onComplete: { handleSceneFinished(script: script) }
@@ -412,6 +417,67 @@ struct EarTrainingTimingAdjustmentView: View {
         }
         sceneIndex = nextIndex
         showFinishCta = false
+    }
+}
+
+enum CoachingTrialClosing {
+    static let contentRef = "mq-b1-q1-osmd"
+
+    static func playsClearJingle(entry: EarTrainingTimingAdjustmentEntry) -> Bool {
+        entry == .quest
+    }
+
+    static func replaces(
+        entry: EarTrainingTimingAdjustmentEntry,
+        previousContentRef: String?
+    ) -> Bool {
+        entry == .trial && previousContentRef == contentRef
+    }
+
+    static func lines(
+        entry: EarTrainingTimingAdjustmentEntry,
+        scenes: [EarTrainingTutorialScene],
+        sceneIndex: Int,
+        fallback: [EarTrainingTutorialDialogueLine]
+    ) -> [EarTrainingTutorialDialogueLine] {
+        let previousRef: String? = {
+            guard sceneIndex > 0, scenes.indices.contains(sceneIndex - 1) else { return nil }
+            if case .chordOsmd(let osmd) = scenes[sceneIndex - 1] {
+                return osmd.contentRef
+            }
+            return nil
+        }()
+        guard replaces(entry: entry, previousContentRef: previousRef) else {
+            return fallback
+        }
+        return closingLines()
+    }
+
+    static func closingLines() -> [EarTrainingTutorialDialogueLine] {
+        [
+            EarTrainingTutorialDialogueLine(
+                ja: "これが気に入ったら明日も来るといい",
+                en: "If you like this, come back tomorrow.",
+                de: "Wenn dir das gefällt, komm morgen wieder.",
+                fr: "Si cela te plaît, reviens demain.",
+                ko: "이게 마음에 들면 내일도 오너라.",
+                zhHant: "若你喜歡這個，明天再來吧。",
+                it: "Se ti piace, torna domani.",
+                es: "Si te gusta esto, vuelve mañana.",
+                speaker: .partner
+            ),
+            EarTrainingTutorialDialogueLine(
+                ja: "お主にふさわしい課題を用意して待っておるぞ",
+                en: "I will have a challenge ready that suits you.",
+                de: "Ich halte eine Aufgabe bereit, die zu dir passt.",
+                fr: "Je préparerai un défi qui te convient.",
+                ko: "너에게 맞는 과제를 준비해 기다리마.",
+                zhHant: "我會準備適合你的課題等你。",
+                it: "Ti preparo una sfida adatta a te.",
+                es: "Te tendré preparado un reto a tu medida.",
+                speaker: .partner
+            ),
+        ]
     }
 }
 

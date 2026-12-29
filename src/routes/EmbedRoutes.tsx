@@ -4,6 +4,7 @@ import { useTranslation } from '@/i18n/useTranslation';
 import { resolveAudienceLocale } from '@/utils/globalAudience';
 
 const EmbedCodeRunPage = React.lazy(() => import('@/embed/EmbedCodeRunPage'));
+const EmbedDoSolPage = React.lazy(() => import('@/embed/EmbedDoSolPage'));
 
 const PageFallback: React.FC = () => {
   const { t } = useTranslation(resolveAudienceLocale(), 'common');
@@ -18,6 +19,7 @@ const EmbedRoutes: React.FC = () => (
   <Suspense fallback={<PageFallback />}>
     <Routes>
       <Route path="/embed/code-run" element={<EmbedCodeRunPage />} />
+      <Route path="/embed/do-sol" element={<EmbedDoSolPage />} />
     </Routes>
   </Suspense>
 );

@@ -26,6 +26,10 @@ import type {
 } from '@/components/earTraining/tutorial/earTrainingTutorialScriptTypes';
 import { unlockTutorialAudio } from '@/components/survival/tutorial/tutorialAudioUnlock';
 import { preloadEarTrainingTutorialBattleChunks } from '@/components/earTraining/tutorial/preloadEarTrainingTutorialBattleChunks';
+import {
+  playsTimingAdjustmentClearJingle,
+  resolveCoachingTrialClosingScene,
+} from '@/embed/coachingTrialClosing';
 
 export interface EarTrainingTimingAdjustmentExperienceProps {
   entry: EarTrainingTimingAdjustmentEntry;
@@ -80,7 +84,7 @@ export const EarTrainingTimingAdjustmentExperience: React.FC<
   const sceneCompleteTimerRef = useRef<number | null>(null);
 
   // 通常の耳コピチュートリアルと同様、クエスト課題の完了 CTA 表示時にクリアジングルを鳴らす
-  useQuestCompleteJingleWhenVisible((entry === 'quest' || entry === 'trial') && showFinishCta);
+  useQuestCompleteJingleWhenVisible(playsTimingAdjustmentClearJingle(entry) && showFinishCta);
 
   useEffect(() => () => {
     if (sceneCompleteTimerRef.current !== null) {
@@ -142,6 +146,9 @@ export const EarTrainingTimingAdjustmentExperience: React.FC<
   const script = scriptRow?.script ?? null;
   const scenes = script?.scenes ?? [];
   const currentScene = scenes[sceneIndex] ?? null;
+  const displayScene = currentScene
+    ? resolveCoachingTrialClosingScene(scenes, sceneIndex, currentScene, entry)
+    : null;
 
   useEffect(() => {
     if (gate !== 'ready' || !script) return;
@@ -321,11 +328,11 @@ export const EarTrainingTimingAdjustmentExperience: React.FC<
       }
     >
       <div className="relative h-full min-h-0 w-full overflow-hidden">
-        {playbackReady && currentScene.type !== 'finish' ? (
+        {playbackReady && currentScene.type !== 'finish' && displayScene ? (
           <EarTrainingTutorialSceneHost
             key={`scene-${sceneIndex}`}
             script={script}
-            scene={currentScene as EarTrainingTutorialScene}
+            scene={displayScene}
             sceneIndex={sceneIndex}
             enemy={enemy}
             bindings={bindings}

@@ -4,6 +4,7 @@ import PublicPageHelmet from '@/components/seo/PublicPageHelmet';
 import { LpHeader } from '@/components/landing/sections/LpHeader';
 import { LpHero } from '@/components/landing/sections/LpHero';
 import { LpCampaignBanner } from '@/components/landing/sections/LpCampaignBanner';
+import { LpTryPlay } from '@/components/landing/sections/LpTryPlay';
 import { LpPromoVideo } from '@/components/landing/sections/LpPromoVideo';
 import { LpPain } from '@/components/landing/sections/LpPain';
 import { LpSolution } from '@/components/landing/sections/LpSolution';
@@ -73,6 +74,7 @@ const LandingPage: React.FC = () => {
         <LpHeader />
         <LpHero />
         <LpCampaignBanner />
+        <LpTryPlay />
         <LpPromoVideo />
         <LpPain />
         <LpSolution />

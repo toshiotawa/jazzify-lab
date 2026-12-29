@@ -1,4 +1,6 @@
 import type { AppLocale } from '@/i18n/locales';
+import type { InputMethod } from '@/types';
+import type { NotationInstrumentId } from '@/utils/notationInstrument';
 import type {
   EarTrainingTutorialOsmdSceneResult,
   EarTrainingTutorialUiOverrides,
@@ -25,6 +27,17 @@ export interface EarTrainingTutorialBindings {
   timingCalibrationMode?: boolean;
   /** タイミング調整 OSMD のバトル UI が読み込み完了したとき（進むボタン表示用） */
   onBattleReady?: () => void;
+  /** 埋め込み体験など、保存済み設定を変えずに楽器・入力を上書きする */
+  playSession?: EarTrainingPlaySession;
+}
+
+export interface EarTrainingPlaySession {
+  notationInstrumentId: NotationInstrumentId;
+  notationOctaveShift: number;
+  inputMethod: Extract<InputMethod, 'midi' | 'voice'>;
+  midiDeviceId: string | null;
+  hideSettingsButton: boolean;
+  hidePiano: boolean;
 }
 
 export const clampTutorialPlayerHp = (
