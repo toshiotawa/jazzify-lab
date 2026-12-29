@@ -209,6 +209,7 @@ export class PitchOnsetTracker {
   private currentNote = -1;
   private noteOnFrame = -1;
   private lastNoteOnFrame = -1;
+  private lastNoteOnsetFrame = -1;
   private pitchStableCount = 0;
   private pitchStableStartFrame = -1;
   private lastStableNote = -1;
@@ -329,6 +330,7 @@ export class PitchOnsetTracker {
     this.currentNote = -1;
     this.noteOnFrame = -1;
     this.lastNoteOnFrame = -1;
+    this.lastNoteOnsetFrame = -1;
     this.releaseCount = 0;
     this.recentLevelDbRing.length = 0;
     this.pendingOff = false;
@@ -1321,6 +1323,7 @@ export class PitchOnsetTracker {
     this.currentNote = note;
     this.noteOnFrame = frameIndex;
     this.lastNoteOnFrame = frameIndex;
+    this.lastNoteOnsetFrame = onsetFrameIndex;
     this.releaseCount = 0;
     this.pendingOff = false;
     this.recentLevelDbRing.length = 0;
@@ -1736,18 +1739,19 @@ export class PitchOnsetTracker {
     // 譜面上の半音進行は保留しない。確定にはモデルも同音に戻る必要がある。
     return Math.abs(predicted - held) !== 1 || this.isExpectedPitchClass(predicted)
       || (this.lastStableNote === predicted && this.pitchStableCount >= 2)
-      || !frame.periodicity || !(frame.periodicity.clarity >= 0.85)
+      || !frame.periodicity
       || quantizeMidi(frame.periodicity.midi) !== held;
   }
 
   /** 短いスペクトル変化を、同音の周期復帰とその帯域の再上昇で確認する。 */
   private mklRepeatOnset(frame: PitchFrame, frameIndex: number, attackLevelDb: number): number {
     const age = frame.mklOnsetAgeMs ?? Infinity;
-    if (!(age >= 10 && age <= 30) || this.config.frameDurationMs !== 5
+    if (!(age >= 10 && age <= 40) || this.config.frameDurationMs !== 5
       || this.config.instrumentFamily === 'sustained') return -1;
     const onset = frameIndex - Math.round(age / 5);
-    // 前回の確定後に起きた新しい候補のみ。遅れて確認された候補の再利用も防ぐ。
-    if (onset <= this.mklBlockedFrame || onset - this.lastNoteOnFrame < 6
+    // 前回の確定後に起きた新しい候補のみ。間隔は確定時刻ではなく前回の発音位置から測る。
+    if (onset <= this.mklBlockedFrame || onset <= this.lastNoteOnFrame
+      || onset - this.lastNoteOnsetFrame < 6
       || frameIndex - this.lastNoteOnFrame < 10) return -1;
     if (frame.attackMidi !== this.currentNote || frame.attackDb === undefined
       || !Number.isFinite(frame.attackDb) || frame.confidence < this.config.minConfidence
