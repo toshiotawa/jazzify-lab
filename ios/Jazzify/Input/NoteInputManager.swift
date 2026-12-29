@@ -34,6 +34,7 @@ final class NoteInputManager: ObservableObject {
     private var pestoError: String?
     private var pestoReadyWaiters: [UUID: CheckedContinuation<Bool, Never>] = [:]
     private var pestoReadyTimeouts: [UUID: Task<Void, Never>] = [:]
+    private var expectedPitchCandidates = ExpectedPitchCandidates.empty
 
     private init() {
         activeMethod = NoteInputPreferences.inputMethod
@@ -138,6 +139,20 @@ final class NoteInputManager: ObservableObject {
     func setMicSensitivity(_ level: Int) {
         pitchPleaseEngine.setMicSensitivity(level)
         pestoEngine.setSensitivity(level)
+    }
+
+    func setInstrumentFamily(_ family: PitchOnsetTrackerConfig.InstrumentFamily) {
+        pestoEngine.setInstrumentFamily(family)
+    }
+
+    func setExpectedPitchCandidates(_ candidates: ExpectedPitchCandidates) {
+        expectedPitchCandidates = candidates
+        applyExpectedPitchCandidates()
+    }
+
+    private func applyExpectedPitchCandidates() {
+        pestoEngine.setExpectedPitchCandidates(expectedPitchCandidates)
+        pitchPleaseEngine.setExpectedPitchClassMask(expectedPitchCandidates.pitchClassMask)
     }
 
     var voiceEngineActive: Bool {
@@ -289,6 +304,7 @@ final class NoteInputManager: ObservableObject {
             startPesto(inputChannel: inputChannel)
         case .pitchPlease:
             pitchPleaseEngine.start(inputChannel: inputChannel)
+            applyExpectedPitchCandidates()
         }
     }
 
@@ -304,6 +320,7 @@ final class NoteInputManager: ObservableObject {
                 self.pestoEngine.setSensitivity(NoteInputPreferences.micSensitivity)
                 self.pestoEngine.setPitchStableFrames(NoteInputPreferences.pitchStableFrames)
                 self.pestoEngine.setLowRegister(NoteInputPreferences.voiceLowRegister)
+                self.applyExpectedPitchCandidates()
                 self.pestoActive = self.pestoEngine.isActive
                 if !self.pestoActive {
                     self.pestoError = "マイク入力を開始できません"

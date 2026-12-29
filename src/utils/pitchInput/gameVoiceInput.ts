@@ -1,6 +1,10 @@
 import type { PolyOnsetInstrumentFamily } from '@/utils/pitchInput/polyOnsetInstrumentFamily';
 import type { VoiceRecognitionMode } from '@/utils/pitchInput/voiceRecognitionMode';
 import { normalizeVoiceRecognitionMode } from '@/utils/pitchInput/voiceRecognitionMode';
+import {
+  EMPTY_EXPECTED_PITCH_CANDIDATES,
+  type ExpectedPitchCandidates,
+} from '@/utils/pitchInput/expectedPitchCandidates';
 
 export interface GameVoiceInputCallbacks {
   onNoteOn: (note: number, domTimeStampMs?: number) => void;
@@ -16,9 +20,9 @@ interface VoiceEngineHandle {
     inputChannel: number,
     voiceSensitivity: number,
   ) => Promise<boolean>;
-  disconnect: () => Promise<void>;
+  disconnect: (options?: { retainStream?: boolean }) => Promise<void>;
   setSensitivity: (level: number) => void;
-  setExpectedPitchClassMask: (mask: number) => void;
+  setExpectedPitchCandidates: (candidates: ExpectedPitchCandidates) => void;
   setInstrumentFamily: (family: PolyOnsetInstrumentFamily) => void;
   setLowRegister: (enabled: boolean) => void;
 }
@@ -40,18 +44,20 @@ const createPestoEngine = async (): Promise<VoiceEngineHandle> => {
       controller.setSensitivity(voiceSensitivity);
       return controller.connect(deviceId, inputChannel);
     },
-    disconnect: async () => {
+    disconnect: async (options) => {
       const current = controller;
       controller = null;
-      await current?.disconnect();
+      await current?.disconnect(options);
     },
     setSensitivity: (level) => {
       controller?.setSensitivity(level);
     },
-    setExpectedPitchClassMask: (mask) => {
-      controller?.setExpectedPitchMask(mask);
+    setExpectedPitchCandidates: (candidates) => {
+      controller?.setExpectedPitchCandidates(candidates);
     },
-    setInstrumentFamily: () => undefined,
+    setInstrumentFamily: (family) => {
+      controller?.setInstrumentFamily(family);
+    },
     setLowRegister: (enabled) => {
       controller?.setLowRegister(enabled);
     },
@@ -65,12 +71,12 @@ const createPitchPleaseEngine = async (): Promise<VoiceEngineHandle> => {
     connect: (callbacks, deviceId, inputChannel, voiceSensitivity) => (
       input.connect(callbacks, deviceId, inputChannel, voiceSensitivity)
     ),
-    disconnect: () => input.disconnect(),
+    disconnect: (_options) => input.disconnect(),
     setSensitivity: (level) => {
       input.setSensitivity(level);
     },
-    setExpectedPitchClassMask: (mask) => {
-      input.setExpectedPitchClassMask(mask);
+    setExpectedPitchCandidates: (candidates) => {
+      input.setExpectedPitchClassMask(candidates.pitchClassMask);
     },
     setInstrumentFamily: (family) => {
       input.setInstrumentFamily(family);
@@ -85,7 +91,7 @@ export class GameVoiceInput {
   private mode: VoiceRecognitionMode | null = null;
   private operation: Promise<void> = Promise.resolve();
   private sessionId = 0;
-  private expectedPitchClassMask = 0;
+  private expectedPitchCandidates: ExpectedPitchCandidates = EMPTY_EXPECTED_PITCH_CANDIDATES;
   private instrumentFamily: PolyOnsetInstrumentFamily = 'piano';
   private lowRegister = false;
   private sensitivity = 3;
@@ -117,7 +123,7 @@ export class GameVoiceInput {
       }
       if (sessionId !== this.sessionId) return false;
       this.engine.setLowRegister(this.lowRegister);
-      this.engine.setExpectedPitchClassMask(this.expectedPitchClassMask);
+      this.engine.setExpectedPitchCandidates(this.expectedPitchCandidates);
       this.engine.setInstrumentFamily(this.instrumentFamily);
       this.engine.setSensitivity(this.sensitivity);
       const ok = await this.engine.connect(
@@ -131,20 +137,20 @@ export class GameVoiceInput {
         return false;
       }
       this.engine.setLowRegister(this.lowRegister);
-      this.engine.setExpectedPitchClassMask(this.expectedPitchClassMask);
+      this.engine.setExpectedPitchCandidates(this.expectedPitchCandidates);
       this.engine.setInstrumentFamily(this.instrumentFamily);
       this.engine.setSensitivity(this.sensitivity);
       return ok;
     });
   }
 
-  async disconnect(): Promise<void> {
+  async disconnect(options?: { retainStream?: boolean }): Promise<void> {
     this.sessionId += 1;
     return this.enqueue(async () => {
       const current = this.engine;
       this.engine = null;
       this.mode = null;
-      await current?.disconnect();
+      await current?.disconnect(options);
     });
   }
 
@@ -154,9 +160,9 @@ export class GameVoiceInput {
     this.engine?.setSensitivity(this.sensitivity);
   }
 
-  setExpectedPitchClassMask(mask: number): void {
-    this.expectedPitchClassMask = mask;
-    this.engine?.setExpectedPitchClassMask(mask);
+  setExpectedPitchCandidates(candidates: ExpectedPitchCandidates): void {
+    this.expectedPitchCandidates = candidates;
+    this.engine?.setExpectedPitchCandidates(candidates);
   }
 
   setInstrumentFamily(family: PolyOnsetInstrumentFamily): void {

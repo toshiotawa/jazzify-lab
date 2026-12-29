@@ -638,7 +638,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         nextLyricQuoteIndex = 0
         scene = nil
         voiceExpectedPitchCandidates = .empty
-        PitchInputEngine.shared.setExpectedPitchCandidates(.empty)
+        NoteInputManager.shared.setExpectedPitchCandidates(.empty)
     }
 
     func registerMidiKeyDown(_ midi: Int) { midiHeldKeys.insert(midi) }
@@ -1643,7 +1643,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             )
             if nextCandidates != voiceExpectedPitchCandidates {
                 voiceExpectedPitchCandidates = nextCandidates
-                PitchInputEngine.shared.setExpectedPitchCandidates(nextCandidates)
+                NoteInputManager.shared.setExpectedPitchCandidates(nextCandidates)
             }
         }
         refreshPracticeVoicingHints()

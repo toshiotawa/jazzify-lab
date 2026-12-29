@@ -11,26 +11,39 @@ import { createReplay } from './worker.mjs';
 import { baselineSource, selectSensitivity, sensitivityReference } from './sensitivity.mjs';
 import { recordedFixtures } from './recorded.mjs';
 
+function guidedCandidates(fixture) {
+  return {
+    notes: fixture.expected.map(({ midi, start, end }) => ({ midi, start, end })),
+    repeats: fixture.repeats,
+  };
+}
+
 const { values: options } = parseArgs({ options: {
   supplement: { type: 'boolean' }, before: { type: 'boolean' }, gate: { type: 'boolean' }, 'web-only': { type: 'boolean' },
   level: { type: 'string' }, 'ui-level': { type: 'string' }, noise: { type: 'boolean' },
   recorded: { type: 'boolean' }, holdout: { type: 'boolean' }, validation: { type: 'boolean' },
-  'held-out': { type: 'boolean' }, stress: { type: 'boolean' },
+  'held-out': { type: 'boolean' }, stress: { type: 'boolean' }, guided: { type: 'boolean' },
 } });
 const sensitivity = options.level !== undefined || options['ui-level'] !== undefined ? selectSensitivity(options) : null;
 const suites = ['supplement', 'noise', 'recorded', 'holdout', 'validation', 'held-out', 'stress'].filter((key) => options[key]);
 assert.ok(suites.length <= 1, 'Select only one suite');
 const suite = suites[0] ?? 'core';
 assert.ok(sensitivity || suite === 'core' || suite === 'supplement', 'Specify --level or --ui-level');
-const historical = options.before && !sensitivity;
-const reference = sensitivity ? sensitivityReference : 'd4761375cb7b4fb1703113fc450d11d77e3d04bc';
+const historical = options.before && !sensitivity && !options.guided;
+const reference = options.guided && options.before
+  ? 'HEAD'
+  : sensitivity ? sensitivityReference : 'd4761375cb7b4fb1703113fc450d11d77e3d04bc';
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const runPath = (before, setting) => resolve(root, '.build-derived/mono', setting ? 'sens/matrix' : '.',
-  before ? 'before' : 'after', setting ? setting.scale + '-' + setting.level : '.', !setting && suite === 'core' ? '.' : suite);
+const runPath = (before, setting) => resolve(root, '.build-derived/mono',
+  options.guided ? 'guided' : setting ? 'sens/matrix' : '.',
+  before ? 'before' : 'after', setting ? setting.scale + '-' + setting.level : '.',
+  !setting && suite === 'core' && !options.guided ? '.' : suite);
 const directory = runPath(options.before, sensitivity);
 mkdirSync(directory, { recursive: true });
-const gitFile = (path) => sensitivity ? baselineSource(path, sensitivity.reconstructed)
-  : execFileSync('git', ['show', reference + ':' + relative(root, path)], { cwd: root });
+const gitFile = (path) => options.guided && options.before
+  ? execFileSync('git', ['show', 'HEAD:' + relative(root, path)], { cwd: root })
+  : sensitivity ? baselineSource(path, sensitivity.reconstructed)
+    : execFileSync('git', ['show', reference + ':' + relative(root, path)], { cwd: root });
 if (sensitivity) process.stdout.write('Sensitivity ' + JSON.stringify(sensitivity) + '\n');
 const replay = await createReplay(directory, options.before ? gitFile : null);
 const report = {
@@ -63,10 +76,12 @@ const fixtures = fixturesForSuite();
 for (const fixture of fixtures) {
   const { pcm } = fixture;
   assert.ok(pcm.every((x) => Number.isFinite(x) && Math.abs(x) <= 1));
-  const { events, modelFrames } = await replay.run(pcm, sensitivity?.input, sensitivity?.inputScale);
+  const expected = options.guided ? guidedCandidates(fixture) : null;
+  const { events, modelFrames } = await replay.run(pcm, sensitivity?.input, sensitivity?.inputScale, expected);
   const path = join(directory, fixture.id);
   writeFileSync(path + '.pcm', pcm);
   writeFileSync(path + '.f32', modelFrames);
+  if (expected) writeFileSync(path + '.expected.json', JSON.stringify(expected));
   inputs.push(path);
   record('web', { ...fixture, pcmSha256: sha(pcm) }, events);
 }
@@ -83,6 +98,7 @@ if (!options['web-only']) {
   const bin = join(directory, 'swift-replay');
   const flags = historical ? ['-D', 'BASELINE']
     : !options.before && sensitivity?.inputScale === 'mono10' ? ['-D', 'MONO10'] : [];
+  if (options.before) flags.push('-D', 'BEFORE');
   execFileSync('swiftc', ['-O', '-module-cache-path', resolve(root, '.build-derived/mono/ModuleCache'), ...files, join(root, 'scripts/mono-pitch-eval/main.swift'),
     ...flags, '-o', bin], { stdio: 'inherit' });
   const args = sensitivity ? ['--level', String(sensitivity.input), ...inputs] : inputs;
@@ -95,7 +111,10 @@ if (!options['web-only']) {
       event.type !== other[j].type || event.note !== other[j].note ||
       event.sample !== other[j].sample || event.onset !== other[j].onset);
   }).map((row) => row.id);
-  if (!historical && report.parityDifferences.length) report.failures.push('Event mismatch: ' + report.parityDifferences);
+  // HEAD の Web Worker は init の repeat mask を捨てるため、変更前の期待音再生では Web/iOS が一致しない。
+  if (!historical && !(options.before && options.guided) && report.parityDifferences.length) {
+    report.failures.push('Event mismatch: ' + report.parityDifferences);
+  }
 }
 const baselineFile = options.supplement ? './supplement-baseline.json' : './baseline.json';
 const baseline = options.gate && (suite === 'core' || suite === 'supplement')

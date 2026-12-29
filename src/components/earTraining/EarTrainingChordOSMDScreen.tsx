@@ -33,6 +33,11 @@ import { collectMidisFromMusicXmlText, computeEarTrainingStageMidiMidis } from '
 import { cn } from '@/utils/cn';
 import { useStandaloneNoteInput } from '@/hooks/useStandaloneNoteInput';
 import {
+  playEarTrainingClearJingle,
+  playEarTrainingGameOverJingle,
+  preloadEarTrainingResultJingles,
+} from '@/utils/earTrainingResultJingle';
+import {
   markAudioUserInteraction,
   playNote,
   stopNote,
@@ -444,8 +449,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     };
   }, [osmdHpPasses, stage, usesOsmdAutoCombat]);
 
-  useQuestCompleteJingleOnStageClear(gameState);
-  useGameOverJingleOnGameOver(gameState);
+  useQuestCompleteJingleOnStageClear(gameState, 'stageClear', playEarTrainingClearJingle);
+  useGameOverJingleOnGameOver(gameState, 'gameOver', playEarTrainingGameOverJingle);
   const [activeMeasureNumber, setActiveMeasureNumber] = useState(1);
   const [scoreTimelineArmed, setScoreTimelineArmed] = useState(false);
   const osmdScoreRef = useRef<EarTrainingChordOSMDScoreHandle | null>(null);
@@ -555,9 +560,13 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     }
   }, []);
   const voiceExpectedPitchCandidatesRef = useRef<ExpectedPitchCandidates>(EMPTY_EXPECTED_PITCH_CANDIDATES);
-  const [voiceExpectedPitchCandidates, setVoiceExpectedPitchCandidates] = useState<ExpectedPitchCandidates>(
-    EMPTY_EXPECTED_PITCH_CANDIDATES,
-  );
+  const setStandaloneExpectedPitchCandidatesRef = useRef<(candidates: ExpectedPitchCandidates) => void>(() => undefined);
+  const sendVoiceExpectedPitchCandidates = useCallback((nextCandidates: ExpectedPitchCandidates) => {
+    if (!expectedPitchCandidatesEqual(voiceExpectedPitchCandidatesRef.current, nextCandidates)) {
+      voiceExpectedPitchCandidatesRef.current = nextCandidates;
+      setStandaloneExpectedPitchCandidatesRef.current(nextCandidates);
+    }
+  }, []);
   const battleEffectIdRef = useRef(0);
   const parryChainAnchorRef = useRef<ChordOsmdParrySpanAnchor | null>(null);
   const progressSaveStartedRef = useRef(false);
@@ -658,9 +667,18 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
 
   useEffect(() => {
     preloadBattleCountInClick();
-    preloadBattleGmPiano();
+    if (judgmentInputMethod !== 'voice') {
+      preloadBattleGmPiano();
+    }
     prefetchEarTrainingLobbyAssetsFromStage(stage);
-  }, [stage]);
+  }, [judgmentInputMethod, stage]);
+
+  const usesResultJingles = !tutorial;
+  useEffect(() => {
+    if (usesResultJingles) {
+      preloadEarTrainingResultJingles();
+    }
+  }, [usesResultJingles]);
 
   useEffect(() => {
     if (!practiceMode && !showKeyboardHintsInBattle) {
@@ -695,7 +713,10 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     countIn: stage.count_in_beats > 0,
     getPlayer: ensurePhrasePlayer,
   });
-  const lobbyReady = windowReady && (!usesOsmdAutoCombat || osmdAutoEnemyMaxHp !== null);
+  const [battleAudioReady, setBattleAudioReady] = useState(judgmentInputMethod === 'voice');
+  const lobbyReady = windowReady
+    && (!usesOsmdAutoCombat || osmdAutoEnemyMaxHp !== null)
+    && (judgmentInputMethod === 'voice' || battleAudioReady);
 
   const clearScheduledTimers = useCallback(() => {
     timersRef.current.forEach(timer => clearTimeout(timer));
@@ -951,6 +972,11 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     const finishStageClear = useCallback(async (rank: EarTrainingRank) => {
     pendingImpactHandlersRef.current.clear();
     clearScheduledTimers();
+    runtimeByTargetIdRef.current.forEach((state) => {
+      if (state.osuCircleEffectId !== undefined) {
+        dismissOsuCircleForState(state);
+      }
+    });
     gameStateRef.current = 'stageClear';
     stopPhraseAudio();
     tutorialDrumLoopRef.current?.stop();
@@ -971,6 +997,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   }, [
     clearScheduledTimers,
     copy.stageClear,
+    dismissOsuCircleForState,
     lessonContext,
     onLessonStageClear,
     practiceMode,
@@ -981,6 +1008,11 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   const finishGameOver = useCallback((message: string, failureReason?: 'lose' | 'time_over') => {
     pendingImpactHandlersRef.current.clear();
     clearScheduledTimers();
+    runtimeByTargetIdRef.current.forEach((state) => {
+      if (state.osuCircleEffectId !== undefined) {
+        dismissOsuCircleForState(state);
+      }
+    });
     gameStateRef.current = 'gameOver';
     stopPhraseAudio();
     setGameState('gameOver');
@@ -992,7 +1024,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         metrics: { result: failureReason },
       });
     }
-  }, [clearScheduledTimers, lessonContext, onLessonStageFail, practiceMode, stopPhraseAudio]);
+  }, [clearScheduledTimers, dismissOsuCircleForState, lessonContext, onLessonStageFail, practiceMode, stopPhraseAudio]);
 
   const applyEnemyDamage = useCallback((damage: number, rankForClear: EarTrainingRank | null) => {
     if (damage <= 0 || practiceMode) {
@@ -1169,6 +1201,11 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   }, []);
 
   const resetPhraseRuntime = useCallback((nextTargets: readonly ChordOsmdRhythmTarget[]) => {
+    runtimeByTargetIdRef.current.forEach((state) => {
+      if (state.osuCircleEffectId !== undefined) {
+        dismissOsuCircleForState(state);
+      }
+    });
     const runtime = new Map<string, RuntimeTargetState>();
     nextTargets.forEach(target => {
       runtime.set(target.id, {
@@ -1181,9 +1218,10 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     runtimeByTargetIdRef.current = runtime;
     resetPhraseTimelineIndices();
     resetVoicingHintDisplay();
+    sendVoiceExpectedPitchCandidates(EMPTY_EXPECTED_PITCH_CANDIDATES);
     setTargets([...nextTargets]);
     setCompletedTargetCount(0);
-  }, [resetPhraseTimelineIndices, resetVoicingHintDisplay]);
+  }, [dismissOsuCircleForState, resetPhraseTimelineIndices, resetVoicingHintDisplay, sendVoiceExpectedPitchCandidates]);
 
   const resolveHammerLeadMeasures = useCallback(
     (): number => Math.max(1, stage.hammer_lead_measures ?? CHORD_OSMD_HAMMER_LEAD_MEASURES_DEFAULT),
@@ -1305,6 +1343,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       }
     });
     resetVoicingHintDisplay();
+    sendVoiceExpectedPitchCandidates(EMPTY_EXPECTED_PITCH_CANDIDATES);
     publishTargetStates();
     const phraseTotal = Math.max(1, phraseTargets.length);
     const accuracy = completed / phraseTotal;
@@ -1773,7 +1812,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     spawnDueApproachCircles(phraseTimeSec);
     autoCompleteDueTargetsInTimingCalibrationRef.current(phraseTimeSec);
     failExpiredTargets(phraseTimeSec);
-    if (monophonicVoice) {
+    if (judgmentInputMethod === 'voice') {
       const earlyW = resolveEffectiveTimingWindowSec(CHORD_OSMD_JUDGMENT_WINDOW_EARLY_SEC);
       const lateW = resolveEffectiveTimingWindowSec(CHORD_OSMD_JUDGMENT_WINDOW_LATE_SEC);
       const phraseTargets = targetsRef.current;
@@ -1801,10 +1840,9 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         lateW,
         resolveTargetMidis,
       );
-      if (!expectedPitchCandidatesEqual(voiceExpectedPitchCandidatesRef.current, nextCandidates)) {
-        voiceExpectedPitchCandidatesRef.current = nextCandidates;
-        setVoiceExpectedPitchCandidates(nextCandidates);
-      }
+      sendVoiceExpectedPitchCandidates(nextCandidates);
+    } else {
+      sendVoiceExpectedPitchCandidates(EMPTY_EXPECTED_PITCH_CANDIDATES);
     }
     applyMusicXmlLyricQuotes(phraseTimeSec);
     syncPracticeVoicingHints();
@@ -1821,7 +1859,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     isTargetCompleted,
     resolveCalibratedTargetTimeSec,
     resolveEffectiveTimingWindowSec,
-    monophonicVoice,
+    judgmentInputMethod,
+    sendVoiceExpectedPitchCandidates,
     syncPracticeVoicingHints,
     syncSelfPacedMeasureAndHints,
     spawnDueApproachCircles,
@@ -2070,6 +2109,26 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
           skipCountInForLoop: loopIdx => loopIdx > 0,
         });
       }
+      const drumUrl = tutorialOsmdDrumLoopPrepareUrl;
+      const shouldPlayTutorialDrumLoop = Boolean(
+        drumUrl && shouldStartTutorialOsmdDrumLoop(phrase.audio_url, drumUrl),
+      );
+      if (shouldPlayTutorialDrumLoop && drumUrl) {
+        try {
+          const ctx = player.getAudioContext();
+          if (ctx && phraseRunIdRef.current === runId) {
+            const loop = tutorialDrumLoopRef.current ?? new EarTrainingChordVoicingDrumLoop();
+            tutorialDrumLoopRef.current = loop;
+            await loop.prepare(drumUrl, ctx);
+            loop.setVolume(accompanimentVolume * 0.35);
+          }
+        } catch {
+          // tutorial BGM は補助のみ
+        }
+        if (phraseRunIdRef.current !== runId) {
+          return;
+        }
+      }
       const onPhraseStarted = (): void => {
         if (phraseRunIdRef.current !== runId) {
           return;
@@ -2086,26 +2145,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
             }
           }
         }
-        const drumUrl = tutorialOsmdDrumLoopPrepareUrl;
-        if (drumUrl && shouldStartTutorialOsmdDrumLoop(phrase.audio_url, drumUrl)) {
-          void (async () => {
-            try {
-              const ctx = player.getAudioContext();
-              if (!ctx || phraseRunIdRef.current !== runId) {
-                return;
-              }
-              const loop = tutorialDrumLoopRef.current ?? new EarTrainingChordVoicingDrumLoop();
-              tutorialDrumLoopRef.current = loop;
-              await loop.prepare(drumUrl, ctx);
-              loop.setVolume(accompanimentVolume * 0.35);
-              if (phraseRunIdRef.current !== runId) {
-                return;
-              }
-              loop.start();
-            } catch {
-              // tutorial BGM は補助のみ
-            }
-          })();
+        if (shouldPlayTutorialDrumLoop) {
+          tutorialDrumLoopRef.current?.start();
         }
       };
       const onEnded = (): void => {
@@ -2195,9 +2236,12 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   ]);
 
   const handleMidiNoteOn = useCallback((note: number, domTimeStampMs?: number) => {
-    ensureBattlePianoAudioLazy();
+    // 音声入力は発音しない。演奏中にピアノ用 AudioContext を作ると Safari で伴奏が途切れる。
+    if (judgmentInputMethod !== 'voice') {
+      ensureBattlePianoAudioLazy();
+    }
     handleNoteInputRef.current(note, domTimeStampMs);
-  }, [ensureBattlePianoAudioLazy]);
+  }, [ensureBattlePianoAudioLazy, judgmentInputMethod]);
 
   const ensureBattleAudioReady = useCallback(async (): Promise<void> => {
     ensureBattlePianoAudioLazy();
@@ -2205,6 +2249,28 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       await battlePianoAudioPromiseRef.current;
     }
   }, [ensureBattlePianoAudioLazy]);
+
+  useEffect(() => {
+    if (judgmentInputMethod === 'voice') {
+      setBattleAudioReady(true);
+      return;
+    }
+    if (!showLobbyControls) {
+      return;
+    }
+    let cancelled = false;
+    setBattleAudioReady(false);
+    void ensureBattleAudioReady()
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) {
+          setBattleAudioReady(true);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [ensureBattleAudioReady, judgmentInputMethod, showLobbyControls]);
 
   const startBattle = useCallback(() => {
     if (showLobbyControls && !lobbyReady) {
@@ -2218,14 +2284,16 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     pendingImpactHandlersRef.current.clear();
     markAudioUserInteraction();
     unlockEarTrainingPhraseAudioContext();
-    ensureBattlePianoAudioLazy();
-    void ensureBattleAudioReady()
-      .then(() => {
-        if (typeof performance !== 'undefined' && performance.mark) {
-          performance.mark('ear-training:start-ready');
-        }
-      })
-      .catch(() => setIsMidiConnected(false));
+    if (judgmentInputMethod !== 'voice') {
+      ensureBattlePianoAudioLazy();
+      void ensureBattleAudioReady()
+        .then(() => {
+          if (typeof performance !== 'undefined' && performance.mark) {
+            performance.mark('ear-training:start-ready');
+          }
+        })
+        .catch(() => setIsMidiConnected(false));
+    }
     progressSaveStartedRef.current = false;
     setProgressSaved(false);
     lastInputAtByNoteRef.current.clear();
@@ -2243,7 +2311,6 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     setPlayerHp(stage.player_hp);
     enemyHpRef.current = enemyStartHp;
     playerHpRef.current = stage.player_hp;
-    battleEffectIdRef.current = 0;
     startPhrase(0);
   }, [
     copy.noPhrases,
@@ -2255,6 +2322,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     ensureBattlePianoAudioLazy,
     finishGameOver,
     isEnglishCopy,
+    judgmentInputMethod,
     phrases.length,
     stage.enemy_hp,
     stage.player_hp,
@@ -2748,6 +2816,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   const {
     isConnected: isStandaloneInputConnected,
     connectionStatus: standaloneInputStatus,
+    setExpectedPitchCandidates: setStandaloneExpectedPitchCandidates,
   } = useStandaloneNoteInput({
     onNoteOn: (note, domTimeStampMs) => {
       handleMidiNoteOn(note, domTimeStampMs);
@@ -2760,7 +2829,6 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     },
     inputMethod: playSession?.inputMethod,
     midiDeviceIdOverride: playSession ? playSession.midiDeviceId : undefined,
-    expectedPitchClassMask: monophonicVoice ? voiceExpectedPitchCandidates.pitchClassMask : 0,
     voiceSensitivityOverride: playSession ? voiceSensitivity : undefined,
     instrumentFamily: judgmentInputMethod === 'voice' ? voiceInstrumentFamily : 'piano',
     voiceRecognitionModeOverride: playSession?.voiceRecognitionMode,
@@ -2769,7 +2837,19 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       : undefined,
     audioDeviceIdOverride: playSession ? (playSession.voiceAudioDeviceId ?? 'default') : undefined,
     voiceInputChannelOverride: playSession ? (playSession.voiceInputChannel ?? 1) : undefined,
+    shouldRetainVoiceStream: playSession?.shouldRetainVoiceStream,
   });
+  setStandaloneExpectedPitchCandidatesRef.current = setStandaloneExpectedPitchCandidates;
+  useEffect(() => {
+    if (judgmentInputMethod !== 'voice') {
+      sendVoiceExpectedPitchCandidates(EMPTY_EXPECTED_PITCH_CANDIDATES);
+    }
+  }, [judgmentInputMethod, sendVoiceExpectedPitchCandidates]);
+  useEffect(() => (
+    () => {
+      sendVoiceExpectedPitchCandidates(EMPTY_EXPECTED_PITCH_CANDIDATES);
+    }
+  ), [sendVoiceExpectedPitchCandidates]);
   const playSessionInputReady = !playSession
     || playSession.inputMethod === 'touch'
     || standaloneInputStatus === 'ready';

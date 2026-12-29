@@ -51,4 +51,23 @@ describe('PestoPeriodicity', () => {
     expect(estimator.midi).toBe(0);
     expect(estimator.clarity).toBe(0);
   });
+
+  it('supports high-register and low24k profiles', () => {
+    const high = new PestoPeriodicity();
+    high.setProfile('high');
+    expect(high.getProfile()).toBe('high');
+    const c5 = tone(72, 0.05, 4800);
+    for (let i = 0; i < c5.length; i += 240) high.push(c5.subarray(i, i + 240));
+    expect(Math.abs(high.midi - 72)).toBeLessThan(0.2);
+    expect(high.clarity).toBeGreaterThan(0.9);
+
+    const low24k = new PestoPeriodicity();
+    low24k.setProfile('low24k');
+    expect(low24k.getProfile()).toBe('low24k');
+    // 110 Hz (MIDI 45) sampled at 24 kHz has identical samples to 220 Hz (MIDI 57) at 48 kHz.
+    const a2At24k = tone(57, 0.05, 4800);
+    for (let i = 0; i < a2At24k.length; i += 240) low24k.push(a2At24k.subarray(i, i + 240));
+    expect(Math.abs(low24k.midi - 45)).toBeLessThan(0.2);
+    expect(low24k.clarity).toBeGreaterThan(0.9);
+  });
 });

@@ -296,4 +296,128 @@ describe('PitchInputController microphone setup', () => {
     expect(terminate).toHaveBeenCalledTimes(1);
   });
 
+  it('sends score candidates on init and restores them after reconnecting the shared worker', async () => {
+    const candidates = { pitchClassMask: 1, midis: [60], repeatPitchClassMask: 1 };
+    controller.setExpectedPitchCandidates(candidates);
+    expect(await controller.connect('external-mic')).toBe(true);
+    expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({
+      type: 'init',
+      expectedPitchMask: 1,
+      expectedPitchMidis: [60],
+      repeatPitchClassMask: 1,
+    }));
+    await controller.disconnect();
+    postMessage.mockClear();
+    expect(await controller.connect('external-mic')).toBe(true);
+    expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({
+      type: 'init',
+      expectedPitchMask: 1,
+      expectedPitchMidis: [60],
+      repeatPitchClassMask: 1,
+    }));
+  });
+
+  it('records worker delivery delay and burst size when diagnostic recording is on', async () => {
+    PitchInputController.setDiagnosticRecording(true);
+    expect(await controller.connect('external-mic')).toBe(true);
+    const postedAtMs = performance.now() - 4;
+    worker.dispatchEvent(new MessageEvent('message', {
+      data: { type: 'noteOn', note: 60, audioContextTime: 1, postedAtMs },
+    }));
+    worker.dispatchEvent(new MessageEvent('message', {
+      data: { type: 'noteOn', note: 60, audioContextTime: 1.1, postedAtMs: postedAtMs + 1 },
+    }));
+    const noteOns = pitchDiagnosticRecording.snapshot().entries.filter((entry) => entry.event === 'noteOn');
+    expect(noteOns).toHaveLength(2);
+    expect(noteOns[0]?.details).toMatchObject({
+      note: 60,
+      workerPostedAtMs: postedAtMs,
+      burstCount: 1,
+    });
+    expect(noteOns[0]?.details).toEqual(expect.objectContaining({
+      deliveryDelayMs: expect.any(Number),
+    }));
+    expect(noteOns[1]?.details).toMatchObject({ burstCount: 2 });
+  });
+
+  it('prefers postedEpochMs for cross-thread deliveryDelayMs and exports histogram stats', async () => {
+    PitchInputController.setDiagnosticRecording(true);
+    expect(await controller.connect('external-mic')).toBe(true);
+    const timeOrigin = typeof performance.timeOrigin === 'number' ? performance.timeOrigin : 0;
+    const postedEpochMs = timeOrigin + performance.now() - 12;
+    worker.dispatchEvent(new MessageEvent('message', {
+      data: { type: 'noteOn', note: 60, audioContextTime: 1, postedEpochMs, postedAtMs: 0 },
+    }));
+    worker.dispatchEvent(new MessageEvent('message', {
+      data: { type: 'monitor', captureIntervalMs: 5, inferenceMs: 4, inputLevelDb: -20 },
+    }));
+    const stats = PitchInputController.getLatencyStats();
+    expect(stats.maxBurstCount).toBe(1);
+    expect(stats.mainDeliveryDelayMs?.p95).toBeGreaterThanOrEqual(10);
+    const download = vi.spyOn(pitchDiagnosticRecording, 'download').mockImplementation(() => undefined);
+    await PitchInputController.downloadDiagnostics();
+    expect(download).toHaveBeenCalledOnce();
+    const exportEntry = pitchDiagnosticRecording.snapshot().entries.find((e) => e.event === 'exportState');
+    expect(exportEntry?.details).toMatchObject({
+      maxBurstCount: 1,
+      mainDeliveryDelayMs: expect.objectContaining({ p95: expect.any(Number) }),
+    });
+  });
+
+  it('disposes and recreates the shared PESTO worker after a fatal error event', async () => {
+    let workerCount = 0;
+    const terminate = vi.fn();
+    let activeTarget = new EventTarget();
+    vi.stubGlobal('Worker', class {
+      private readonly target: EventTarget;
+      constructor() {
+        workerCount += 1;
+        this.target = new EventTarget();
+        activeTarget = this.target;
+      }
+      addEventListener(...args: Parameters<EventTarget['addEventListener']>) { this.target.addEventListener(...args); }
+      removeEventListener(...args: Parameters<EventTarget['removeEventListener']>) { this.target.removeEventListener(...args); }
+      postMessage(message: { type: string }) {
+        postMessage(message);
+        if (message.type === 'init') {
+          if (workerCount === 1) {
+            queueMicrotask(() => this.target.dispatchEvent(new ErrorEvent('error', { message: 'boom' })));
+          } else {
+            queueMicrotask(() => this.target.dispatchEvent(new MessageEvent('message', { data: { type: 'ready' } })));
+          }
+        }
+      }
+      terminate() { terminate(); }
+    });
+    await expect(PitchInputController.prepareSharedPestoWorker()).rejects.toThrow('Worker init failed');
+    expect(terminate).toHaveBeenCalledTimes(1);
+    await PitchInputController.prepareSharedPestoWorker();
+    expect(workerCount).toBe(2);
+    expect(activeTarget).toBeDefined();
+  });
+
+  it('retains MediaStream across disconnect when retainStream is true and stops it on releaseCachedStream', async () => {
+    getUserMedia.mockClear();
+    expect(await controller.connect('external-mic')).toBe(true);
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+
+    await controller.disconnect({ retainStream: true });
+    expect(stop).not.toHaveBeenCalled();
+
+    // Next connect reuses retained stream without calling getUserMedia again
+    expect(await controller.connect('external-mic')).toBe(true);
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+
+    await controller.disconnect();
+    expect(stop).toHaveBeenCalledTimes(1);
+
+    // Explicitly releasing cached stream when retained
+    stop.mockClear();
+    expect(await controller.connect('external-mic')).toBe(true);
+    await controller.disconnect({ retainStream: true });
+    expect(stop).not.toHaveBeenCalled();
+    PitchInputController.releaseCachedStream();
+    expect(stop).toHaveBeenCalledTimes(1);
+  });
+
 });

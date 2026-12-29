@@ -93,7 +93,7 @@ enum NoteInputPreferences {
     }
 
     static var pitchStableFrames: Int {
-        4
+        2
     }
 
     static var voiceRecognitionEngine: VoiceRecognitionEngine {

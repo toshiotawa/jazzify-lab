@@ -21,6 +21,16 @@ import {
   type PitchOnsetTrackerConfig,
 } from '@/utils/pitchInput/pitchOnsetTracker';
 import { PestoPeriodicity } from '@/utils/pitchInput/pestoPeriodicity';
+import {
+  PestoSabRingBuffer,
+  SAB_CACHE_SIZE,
+  SAB_CHUNK_SIZE,
+  SAB_SLOT_COUNT,
+} from '@/utils/pitchInput/pestoSabRingBuffer';
+import {
+  normalizePolyOnsetInstrumentFamily,
+  type PolyOnsetInstrumentFamily,
+} from '@/utils/pitchInput/polyOnsetInstrumentFamily';
 import { PitchAttackEnvelope } from '@/utils/pitchInput/pitchAttackEnvelope';
 import {
   ensurePitchFrameTraceBuffer,
@@ -36,6 +46,7 @@ import {
   type PitchEngine,
   decimationFactorForShift,
   frameDurationMsForShift,
+  monotonicNowMs,
   type CapturedChunk,
   type PestoShiftSemitones,
   type TrackerRejectReason,
@@ -58,8 +69,10 @@ interface WorkerInitMessage {
   generationId: number;
   shiftSemitones: PestoShiftSemitones;
   config?: Partial<PitchOnsetTrackerConfig>;
+  instrumentFamily?: PolyOnsetInstrumentFamily;
   expectedPitchMask?: number;
   expectedPitchMidis?: number[];
+  repeatPitchClassMask?: number;
   warmup?: boolean;
   diagnostics?: {
     deviceLabel: string | null;
@@ -82,6 +95,16 @@ interface WorkerAudioMessage {
   rawPeak: number;
   clipCount: number;
   captureQueueAgeMs?: number;
+  postEpochMs?: number;
+}
+
+interface WorkerSabWakeMessage {
+  type: 'sabWake';
+}
+
+interface WorkerSetInstrumentFamilyMessage {
+  type: 'setInstrumentFamily';
+  instrumentFamily: PolyOnsetInstrumentFamily;
 }
 
 interface WorkerControlMessage {
@@ -119,6 +142,7 @@ interface WorkerDumpTraceMessage {
 
 interface WorkerConnectPortMessage {
   type: 'connectPort';
+  sharedBuffer?: SharedArrayBuffer;
 }
 
 interface WorkerDiagnosticControlMessage {
@@ -134,6 +158,7 @@ type WorkerInbound =
   | WorkerInitMessage
   | WorkerControlMessage
   | WorkerSetOnsetConfigMessage
+  | WorkerSetInstrumentFamilyMessage
   | WorkerSetExpectedPitchMaskMessage
   | WorkerSetExpectedPitchCandidatesMessage
   | WorkerSetShiftMessage
@@ -146,6 +171,8 @@ interface NoteEventMessage {
   type: 'noteOn' | 'noteOff';
   note: number;
   audioContextTime: number;
+  postedAtMs?: number;
+  postedEpochMs?: number;
 }
 
 interface WorkerReadyMessage {
@@ -200,6 +227,11 @@ let audioData: Float32Array | null = null;
 let tracker: PitchOnsetTracker | null = null;
 let frameIndex = 0;
 let audioPort: MessagePort | null = null;
+let sabRing: PestoSabRingBuffer | null = null;
+const sabPool: Float32Array[] = [];
+const sabBuffers = new WeakSet<Float32Array>();
+const sabRecoveryCache = new Float32Array(SAB_CACHE_SIZE);
+let lastSabSourceEndSample = 0;
 let isInferring = false;
 const idleWaiters: Array<() => void> = [];
 let resetBeforeNextInference = false;
@@ -215,8 +247,9 @@ let monitorFrameCounter = 0;
 let sensitivityLevel = 3;
 let sensitivityScale: PitchSensitivityScale = 'ui5';
 let trackerConfig = scaleOnsetConfigForSensitivity(sensitivityLevel);
-let pitchStableFramesOverride = 4;
-let fastResponseEnabled = false;
+let pitchStableFramesOverride = 2;
+let fastResponseEnabled = true;
+let instrumentFamily: PolyOnsetInstrumentFamily = 'piano';
 let expectedPitchMask = 0;
 let expectedPitchMidis: number[] = [];
 let repeatPitchClassMask = 0;
@@ -236,9 +269,11 @@ const observation: PitchObservation = {
   shiftSemitones: 0, modelMidi: null, concertMidi: null, confidence: 0,
   modelVolume: 0, rawRmsDbfs: -120, inferenceMs: 0, queueAgeMs: 0,
   discontinuity: false, rejectReason: 'none',
-  preprocessMs: 0, captureQueueAgeMs: 0, workerQueueAgeMs: 0,
+  preprocessMs: 0, captureQueueAgeMs: 0, workerQueueAgeMs: 0, portTransitMs: 0,
 };
 const attackEnvelope = new PitchAttackEnvelope();
+const isMklEnabled = (): boolean => pitchEngine === 'pesto' && shiftSemitones === 0
+  && instrumentFamily !== 'sustained' && repeatPitchClassMask !== 0;
 let periodicity: PestoPeriodicity | undefined;
 let frameTraceEnabled = isPitchDiagnosticsEnabled();
 
@@ -261,6 +296,10 @@ const post = (message: WorkerOutbound): void => {
 };
 
 const recycle = (samples: Float32Array, type: 'recycle' | 'recycleHistory' = 'recycle'): void => {
+  if (sabBuffers.has(samples)) {
+    if (type === 'recycle') sabPool.push(samples);
+    return;
+  }
   const port = audioPort;
   const buffer = samples.buffer;
   if (!port || !(buffer instanceof ArrayBuffer) || buffer.byteLength === 0) return;
@@ -273,14 +312,16 @@ const recycleChunk = (chunk: Pick<CapturedChunk, 'samples' | 'recoveryCache'>): 
   recycle(chunk.samples);
 };
 
-const restoreCaptureCache = (chunk: CapturedChunk): boolean => {
+const restoreCaptureCache = (chunk: CapturedChunk, gapSamples: number): boolean => {
   if (pitchEngine === 'pitchy') return false;
   const history = chunk.recoveryCache;
   // 低音モードのcacheはフィルタ・間引き後のPCM。原音で上書きしない。
   if (shiftSemitones !== 0 || !cacheData || !history || history.length !== CACHE_SIZE) return false;
+  let check = 0;
   for (let i = 0; i < history.length; i += 1) {
-    if (!Number.isFinite(history[i])) return false;
+    check += history[i] * 0;
   }
+  if (!Number.isFinite(check)) return false;
   cacheData.set(history);
   // 完全なPCM履歴は連続推論と同じ入力。冷起動のwarmupを繰り返さない。
   // 判定器の持続音・同音待ちも保持し、復帰そのものを発音にしない。
@@ -288,9 +329,38 @@ const restoreCaptureCache = (chunk: CapturedChunk): boolean => {
   suppressTracker = false;
   diagnostics?.setWarmupFrames(0);
   attackEnvelope.reset();
-  attackEnvelope.pushSamples(history);
   periodicity?.reset();
-  periodicity?.push(history);
+  const canScanGap = gapSamples >= PESTO_CHUNK_SIZE
+    && gapSamples <= 1920
+    && lastProcessedSourceEndSample !== null;
+  if (canScanGap) {
+    const missedHops = Math.floor(gapSamples / PESTO_CHUNK_SIZE);
+    const missedSamples = missedHops * PESTO_CHUNK_SIZE;
+    const seedLen = Math.max(0, CACHE_SIZE - missedSamples);
+    if (seedLen > 0) {
+      const seed = history.subarray(0, seedLen);
+      attackEnvelope.pushSamples(seed, isMklEnabled());
+      periodicity?.push(seed);
+    }
+    for (let h = 0; h < missedHops; h += 1) {
+      const hopStart = seedLen + h * PESTO_CHUNK_SIZE;
+      const hop = history.subarray(hopStart, hopStart + PESTO_CHUNK_SIZE);
+      attackEnvelope.pushSamples(hop, isMklEnabled());
+      periodicity?.push(hop);
+      const hopEndSample = chunk.sourceStartSample - (missedHops - 1 - h) * PESTO_CHUNK_SIZE;
+      const hopFrameIndex = Math.round(hopEndSample / PESTO_CHUNK_SIZE);
+      tracker?.observeAudioHop(
+        attackEnvelope.computeBroadbandDb(),
+        periodicity,
+        attackEnvelope.computeTransientRiseDb(),
+        hopFrameIndex,
+      );
+    }
+  } else {
+    attackEnvelope.pushSamples(history, isMklEnabled());
+    periodicity?.push(history);
+  }
+  attackEnvelope.clearMklOnset();
   diagnostics?.recordCacheRecovery();
   return true;
 };
@@ -301,7 +371,9 @@ const updateEma = (current: number, sample: number): number =>
 const recordCaptureInterval = (): void => {
   const now = performance.now();
   if (lastChunkTime > 0) {
-    emaCaptureIntervalMs = updateEma(emaCaptureIntervalMs, now - lastChunkTime);
+    const intervalMs = now - lastChunkTime;
+    emaCaptureIntervalMs = updateEma(emaCaptureIntervalMs, intervalMs);
+    diagnostics?.recordCaptureInterval(intervalMs);
   }
   lastChunkTime = now;
 };
@@ -334,7 +406,12 @@ const resetLatencyStats = (): void => {
 
 const applyShiftMode = (shift: PestoShiftSemitones): void => {
   shiftSemitones = shift;
-  periodicity = pitchEngine === 'pesto' && shift === 0 ? new PestoPeriodicity() : undefined;
+  if (pitchEngine === 'pesto' && (shift === 0 || shift === 12)) {
+    periodicity = periodicity ?? new PestoPeriodicity();
+    periodicity.setProfile(shift === 12 ? 'low24k' : 'default');
+  } else {
+    periodicity = undefined;
+  }
   const factor = decimationFactorForShift(shift);
   decimationBuffer.reset();
   decimatorState = createPestoDecimatorState(factor);
@@ -363,6 +440,7 @@ const buildTrackerConfig = (): PitchOnsetTrackerConfig => {
     repeatRetriggerGuardMs: 80,
     legatoReturnGuardMs: 100,
     allowImmediateFirstFrame: factor <= 1,
+    instrumentFamily,
   };
 };
 
@@ -424,6 +502,10 @@ const handleDiscontinuity = (chunk: CapturedChunk, reason: string, sourceGapSamp
 const initSession = async (): Promise<void> => {
   session = await ort.InferenceSession.create(await loadPestoWebModel(), {
     executionProviders: ['wasm'],
+    graphOptimizationLevel: 'all',
+    executionMode: 'sequential',
+    enableCpuMemArena: true,
+    enableMemPattern: true,
   });
 
   cacheData = new Float32Array(CACHE_SIZE);
@@ -531,11 +613,13 @@ const emitTrackerEvents = (
     observation.rawRmsDbfs = chunk.rawRmsDbfs;
     observation.inferenceMs = inferenceMs;
     observation.queueAgeMs = queueAgeMs;
+    observation.portTransitMs = chunk.portTransitMs ?? 0;
     observation.rejectReason = suppressTracker ? 'warmup' : rejectReason;
     diagnostics.recordObservation(observation);
   }
 
   if (suppressTracker) {
+    attackEnvelope.clearMklOnset();
     if (warmupFramesRemaining > 0) {
       warmupFramesRemaining -= 1;
       diagnostics?.tickWarmup();
@@ -555,6 +639,8 @@ const emitTrackerEvents = (
     attackDb,
     attackMidi,
     rawLevelDb: attackEnvelope.computeBroadbandDb(),
+    transientRiseDb: attackEnvelope.computeTransientRiseDb(),
+    mklOnsetAgeMs: isMklEnabled() ? attackEnvelope.computeMklOnsetAgeMs() : Infinity,
     periodicity,
   };
 
@@ -580,7 +666,13 @@ const emitTrackerEvents = (
     if (event.type === 'noteOn') {
       const backdatedFrames = event.frameIndex - event.onsetFrameIndex;
       const onsetAudioContextTime = chunk.sourceEndTimeSec - backdatedFrames * frameDurationSec;
-      post({ type: 'noteOn', note: event.note, audioContextTime: onsetAudioContextTime });
+      post({
+        type: 'noteOn',
+        note: event.note,
+        audioContextTime: onsetAudioContextTime,
+        postedAtMs: performance.now(),
+        postedEpochMs: monotonicNowMs(),
+      });
     } else {
       post({ type: 'noteOff', note: event.note, audioContextTime: chunk.sourceEndTimeSec });
     }
@@ -603,8 +695,8 @@ const runInference = async (chunk: CapturedChunk): Promise<void> => {
     const queueAgeMs = lastCaptureQueueAgeMs + workerQueueAgeMs;
     const preprocessStart = performance.now();
     // All captured PCM reaches the attack window, including non-inferred/decimated frames.
-    attackEnvelope.pushSamples(chunk.samples);
-    periodicity?.push(chunk.samples);
+    attackEnvelope.pushSamples(chunk.samples, isMklEnabled());
+    if (shiftSemitones === 0) periodicity?.push(chunk.samples);
     const accumulated = decimationBuffer.push(chunk.samples);
     if (!accumulated) {
       return;
@@ -614,6 +706,7 @@ const runInference = async (chunk: CapturedChunk): Promise<void> => {
     if (!modelInput) {
       return;
     }
+    if (shiftSemitones === 12) periodicity?.push(modelInput);
 
     pitchy?.push(modelInput);
     if (diagnostics) {
@@ -656,10 +749,12 @@ const runInference = async (chunk: CapturedChunk): Promise<void> => {
     const confidenceArr = outputs.confidence.data as Float32Array;
     const volumeArr = outputs.volume.data as Float32Array;
     const cacheOut = outputs.cache_out.data as Float32Array;
-    // iOS同様、非有限値を再帰cacheへ持ち越さない。
+    // iOS同様、非有限値を再帰cacheへ持ち越さない。分岐なしで全要素を検証。
+    let cacheCheck = 0;
     for (let i = 0; i < cacheOut.length; i += 1) {
-      if (!Number.isFinite(cacheOut[i])) throw new Error('Invalid PESTO cache');
+      cacheCheck += cacheOut[i] * 0;
     }
+    if (!Number.isFinite(cacheCheck)) throw new Error('Invalid PESTO cache');
     const rawPrediction = predictionArr[0] ?? 0;
     const confidence = confidenceArr[0] ?? 0;
     const volume = volumeArr[0] ?? 0;
@@ -712,7 +807,7 @@ const drainQueue = async (): Promise<void> => {
           resetBeforeNextInference = false;
           // cacheは隠れ状態ではなく実PCMの履歴。復元できれば判定を継続する。
           // 原音で復元できない低音モード・不正な履歴だけ従来の冷起動へ戻す。
-          if (!restoreCaptureCache(next)) {
+          if (!restoreCaptureCache(next, gapSamples)) {
             flushActiveNote(next.sourceEndTimeSec, true);
             resetInferenceState();
             attackEnvelope.reset();
@@ -720,6 +815,7 @@ const drainQueue = async (): Promise<void> => {
         }
         lastProcessedSourceEndSample = next.sourceEndSample;
         await runInference(next);
+        diagnostics?.recordProcessedSamples(next.sourceEndSample - next.sourceStartSample);
       } catch (error) {
         diagnostics?.recordDrop(next.sourceEndSample - next.sourceStartSample);
         diagnostics?.recordDiscontinuity('inferenceError');
@@ -747,6 +843,11 @@ const handleAudioChunk = (message: WorkerAudioMessage): void => {
   lastSourceEndSample = message.sourceEndSample;
   latestInputLevelDb = Number.isFinite(message.rawRmsDbfs) ? message.rawRmsDbfs : null;
 
+  const receivedEpochMs = monotonicNowMs();
+  const portTransitMs = typeof message.postEpochMs === 'number' && Number.isFinite(message.postEpochMs)
+    ? Math.max(0, receivedEpochMs - message.postEpochMs)
+    : undefined;
+
   const chunk: CapturedChunk = {
     generationId: message.generationId,
     sequence: message.sequence,
@@ -757,6 +858,8 @@ const handleAudioChunk = (message: WorkerAudioMessage): void => {
     recoveryCache: message.recoveryCache,
     receivedTimeMs: performance.now(),
     captureQueueAgeMs: message.captureQueueAgeMs,
+    postEpochMs: message.postEpochMs,
+    portTransitMs,
     rawRmsDbfs: message.rawRmsDbfs,
     rawPeak: message.rawPeak,
     clipCount: message.clipCount,
@@ -771,6 +874,46 @@ const handleAudioChunk = (message: WorkerAudioMessage): void => {
   void drainQueue();
 };
 
+const drainSabRing = (): void => {
+  const ring = sabRing;
+  if (!ring) return;
+  do {
+    let sampleBuf = sabPool.pop();
+    if (!sampleBuf) {
+      sampleBuf = new Float32Array(SAB_CHUNK_SIZE);
+      sabBuffers.add(sampleBuf);
+    }
+    const read = ring.readNext(sampleBuf);
+    if (!read) {
+      sabPool.push(sampleBuf);
+      continue;
+    }
+    recordCaptureInterval();
+    const hasGap = read.droppedSlotsBefore > 0
+      || (lastSabSourceEndSample !== 0 && read.sourceStartSample !== lastSabSourceEndSample);
+    let recoveryCache: Float32Array | undefined;
+    if (hasGap && shiftSemitones === 0 && ring.readRecoveryCache(read.sourceStartSample, sabRecoveryCache)) {
+      recoveryCache = sabRecoveryCache;
+    }
+    lastSabSourceEndSample = read.sourceEndSample;
+    handleAudioChunk({
+      type: 'audioChunk',
+      generationId: read.generationId,
+      sequence: read.sequence,
+      sourceStartSample: read.sourceStartSample,
+      sourceEndSample: read.sourceEndSample,
+      sourceEndTimeSec: read.sourceEndTimeSec,
+      samples: read.samples,
+      recoveryCache,
+      rawRmsDbfs: read.rawRmsDbfs,
+      rawPeak: read.rawPeak,
+      clipCount: read.clipCount,
+      captureQueueAgeMs: read.captureQueueAgeMs,
+      postEpochMs: read.postEpochMs > 0 ? read.postEpochMs : undefined,
+    });
+  } while (ring.markIdleIfEmpty());
+};
+
 self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
   const data = event.data;
   try {
@@ -778,7 +921,24 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
       const port = event.ports[0];
       if (!port) return;
       audioPort = port;
-      audioPort.onmessage = (portEvent: MessageEvent<WorkerAudioMessage>) => {
+      sabRing = null;
+      lastSabSourceEndSample = 0;
+      if (typeof SharedArrayBuffer !== 'undefined' && data.sharedBuffer instanceof SharedArrayBuffer) {
+        sabRing = new PestoSabRingBuffer(data.sharedBuffer);
+        sabBuffers.add(sabRecoveryCache);
+        if (sabPool.length === 0) {
+          for (let i = 0; i < SAB_SLOT_COUNT; i += 1) {
+            const buf = new Float32Array(SAB_CHUNK_SIZE);
+            sabBuffers.add(buf);
+            sabPool.push(buf);
+          }
+        }
+      }
+      audioPort.onmessage = (portEvent: MessageEvent<WorkerAudioMessage | WorkerSabWakeMessage>) => {
+        if (portEvent.data?.type === 'sabWake') {
+          drainSabRing();
+          return;
+        }
         if (portEvent.data?.type === 'audioChunk') {
           recordCaptureInterval();
           handleAudioChunk(portEvent.data);
@@ -827,15 +987,18 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
       generationId = data.generationId;
       sensitivityLevel = data.sensitivity;
       sensitivityScale = data.sensitivityScale ?? 'ui5';
-      pitchStableFramesOverride = data.config?.pitchStableFrames ?? 4;
+      pitchStableFramesOverride = data.config?.pitchStableFrames ?? 2;
       fastResponseEnabled = data.config?.fastResponse ?? pitchStableFramesOverride <= 2;
+      instrumentFamily = normalizePolyOnsetInstrumentFamily(data.instrumentFamily);
       expectedPitchMask = data.expectedPitchMask ?? 0;
       expectedPitchMidis = data.expectedPitchMidis ?? [];
+      repeatPitchClassMask = data.repeatPitchClassMask ?? 0;
       applyShiftMode(data.shiftSemitones ?? 0);
       tracker = new PitchOnsetTracker(trackerConfig);
       tracker.setExpectedPitchCandidates(expectedPitchMask, expectedPitchMidis, repeatPitchClassMask);
       resetChunkQueue();
       lastSourceEndSample = 0;
+      lastSabSourceEndSample = 0;
       lastProcessedSourceEndSample = null;
       resetBeforeNextInference = false;
       isInferring = false;
@@ -843,6 +1006,7 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
       resetInferenceState();
       attackEnvelope.reset();
       resetPitchFrameTraceBuffer();
+      sabRing?.reset(generationId);
       if (data.diagnostics) {
         diagnostics = new PitchInputDiagnostics({
           ...data.diagnostics,
@@ -868,13 +1032,21 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
       tracker?.reset();
       resetChunkQueue();
       lastSourceEndSample = 0;
+      lastSabSourceEndSample = 0;
       lastProcessedSourceEndSample = null;
       resetBeforeNextInference = false;
       applyShiftMode(data.shiftSemitones);
       resetInferenceState();
       attackEnvelope.reset();
+      sabRing?.reset(generationId);
       diagnostics?.updateConfig({ shiftSemitones, generationId, inferenceIntervalMs: frameDurationSec * 1000 });
       audioPort?.postMessage({ type: 'resetCapture', generationId });
+      return;
+    }
+
+    if (data.type === 'setInstrumentFamily') {
+      instrumentFamily = normalizePolyOnsetInstrumentFamily(data.instrumentFamily);
+      applyTrackerConfig();
       return;
     }
 

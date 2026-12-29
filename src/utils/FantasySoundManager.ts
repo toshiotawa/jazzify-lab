@@ -339,9 +339,6 @@ export class FantasySoundManager {
 
     // ロード完了Promiseを保存
     this.loadedPromise = Promise.all(promises).then(async () => {
-      // ─ BassSynth ─ 合成音を使用（外部ファイル不要で高速起動）
-      await this._initializeAudioSystem();
-
       // 低遅延SE用 Web Audio セットアップ + デコード（バックグラウンド）
       this._setupSeContextAndBuffers(baseUrl).catch(() => {
         // SE buffer setup failed - ignored
@@ -385,51 +382,6 @@ export class FantasySoundManager {
       this.gmLoadPromise = null;
     });
     return this.gmLoadPromise;
-  }
-
-  private async _initializeAudioSystem(): Promise<void> {
-    return new Promise((resolve) => {
-      const initializeAudioSystem = async () => {
-        try {
-          // Tone を確実にロードし、低遅延設定を適用
-          let Tone: typeof import('tone');
-          if (!(window as any).Tone) {
-            try {
-              Tone = await import('tone');
-              (window as any).Tone = Tone;
-            } catch {
-              // Failed to dynamic import tone - ignored
-            }
-          }
-          Tone = (window as any).Tone;
-
-          if (Tone) {
-            // まだ lookAhead が有効なら、最小化した新しい Context に切り替える
-            try {
-              const currentContext: any = (Tone as any).getContext ? (Tone as any).getContext() : (Tone as any).context;
-              const currentLookAhead = currentContext?.lookAhead ?? 0.1;
-              if (!currentContext || currentLookAhead > 0) {
-                const optimizedContext = new (Tone as any).Context({
-                  latencyHint: 'interactive',
-                  lookAhead: 0,
-                });
-                (Tone as any).setContext(optimizedContext);
-              }
-              if ((Tone as any).context?.state !== 'running') {
-                await (Tone as any).context.resume();
-              }
-            } catch {
-              // Tone context optimization failed - ignored
-            }
-          }
-          resolve();
-        } catch {
-          // Audio system initialization failed - continue anyway
-          resolve();
-        }
-      };
-      initializeAudioSystem();
-    });
   }
 
   private _setVolume(v: number) {
@@ -477,6 +429,22 @@ export class FantasySoundManager {
     }
 
     const base = entry.base;
+    if (!entry.ready && !base.src) {
+      const baseUrl = import.meta.env.BASE_URL || '/';
+      const publicAssetMap: Partial<Record<keyof typeof this.audioMap, string>> = {
+        quest_complete: QUEST_COMPLETE_JINGLE_RELATIVE,
+        quest_pre_complete: QUEST_PRE_COMPLETE_JINGLE_RELATIVE,
+        gameover: GAMEOVER_JINGLE_RELATIVE,
+      };
+      const relativePublic = publicAssetMap[key];
+      const url = relativePublic
+        ? buildPublicAssetUrl(baseUrl, relativePublic)
+        : `${baseUrl}sounds/${key}.mp3`;
+      base.src = url;
+      base.preload = 'auto';
+      base.volume = this._volume;
+      entry.ready = true;
+    }
     if (!entry.ready) {
       // 未ロード or 失敗時は何もしない（ユーザー体験阻害しない）
       return;

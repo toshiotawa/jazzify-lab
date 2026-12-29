@@ -1,4 +1,8 @@
 import type {
+  CompactLatencyHistogramSummary,
+  IntervalHistogramSummary,
+  LatencyHistogramSummary,
+  MainDeliveryDelaySummary,
   PitchInputDiagnosticSnapshot,
   PitchObservation,
   PestoShiftSemitones,
@@ -7,6 +11,98 @@ import type {
 import { PESTO_MODEL_ID, PESTO_TARGET_SAMPLE_RATE } from '@/utils/pitchInput/pitchInputTypes';
 
 const RING_SIZE = 128;
+const HIST_BUCKET_COUNT = 202;
+const HIST_STEP_MS = 0.5;
+const HIST_MAX_MS = 100;
+const HIST_OVERFLOW_BUCKET = HIST_BUCKET_COUNT - 1;
+
+/** ゼロ割当の固定幅レイテンシヒストグラム（0〜100ms を 0.5ms 刻み + 超過バケット）。 */
+export class FixedLatencyHistogram {
+  private readonly buckets = new Uint32Array(HIST_BUCKET_COUNT);
+  private count = 0;
+  private sum = 0;
+  private max = 0;
+  private spikesOver30Ms = 0;
+  private spikesOver50Ms = 0;
+
+  reset(): void {
+    this.buckets.fill(0);
+    this.count = 0;
+    this.sum = 0;
+    this.max = 0;
+    this.spikesOver30Ms = 0;
+    this.spikesOver50Ms = 0;
+  }
+
+  record(ms: number): void {
+    if (!Number.isFinite(ms)) return;
+    const clamped = ms < 0 ? 0 : ms;
+    const idx = clamped > HIST_MAX_MS
+      ? HIST_OVERFLOW_BUCKET
+      : Math.min(HIST_OVERFLOW_BUCKET - 1, Math.floor(clamped / HIST_STEP_MS));
+    this.buckets[idx] += 1;
+    this.count += 1;
+    this.sum += clamped;
+    if (clamped > this.max) this.max = clamped;
+    if (clamped > 30) this.spikesOver30Ms += 1;
+    if (clamped > 50) this.spikesOver50Ms += 1;
+  }
+
+  getCount(): number {
+    return this.count;
+  }
+
+  percentile(p: number): number {
+    if (this.count === 0) return 0;
+    const clampedP = Math.max(0, Math.min(1, p));
+    const rank = Math.max(1, Math.ceil(this.count * clampedP));
+    let cumulative = 0;
+    for (let i = 0; i < HIST_BUCKET_COUNT; i += 1) {
+      cumulative += this.buckets[i];
+      if (cumulative >= rank) {
+        if (i === HIST_OVERFLOW_BUCKET) return this.max;
+        return Math.min(this.max, HIST_MAX_MS, (i + 1) * HIST_STEP_MS);
+      }
+    }
+    return this.max;
+  }
+
+  summary(): LatencyHistogramSummary {
+    return {
+      mean: this.count > 0 ? this.sum / this.count : 0,
+      p50: this.percentile(0.5),
+      p95: this.percentile(0.95),
+      p99: this.percentile(0.99),
+      max: this.max,
+      count: this.count,
+    };
+  }
+
+  intervalSummary(): IntervalHistogramSummary {
+    const base = this.summary();
+    return {
+      ...base,
+      spikesOver30Ms: this.spikesOver30Ms,
+      spikesOver50Ms: this.spikesOver50Ms,
+    };
+  }
+
+  compactSummary(): CompactLatencyHistogramSummary {
+    return {
+      p50: this.percentile(0.5),
+      p95: this.percentile(0.95),
+      p99: this.percentile(0.99),
+      max: this.max,
+    };
+  }
+
+  deliveryDelaySummary(): MainDeliveryDelaySummary {
+    return {
+      ...this.compactSummary(),
+      spikesOver30Ms: this.spikesOver30Ms,
+    };
+  }
+}
 
 const percentile = (values: number[], p: number): number => {
   if (values.length === 0) return 0;
@@ -37,6 +133,7 @@ export class PitchInputDiagnostics {
   private observationCount = 0;
   private writeIndex = 0;
   private droppedSamples = 0;
+  private processedSamples = 0;
   private discontinuities = 0;
   private lastDiscontinuityReason: string | null = null;
   private lastGapMs = 0;
@@ -48,6 +145,10 @@ export class PitchInputDiagnostics {
   private readonly processingDurations = new Float32Array(RING_SIZE);
   private processingWriteIndex = 0;
   private processingCount = 0;
+  private readonly sessionInferenceHist = new FixedLatencyHistogram();
+  private readonly sessionCaptureIntervalHist = new FixedLatencyHistogram();
+  private readonly sessionQueueAgeHist = new FixedLatencyHistogram();
+  private readonly sessionPortTransitHist = new FixedLatencyHistogram();
   private config: PitchInputDiagnosticsConfig;
   private warmupFramesRemaining = 0;
   private lastRejectReason: TrackerRejectReason = 'none';
@@ -72,6 +173,14 @@ export class PitchInputDiagnostics {
 
   recordDrop(sampleCount: number): void {
     this.droppedSamples += sampleCount;
+  }
+
+  recordProcessedSamples(sampleCount: number): void {
+    if (sampleCount > 0) this.processedSamples += sampleCount;
+  }
+
+  recordCaptureInterval(intervalMs: number): void {
+    this.sessionCaptureIntervalHist.record(intervalMs);
   }
 
   recordDiscontinuity(reason: string, sourceGapSamples = 0): void {
@@ -106,6 +215,11 @@ export class PitchInputDiagnostics {
     this.lastRejectReason = obs.rejectReason;
     if (obs.rawRmsDbfs < -60) this.lowInputFrames += 1;
     if (obs.rejectReason === 'confidence') this.confidenceRejectedFrames += 1;
+    this.sessionInferenceHist.record(obs.inferenceMs);
+    this.sessionQueueAgeHist.record(obs.queueAgeMs);
+    if (obs.portTransitMs !== undefined) {
+      this.sessionPortTransitHist.record(obs.portTransitMs);
+    }
     Object.assign(this.ring[this.writeIndex], obs);
     this.writeIndex = (this.writeIndex + 1) % RING_SIZE;
     this.observationCount = Math.min(RING_SIZE, this.observationCount + 1);
@@ -156,6 +270,14 @@ export class PitchInputDiagnostics {
       lastSourceEndTimeSec: last?.sourceEndTimeSec ?? null,
       lastRejectReason: this.lastRejectReason,
       warmupFramesRemaining: this.warmupFramesRemaining,
+      sessionInferenceMs: this.sessionInferenceHist.summary(),
+      sessionCaptureIntervalMs: this.sessionCaptureIntervalHist.intervalSummary(),
+      sessionQueueAgeMs: this.sessionQueueAgeHist.compactSummary(),
+      sessionPortTransitMs: this.sessionPortTransitHist.compactSummary(),
+      totalSourceSamples: this.processedSamples + this.droppedSamples,
+      dropRate: (this.processedSamples + this.droppedSamples) > 0
+        ? this.droppedSamples / (this.processedSamples + this.droppedSamples)
+        : 0,
     };
   }
 }

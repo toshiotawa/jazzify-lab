@@ -14,6 +14,11 @@ import { isVoiceMicrophoneSupported } from '@/utils/pitchInput/voiceMicrophoneSu
 import type { GameVoiceInput } from '@/utils/pitchInput/gameVoiceInput';
 import type { PolyOnsetInstrumentFamily } from '@/utils/pitchInput/polyOnsetInstrumentFamily';
 import {
+  EMPTY_EXPECTED_PITCH_CANDIDATES,
+  expectedPitchCandidatesEqual,
+  type ExpectedPitchCandidates,
+} from '@/utils/pitchInput/expectedPitchCandidates';
+import {
   normalizeVoiceRecognitionMode,
   type VoiceRecognitionMode,
 } from '@/utils/pitchInput/voiceRecognitionMode';
@@ -36,8 +41,8 @@ interface UseStandaloneNoteInputOptions {
   inputMethod?: InputMethod;
   /** 指定時は gameStore の MIDI デバイスを使わない。undefined はストア参照。 */
   midiDeviceIdOverride?: string | null;
-  /** Phrase Defense 音声入力: 次に期待する pitch class のビットマスク。 */
-  expectedPitchClassMask?: number;
+  /** 譜面が待つ期待音。PESTO には実音と同音待ちも渡す。 */
+  expectedPitchCandidates?: ExpectedPitchCandidates;
   /** true のときだけ検出音名ラベルを React state に反映する（チュートリアル入力設定など）。 */
   trackDetectedNoteLabel?: boolean;
   /** 指定時は gameStore の感度を使わない。 */
@@ -52,12 +57,15 @@ interface UseStandaloneNoteInputOptions {
   audioDeviceIdOverride?: string | null;
   /** 指定時は gameStore の入力チャンネルを使わない。 */
   voiceInputChannelOverride?: number;
+  /** アンマウント時に true を返すと、マイクを止めずに次の接続へ引き継ぐ。解放は呼び出し側が行う。 */
+  shouldRetainVoiceStream?: () => boolean;
 }
 
 interface UseStandaloneNoteInputResult {
   readonly isConnected: boolean;
   readonly connectionStatus: StandaloneInputConnectionStatus;
   readonly detectedNoteLabel: string | null;
+  readonly setExpectedPitchCandidates: (candidates: ExpectedPitchCandidates) => void;
 }
 
 export const useStandaloneNoteInput = ({
@@ -69,7 +77,7 @@ export const useStandaloneNoteInput = ({
   enabled = true,
   inputMethod: inputMethodOverride,
   midiDeviceIdOverride,
-  expectedPitchClassMask = 0,
+  expectedPitchCandidates = EMPTY_EXPECTED_PITCH_CANDIDATES,
   trackDetectedNoteLabel = false,
   voiceSensitivityOverride,
   instrumentFamily = 'piano',
@@ -77,6 +85,7 @@ export const useStandaloneNoteInput = ({
   voiceLowRegisterOverride,
   audioDeviceIdOverride,
   voiceInputChannelOverride,
+  shouldRetainVoiceStream,
 }: UseStandaloneNoteInputOptions): UseStandaloneNoteInputResult => {
   const settings = useGameStore((state) => state.settings);
   const effectiveMethod = inputMethodOverride ?? settings.inputMethod;
@@ -93,18 +102,21 @@ export const useStandaloneNoteInput = ({
   const onNoteOffRef = useRef(onNoteOff);
   const onKeyHighlightRef = useRef(onKeyHighlight);
   const connectGenerationRef = useRef(0);
-  const expectedPitchClassMaskRef = useRef(expectedPitchClassMask);
+  const expectedPitchCandidatesRef = useRef(expectedPitchCandidates);
   const masterVolumeRef = useRef(masterVolume);
   const voiceSensitivityOverrideRef = useRef(voiceSensitivityOverride);
   const instrumentFamilyRef = useRef(instrumentFamily);
   const voiceRecognitionModeOverrideRef = useRef(voiceRecognitionModeOverride);
   const voiceLowRegisterOverrideRef = useRef(voiceLowRegisterOverride);
+  const shouldRetainVoiceStreamRef = useRef(shouldRetainVoiceStream);
+  const effectiveRecognitionMode = voiceRecognitionModeOverride
+    ?? normalizeVoiceRecognitionMode(settings.voiceRecognitionMode);
   masterVolumeRef.current = masterVolume;
-  expectedPitchClassMaskRef.current = expectedPitchClassMask;
   voiceSensitivityOverrideRef.current = voiceSensitivityOverride;
   instrumentFamilyRef.current = instrumentFamily;
   voiceRecognitionModeOverrideRef.current = voiceRecognitionModeOverride;
   voiceLowRegisterOverrideRef.current = voiceLowRegisterOverride;
+  shouldRetainVoiceStreamRef.current = shouldRetainVoiceStream;
 
   useEffect(() => {
     onNoteOnRef.current = onNoteOn;
@@ -138,26 +150,51 @@ export const useStandaloneNoteInput = ({
     });
     midiRef.current = midi;
 
-    const { midiVolume, soundEffectVolume, rootSoundVolume } = useGameStore.getState().settings;
-    void ensureBattlePianoAudio({ midiVolume: midiVolume * masterVolumeRef.current, soundEffectVolume, rootSoundVolume })
-      .then(() => {
-        const latestSettings = useGameStore.getState().settings;
-        updateGlobalVolume(latestSettings.midiVolume * masterVolumeRef.current);
-        if (!isIOSWebView()) {
-          return midi.initialize();
-        }
-        return undefined;
-      })
-      .catch(() => undefined);
-
     return () => {
       connectGenerationRef.current += 1;
       void midi.destroy();
-      void polyRef.current?.disconnect();
+      void polyRef.current?.disconnect({
+        retainStream: shouldRetainVoiceStreamRef.current?.() ?? false,
+      });
       midiRef.current = null;
       polyRef.current = null;
     };
   }, [playMidiSound, inputMethodOverride]);
+
+  useEffect(() => {
+    if (!enabled || effectiveMethod !== 'midi') {
+      return;
+    }
+    const midi = midiRef.current;
+    if (!midi) {
+      return;
+    }
+    let cancelled = false;
+    const initMidi = async (): Promise<void> => {
+      try {
+        if (playMidiSound) {
+          const { midiVolume, soundEffectVolume, rootSoundVolume } = useGameStore.getState().settings;
+          await ensureBattlePianoAudio({
+            midiVolume: midiVolume * masterVolumeRef.current,
+            soundEffectVolume,
+            rootSoundVolume,
+          });
+          if (cancelled) return;
+          const latestSettings = useGameStore.getState().settings;
+          updateGlobalVolume(latestSettings.midiVolume * masterVolumeRef.current);
+        }
+        if (!isIOSWebView() && !cancelled) {
+          await midi.initialize();
+        }
+      } catch {
+        // MIDI 初期化失敗は無視
+      }
+    };
+    void initMidi();
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, effectiveMethod, playMidiSound]);
 
   useEffect(() => {
     updateGlobalVolume((settings.midiVolume ?? 0.8) * masterVolume);
@@ -238,7 +275,7 @@ export const useStandaloneNoteInput = ({
         },
       }, deviceId, inputChannel, voiceSensitivityOverrideRef.current ?? latest.voiceSensitivity ?? 3, voiceRecognitionModeOverrideRef.current ?? normalizeVoiceRecognitionMode(latest.voiceRecognitionMode));
       if (connectGenerationRef.current !== generation) return;
-      poly.setExpectedPitchClassMask(expectedPitchClassMaskRef.current);
+      poly.setExpectedPitchCandidates(expectedPitchCandidatesRef.current);
       poly.setInstrumentFamily(instrumentFamilyRef.current);
       poly.setLowRegister(voiceLowRegisterOverrideRef.current ?? Boolean(latest.voiceLowRegister));
       setIsConnected(ok);
@@ -279,8 +316,39 @@ export const useStandaloneNoteInput = ({
   }, [connect]);
 
   useEffect(() => {
-    polyRef.current?.setExpectedPitchClassMask(expectedPitchClassMask);
-  }, [expectedPitchClassMask]);
+    if (!enabled || effectiveMethod !== 'voice' || effectiveRecognitionMode !== 'single') {
+      return;
+    }
+    let cancelled = false;
+    void import('@/utils/PitchInputController')
+      .then((mod) => {
+        if (cancelled) return;
+        const controller = mod.PitchInputController;
+        if (typeof controller?.prepareSharedPestoWorker === 'function') {
+          void controller.prepareSharedPestoWorker().catch(() => undefined);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, effectiveMethod, effectiveRecognitionMode]);
+
+  useEffect(() => {
+    if (expectedPitchCandidatesEqual(expectedPitchCandidatesRef.current, expectedPitchCandidates)) {
+      return;
+    }
+    expectedPitchCandidatesRef.current = expectedPitchCandidates;
+    polyRef.current?.setExpectedPitchCandidates(expectedPitchCandidates);
+  }, [expectedPitchCandidates]);
+
+  const setExpectedPitchCandidates = useCallback((candidates: ExpectedPitchCandidates) => {
+    if (expectedPitchCandidatesEqual(expectedPitchCandidatesRef.current, candidates)) {
+      return;
+    }
+    expectedPitchCandidatesRef.current = candidates;
+    polyRef.current?.setExpectedPitchCandidates(candidates);
+  }, []);
 
   useEffect(() => {
     if (effectiveMethod !== 'voice') return;
@@ -306,5 +374,6 @@ export const useStandaloneNoteInput = ({
     isConnected,
     connectionStatus,
     detectedNoteLabel,
+    setExpectedPitchCandidates,
   };
 };

@@ -992,4 +992,522 @@ final class PitchOnsetTrackerTests: XCTestCase {
         }))
         XCTAssertEqual(tracker.getCurrentNote(), 76)
     }
+
+    func testUsesPeriodicityBreakToSeparateHeldNoteFromSamePitchRestrike() {
+        struct Point {
+            let timeMs: Double
+            let db: Double
+        }
+        func interp(_ points: [Point], _ timeMs: Double) -> Double {
+            if timeMs <= points[0].timeMs { return points[0].db }
+            for index in 1..<points.count where timeMs <= points[index].timeMs {
+                let start = points[index - 1]
+                let end = points[index]
+                return start.db + (end.db - start.db) * (timeMs - start.timeMs) / (end.timeMs - start.timeMs)
+            }
+            return points[points.count - 1].db
+        }
+        let cases: [(String, [Point], [Double], Int)] = [
+            ("sustain", [Point(timeMs: 0, db: -60), Point(timeMs: 20, db: -10), Point(timeMs: 600, db: -14)], [20], 1),
+            ("steepDip", [Point(timeMs: 0, db: -60), Point(timeMs: 20, db: -10), Point(timeMs: 290, db: -11), Point(timeMs: 300, db: -18), Point(timeMs: 310, db: -11.5), Point(timeMs: 600, db: -13)], [20], 1),
+            ("slowDip", [Point(timeMs: 0, db: -60), Point(timeMs: 20, db: -10), Point(timeMs: 250, db: -11), Point(timeMs: 290, db: -18), Point(timeMs: 330, db: -11), Point(timeMs: 600, db: -13)], [20], 1),
+            ("smallRise", [Point(timeMs: 0, db: -60), Point(timeMs: 20, db: -10), Point(timeMs: 290, db: -12), Point(timeMs: 300, db: -16), Point(timeMs: 315, db: -11.5), Point(timeMs: 600, db: -13)], [20, 305], 2),
+            ("clearRepeat", [Point(timeMs: 0, db: -60), Point(timeMs: 20, db: -10), Point(timeMs: 280, db: -12), Point(timeMs: 300, db: -24), Point(timeMs: 315, db: -10), Point(timeMs: 600, db: -13)], [20, 305], 2),
+            ("weakRepeat", [Point(timeMs: 0, db: -60), Point(timeMs: 20, db: -10), Point(timeMs: 280, db: -14), Point(timeMs: 300, db: -28), Point(timeMs: 315, db: -18), Point(timeMs: 600, db: -21)], [20, 305], 2),
+        ]
+        for (name, envelope, strikes, expected) in cases {
+            var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 3)
+            config.repeatRetriggerGuardMs = 80
+            config.legatoReturnGuardMs = 100
+            let tracker = PitchOnsetTracker(config: config)
+            tracker.setExpectedPitchCandidates(mask: 1, midis: [60], repeatPitchClassMask: 1)
+            var noteOnCount = 0
+            for frameIndex in 0..<120 {
+                let timeMs = Double(frameIndex) * 5
+                let levelDb = interp(envelope, timeMs)
+                let sinceStrike = strikes.map { timeMs - $0 }.filter { $0 >= 0 }.min() ?? 1e9
+                let events = tracker.processFrame(
+                    PitchFrame(
+                        prediction: 60,
+                        confidence: levelDb > -40 ? 0.9 : 0.1,
+                        volume: pow(10, levelDb / 10),
+                        attackDb: levelDb,
+                        rawLevelDb: levelDb - 20,
+                        attackMidi: tracker.getAttackReferenceNote(),
+                        periodicityClarity: sinceStrike < 20 ? 0.6 : 0.99
+                    ),
+                    frameIndex: frameIndex
+                )
+                noteOnCount += events.filter {
+                    if case .noteOn = $0 { return true }
+                    return false
+                }.count
+            }
+            XCTAssertEqual(noteOnCount, expected, name)
+        }
+    }
+
+    func testKeepsVolumeOnlyRepeatGateWhenPeriodicityIsAbsent() {
+        var config = PitchOnsetTrackerConfig()
+        config.pitchStableFrames = 1
+        config.retriggerGuardFrames = 2
+        config.repeatDipDb = 2
+        config.repeatRiseDb = 4
+        config.onsetImmediateConfidence = 2
+        config.frameDurationMs = 10
+        let tracker = PitchOnsetTracker(config: config)
+        tracker.setExpectedPitchCandidates(mask: 1 << 0, midis: [60], repeatPitchClassMask: 1 << 0)
+        let peak = PitchFrame(prediction: 60, confidence: 0.9, volume: 0.01)
+        let dip = PitchFrame(prediction: 60, confidence: 0.9, volume: 0.0063)
+        let rise = PitchFrame(prediction: 60, confidence: 0.9, volume: 0.016)
+        var noteOnCount = 0
+        for (frame, index) in [(peak, 0), (peak, 1), (peak, 2), (dip, 3), (dip, 4), (rise, 5), (rise, 6)] {
+            noteOnCount += tracker.processFrame(frame, frameIndex: index).filter {
+                if case .noteOn = $0 { return true }
+                return false
+            }.count
+        }
+        XCTAssertEqual(noteOnCount, 2)
+    }
+
+    func testUsesTransientRiseAndSustainedInstrumentFamilyThresholdsInPeriodicRepeatMode() {
+        func runCase(family: PitchOnsetTrackerConfig.InstrumentFamily, clarity: Double, transientRiseDb: Double) -> Int {
+            var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 3)
+            config.repeatRetriggerGuardMs = 80
+            config.legatoReturnGuardMs = 100
+            config.instrumentFamily = family
+            let tracker = PitchOnsetTracker(config: config)
+            tracker.setExpectedPitchCandidates(mask: 1, midis: [60], repeatPitchClassMask: 1)
+            var count = 0
+            for index in 0..<100 {
+                let ms = Double(index) * 5
+                var levelDb = -10.0
+                if ms < 20 { levelDb = -60 + (ms / 20) * 50 }
+                else if ms >= 290 && ms <= 300 { levelDb = -18 }
+                else if ms > 300 && ms <= 315 { levelDb = -10 }
+                let strikeWindow = ms >= 300 && ms <= 315
+                let events = tracker.processFrame(
+                    PitchFrame(
+                        prediction: 60,
+                        confidence: levelDb > -40 ? 0.9 : 0.1,
+                        volume: pow(10, levelDb / 10),
+                        attackDb: levelDb,
+                        rawLevelDb: levelDb - 20,
+                        transientRiseDb: strikeWindow ? transientRiseDb : 0,
+                        periodicityClarity: strikeWindow ? clarity : 0.99
+                    ),
+                    frameIndex: index
+                )
+                count += events.filter {
+                    if case .noteOn = $0 { return true }
+                    return false
+                }.count
+            }
+            return count
+        }
+        XCTAssertEqual(runCase(family: .piano, clarity: 0.98, transientRiseDb: 7), 2)
+        XCTAssertEqual(runCase(family: .piano, clarity: 0.93, transientRiseDb: 0), 2)
+        XCTAssertEqual(runCase(family: .sustained, clarity: 0.93, transientRiseDb: 0), 1)
+        XCTAssertEqual(runCase(family: .piano, clarity: 0.99, transientRiseDb: 0), 1)
+    }
+
+    func testSuppressesPeriodicRepeatInside80msGuardAndAcceptsAfter() {
+        func runStrikeAt(_ strikeMs: Double) -> Int {
+            var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 3)
+            config.repeatRetriggerGuardMs = 80
+            config.legatoReturnGuardMs = 100
+            let tracker = PitchOnsetTracker(config: config)
+            tracker.setExpectedPitchCandidates(mask: 1, midis: [60], repeatPitchClassMask: 1)
+            var count = 0
+            for index in 0..<80 {
+                let ms = Double(index) * 5
+                var levelDb = -10.0
+                if ms < 20 { levelDb = -60 + (ms / 20) * 50 }
+                else if ms >= strikeMs - 10 && ms <= strikeMs { levelDb = -20 }
+                else if ms > strikeMs && ms <= strikeMs + 15 { levelDb = -10 }
+                let strikeWindow = ms >= strikeMs && ms <= strikeMs + 15
+                let events = tracker.processFrame(
+                    PitchFrame(
+                        prediction: 60,
+                        confidence: levelDb > -40 ? 0.9 : 0.1,
+                        volume: pow(10, levelDb / 10),
+                        attackDb: levelDb,
+                        rawLevelDb: levelDb - 20,
+                        periodicityClarity: strikeWindow ? 0.6 : 0.99
+                    ),
+                    frameIndex: index
+                )
+                count += events.filter {
+                    if case .noteOn = $0 { return true }
+                    return false
+                }.count
+            }
+            return count
+        }
+        XCTAssertEqual(runStrikeAt(70), 1)
+        XCTAssertEqual(runStrikeAt(180), 2)
+    }
+
+    func testRecoversPlayerSoSoAfterSpeakerCueSoAtSensitivity5() {
+        var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
+        config.repeatRetriggerGuardMs = 80
+        config.legatoReturnGuardMs = 100
+        XCTAssertEqual(config.expectedAssistConfidence, 0.24, accuracy: 1e-6)
+        let tracker = PitchOnsetTracker(config: config)
+        func frame(_ levelDb: Double, _ clarity: Double, _ conf: Double, _ transient: Double = 0) -> PitchFrame {
+            PitchFrame(
+                prediction: 67,
+                confidence: conf,
+                volume: pow(10, levelDb / 10),
+                attackDb: levelDb,
+                rawLevelDb: levelDb - 20,
+                transientRiseDb: transient,
+                attackMidi: tracker.getAttackReferenceNote(),
+                periodicityClarity: clarity
+            )
+        }
+        var cueNotes: [Int] = []
+        for i in 0..<16 {
+            for ev in tracker.processFrame(frame(-15, 0.99, 0.95), frameIndex: i) {
+                if case let .noteOn(note, _, _) = ev { cueNotes.append(note) }
+            }
+        }
+        XCTAssertEqual(cueNotes, [67])
+        for i in 16..<24 {
+            _ = tracker.processFrame(frame(-70, 0.1, 0.05), frameIndex: i)
+        }
+        tracker.setExpectedPitchCandidates(mask: 1 << 7, midis: [67], repeatPitchClassMask: 1 << 7)
+        var playerNotes: [Int] = []
+        func push(_ i: Int, _ levelDb: Double, _ clarity: Double, _ conf: Double = 0.85, _ transient: Double = 0) {
+            for ev in tracker.processFrame(frame(levelDb, clarity, conf, transient), frameIndex: i) {
+                if case let .noteOn(note, _, _) = ev { playerNotes.append(note) }
+            }
+        }
+        for i in 24..<50 {
+            push(i, i < 27 ? -46 + Double(i - 24) * 3 : -38, i < 27 ? 0.65 : 0.99, 0.85, i == 25 ? 8 : 0)
+        }
+        push(50, -42, 0.72, 0.6, 8)
+        push(51, -43, 0.68, 0.6, 8)
+        push(52, -38, 0.78, 0.8, 6)
+        for i in 53..<72 {
+            push(i, -38, 0.99, 0.85, 0)
+        }
+        XCTAssertEqual(playerNotes, [67, 67])
+    }
+
+    func testDetectsSingingVoiceWithVibratoOnGuidedAndFreePaths() {
+        func runVoice(guided: Bool) -> [Int] {
+            var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
+            config.instrumentFamily = .piano
+            config.repeatRetriggerGuardMs = 80
+            config.legatoReturnGuardMs = 100
+            let tracker = PitchOnsetTracker(config: config)
+            if guided { tracker.setExpectedPitchCandidates(mask: 1 << 0, midis: [60], repeatPitchClassMask: 0) }
+            var notes: [Int] = []
+            for i in 0..<40 {
+                let levelDb = i < 6 ? -52 + Double(i) * 3.5 : -30
+                let vibrato = sin(Double(i) * 0.5) * 0.2
+                let events = tracker.processFrame(
+                    PitchFrame(
+                        prediction: 60 + vibrato,
+                        confidence: 0.88,
+                        volume: pow(10, levelDb / 10),
+                        attackDb: levelDb,
+                        rawLevelDb: levelDb - 20,
+                        attackMidi: tracker.getAttackReferenceNote(),
+                        periodicityClarity: 0.72
+                    ),
+                    frameIndex: i
+                )
+                for ev in events {
+                    if case let .noteOn(note, _, _) = ev { notes.append(note) }
+                }
+            }
+            return notes
+        }
+        XCTAssertEqual(runVoice(guided: true), [60])
+        XCTAssertEqual(runVoice(guided: false), [60])
+    }
+
+    func testAcceptsQuietSensitivity5ExpectedNotesNonRepeatAndRepeat() {
+        var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
+        config.repeatRetriggerGuardMs = 80
+        config.legatoReturnGuardMs = 100
+        let tracker = PitchOnsetTracker(config: config)
+        tracker.setExpectedPitchCandidates(mask: 1 << 0, midis: [60], repeatPitchClassMask: 1 << 0)
+        var notes: [Int] = []
+        func push(_ i: Int, _ levelDb: Double, _ clarity: Double, _ transient: Double = 0) {
+            let events = tracker.processFrame(
+                PitchFrame(
+                    prediction: 60,
+                    confidence: 0.28,
+                    volume: pow(10, levelDb / 10),
+                    attackDb: levelDb,
+                    rawLevelDb: levelDb - 20,
+                    transientRiseDb: transient,
+                    attackMidi: tracker.getAttackReferenceNote(),
+                    periodicityClarity: clarity
+                ),
+                frameIndex: i
+            )
+            for ev in events {
+                if case let .noteOn(note, _, _) = ev { notes.append(note) }
+            }
+        }
+        for i in 0..<26 { push(i, -44, i < 3 ? 0.65 : 0.99) }
+        push(26, -48, 0.7, 7)
+        push(27, -48, 0.68, 7)
+        push(28, -43.5, 0.85, 6)
+        for i in 29..<40 { push(i, -43.5, 0.99) }
+        XCTAssertEqual(notes, [60, 60])
+    }
+
+    func testDetectsVocalRepeatWithVoicelessSAndSlowRiseUnderSpeakerBacking() {
+        var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
+        config.repeatRetriggerGuardMs = 80
+        config.legatoReturnGuardMs = 100
+        let tracker = PitchOnsetTracker(config: config)
+        tracker.setExpectedPitchCandidates(mask: 1 << 7, midis: [67], repeatPitchClassMask: 1 << 7)
+        var notes: [Int] = []
+        func push(_ i: Int, _ levelDb: Double, _ confidence: Double) {
+            let events = tracker.processFrame(
+                PitchFrame(
+                    prediction: 67,
+                    confidence: confidence,
+                    volume: pow(10, levelDb / 10),
+                    attackDb: levelDb,
+                    rawLevelDb: levelDb - 20,
+                    attackMidi: tracker.getAttackReferenceNote(),
+                    periodicityClarity: 0.97
+                ),
+                frameIndex: i
+            )
+            for ev in events {
+                if case let .noteOn(note, _, _) = ev { notes.append(note) }
+            }
+        }
+        for i in 0..<30 { push(i, -21, 0.88) }
+        for i in 30..<38 { push(i, -40, 0.08) }
+        for i in 38..<57 {
+            let levelDb = -40.0 + Double(i - 38) / 18.0 * 19.0
+            push(i, levelDb, 0.85)
+        }
+        for i in 57..<70 { push(i, -21, 0.88) }
+        XCTAssertEqual(notes, [67, 67])
+    }
+
+    func testDetectsFlatSustainedVocalRepeatWithShallowDipAndConfidenceDrop() {
+        var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
+        config.repeatRetriggerGuardMs = 80
+        config.legatoReturnGuardMs = 100
+        let tracker = PitchOnsetTracker(config: config)
+        tracker.setExpectedPitchCandidates(mask: 1 << 7, midis: [67], repeatPitchClassMask: 1 << 7)
+        var notes: [Int] = []
+        func push(_ i: Int, _ levelDb: Double, _ confidence: Double) {
+            let events = tracker.processFrame(
+                PitchFrame(
+                    prediction: 67,
+                    confidence: confidence,
+                    volume: pow(10, levelDb / 10),
+                    attackDb: levelDb,
+                    rawLevelDb: levelDb - 20,
+                    attackMidi: tracker.getAttackReferenceNote(),
+                    periodicityClarity: 0.97
+                ),
+                frameIndex: i
+            )
+            for ev in events {
+                if case let .noteOn(note, _, _) = ev { notes.append(note) }
+            }
+        }
+        for i in 0..<30 { push(i, -20, 0.88) }
+        for i in 30..<34 { push(i, -22.2, 0.28) }
+        for i in 34..<50 { push(i, -20.1, 0.85) }
+        XCTAssertEqual(notes, [67, 67])
+    }
+
+    func testDoesNotRetriggerOnSustainedVibratoSinging() {
+        var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
+        config.repeatRetriggerGuardMs = 80
+        config.legatoReturnGuardMs = 100
+        let tracker = PitchOnsetTracker(config: config)
+        tracker.setExpectedPitchCandidates(mask: 1 << 7, midis: [67], repeatPitchClassMask: 1 << 7)
+        var notes: [Int] = []
+        for i in 0..<120 {
+            let vibrato = sin(Double(i) * 0.45) * 0.2
+            let levelDb = -20.0 + sin(Double(i) * 0.45) * 1.5
+            let events = tracker.processFrame(
+                PitchFrame(
+                    prediction: 67 + vibrato,
+                    confidence: 0.88,
+                    volume: pow(10, levelDb / 10),
+                    attackDb: levelDb,
+                    rawLevelDb: levelDb - 20,
+                    attackMidi: tracker.getAttackReferenceNote(),
+                    periodicityClarity: 0.72
+                ),
+                frameIndex: i
+            )
+            for ev in events {
+                if case let .noteOn(note, _, _) = ev { notes.append(note) }
+            }
+        }
+        XCTAssertEqual(notes, [67])
+    }
+
+    /// Web の MKL assisted guided repeats と同じ PCM。PESTO の推論値のみ固定する。
+    private func replayExpected(
+        _ midi: Double, clarity: Double? = 0.72, guided: Bool = true,
+        change: Bool = false, mklStart: Int = -1, periodMidi: Double? = nil
+    ) -> [Int] {
+        let repeats = mklStart >= 0
+        var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
+        config.instrumentFamily = .piano
+        config.repeatRetriggerGuardMs = 80
+        let tracker = PitchOnsetTracker(config: config)
+        if guided {
+            tracker.setExpectedPitchCandidates(mask: 1, midis: [60], repeatPitchClassMask: repeats ? 1 : 0)
+        }
+        let period = clarity.map { PestoPeriodicity(midi: periodMidi ?? midi, clarity: $0) }
+        let wobble = PestoPeriodicity(midi: periodMidi ?? 60.6, clarity: 0.93)
+        var notes: [Int] = []
+        for i in 0..<40 {
+            if change && i == 12 { tracker.setExpectedPitchCandidates(mask: 2, midis: [61]) }
+            let sample = repeats && i >= 10 && i < 16 ? wobble : period
+            let frame = PitchFrame(
+                prediction: sample === wobble ? 60.6 : midi, confidence: 0.88, volume: 0.01,
+                attackDb: repeats && i >= 8 ? (i < 17 ? -20 : -18.3) : -10,
+                rawLevelDb: repeats ? -20 : nil,
+                mklOnsetAgeMs: repeats && i >= mklStart ? Double(i - mklStart) * 5 : .infinity,
+                attackMidi: 60, periodicity: sample, periodicityClarity: sample?.clarity ?? 0.72
+            )
+            for event in tracker.processFrame(frame, frameIndex: i) {
+                if case let .noteOn(note, _, _) = event { notes.append(note) }
+            }
+        }
+        return notes
+    }
+
+    func testExpectedPitchBoundariesAndHold() {
+        for midi in [60.7, 59.3] { XCTAssertEqual(replayExpected(midi), [60]) }
+        for midi in [60.71, 59.29] { XCTAssertFalse(replayExpected(midi).contains(60)) }
+        for midi in [61, 59] { XCTAssertEqual(replayExpected(Double(midi)), [midi]) }
+        XCTAssertFalse(replayExpected(60.7, periodMidi: 61).contains(60))
+        XCTAssertFalse(replayExpected(60.7, clarity: 0.69).contains(60))
+        XCTAssertFalse(replayExpected(60.7, clarity: nil).contains(60))
+        XCTAssertFalse(replayExpected(60.7, guided: false).contains(60))
+        XCTAssertEqual(replayExpected(60.35, change: true), [60])
+    }
+
+    func testG4RestrikeRequiresRawReturn() {
+        for restrike in [false, true] {
+            var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
+            config.instrumentFamily = .piano
+            config.repeatRetriggerGuardMs = 80
+            let tracker = PitchOnsetTracker(config: config)
+            tracker.setExpectedPitchCandidates(mask: 1 << 7, midis: [67], repeatPitchClassMask: 1 << 7)
+            let held = PestoPeriodicity(midi: 67, clarity: 0.93)
+            let high = PestoPeriodicity(midi: 68, clarity: 0.93)
+            let returning = PestoPeriodicity(midi: 67.67, clarity: 0.93)
+            var notes: [Int] = []
+            for i in 0..<48 {
+                let period = i < 10 || (restrike && i >= 36) ? held : (i < 13 ? high : returning)
+                let frame = PitchFrame(
+                    prediction: period.midi, confidence: 0.95, volume: 0.01,
+                    attackDb: (i >= 10 && i < 18) || (i >= 30 && i < 36) ? -28 : -10,
+                    attackMidi: 67, periodicity: period
+                )
+                for event in tracker.processFrame(frame, frameIndex: i) {
+                    if case let .noteOn(note, _, _) = event { notes.append(note) }
+                }
+            }
+            XCTAssertEqual(notes, restrike ? [67, 67] : [67])
+        }
+    }
+
+    func testMklConfirmationAtFortyMilliseconds() {
+        XCTAssertEqual(replayExpected(60, clarity: 0.93, mklStart: 9), [60, 60])
+        XCTAssertEqual(replayExpected(60, clarity: 0.93, mklStart: 10), [60])
+        XCTAssertEqual(replayExpected(60, clarity: 0.93, mklStart: 10, periodMidi: 60.2), [60, 60])
+    }
+
+    private func replayMkl(enabled: Bool, repeats: Bool) -> [Int] {
+        var config = PitchOnsetTrackerConfig()
+        config.repeatRetriggerGuardMs = 80
+        let tracker = PitchOnsetTracker(config: config)
+        XCTAssertFalse(tracker.usesMkl)
+        tracker.setExpectedPitchCandidates(mask: 1 << 9, midis: [69], repeatPitchClassMask: 1 << 9)
+        XCTAssertTrue(tracker.usesMkl)
+        let envelope = PitchAttackEnvelope()
+        let period = PestoPeriodicity()
+        var frames: [Int] = []
+        for frame in 0..<60 {
+            let samples: [Float] = (0..<240).map { offset in
+                let sample = frame * 240 + offset
+                let strike = repeats ? min(3, sample / 3000) : 0
+                let time = Double(sample - strike * 3000) / 48000
+                let phase = 2 * Double.pi * 440 * time
+                let amplitude = (strike == 1 ? 0.07 : 0.2) * exp(-time / (repeats ? 0.03 : 0.12))
+                let click = !repeats && sample == 3000 ? 0.75 : 0.0
+                return Float(amplitude * (sin(phase) + 0.25 * sin(2 * phase)) + click)
+            }
+            envelope.pushSamples(samples, count: samples.count, useMkl: enabled)
+            period.push(samples, count: samples.count)
+            let events = tracker.processPestoFrame(
+                prediction: 69, confidence: 0.9, volume: 0.01,
+                envelope: envelope, periodicity: period, frameIndex: frame
+            )
+            for event in events {
+                if case let .noteOn(note, at, onset) = event {
+                    XCTAssertEqual(note, 69)
+                    XCTAssertLessThanOrEqual(onset, at)
+                    frames.append(at)
+                }
+            }
+        }
+        return frames
+    }
+
+    func testMklConfirmsFourStrikesIncludingSoftSecondStrike() {
+        let frames = replayMkl(enabled: true, repeats: true)
+        XCTAssertEqual(frames.count, 4)
+        for (index, frame) in frames.enumerated() {
+            let latency = Double(frame + 1) * 5 - Double(index) * 62.5
+            XCTAssertGreaterThanOrEqual(latency, 0)
+            XCTAssertLessThanOrEqual(latency, 30)
+        }
+        XCTAssertLessThan(replayMkl(enabled: false, repeats: true).count, frames.count)
+    }
+
+    func testMklRejectsClickOverDecayingTone() {
+        let frames = replayMkl(enabled: true, repeats: false)
+        XCTAssertEqual(frames.count, 1)
+        XCTAssertEqual(frames, replayMkl(enabled: false, repeats: false))
+    }
+
+    func testMklStreamingResetAndDisable() {
+        let samples: [Float] = (0..<2400).map { i in
+            if i < 989 { return 0 }
+            let phase = 2 * Double.pi * 440 * Double(i - 989) / 48000
+            return Float(0.2 * sin(phase))
+        }
+        let envelope = PitchAttackEnvelope()
+        envelope.pushSamples(samples, count: samples.count)
+        let age = envelope.computeMklOnsetAgeMs()
+        XCTAssertEqual(age, Double(samples.count - 989) / 48, accuracy: 4)
+        envelope.reset()
+        XCTAssertEqual(envelope.computeMklOnsetAgeMs(), .infinity)
+        let head = Array(samples.prefix(1213))
+        let tail = Array(samples.dropFirst(1213))
+        envelope.pushSamples(head, count: head.count)
+        envelope.clearMklOnset()
+        envelope.pushSamples(tail, count: tail.count)
+        XCTAssertEqual(envelope.computeMklOnsetAgeMs(), .infinity)
+        envelope.reset()
+        envelope.pushSamples(head, count: head.count)
+        envelope.pushSamples(tail, count: tail.count)
+        XCTAssertEqual(envelope.computeMklOnsetAgeMs(), age)
+        envelope.pushSamples(samples, count: samples.count, useMkl: false)
+        XCTAssertEqual(envelope.computeMklOnsetAgeMs(), .infinity)
+    }
 }

@@ -110,6 +110,7 @@ const EmbedDoSolPage: React.FC = () => {
   const midiCheckRef = useRef<MIDIController | null>(null);
   const greatTimerRef = useRef<number | null>(null);
   const micGenerationRef = useRef(0);
+  const retainVoiceStreamRef = useRef(false);
   const micTestPhaseRef = useRef<MicTestPhase>('idle');
   const previousAudioDeviceRef = useRef(audioDeviceId);
   const startMicCheckRef = useRef<() => Promise<void>>(async () => undefined);
@@ -163,6 +164,8 @@ const EmbedDoSolPage: React.FC = () => {
 
   const returnToSetup = useCallback(() => {
     clearGreatTimer();
+    retainVoiceStreamRef.current = false;
+    PitchInputController.releaseCachedStream();
     setPhase('setup');
   }, [clearGreatTimer]);
 
@@ -172,16 +175,17 @@ const EmbedDoSolPage: React.FC = () => {
     clearGreatTimer();
     void polyRef.current?.disconnect();
     void midiCheckRef.current?.destroy();
+    PitchInputController.releaseCachedStream();
     PitchInputController.disposeSharedPestoWorker();
   }, [clearGreatTimer]);
 
-  const stopMicCheck = useCallback(async () => {
+  const stopMicCheck = useCallback(async (options?: { retainStream?: boolean }) => {
     micGenerationRef.current += 1;
     const poly = polyRef.current;
     polyRef.current = null;
     setDetectedConcertMidi(null);
     if (poly) {
-      await poly.disconnect();
+      await poly.disconnect(options);
     }
   }, []);
 
@@ -351,7 +355,7 @@ const EmbedDoSolPage: React.FC = () => {
       return;
     }
     markAudioUserInteraction();
-    await stopMicCheck();
+    await stopMicCheck({ retainStream: inputMethod === 'voice' });
     await stopMidiCheck();
     setTalkIndex(0);
     setPhase('play');
@@ -367,6 +371,8 @@ const EmbedDoSolPage: React.FC = () => {
     setPhase('great');
     greatTimerRef.current = window.setTimeout(() => {
       greatTimerRef.current = null;
+      // 「もう一度」で getUserMedia をやり直すと、Safari で再生直後の伴奏が途切れる。
+      retainVoiceStreamRef.current = true;
       setTalkIndex(0);
       setPhase('talk');
     }, 1000);
@@ -384,6 +390,7 @@ const EmbedDoSolPage: React.FC = () => {
   }, [embedFrom, scorePercent, talkIndex]);
 
   const handleRetry = useCallback(() => {
+    retainVoiceStreamRef.current = false;
     setPlayKey((current) => current + 1);
     setTalkIndex(0);
     setPhase('play');
@@ -428,6 +435,7 @@ const EmbedDoSolPage: React.FC = () => {
         voiceInputChannel: 1,
         voiceRecognitionMode: 'single',
         voiceLowRegister: isLowRegisterNotationInstrument(instrumentId),
+        shouldRetainVoiceStream: () => retainVoiceStreamRef.current,
       },
     }),
     [
@@ -562,6 +570,7 @@ const EmbedDoSolPage: React.FC = () => {
               setMidiStatus(null);
               void stopMicCheck();
               void stopMidiCheck();
+              PitchInputController.releaseCachedStream();
             }}
             className={`min-h-11 flex-1 rounded-lg px-4 py-2 text-sm font-medium ${
               inputMethod === 'touch' ? 'bg-amber-600 text-white' : 'bg-gray-700 text-gray-300'
@@ -577,6 +586,7 @@ const EmbedDoSolPage: React.FC = () => {
               setMicStatus(null);
               setMicTestPhase('idle');
               void stopMicCheck();
+              PitchInputController.releaseCachedStream();
             }}
             className={`min-h-11 flex-1 rounded-lg px-4 py-2 text-sm font-medium ${
               inputMethod === 'midi' ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'

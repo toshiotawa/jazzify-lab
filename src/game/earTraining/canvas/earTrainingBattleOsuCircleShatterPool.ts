@@ -80,6 +80,12 @@ export const spawnOsuCircleShatter = (
   return spawned;
 };
 
+export const clearOsuCircleShatter = (pool: OsuShatterSlot[]): void => {
+  for (const slot of pool) {
+    slot.active = false;
+  }
+};
+
 export const pruneOsuCircleShatter = (pool: OsuShatterSlot[], nowMs: number): void => {
   for (const slot of pool) {
     if (!slot.active) continue;

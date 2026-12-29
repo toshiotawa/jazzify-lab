@@ -57,6 +57,7 @@ import {
   type EarTrainingBattleDrawRuntime,
 } from '@/game/earTraining/canvas/earTrainingBattleDrawState';
 import {
+  clearOsuCircles,
   createOsuCirclePool,
   hasActiveOsuCircles,
   resyncOsuCircleTimings,
@@ -74,6 +75,7 @@ import {
   isJustParryBodyGlowActive,
 } from '@/game/earTraining/canvas/earTrainingBattleJustParryEffect';
 import {
+  clearTransientBattleEffectsForRunChange,
   pruneExpiredEffects,
   scheduleEarTrainingBattleEffect,
   clearParryMotionTimers,
@@ -229,12 +231,22 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
     hudHitRegionsRef.current = runtime.hudHitRegions;
   }, []);
 
+  const lastPhraseRunIdRef = useRef<number | null>(null);
+
   const applySnapshotToRuntime = useCallback((nextSnapshot: EarTrainingBattleSnapshot) => {
     const container = containerRef.current;
     if (!container) return;
     const width = Math.max(320, container.clientWidth);
     const height = Math.max(480, container.clientHeight);
     const runtime = ensureRuntime(width, height);
+    const prevPhraseRunId = lastPhraseRunIdRef.current;
+    if (prevPhraseRunId !== null && prevPhraseRunId !== nextSnapshot.phraseRunId) {
+      clearTransientBattleEffectsForRunChange(runtime, performance.now());
+    }
+    lastPhraseRunIdRef.current = nextSnapshot.phraseRunId;
+    if (nextSnapshot.showLobbyControls) {
+      clearOsuCircles(runtime.osuCirclePool);
+    }
     runtime.timingCalibrationLayout = nextSnapshot.timingCalibrationLayout === true;
     runtime.staffReservedBottomY = resolveStaffReservedBottomY(
       height,

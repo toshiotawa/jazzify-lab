@@ -93,7 +93,8 @@ final class PitchInputEngine: @unchecked Sendable {
     private var inferenceFrameSec = PitchInputEngine.baseFrameSec
     private var configuredSensitivity = 3
     private var sensitivityScale: PitchOnsetSensitivity.Scale = .ui5
-    private var configuredPitchStableFrames = 4
+    private var configuredPitchStableFrames = 2
+    private var configuredInstrumentFamily: PitchOnsetTrackerConfig.InstrumentFamily = .piano
     private var shiftSemitones = 0
     private var generationId = 0
     private var warmupFramesRemaining = 0
@@ -258,6 +259,14 @@ final class PitchInputEngine: @unchecked Sendable {
         }
     }
 
+    func setInstrumentFamily(_ family: PitchOnsetTrackerConfig.InstrumentFamily) {
+        inferenceQueue.async { [self] in
+            guard self.configuredInstrumentFamily != family else { return }
+            self.configuredInstrumentFamily = family
+            self.applyTrackerConfig()
+        }
+    }
+
     /// Phrase Defense の期待 pitch class。0 で補助オフ。
     func setExpectedPitchMask(_ mask: Int) {
         setExpectedPitchCandidates(ExpectedPitchCandidates(
@@ -304,11 +313,21 @@ final class PitchInputEngine: @unchecked Sendable {
         config.allowImmediateFirstFrame = Self.decimationFactor(for: shiftSemitones) <= 1
         config.repeatRetriggerGuardMs = 80
         config.legatoReturnGuardMs = 100
+        config.instrumentFamily = configuredInstrumentFamily
         tracker.setConfig(config)
     }
 
     private func applyShiftMode(_ shift: Int) {
         shiftSemitones = shift
+        if shift == 0 {
+            periodicity = periodicity ?? PestoPeriodicity()
+            periodicity?.setProfile(.default)
+        } else if shift == 12 {
+            periodicity = periodicity ?? PestoPeriodicity()
+            periodicity?.setProfile(.low24k)
+        } else {
+            periodicity = nil
+        }
         decimationFactor = Self.decimationFactor(for: shift)
         decimator = PestoDecimatorState(q: decimationFactor)
         inferenceFrameSec = Self.frameDurationMs(for: shift) / 1000
@@ -325,8 +344,9 @@ final class PitchInputEngine: @unchecked Sendable {
 
     /// The envelope always observes consecutive 48 kHz PCM, even between low-mode inferences.
     static func prepareModelInput(source: UnsafeMutablePointer<Float>, count: Int,
-                                  decimator: PestoDecimatorState, envelope: PitchAttackEnvelope) -> UnsafeMutablePointer<Float>? {
-        envelope.pushSamples(source, count: count)
+                                  decimator: PestoDecimatorState, envelope: PitchAttackEnvelope,
+                                  useMkl: Bool = false) -> UnsafeMutablePointer<Float>? {
+        envelope.pushSamples(source, count: count, useMkl: useMkl)
         guard decimator.q > 1 else { return source }
         decimator.accumulate(source: source, count: count)
         return decimator.outputReady ? decimator.modelInputBase : nil
@@ -1376,10 +1396,15 @@ final class PitchInputEngine: @unchecked Sendable {
         let slotBase = chunkPool + chunk.slot * chunkSize
 
         guard let modelBase = Self.prepareModelInput(source: slotBase, count: chunkSize,
-                                                     decimator: decimator, envelope: attackEnvelope) else { return }
+                                                     decimator: decimator, envelope: attackEnvelope,
+                                                     useMkl: shiftSemitones == 0 && tracker.usesMkl) else { return }
 
-        let meter = shiftSemitones == 0 ? periodicity : nil
-        meter?.push(slotBase, count: chunkSize)
+        let meter = (shiftSemitones == 0 || shiftSemitones == 12) ? periodicity : nil
+        if shiftSemitones == 12 {
+            meter?.push(modelBase, count: chunkSize)
+        } else {
+            meter?.push(slotBase, count: chunkSize)
+        }
         do {
             // Stable tensor storage avoids two ORTValue/NSMutableData wrappers per inference.
             // Copy only 240 Float samples (960 bytes); captured raw PCM stays intact for the attack envelope.
@@ -1395,6 +1420,7 @@ final class PitchInputEngine: @unchecked Sendable {
                 let byteCount = min(data.length, cacheCount * MemoryLayout<Float>.size)
                 if !Self.copyFiniteFloats(from: data.bytes, byteCount: byteCount, into: cacheBuffer) {
                     cacheBuffer.update(repeating: 0, count: cacheCount)
+                    attackEnvelope.clearMklOnset()
                     return
                 }
             }
@@ -1404,12 +1430,14 @@ final class PitchInputEngine: @unchecked Sendable {
             let volume = Double(readScalar(outputs["volume"]))
             guard rawPrediction.isFinite, confidence.isFinite, volume.isFinite, volume >= 0 else {
                 cacheBuffer.update(repeating: 0, count: cacheCount)
+                attackEnvelope.clearMklOnset()
                 return
             }
 
             updateMonitorVolume(volume)
 
             if suppressTracker {
+                attackEnvelope.clearMklOnset()
                 if warmupFramesRemaining > 0 {
                     warmupFramesRemaining -= 1
                     if warmupFramesRemaining <= 0 {
@@ -1442,6 +1470,7 @@ final class PitchInputEngine: @unchecked Sendable {
             }
         } catch {
             // 推論失敗は非致命。次フレームで復帰する。
+            attackEnvelope.clearMklOnset()
         }
     }
 

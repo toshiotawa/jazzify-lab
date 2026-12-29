@@ -89,6 +89,14 @@ export const spawnOsuCircle = (
   params: SpawnOsuCircleParams,
 ): boolean => {
   for (const slot of pool) {
+    if (slot.active && slot.commandId === params.commandId) {
+      slot.active = false;
+      slot.commandId = -1;
+      slot.dismissed = false;
+      slot.noteLabels.length = 0;
+    }
+  }
+  for (const slot of pool) {
     if (slot.active) continue;
     slot.active = true;
     slot.commandId = params.commandId;
@@ -116,14 +124,21 @@ export const burstOsuCircle = (
   pool: OsuCircleSlot[],
   commandId: number,
 ): OsuCircleBurstPosition | null => {
-  const slot = findOsuCircleByCommandId(pool, commandId);
-  if (!slot) return null;
-  const position: OsuCircleBurstPosition = {
-    centerX: slot.centerX,
-    targetY: slot.targetY,
-    colorIndex: slot.colorIndex,
-  };
-  slot.active = false;
+  let position: OsuCircleBurstPosition | null = null;
+  for (const slot of pool) {
+    if (!slot.active || slot.commandId !== commandId) continue;
+    if (!position) {
+      position = {
+        centerX: slot.centerX,
+        targetY: slot.targetY,
+        colorIndex: slot.colorIndex,
+      };
+    }
+    slot.active = false;
+    slot.commandId = -1;
+    slot.dismissed = false;
+    slot.noteLabels.length = 0;
+  }
   return position;
 };
 
@@ -131,10 +146,22 @@ export const dismissOsuCircle = (
   pool: OsuCircleSlot[],
   commandId: number,
 ): boolean => {
-  const slot = findOsuCircleByCommandId(pool, commandId);
-  if (!slot) return false;
-  slot.dismissed = true;
-  return true;
+  let found = false;
+  for (const slot of pool) {
+    if (!slot.active || slot.commandId !== commandId) continue;
+    slot.dismissed = true;
+    found = true;
+  }
+  return found;
+};
+
+export const clearOsuCircles = (pool: OsuCircleSlot[]): void => {
+  for (const slot of pool) {
+    slot.active = false;
+    slot.commandId = -1;
+    slot.dismissed = false;
+    slot.noteLabels.length = 0;
+  }
 };
 
 export const pruneOsuCircles = (pool: OsuCircleSlot[]): void => {

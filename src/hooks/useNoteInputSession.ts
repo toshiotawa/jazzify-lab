@@ -5,6 +5,10 @@ import { MIDIController, updateGlobalVolume } from '@/utils/MidiController';
 import type { GameVoiceInput } from '@/utils/pitchInput/gameVoiceInput';
 import { isVoiceMicrophoneSupported } from '@/utils/pitchInput/voiceMicrophoneSupport';
 import { normalizeVoiceRecognitionMode } from '@/utils/pitchInput/voiceRecognitionMode';
+import {
+  EMPTY_EXPECTED_PITCH_CANDIDATES,
+  type ExpectedPitchCandidates,
+} from '@/utils/pitchInput/expectedPitchCandidates';
 import { ensureBattlePianoAudio } from '@/utils/ensureBattlePianoAudio';
 import { ensureSurvivalBattleAudio } from '@/utils/ensureSurvivalBattleAudio';
 import { isIOSWebView } from '@/utils/iosbridge';
@@ -28,6 +32,7 @@ export type NoteInputBindings = {
   isMidiInitialized: boolean;
   getMidiController: () => MIDIController | null;
   prepareBattleAudio: () => Promise<void>;
+  setExpectedPitchCandidates: (candidates: ExpectedPitchCandidates) => void;
 };
 
 export type GameMidiBindings = NoteInputBindings;
@@ -51,6 +56,7 @@ export const useNoteInputSession = (
   const [isInputInitialized, setIsInputInitialized] = useState(false);
   const midiControllerRef = useRef<MIDIController | null>(null);
   const polyRef = useRef<GameVoiceInput | null>(null);
+  const expectedPitchCandidatesRef = useRef<ExpectedPitchCandidates>(EMPTY_EXPECTED_PITCH_CANDIDATES);
   const activeVoiceKeyRef = useRef<string | null>(null);
   const initPromiseRef = useRef<Promise<void> | null>(null);
   const noteHandlerRef = useRef<(note: number, domTimeStampMs?: number) => void>(() => undefined);
@@ -133,6 +139,27 @@ export const useNoteInputSession = (
     return initPromise;
   }, [audioProfile]);
 
+  const recognitionMode = normalizeVoiceRecognitionMode(settings.voiceRecognitionMode);
+
+  useEffect(() => {
+    if (!enabled || settings.inputMethod !== 'voice' || recognitionMode !== 'single') {
+      return;
+    }
+    let cancelled = false;
+    void import('@/utils/PitchInputController')
+      .then((mod) => {
+        if (cancelled) return;
+        const controller = mod.PitchInputController;
+        if (typeof controller?.prepareSharedPestoWorker === 'function') {
+          void controller.prepareSharedPestoWorker().catch(() => undefined);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, settings.inputMethod, recognitionMode]);
+
   useEffect(() => {
     let cancelled = false;
     const connect = async () => {
@@ -176,6 +203,7 @@ export const useNoteInputSession = (
         polyRef.current = poly;
         activeVoiceKeyRef.current = voiceKey;
         poly.setLowRegister(lowRegister);
+        poly.setExpectedPitchCandidates(expectedPitchCandidatesRef.current);
         const ok = await poly.connect({
           onNoteOn: (note, domTimeStampMs) => {
             noteHandlerRef.current(note, domTimeStampMs);
@@ -279,6 +307,11 @@ export const useNoteInputSession = (
 
   const getMidiController = useCallback(() => midiControllerRef.current, []);
 
+  const setExpectedPitchCandidates = useCallback((candidates: ExpectedPitchCandidates) => {
+    expectedPitchCandidatesRef.current = candidates;
+    polyRef.current?.setExpectedPitchCandidates(candidates);
+  }, []);
+
   return useMemo(
     () => ({
       registerNoteHandler,
@@ -291,6 +324,7 @@ export const useNoteInputSession = (
       isMidiInitialized: isInputInitialized,
       getMidiController,
       prepareBattleAudio,
+      setExpectedPitchCandidates,
     }),
     [
       registerNoteHandler,
@@ -301,6 +335,7 @@ export const useNoteInputSession = (
       isInputInitialized,
       getMidiController,
       prepareBattleAudio,
+      setExpectedPitchCandidates,
     ],
   );
 };

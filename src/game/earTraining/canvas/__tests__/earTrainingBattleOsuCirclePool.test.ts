@@ -1,6 +1,8 @@
 import {
   burstOsuCircle,
+  clearOsuCircles,
   createOsuCirclePool,
+  dismissOsuCircle,
   resyncOsuCircleTimings,
   spawnOsuCircle,
 } from '@/game/earTraining/canvas/earTrainingBattleOsuCirclePool';
@@ -28,6 +30,71 @@ describe('burstOsuCircle', () => {
     expect(position).toEqual({ centerX: 180, targetY: 320, colorIndex: 0 });
     expect(pool[0].active).toBe(false);
     expect(burstOsuCircle(pool, 3)).toBeNull();
+  });
+
+  it('同一 commandId が重複しても spawn / burst / dismiss で全スロットを消去する', () => {
+    const pool = createOsuCirclePool();
+    spawnOsuCircle(pool, {
+      commandId: 5,
+      approachStartPhraseSec: 1.0,
+      judgedPhraseSec: 1.5,
+      centerX: 100,
+      targetY: 200,
+      colorIndex: 3,
+      noteLabels: ['G'],
+    });
+    spawnOsuCircle(pool, {
+      commandId: 5,
+      approachStartPhraseSec: 2.0,
+      judgedPhraseSec: 2.5,
+      centerX: 140,
+      targetY: 240,
+      colorIndex: 3,
+      noteLabels: ['C'],
+    });
+    expect(pool.filter(slot => slot.active && slot.commandId === 5)).toHaveLength(1);
+    expect(pool.find(slot => slot.active)?.centerX).toBe(140);
+
+    // Manually duplicate a second active slot to verify burst/dismiss sweep all matches
+    pool[1].active = true;
+    pool[1].commandId = 5;
+    pool[1].dismissed = false;
+    pool[1].colorIndex = 3;
+    pool[1].centerX = 180;
+    pool[1].targetY = 260;
+
+    expect(dismissOsuCircle(pool, 5)).toBe(true);
+    expect(pool.filter(slot => slot.active && slot.commandId === 5).every(slot => slot.dismissed)).toBe(true);
+
+    const pos = burstOsuCircle(pool, 5);
+    expect(pos).not.toBeNull();
+    expect(pool.filter(slot => slot.active && slot.commandId === 5)).toHaveLength(0);
+  });
+});
+
+describe('clearOsuCircles', () => {
+  it('紫サークル（colorIndex: 3）を含む全スロットを即座に破棄する', () => {
+    const pool = createOsuCirclePool();
+    spawnOsuCircle(pool, {
+      commandId: 10,
+      approachStartPhraseSec: 1.0,
+      judgedPhraseSec: 1.5,
+      centerX: 120,
+      targetY: 300,
+      colorIndex: 3,
+      noteLabels: ['C', 'E', 'G'],
+    });
+    spawnOsuCircle(pool, {
+      commandId: 11,
+      approachStartPhraseSec: 3.0,
+      judgedPhraseSec: 3.6,
+      centerX: 200,
+      targetY: 300,
+      colorIndex: 3,
+      noteLabels: ['G'],
+    });
+    clearOsuCircles(pool);
+    expect(pool.every(slot => !slot.active && slot.commandId === -1 && !slot.dismissed && slot.noteLabels.length === 0)).toBe(true);
   });
 });
 

@@ -17,6 +17,7 @@ const lastPlaySession = vi.hoisted(() => ({
   current: null as null | {
     voiceAudioDeviceId?: string | null;
     voiceInputChannel?: number;
+    shouldRetainVoiceStream?: () => boolean;
   },
 }));
 
@@ -58,7 +59,13 @@ vi.mock('@/components/earTraining/EarTrainingChordOSMDScreen', () => ({
   }: {
     tutorial?: {
       onSceneComplete: (result?: { noteHitPercent: number }) => void;
-      bindings?: { playSession?: { voiceAudioDeviceId?: string | null; voiceInputChannel?: number } };
+      bindings?: {
+        playSession?: {
+          voiceAudioDeviceId?: string | null;
+          voiceInputChannel?: number;
+          shouldRetainVoiceStream?: () => boolean;
+        };
+      };
     };
   }) => {
     lastPlaySession.current = tutorial?.bindings?.playSession ?? null;
@@ -291,6 +298,27 @@ describe('EmbedDoSolPage', () => {
       voiceAudioDeviceId: 'mic-a',
       voiceInputChannel: 1,
     });
+  });
+
+  it('hands the microphone over to a retry but not to an exit', async () => {
+    await renderPage();
+    await completeMicTest();
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    const finish = await screen.findByRole('button', { name: 'finish-loop' });
+    const shouldRetain = (): boolean | undefined => lastPlaySession.current?.shouldRetainVoiceStream?.();
+    expect(shouldRetain()).toBe(false);
+
+    fireEvent.click(finish);
+    expect(shouldRetain()).toBe(false);
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'finish-loop' })).toBeNull(), { timeout: 2000 });
+    expect(shouldRetain()).toBe(true);
+
+    while (!screen.queryByRole('button', { name: 'Try again' })) {
+      fireEvent.click(screen.getByRole('button'));
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('button', { name: 'finish-loop' })).toBeTruthy();
+    expect(shouldRetain()).toBe(false);
   });
 
   it('retests automatically when the microphone changes after a completed test', async () => {

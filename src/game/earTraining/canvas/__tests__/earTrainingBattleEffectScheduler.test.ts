@@ -9,7 +9,12 @@ import {
   getBattleAnchors,
   PLAYER_QUOTE_FONT_PX,
 } from '@/game/earTraining/canvas/earTrainingBattleLayout';
-import { createOsuCirclePool } from '@/game/earTraining/canvas/earTrainingBattleOsuCirclePool';
+import {
+  burstOsuCircle,
+  clearOsuCircles,
+  createOsuCirclePool,
+  spawnOsuCircle,
+} from '@/game/earTraining/canvas/earTrainingBattleOsuCirclePool';
 import { createOsuCircleShatterPool } from '@/game/earTraining/canvas/earTrainingBattleOsuCircleShatterPool';
 import { createParrySparkPool } from '@/game/earTraining/canvas/earTrainingBattleParrySparkPool';
 import { createJustParryBodyGlowState } from '@/game/earTraining/canvas/earTrainingBattleJustParryEffect';
@@ -18,7 +23,10 @@ import {
   PARRY_SLOW_PHASE_MS,
   type EarTrainingBattleDrawRuntime,
 } from '@/game/earTraining/canvas/earTrainingBattleDrawState';
-import { scheduleEarTrainingBattleEffect } from '@/game/earTraining/canvas/earTrainingBattleEffectScheduler';
+import {
+  clearTransientBattleEffectsForRunChange,
+  scheduleEarTrainingBattleEffect,
+} from '@/game/earTraining/canvas/earTrainingBattleEffectScheduler';
 
 const baseSnapshot: EarTrainingBattleSnapshot = {
   gameState: 'playingPhrase',
@@ -181,5 +189,62 @@ describe('scheduleEarTrainingBattleEffect osmdHammer', () => {
     );
     expect(hammerVisuals.length).toBeGreaterThanOrEqual(1);
     expect(scheduleImpact).toHaveBeenCalledWith(7, 500);
+  });
+});
+
+describe('clearTransientBattleEffectsForRunChange', () => {
+  it('ステージクリア／ゲームオーバー後に先読み済み紫ターゲット円がリトライ2周目に残存しない', () => {
+    const width = 390;
+    const height = 844;
+    const runtime = createTestRuntime(width, height);
+
+    // 1周目: 2小節目以降の紫ターゲット円（colorIndex: 3）が先読み spawn されている状態
+    spawnOsuCircle(runtime.osuCirclePool, {
+      commandId: 101,
+      approachStartPhraseSec: 3.0,
+      judgedPhraseSec: 3.6,
+      centerX: 160,
+      targetY: 280,
+      colorIndex: 3,
+      noteLabels: ['G'],
+    });
+    runtime.osuCircleShatterPool[0].active = true;
+    runtime.parrySparkPool[0].active = true;
+
+    // ステージクリア／ゲームオーバー遷移時のロビークリア
+    clearOsuCircles(runtime.osuCirclePool);
+    expect(runtime.osuCirclePool.some(slot => slot.active)).toBe(false);
+
+    // 再 spawn 後にリトライ（phraseRunId 変更）で一過性エフェクトを全破棄
+    spawnOsuCircle(runtime.osuCirclePool, {
+      commandId: 102,
+      approachStartPhraseSec: 3.0,
+      judgedPhraseSec: 3.6,
+      centerX: 160,
+      targetY: 280,
+      colorIndex: 3,
+      noteLabels: ['G'],
+    });
+    clearTransientBattleEffectsForRunChange(runtime, 1000);
+    expect(runtime.osuCirclePool.some(slot => slot.active)).toBe(false);
+    expect(runtime.osuCircleShatterPool.some(slot => slot.active)).toBe(false);
+    expect(runtime.parrySparkPool.some(slot => slot.active)).toBe(false);
+
+    // 2周目: 単調増加 commandId（103）の紫円を spawn → burst で完全に消える
+    spawnOsuCircle(runtime.osuCirclePool, {
+      commandId: 103,
+      approachStartPhraseSec: 3.0,
+      judgedPhraseSec: 3.6,
+      centerX: 160,
+      targetY: 280,
+      colorIndex: 3,
+      noteLabels: ['G'],
+    });
+    expect(burstOsuCircle(runtime.osuCirclePool, 103)).toEqual({
+      centerX: 160,
+      targetY: 280,
+      colorIndex: 3,
+    });
+    expect(runtime.osuCirclePool.some(slot => slot.active)).toBe(false);
   });
 });

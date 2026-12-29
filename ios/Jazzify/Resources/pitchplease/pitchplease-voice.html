@@ -35,6 +35,11 @@ const tracker = createPolyOnsetTracker();
 const levels = new Float32Array(128);
 let activeNoteCount = 0;
 let consecutiveSilentSamples = 0;
+let expectedPitchClassMask = 0;
+window.__jazzifySetExpectedPitchClassMask = (mask) => {
+  const value = Number(mask);
+  expectedPitchClassMask = Number.isFinite(value) ? (value & 0xFFF) : 0;
+};
 
 const onNoteOn = (midi, verifiedAttackDb, clearAttack = false) => {
   activeNoteCount += 1;
@@ -119,7 +124,7 @@ try {
       for (const frame of frames) {
         fillLevelsFromPitchPleaseProbs(levels, frame.probs);
         stepPolyOnsetTracker(tracker, levels, onset.thresholds, onset.config,
-          onNoteOn, onNoteOff, 0, frame);
+          onNoteOn, onNoteOff, expectedPitchClassMask, frame);
       }
     }
     if (ws.readyState === WebSocket.OPEN) {

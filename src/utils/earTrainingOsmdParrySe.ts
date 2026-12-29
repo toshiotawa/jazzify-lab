@@ -2,6 +2,8 @@
  * OSMD パリィ正解用の短い打撃 SE（Web Audio 合成。鍵盤音と帯域が被りにくい）。
  */
 
+import { unlockEarTrainingPhraseAudioContext } from '@/utils/earTrainingChordVoicingPhrasePlayer';
+
 export type OsmdParrySeTier = 'normal' | 'chain' | 'finish';
 
 const PLAY_THROTTLE_MS = 32;
@@ -14,13 +16,17 @@ const ensureContext = (): AudioContext | null => {
   if (typeof window === 'undefined') {
     return null;
   }
+  const shared = unlockEarTrainingPhraseAudioContext();
+  if (shared) {
+    return shared;
+  }
   if (!audioContext) {
     const Ctor =
       window.AudioContext ?? (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) {
       return null;
     }
-    audioContext = new Ctor();
+    audioContext = new Ctor({ latencyHint: 'interactive' });
   }
   return audioContext;
 };
@@ -99,6 +105,10 @@ export const playOsmdParrySe = (tier: OsmdParrySeTier = 'normal'): void => {
   try {
     const ctx = ensureContext();
     if (!ctx) {
+      return;
+    }
+    if (ctx.state === 'running') {
+      playSynthesizedHit(ctx, tier);
       return;
     }
     void ctx.resume().then(() => {

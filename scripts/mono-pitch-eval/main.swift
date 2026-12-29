@@ -25,9 +25,51 @@ if paths.first == "--level" {
     level = 3
 }
 
+struct GuidedNote: Decodable {
+    let midi: Int
+    let start: Int
+    let end: Int
+}
+
+struct GuidedExpected: Decodable {
+    let notes: [GuidedNote]
+    let repeats: [Int]
+}
+
+struct GuidedCandidates: Equatable {
+    let mask: Int
+    let midis: [Int]
+    let repeatPitchClassMask: Int
+}
+
+func candidatesAtSample(_ guided: GuidedExpected?, sample: Int) -> GuidedCandidates {
+    guard let guided else {
+        return GuidedCandidates(mask: 0, midis: [], repeatPitchClassMask: 0)
+    }
+    var midis: [Int] = []
+    var mask = 0
+    var repeatMask = 0
+    for (index, note) in guided.notes.enumerated() {
+        guard sample >= note.start, sample < note.end else { continue }
+        if !midis.contains(note.midi) { midis.append(note.midi) }
+        mask |= 1 << (note.midi % 12)
+        if guided.repeats.contains(index) {
+            repeatMask |= 1 << (note.midi % 12)
+        }
+    }
+    return GuidedCandidates(mask: mask, midis: midis, repeatPitchClassMask: repeatMask)
+}
+
+func readGuidedExpected(_ path: String) -> GuidedExpected? {
+    let url = URL(fileURLWithPath: path + ".expected.json")
+    guard let data = try? Data(contentsOf: url) else { return nil }
+    return try? JSONDecoder().decode(GuidedExpected.self, from: data)
+}
+
 func replay(_ path: String) throws -> [Event] {
     let pcm = try readFloats(path + ".pcm")
     let model = try readFloats(path + ".f32")
+    let guided = readGuidedExpected(path)
     let hop = 240
     let warmup = 4
     precondition(pcm.count % hop == 0 && model.count == (pcm.count / hop - warmup) * 3)
@@ -43,9 +85,19 @@ func replay(_ path: String) throws -> [Event] {
     config.releaseLevelDb -= 3.4
     config.minConfidence -= 0.04
     #endif
+    #if !BEFORE
+    config.pitchStableFrames = 2
+    config.fastResponse = true
+    #endif
     config.repeatRetriggerGuardMs = 80
     config.legatoReturnGuardMs = 100
     let tracker = PitchOnsetTracker(config: config)
+    var lastCandidates = candidatesAtSample(guided, sample: 0)
+    tracker.setExpectedPitchCandidates(
+        mask: lastCandidates.mask,
+        midis: lastCandidates.midis,
+        repeatPitchClassMask: lastCandidates.repeatPitchClassMask
+    )
     let envelope = PitchAttackEnvelope()
     #if !BASELINE
     let periodicity = PestoPeriodicity()
@@ -54,7 +106,22 @@ func replay(_ path: String) throws -> [Event] {
     pcm.withUnsafeBufferPointer { samples in
         guard let base = samples.baseAddress else { preconditionFailure("Missing PCM") }
         for index in 0..<(pcm.count / hop) {
+            let sample = (index + 1) * hop
+            let nextCandidates = candidatesAtSample(guided, sample: sample)
+            if nextCandidates != lastCandidates {
+                tracker.setExpectedPitchCandidates(
+                    mask: nextCandidates.mask,
+                    midis: nextCandidates.midis,
+                    repeatPitchClassMask: nextCandidates.repeatPitchClassMask
+                )
+                lastCandidates = nextCandidates
+            }
+            #if BEFORE || BASELINE
             envelope.pushSamples(base.advanced(by: index * hop), count: hop)
+            #else
+            envelope.pushSamples(base.advanced(by: index * hop), count: hop, useMkl: tracker.usesMkl)
+            if index < warmup { envelope.clearMklOnset() }
+            #endif
             #if !BASELINE
             periodicity.push(base.advanced(by: index * hop), count: hop)
             #endif
@@ -75,7 +142,6 @@ func replay(_ path: String) throws -> [Event] {
                 envelope: envelope, periodicity: periodicity, frameIndex: index
             )
             #endif
-            let sample = (index + 1) * hop
             for event in detected {
                 switch event {
                 case let .noteOn(note, at, onset):

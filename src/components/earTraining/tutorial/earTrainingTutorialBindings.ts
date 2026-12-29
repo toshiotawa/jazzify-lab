@@ -43,6 +43,8 @@ export interface EarTrainingPlaySession {
   voiceInputChannel?: number;
   voiceRecognitionMode?: VoiceRecognitionMode;
   voiceLowRegister?: boolean;
+  /** 画面を閉じる時点で true なら、リトライ用にマイクを止めず引き継ぐ。解放は埋め込み側が行う。 */
+  shouldRetainVoiceStream?: () => boolean;
 }
 
 export const clampTutorialPlayerHp = (

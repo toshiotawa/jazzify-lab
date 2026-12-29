@@ -263,7 +263,7 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
         audio.onTimeUpdate = nil
         audio.onEnded = nil
         voiceExpectedPitchCandidates = .empty
-        PitchInputEngine.shared.setExpectedPitchCandidates(.empty)
+        NoteInputManager.shared.setExpectedPitchCandidates(.empty)
     }
 
     /// ロビー idle 中に第1フレーズの譜面・MIDI・落下ノーツを先読みする（Web / chordOSMD と同様）。
@@ -968,7 +968,7 @@ final class EarTrainingPrecisionBattleController: ObservableObject, EarTrainingO
             )
             if nextCandidates != voiceExpectedPitchCandidates {
                 voiceExpectedPitchCandidates = nextCandidates
-                PitchInputEngine.shared.setExpectedPitchCandidates(nextCandidates)
+                NoteInputManager.shared.setExpectedPitchCandidates(nextCandidates)
             }
         }
         processAutoPlayIfNeeded(phraseTimeSec: phraseTime)
