@@ -14,7 +14,9 @@ interface PitchFrame {
 
 interface BalloonAudio {
   prepare: () => Promise<boolean>;
+  prepareOutput: () => Promise<boolean>;
   live: () => boolean;
+  outputReady: () => boolean;
   stop: () => void;
   suspend: () => Promise<void>;
   resume: () => Promise<void>;
@@ -24,6 +26,7 @@ interface BalloonAudio {
   pianoReady: () => boolean;
   pianoFailed: () => boolean;
   playNote: (midi: number) => boolean;
+  playKeyNote: (midi: number) => boolean;
   stopNote: () => void;
   listening: () => boolean;
 }
@@ -69,6 +72,8 @@ export const createBalloonAudio = (
   };
 
   const live = (): boolean => Boolean(audio && audio.state !== 'closed' && trackLive());
+
+  const outputReady = (): boolean => Boolean(audio && audio.state !== 'closed');
 
   const stopNote = (): void => {
     if (voice) {
@@ -200,6 +205,17 @@ export const createBalloonAudio = (
     return waitForMic(id);
   };
 
+  const prepareOutput = async (): Promise<boolean> => {
+    if (audio && audio.state !== 'closed') {
+      if (audio.state !== 'running') await audio.resume();
+      return outputReady();
+    }
+    const context = new AudioContext();
+    audio = context;
+    await context.resume();
+    return outputReady();
+  };
+
   const loadWanted = async (context: AudioContext): Promise<boolean> => {
     const missing = pianoWanted.filter((midi) => !buffers.has(midi));
     await Promise.all(missing.map(async (midi) => {
@@ -240,9 +256,9 @@ export const createBalloonAudio = (
     return pianoLoad;
   };
 
-  const playNote = (midi: number): boolean => {
+  const startVoice = (midi: number, muteJudgment: boolean): boolean => {
     if (!audio || audio.state === 'closed' || pianoState !== 'ready') return false;
-    if (audio.currentTime < listenUntil) return false;
+    if (muteJudgment && audio.currentTime < listenUntil) return false;
     const loaded = [...buffers.keys()];
     if (loaded.length === 0) return false;
     const sampleMidi = nearestPianoSample(midi, loaded);
@@ -258,18 +274,26 @@ export const createBalloonAudio = (
     gain.connect(audio.destination);
     const now = audio.currentTime;
     voiceNode.start(now);
-    voiceNode.stop(now + NOTE_SECONDS);
+    if (muteJudgment) {
+      voiceNode.stop(now + NOTE_SECONDS);
+      listenUntil = now + NOTE_SECONDS + TAIL_SECONDS;
+    }
     voice = voiceNode;
-    listenUntil = now + NOTE_SECONDS + TAIL_SECONDS;
     voiceNode.onended = () => {
       if (voice === voiceNode) voice = null;
     };
     return true;
   };
 
+  const playNote = (midi: number): boolean => startVoice(midi, true);
+
+  const playKeyNote = (midi: number): boolean => startVoice(midi, false);
+
   return {
     prepare,
+    prepareOutput,
     live,
+    outputReady,
     stop,
     suspend: async () => {
       held = true;
@@ -287,6 +311,7 @@ export const createBalloonAudio = (
     pianoReady: () => pianoState === 'ready' && pianoWanted.every((midi) => buffers.has(midi)),
     pianoFailed: () => pianoState === 'failed',
     playNote,
+    playKeyNote,
     stopNote,
     listening: () => Boolean(audio && audio.state !== 'closed' && audio.currentTime < listenUntil),
   };

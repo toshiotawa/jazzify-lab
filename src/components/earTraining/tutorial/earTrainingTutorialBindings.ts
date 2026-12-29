@@ -34,10 +34,9 @@ export interface EarTrainingTutorialBindings {
 export interface EarTrainingPlaySession {
   notationInstrumentId: NotationInstrumentId;
   notationOctaveShift: number;
-  inputMethod: Extract<InputMethod, 'midi' | 'voice'>;
+  inputMethod: Extract<InputMethod, 'midi' | 'voice' | 'touch'>;
   midiDeviceId: string | null;
   hideSettingsButton: boolean;
-  hidePiano: boolean;
 }
 
 export const clampTutorialPlayerHp = (

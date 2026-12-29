@@ -7,6 +7,7 @@ interface EmbedDoSolResultProps {
   copy: DoSolCopy;
   scorePercent: number;
   cta: DoSolCtaTarget;
+  showMicHelp: boolean;
   onRetry: () => void;
   onShare: () => void;
   onCtaClick: () => void;
@@ -16,6 +17,7 @@ export const EmbedDoSolResult: React.FC<EmbedDoSolResultProps> = ({
   copy,
   scorePercent,
   cta,
+  showMicHelp,
   onRetry,
   onShare,
   onCtaClick,
@@ -46,6 +48,13 @@ export const EmbedDoSolResult: React.FC<EmbedDoSolResultProps> = ({
         <p>{copy.body2}</p>
         <p>{copy.body3}</p>
       </div>
+      {showMicHelp ? (
+        <div className="space-y-1 text-left text-xs leading-relaxed text-slate-300">
+          <p className="font-bold text-slate-200">{copy.micHelpTitle}</p>
+          <p>{copy.micHelp1}</p>
+          <p>{copy.micHelp2}</p>
+        </div>
+      ) : null}
       <a
         href={cta.href}
         target={cta.target}

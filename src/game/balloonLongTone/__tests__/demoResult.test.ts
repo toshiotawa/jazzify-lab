@@ -15,6 +15,9 @@ describe('balloon demo result copy', () => {
     expect(ja.demoBody1).toBe('その一音から、いつかアドリブが始まる。');
     expect(ja.demoCta).toBe('ジャズに挑戦する');
     expect(ja.demoShare).toBe('Xでシェア');
+    expect(ja.micHelpTitle).toBe('マイク入力がうまく認識されない方へ');
+    expect(ja.inputTouch).toBe('画面タッチ');
+    expect(balloonCopy('en').micHelp1).toContain('microphone');
   });
 
   it('sends LP embeds to signup and other visits to the landing page', () => {

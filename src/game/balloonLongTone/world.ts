@@ -167,6 +167,7 @@ export const createWorld = async (
   host: HTMLElement,
   reducedMotion: boolean,
   onFrame: (now: number) => void,
+  bottomInset = 0,
 ): Promise<BalloonWorld> => {
   const app = new Application();
   await app.init({
@@ -308,7 +309,7 @@ export const createWorld = async (
   const layout = (): void => {
     const width = app.screen.width;
     const height = app.screen.height;
-    const stage = stageLayout(width, height);
+    const stage = stageLayout(width, height, bottomInset);
     const profile = QUALITY[quality];
     paintSky(width, height);
     for (let i = 0; i < clouds.length; i++) {
@@ -421,7 +422,7 @@ export const createWorld = async (
     const gloss = glossAmount(snapshot.correct, snapshot.cents !== null && Math.abs(snapshot.cents) <= 15, snapshot.fraction);
     const frame = Math.max(0, Math.min(11, Math.round(snapshot.fraction * 11)));
     const style = balloons[snapshot.colorIndex] ?? balloons[0];
-    const stage = stageLayout(width, height);
+    const stage = stageLayout(width, height, bottomInset);
     const size = stage.balloonHeight * (style?.scale ?? 1);
     balloon.texture = bodyFrames[frame] ?? balloon.texture;
     shine.texture = glossFrames[frame] ?? shine.texture;

@@ -93,27 +93,28 @@ export const lowerQuality = (current: QualityName): QualityName => {
 };
 
 /** Portrait reels crop the top and bottom. Keep the staff, balloon, and ring in the middle. */
-export const playfield = (width: number, height: number): Rect => {
-  if (height >= width) {
+export const playfield = (width: number, height: number, bottomInset = 0): Rect => {
+  const usable = Math.max(1, height - Math.max(0, bottomInset));
+  if (usable >= width) {
     return {
       x: width * 0.06,
-      y: height * 0.22,
+      y: usable * 0.22,
       width: width * 0.8,
-      height: height * 0.47,
+      height: usable * 0.47,
     };
   }
-  const side = Math.min(width * 0.46, height * 0.86);
+  const side = Math.min(width * 0.46, usable * 0.86);
   return {
     x: (width - side) / 2,
-    y: height * 0.08,
+    y: usable * 0.08,
     width: side,
     height: side,
   };
 };
 
 /** Staff sits above the balloon. The largest red balloon and its ring stay inside the playfield. */
-export const stageLayout = (width: number, height: number): StageLayout => {
-  const field = playfield(width, height);
+export const stageLayout = (width: number, height: number, bottomInset = 0): StageLayout => {
+  const field = playfield(width, height, bottomInset);
   const portrait = height >= width;
   const staffHeight = Math.min(portrait ? 96 : 88, field.height * 0.24);
   const staffWidth = Math.min(field.width - 24, portrait ? 132 : 140);

@@ -20,11 +20,16 @@
     </button>
     <p id="status" role="status"></p>
     <button id="start" class="primary" type="button">マイクでスタート</button>
+    <div id="keyboard" hidden></div>
   </div>
 
   <dialog id="config" aria-labelledby="configTitle">
     <button id="exitSetup" type="button" aria-label="閉じる" hidden>×</button>
     <h2 id="configTitle">風船ロングトーン</h2>
+    <div id="inputChoice" hidden>
+      <button id="inputVoice" type="button">マイク</button>
+      <button id="inputTouch" type="button">画面タッチ</button>
+    </div>
     <div id="options">
       <label id="instrumentRow"><span id="instrumentLabel">楽器</span><select id="instrument"></select></label>
       <label><span id="transposeLabel">移調</span><select id="transpose">
@@ -47,6 +52,11 @@
       <div id="type"></div>
       <div id="written"></div>
       <div id="concert"></div>
+    </div>
+    <div id="micHelp" hidden>
+      <p id="micHelpTitle">マイク入力がうまく認識されない方へ</p>
+      <p id="micHelp1">1. 楽器の音を、端末のマイク部分に向けてください。</p>
+      <p id="micHelp2">2. 外付けマイクや、マイク付きの有線イヤホンもおすすめです。</p>
     </div>
     <div id="micTest">
       <p id="micTestTitle">マイクテスト</p>
@@ -73,6 +83,11 @@
     <button class="primary" id="next" type="button">次へ</button>
     <button class="primary" id="retry" type="button">もう一度</button>
     <button class="primary" id="share" type="button">シェアする</button>
+    <div id="resultMicHelp" hidden>
+      <p id="resultMicHelpTitle"></p>
+      <p id="resultMicHelp1"></p>
+      <p id="resultMicHelp2"></p>
+    </div>
     <div id="demoStory" hidden>
       <p id="demoBody1"></p>
       <p id="demoBody2"></p>

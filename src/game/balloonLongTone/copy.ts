@@ -8,6 +8,11 @@ interface BalloonCopy {
   start: string;
   permit: string;
   gameStart: string;
+  inputVoice: string;
+  inputTouch: string;
+  micHelpTitle: string;
+  micHelp1: string;
+  micHelp2: string;
   micTest: string;
   micPrompt: string;
   micHeard: string;
@@ -65,6 +70,11 @@ const JA: BalloonCopy = {
   start: 'マイクでスタート',
   permit: 'マイクを許可する',
   gameStart: 'ゲームスタート',
+  inputVoice: 'マイク',
+  inputTouch: '画面タッチ',
+  micHelpTitle: 'マイク入力がうまく認識されない方へ',
+  micHelp1: '1. 楽器の音を、端末のマイク部分に向けてください。',
+  micHelp2: '2. 外付けマイクや、マイク付きの有線イヤホンもおすすめです。',
   micTest: 'マイクテスト',
   micPrompt: '何かひとつ音を出してみましょう！',
   micHeard: '✓ 認識できました！',
@@ -158,6 +168,11 @@ const EN: BalloonCopy = {
   start: 'Start with microphone',
   permit: 'Allow microphone',
   gameStart: 'Start game',
+  inputVoice: 'Microphone',
+  inputTouch: 'Screen touch',
+  micHelpTitle: 'If the microphone is not picking up your sound',
+  micHelp1: '1. Point the instrument toward the microphone on your device.',
+  micHelp2: '2. An external microphone or wired earphones with a mic can also help.',
   micTest: 'Microphone check',
   micPrompt: 'Play any one note!',
   micHeard: '✓ Recognized!',

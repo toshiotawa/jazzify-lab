@@ -32,6 +32,7 @@ import { installDvhViewport } from '@/utils/dvhViewport';
 import { resolveEarTrainingBattleEnemy } from '@/utils/earTrainingBattleAvatar';
 import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { MIDIController, markAudioUserInteraction } from '@/utils/MidiController';
+import { useGameStore } from '@/stores/gameStore';
 import {
   DEFAULT_NOTATION_INSTRUMENT_ID,
   type NotationInstrumentId,
@@ -174,13 +175,17 @@ const EmbedDoSolPage: React.FC = () => {
     const { PolyPitchVoiceInput } = await import('@/utils/pitchInput/polyPitchVoiceInput');
     const poly = new PolyPitchVoiceInput();
     polyRef.current = poly;
+    const latest = useGameStore.getState().settings;
+    const deviceId = latest.selectedAudioDevice && latest.selectedAudioDevice !== 'default'
+      ? latest.selectedAudioDevice
+      : undefined;
     const ok = await poly.connect({
       onNoteOn: () => {
         setMicReady(true);
         setMicStatus(copy.micHeard);
       },
       onNoteOff: () => undefined,
-    });
+    }, deviceId, latest.voiceEchoCancellation ?? true, latest.voiceInputChannel ?? 1, latest.voiceSensitivity ?? 3);
     if (!ok) {
       setMicStatus(copy.micFailed);
     }
@@ -305,7 +310,6 @@ const EmbedDoSolPage: React.FC = () => {
         inputMethod,
         midiDeviceId,
         hideSettingsButton: true,
-        hidePiano: true,
       },
     }),
     [
@@ -326,6 +330,7 @@ const EmbedDoSolPage: React.FC = () => {
         copy={copy}
         scorePercent={scorePercent}
         cta={cta}
+        showMicHelp={inputMethod === 'voice'}
         onRetry={handleRetry}
         onShare={handleShare}
         onCtaClick={handleCtaClick}
@@ -415,20 +420,6 @@ const EmbedDoSolPage: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              setInputMethod('midi');
-              setMicReady(false);
-              setMicStatus(null);
-              void stopMicCheck();
-            }}
-            className={`min-h-11 flex-1 rounded-lg px-4 py-2 text-sm font-medium ${
-              inputMethod === 'midi' ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'
-            }`}
-          >
-            {copy.inputMidi}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
               setInputMethod('voice');
               setMidiReady(false);
               setMidiStatus(null);
@@ -439,6 +430,37 @@ const EmbedDoSolPage: React.FC = () => {
             }`}
           >
             {copy.inputVoice}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setInputMethod('touch');
+              setMicReady(false);
+              setMicStatus(null);
+              setMidiReady(false);
+              setMidiStatus(null);
+              void stopMicCheck();
+              void stopMidiCheck();
+            }}
+            className={`min-h-11 flex-1 rounded-lg px-4 py-2 text-sm font-medium ${
+              inputMethod === 'touch' ? 'bg-amber-600 text-white' : 'bg-gray-700 text-gray-300'
+            }`}
+          >
+            {copy.inputTouch}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setInputMethod('midi');
+              setMicReady(false);
+              setMicStatus(null);
+              void stopMicCheck();
+            }}
+            className={`min-h-11 flex-1 rounded-lg px-4 py-2 text-sm font-medium ${
+              inputMethod === 'midi' ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'
+            }`}
+          >
+            {copy.inputMidi}
           </button>
         </div>
         {inputMethod === 'midi' ? (
@@ -457,9 +479,13 @@ const EmbedDoSolPage: React.FC = () => {
           ) : (
             <p className="text-center text-sm text-slate-200">{copy.midiUnsupported}</p>
           )
-        ) : (
+        ) : inputMethod === 'voice' ? (
           <div className="space-y-2">
-            <p className="text-xs text-slate-300">{copy.earphone}</p>
+            <div className="space-y-1 text-left text-xs leading-relaxed text-slate-300">
+              <p className="font-bold text-slate-200">{copy.micHelpTitle}</p>
+              <p>{copy.micHelp1}</p>
+              <p>{copy.micHelp2}</p>
+            </div>
             <button
               type="button"
               onClick={() => {
@@ -471,7 +497,7 @@ const EmbedDoSolPage: React.FC = () => {
             </button>
             {micStatus ? <p className="text-center text-sm text-slate-200">{micStatus}</p> : null}
           </div>
-        )}
+        ) : null}
         <label className="block text-sm" htmlFor="do-sol-instrument">
           {copy.instrument}
         </label>

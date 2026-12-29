@@ -86,6 +86,25 @@ describe('風船ロングトーンの演出判定', () => {
     }
   });
 
+  it('デモの鍵盤分を除いても譜面と風船は重ならない', () => {
+    const screens = [
+      [390, 844],
+      [844, 390],
+      [1280, 800],
+    ] as const;
+    for (const [width, height] of screens) {
+      const layout = stageLayout(width, height, 88);
+      const ring = balloonRing(layout.balloonY, layout.balloonHeight);
+      const balloonTop = ring.y - ring.radius;
+      const balloonBottom = ring.y + ring.radius;
+      const staff = layout.staff;
+      const overlaps = staff.x < layout.balloonX + ring.radius && staff.x + staff.width > layout.balloonX - ring.radius
+        && staff.y < balloonBottom && staff.y + staff.height > balloonTop;
+      expect(overlaps).toBe(false);
+      expect(balloonBottom).toBeLessThanOrEqual(height - 88);
+    }
+  });
+
   it('オクターブ許容時のズレは最も近いオクターブで測る', () => {
     expect(centsFromTarget(60, 60, 0, false)).toBe(0);
     expect(centsFromTarget(60.15, 60, 0, false)).toBeCloseTo(15);

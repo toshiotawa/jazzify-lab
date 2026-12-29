@@ -85,19 +85,27 @@ describe('EmbedDoSolPage', () => {
     cleanup();
   });
 
-  it('defaults to the microphone when Web MIDI is missing', async () => {
-    Object.defineProperty(navigator, 'requestMIDIAccess', {
-      configurable: true,
-      value: undefined,
-    });
+  it('defaults to the microphone even when Web MIDI exists', async () => {
     await renderPage();
-    expect(screen.getByText('Earphones are recommended when you use the microphone.')).toBeTruthy();
+    expect(screen.getByText('If the microphone is not picking up your sound')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Start' })).toHaveProperty('disabled', true);
     fireEvent.click(screen.getByRole('button', { name: 'MIDI' }));
-    expect(screen.getByText('This browser cannot use MIDI. Choose the microphone.')).toBeTruthy();
+    expect(screen.queryByText('If the microphone is not picking up your sound')).toBeNull();
+  });
+
+  it('starts from screen touch without a sound check', async () => {
+    await renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Screen touch' }));
+    expect(screen.queryByText('If the microphone is not picking up your sound')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Start' })).toHaveProperty('disabled', false);
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    expect(await screen.findByRole('button', { name: 'finish-loop' })).toBeTruthy();
+    expect(screen.queryByText('Preparing')).toBeNull();
   });
 
   it('enables start only after the selected MIDI device plays a note', async () => {
     await renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'MIDI' }));
     const start = screen.getByRole('button', { name: 'Start' });
     expect(start).toHaveProperty('disabled', true);
     fireEvent.click(screen.getByRole('button', { name: 'select-midi' }));
@@ -113,6 +121,7 @@ describe('EmbedDoSolPage', () => {
 
   it('does not open the closing lines if exit is pressed during Great', async () => {
     await renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'MIDI' }));
     fireEvent.click(screen.getByRole('button', { name: 'select-midi' }));
     await act(async () => {
       await Promise.resolve();

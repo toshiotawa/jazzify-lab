@@ -18,7 +18,13 @@ import {
   nextMicHold,
   type MicHold,
 } from './mic';
+import { createBalloonKeyboard, type BalloonKeyboard } from './keyboard';
 import { parseQuality, stageLayout } from './presentation';
+import {
+  CONCERT_KEYBOARD_HEIGHT,
+  concertKeyboardRangeForFirstMidi,
+  foldMidiToConcertKeyboard,
+} from '../../utils/concertKeyboard';
 import { balloons, instruments, parseNote, targets, type Instrument, type WrittenNote } from './rules';
 import { applyCombo, createRun, sampleRun, type BalloonRun } from './session';
 import { drawStaff } from './staff';
@@ -106,6 +112,12 @@ let wasListening = false;
 let micHold: MicHold = emptyMicHold();
 let lastMicAt = 0;
 let preparing = false;
+type DemoInput = 'voice' | 'touch';
+let demoInput: DemoInput = 'voice';
+let usedMic = false;
+let keyboard: BalloonKeyboard | null = null;
+let lastHighlight: number | null = null;
+const demoInset = demo ? CONCERT_KEYBOARD_HEIGHT : 0;
 
 const applyStaticCopy = (): void => {
   pauseButton.setAttribute('aria-label', copy.pause);
@@ -119,6 +131,11 @@ const applyStaticCopy = (): void => {
   byId('transposeLabel').textContent = copy.transpose;
   byId('octaveLabel').textContent = copy.octaves;
   byId('micTestTitle').textContent = copy.micTest;
+  byId('inputVoice').textContent = copy.inputVoice;
+  byId('inputTouch').textContent = copy.inputTouch;
+  byId('micHelpTitle').textContent = copy.micHelpTitle;
+  byId('micHelp1').textContent = copy.micHelp1;
+  byId('micHelp2').textContent = copy.micHelp2;
   byId('menuTitle').textContent = copy.pause;
   byId('resume').textContent = copy.resume;
   byId('settings').textContent = copy.settings;
@@ -140,6 +157,17 @@ const setMeter = (level: number): void => {
   }
 };
 
+const touchDemo = (): boolean => demo && demoInput === 'touch';
+
+const syncInputChoice = (): void => {
+  const row = byId('inputChoice');
+  row.hidden = !demo || !welcome;
+  byId('inputVoice').classList.toggle('on', demoInput === 'voice');
+  byId('inputTouch').classList.toggle('on', demoInput === 'touch');
+  byId('micHelp').hidden = !demo || !welcome || demoInput !== 'voice';
+  micTest.hidden = !welcome || touchDemo();
+};
+
 const syncApply = (): void => {
   if (!(applyButton instanceof HTMLButtonElement)) return;
   if (!welcome) {
@@ -150,6 +178,11 @@ const syncApply = (): void => {
   if (preparing) {
     applyButton.disabled = true;
     applyButton.textContent = copy.micPreparing;
+    return;
+  }
+  if (touchDemo()) {
+    applyButton.textContent = copy.gameStart;
+    applyButton.disabled = notes.length === 0;
     return;
   }
   if (!audio.live()) {
@@ -256,16 +289,32 @@ const notify = (type: string, payload: Record<string, string | number> = {}): vo
 };
 
 const placeStaff = (): void => {
-  const stage = stageLayout(window.innerWidth, window.innerHeight);
+  const stage = stageLayout(window.innerWidth, window.innerHeight, demoInset);
   document.documentElement.style.setProperty('--staff-x', `${stage.staff.x}px`);
   document.documentElement.style.setProperty('--staff-y', `${stage.staff.y}px`);
   document.documentElement.style.setProperty('--staff-w', `${stage.staff.width}px`);
   document.documentElement.style.setProperty('--staff-h', `${stage.staff.height}px`);
 };
 
+const firstSoundingMidi = (): number => {
+  const choice = category ? instruments[selector.selectedIndex] : instrument;
+  const pool = choice && category ? targets(choice, category, custom) : notes;
+  const first = pool[0] ?? notes[0];
+  if (!first) return 60;
+  return first.midi + Number(transpose.value);
+};
+
 const soundingMidis = (): number[] => {
   const shift = Number(transpose.value);
-  return notes.map((note) => note.midi + shift);
+  const sounding = notes.map((note) => note.midi + shift);
+  if (!demo) return sounding;
+  const range = concertKeyboardRangeForFirstMidi(firstSoundingMidi());
+  for (let midi = range.minMidi; midi <= range.maxMidi; midi += 1) sounding.push(midi);
+  return sounding;
+};
+
+const syncKeyboardRange = (): void => {
+  keyboard?.setStartMidi(firstSoundingMidi());
 };
 
 const loadPiano = (): void => {
@@ -295,6 +344,7 @@ const describeSetup = (): void => {
     : demo
       ? `${copy.concertRange} ${pool.map(sounding).join('  ')}`
       : `${copy.concertRange} ${sounding(first)} ${copy.writtenRange} ${sounding(last)}${category === 'white' ? ` ・ ${flat[(shift + 36) % 12] ?? ''} ${copy.concertKey}` : ''}`;
+  syncKeyboardRange();
 };
 
 const pickNote = (): WrittenNote => {
@@ -365,7 +415,8 @@ const sampleFrame = (now: number): void => {
   lastSample = now;
   updateClock(practice ? Math.floor(elapsed) : Math.max(0, Math.ceil(seconds - elapsed)));
   if (now >= transitionUntil && run) {
-    const holding = audio.listening();
+    const keyPitch = keyboard?.heldPitch() ?? null;
+    const holding = keyPitch === null && audio.listening();
     if (holding) {
       wasListening = true;
       sampleRun(run, null, dt, Number(transpose.value), octaves.checked, true);
@@ -374,7 +425,14 @@ const sampleFrame = (now: number): void => {
         wasListening = false;
         audio.clearLatest();
       }
-      const heard = audio.latest();
+      const heard = keyPitch === null ? audio.latest() : { pitch: keyPitch, rms: 1 };
+      const highlight = heard.pitch === null
+        ? null
+        : foldMidiToConcertKeyboard(heard.pitch, firstSoundingMidi());
+      if (highlight !== lastHighlight) {
+        lastHighlight = highlight;
+        keyboard?.highlight(highlight);
+      }
       const outcome = sampleRun(run, heard.pitch, dt, Number(transpose.value), octaves.checked);
       combo = applyCombo(combo, outcome);
       if (world) {
@@ -400,6 +458,7 @@ const applyDemoResult = (): void => {
     story.hidden = true;
     byId('inflatedLabel').hidden = false;
     byId('total').hidden = false;
+    byId('resultMicHelp').hidden = true;
     return;
   }
   byId('next').hidden = true;
@@ -408,6 +467,10 @@ const applyDemoResult = (): void => {
   byId('share').textContent = copy.demoShare;
   byId('inflatedLabel').hidden = true;
   byId('total').hidden = true;
+  byId('resultMicHelp').hidden = !usedMic;
+  byId('resultMicHelpTitle').textContent = copy.micHelpTitle;
+  byId('resultMicHelp1').textContent = copy.micHelp1;
+  byId('resultMicHelp2').textContent = copy.micHelp2;
   if (balloonDemoShowsStory(score)) {
     byId('message').textContent = balloonDemoHeadline(copy, score);
     story.hidden = false;
@@ -437,11 +500,16 @@ const showResultActions = (_shareReady: boolean): void => {
 };
 
 const startGame = (): void => {
-  if (!audio.live() || !micHold.passed) return;
+  if (touchDemo()) {
+    if (!audio.outputReady()) return;
+  } else if (!audio.live() || !micHold.passed) {
+    return;
+  }
   welcome = false;
   running = true;
   paused = false;
   settingsFromPause = false;
+  usedMic = !touchDemo();
   startButton.hidden = true;
   pauseButton.hidden = false;
   startedAt = lastSample = performance.now();
@@ -453,6 +521,10 @@ const startGame = (): void => {
     world.setActive(true);
   }
   status.textContent = '';
+  document.body.classList.toggle('demo-play', demo);
+  syncKeyboardRange();
+  keyboard?.setVisible(demo);
+  lastHighlight = null;
   syncListen();
   loadPiano();
 };
@@ -500,6 +572,8 @@ const finish = (timedOut = false): void => {
   audio.stopNote();
   pauseButton.hidden = true;
   listenButton.hidden = true;
+  keyboard?.setVisible(false);
+  document.body.classList.remove('demo-play');
   haltWorld();
   byId('total').textContent = locale === 'ja' ? `${score} ${copy.total}` : String(score);
   byId('message').textContent = score >= 10 ? copy.resultHigh : score >= 6 ? copy.resultMid : score >= 1 ? copy.resultLow : copy.resultNone;
@@ -534,7 +608,7 @@ const openSettings = (): void => {
   byId('octaveRow').hidden = welcome;
   selector.disabled = running;
   byId('preview').hidden = !category;
-  micTest.hidden = !welcome;
+  syncInputChoice();
   describeSetup();
   if (welcome) {
     if (audio.live() && micHold.passed) {
@@ -561,8 +635,32 @@ transpose.onchange = () => {
   if (audio.live()) loadPiano();
 };
 
+const startTouchDemo = async (): Promise<void> => {
+  if (preparing) return;
+  preparing = true;
+  syncApply();
+  const ready = await audio.prepareOutput();
+  preparing = false;
+  if (!ready) {
+    syncApply();
+    return;
+  }
+  if (category) {
+    instrument = instruments[selector.selectedIndex] ?? instrument;
+    if (instrument && category) notes = targets(instrument, category, custom);
+    resetRun();
+  }
+  loadPiano();
+  config.close();
+  startGame();
+};
+
 applyButton.onclick = () => {
   if (welcome) {
+    if (touchDemo()) {
+      void startTouchDemo();
+      return;
+    }
     if (!audio.live()) {
       void permitMic();
       return;
@@ -655,6 +753,11 @@ result.oncancel = (event) => event.preventDefault();
 byId('retry').onclick = () => {
   result.close();
   resetRun();
+  if (touchDemo() && audio.outputReady()) {
+    startButton.hidden = true;
+    startGame();
+    return;
+  }
   if (canSkipMicTest(audio.live(), micHold.passed)) {
     startButton.hidden = true;
     startGame();
@@ -701,7 +804,32 @@ const boot = async (): Promise<void> => {
   placeStaff();
   const host = byId('world');
   try {
-    world = await createWorld(host, reducedMotion, sampleFrame);
+    world = await createWorld(host, reducedMotion, sampleFrame, demoInset);
+    if (demo) {
+      keyboard = createBalloonKeyboard(byId('keyboard'), (pitch) => {
+        if (!running || paused) return;
+        if (pitch === null) {
+          audio.stopNote();
+          lastHighlight = null;
+          keyboard?.highlight(null);
+          return;
+        }
+        audio.playKeyNote(pitch);
+        lastHighlight = foldMidiToConcertKeyboard(pitch, firstSoundingMidi());
+        keyboard?.highlight(pitch);
+      });
+      keyboard.setVisible(false);
+      byId('inputVoice').onclick = () => {
+        demoInput = 'voice';
+        syncInputChoice();
+        syncApply();
+      };
+      byId('inputTouch').onclick = () => {
+        demoInput = 'touch';
+        syncInputChoice();
+        syncApply();
+      };
+    }
   } catch {
     startButton.hidden = true;
     status.textContent = copy.displayFailed;
@@ -715,6 +843,7 @@ const boot = async (): Promise<void> => {
     return;
   }
   if (notes.length) resetRun();
+  syncKeyboardRange();
   startButton.hidden = true;
   openSettings();
 };

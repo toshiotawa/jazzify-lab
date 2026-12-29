@@ -176,6 +176,11 @@ import {
 import { writtenCircleLabel } from '@/embed/doSolOctaveFit';
 import { doSolCopy } from '@/embed/doSolCopy';
 import { getNotationInstrumentPreset, getWrittenSemitoneOffset } from '@/utils/notationInstrument';
+import {
+  CONCERT_KEYBOARD_MIN_MIDI,
+  concertKeyboardRangeForFirstMidi,
+  foldMidiToConcertKeyboard,
+} from '@/utils/concertKeyboard';
 import type { EarTrainingTutorialOsmdSceneResult } from '@/components/earTraining/tutorial/earTrainingTutorialScriptTypes';
 import type { EarTrainingTutorialOsmdConfig } from '@/components/earTraining/tutorial/earTrainingTutorialSceneConfig';
 import {
@@ -2192,7 +2197,13 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     }
     return [...midis, ...collectMidisFromMusicXmlText(baseMusicXmlText)];
   }, [baseMusicXmlText, stage]);
-  const keyboardRange = useResolvedWebKeyboardRange(stageMidiMidis);
+  const resolvedKeyboardRange = useResolvedWebKeyboardRange(stageMidiMidis);
+  const playSessionKeyboardStart = playSession
+    ? (targets[0]?.midiCounts[0]?.midi ?? CONCERT_KEYBOARD_MIN_MIDI)
+    : CONCERT_KEYBOARD_MIN_MIDI;
+  const keyboardRange = playSession
+    ? concertKeyboardRangeForFirstMidi(playSessionKeyboardStart)
+    : resolvedKeyboardRange;
   const originalKeyName = useMemo(
     () => (baseMusicXmlText ? fifthsToPreferredKeyName(originalKeyFifths) : '—'),
     [baseMusicXmlText, originalKeyFifths],
@@ -2641,11 +2652,18 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     onNoteOn: (note, domTimeStampMs) => {
       handleMidiNoteOn(note, domTimeStampMs);
     },
-    onKeyHighlight: (note, active) => pianoOverlayRef.current?.highlightKey(note, active),
+    onKeyHighlight: (note, active) => {
+      pianoOverlayRef.current?.highlightKey(
+        playSession ? foldMidiToConcertKeyboard(note, playSessionKeyboardStart) : note,
+        active,
+      );
+    },
     inputMethod: playSession?.inputMethod,
     midiDeviceIdOverride: playSession ? playSession.midiDeviceId : undefined,
   });
-  const playSessionInputReady = !playSession || standaloneInputStatus === 'ready';
+  const playSessionInputReady = !playSession
+    || playSession.inputMethod === 'touch'
+    || standaloneInputStatus === 'ready';
   const playSessionCopy = playSession ? doSolCopy(audienceLocale) : null;
 
   useEffect(() => {
@@ -2954,7 +2972,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         </div>
       ) : null}
 
-      {!timingCalibrationMode && playSession?.hidePiano !== true ? (
+      {!timingCalibrationMode ? (
         <DeferredEarTrainingPianoOverlay
           ref={pianoOverlayRef}
           minMidi={keyboardRange.minMidi}

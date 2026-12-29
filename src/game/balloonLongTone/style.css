@@ -2,7 +2,7 @@
 html, body { margin: 0; height: 100%; background: #7ec8f5; color: #17365a; font: 700 15px system-ui, "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif; }
 #world { position: fixed; inset: 0; }
 #hud { position: fixed; inset: 0; pointer-events: none; }
-#hud button, #hud dialog { pointer-events: auto; }
+#hud button, #hud dialog, #keyboard { pointer-events: auto; }
 #clock, #score {
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
@@ -69,6 +69,9 @@ html, body { margin: 0; height: 100%; background: #7ec8f5; color: #17365a; font:
   background: linear-gradient(#238ffc, #1169e9);
   font: inherit;
 }
+body.demo-play #status {
+  bottom: calc(88px + env(safe-area-inset-bottom) + 12px);
+}
 #status {
   position: absolute;
   left: 50%;
@@ -120,6 +123,54 @@ button { font: inherit; cursor: pointer; }
 #micTestStatus { margin: 0 0 8px; }
 .primary:disabled { opacity: 0.45; cursor: default; }
 [hidden] { display: none !important; }
+#inputChoice { display: flex; gap: 8px; margin: 0 0 10px; }
+#inputChoice button {
+  flex: 1;
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: #d7e6f5;
+  color: #17365a;
+  font: inherit;
+}
+#inputChoice button.on { background: #1675ef; color: #fff; }
+#micHelp, #resultMicHelp { margin: 8px 0 0; font-size: 13px; font-weight: 600; line-height: 1.45; }
+#micHelp p, #resultMicHelp p { margin: 0 0 4px; }
+#micHelpTitle, #resultMicHelpTitle { font-weight: 800; }
+#keyboard {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 88px;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #0f172acc;
+}
+.balloon-keys-white, .balloon-keys-black { position: absolute; inset: 0 0 env(safe-area-inset-bottom) 0; }
+.balloon-keys-white { display: flex; }
+.balloon-key {
+  border: 0;
+  padding: 0;
+  touch-action: none;
+}
+.balloon-key.white {
+  flex: 1;
+  background: #f8fafc;
+  border-right: 1px solid #cbd5e1;
+}
+.balloon-key.black {
+  position: absolute;
+  top: 0;
+  width: 8%;
+  height: 62%;
+  transform: translateX(-50%);
+  background: #0f172a;
+  z-index: 1;
+}
+.balloon-key.black.edge-left { transform: none; }
+.balloon-key.black.edge-right { transform: translateX(-100%); }
+.balloon-key.on.white { background: #93c5fd; }
+.balloon-key.on.black { background: #2563eb; }
 @media (max-height: 500px) {
   dialog { padding: 12px 16px 10px; }
   dialog h2, dialog p { margin: 0 0 6px; }
