@@ -284,6 +284,7 @@ export class PitchOnsetTracker {
   /** 期待音経路で直前に処理した frameIndex。PCM欠落ギャップ判定用。 */
   private guidedLastProcessedFrame = -1;
   private mklBlockedFrame = -1;
+  private mklSnappedFrames = 0;
   private guidedPeriodicitySeen = false;
   private guidedPrevRawDb: number | null = null;
   private guidedRiseFrame = -1;
@@ -363,6 +364,7 @@ export class PitchOnsetTracker {
     this.guidedVoicingBreakFrame = -1;
     this.guidedLastProcessedFrame = -1;
     this.mklBlockedFrame = -1;
+    this.mklSnappedFrames = 0;
     this.guidedPeriodicitySeen = false;
     this.guidedPrevRawDb = null;
     this.guidedRiseFrame = -1;
@@ -480,6 +482,9 @@ export class PitchOnsetTracker {
     }
     const expectedAssist = this.isExpectedAssist(quantized, frame.confidence, levelDb);
     const periodicExpectedNote = this.resolvePeriodicExpectedAssistNote(frame, frameIndex, levelDb);
+    // 従来の周期補正でも保持音に戻る場合は再打鍵を許可する。
+    const bonusOnly = snappedToHeld && periodicExpectedNote !== this.currentNote;
+    this.mklSnappedFrames = (this.mklSnappedFrames << 1) | Number(bonusOnly);
     const periodicExpectedAssist = periodicExpectedNote >= 0;
     if (periodicExpectedAssist && !expectedAssist) {
       quantized = periodicExpectedNote;
@@ -642,10 +647,14 @@ export class PitchOnsetTracker {
         }
       } else {
         if (this.isRepeatPitchClassActive(this.currentNote)) {
-          this.updateRepeatPeakAndDip(levelDb, attackLevelDb, frameIndex);
+          if (bonusOnly) {
+            this.updateRepeatTroughOnly(levelDb, attackLevelDb, frameIndex);
+          } else {
+            this.updateRepeatPeakAndDip(levelDb, attackLevelDb, frameIndex);
+          }
           this.recordLevels(levelDb, attackLevelDb, frameIndex);
         }
-        if (!snappedToHeld && this.allowsRepeatRetrigger(confidenceVoiced, expectedAssist)) {
+        if (!bonusOnly && this.allowsRepeatRetrigger(confidenceVoiced, expectedAssist)) {
           this.tryRetrigger(events, levelDb, attackLevelDb, frameIndex, frame);
         }
       }
@@ -1763,6 +1772,7 @@ export class PitchOnsetTracker {
     if (!(age >= 10 && age <= 40) || this.config.frameDurationMs !== 5
       || this.config.instrumentFamily === 'sustained') return -1;
     const onset = frameIndex - Math.round(age / 5);
+    if ((this.mklSnappedFrames & (1 << (frameIndex - onset))) !== 0) return -1;
     // 前回の確定後に起きた新しい候補のみ。間隔は確定時刻ではなく前回の発音位置から測る。
     if (onset <= this.mklBlockedFrame || onset <= this.lastNoteOnFrame
       || onset - this.lastNoteOnsetFrame < 6

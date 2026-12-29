@@ -2180,7 +2180,8 @@ describe('MKL assisted guided repeats', () => {
 });
 
 describe('guided expected pitch', () => {
-  const replay = (midi: number, clarity = 0.72, guided = true, change = false, repeat = false, periodMidi = midi) => {
+  const replay = (midi: number, clarity = 0.72, guided = true, change = false, mklStart = -1, periodMidi?: number) => {
+    const repeat = mklStart >= 0;
     const tracker = new PitchOnsetTracker({
       ...scaleOnsetConfigForSensitivity(5), instrumentFamily: 'piano', repeatRetriggerGuardMs: 80,
     });
@@ -2192,8 +2193,9 @@ describe('guided expected pitch', () => {
       const events = tracker.processFrame({
         prediction: pitch, confidence: 0.88, volume: 0.01,
         attackMidi: 60, attackDb: repeat && i >= 8 ? (i < 17 ? -20 : -18.3) : -10,
-        periodicity: clarity ? { midi: repeat ? pitch : periodMidi, clarity, upperHarmonicsDominate: false } : undefined,
-        mklOnsetAgeMs: repeat && i >= 9 ? (i - 9) * 5 : Infinity,
+        rawLevelDb: repeat ? -20 : undefined,
+        periodicity: clarity ? { midi: periodMidi ?? pitch, clarity, upperHarmonicsDominate: false } : undefined,
+        mklOnsetAgeMs: repeat && i >= mklStart ? (i - mklStart) * 5 : Infinity,
       }, i);
       for (const event of events) if (event.type === 'noteOn') notes.push(event.note);
     }
@@ -2203,7 +2205,7 @@ describe('guided expected pitch', () => {
   it.each([60.7, 59.3])('counts held %f once', midi => expect(replay(midi)).toEqual([60]));
   it.each([60.71, 59.29])('excludes %f', midi => expect(replay(midi)).not.toContain(60));
   it.each([61, 59])('preserves %f', midi => expect(replay(midi)).toEqual([midi]));
-  it('requires matching periodicity', () => expect(replay(60.7, 0.72, true, false, false, 61)).not.toContain(60));
+  it('requires matching periodicity', () => expect(replay(60.7, 0.72, true, false, -1, 61)).not.toContain(60));
   it.each([false, true])('requires a raw return for a G4 restrike: %s', restrike => {
     const tracker = new PitchOnsetTracker({
       ...scaleOnsetConfigForSensitivity(5), instrumentFamily: 'piano', repeatRetriggerGuardMs: 80,
@@ -2227,5 +2229,9 @@ describe('guided expected pitch', () => {
     expect(replay(60.7, 0.72, false)).not.toContain(60);
   });
   it('protects held C', () => expect(replay(60.35, 0.72, true, true)).toEqual([60]));
-  it('confirms MKL at 40 ms', () => expect(replay(60, 0.93, true, false, true)).toEqual([60, 60]));
+  it('confirms MKL at 40 ms', () => expect(replay(60, 0.93, true, false, 9)).toEqual([60, 60]));
+  it('rejects MKL starting during a snap', () => expect(replay(60, 0.93, true, false, 10)).toEqual([60]));
+  it('keeps MKL when periodic assist confirms the held pitch', () => {
+    expect(replay(60, 0.93, true, false, 10, 60.2)).toEqual([60, 60]);
+  });
 });

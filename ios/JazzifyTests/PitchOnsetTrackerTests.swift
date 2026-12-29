@@ -1358,8 +1358,9 @@ final class PitchOnsetTrackerTests: XCTestCase {
     /// Web の MKL assisted guided repeats と同じ PCM。PESTO の推論値のみ固定する。
     private func replayExpected(
         _ midi: Double, clarity: Double? = 0.72, guided: Bool = true,
-        change: Bool = false, repeats: Bool = false, periodMidi: Double? = nil
+        change: Bool = false, mklStart: Int = -1, periodMidi: Double? = nil
     ) -> [Int] {
+        let repeats = mklStart >= 0
         var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
         config.instrumentFamily = .piano
         config.repeatRetriggerGuardMs = 80
@@ -1368,15 +1369,16 @@ final class PitchOnsetTrackerTests: XCTestCase {
             tracker.setExpectedPitchCandidates(mask: 1, midis: [60], repeatPitchClassMask: repeats ? 1 : 0)
         }
         let period = clarity.map { PestoPeriodicity(midi: periodMidi ?? midi, clarity: $0) }
-        let wobble = PestoPeriodicity(midi: 60.6, clarity: 0.93)
+        let wobble = PestoPeriodicity(midi: periodMidi ?? 60.6, clarity: 0.93)
         var notes: [Int] = []
         for i in 0..<40 {
             if change && i == 12 { tracker.setExpectedPitchCandidates(mask: 2, midis: [61]) }
             let sample = repeats && i >= 10 && i < 16 ? wobble : period
             let frame = PitchFrame(
-                prediction: sample === wobble ? wobble.midi : midi, confidence: 0.88, volume: 0.01,
+                prediction: sample === wobble ? 60.6 : midi, confidence: 0.88, volume: 0.01,
                 attackDb: repeats && i >= 8 ? (i < 17 ? -20 : -18.3) : -10,
-                mklOnsetAgeMs: repeats && i >= 9 ? Double(i - 9) * 5 : .infinity,
+                rawLevelDb: repeats ? -20 : nil,
+                mklOnsetAgeMs: repeats && i >= mklStart ? Double(i - mklStart) * 5 : .infinity,
                 attackMidi: 60, periodicity: sample, periodicityClarity: sample?.clarity ?? 0.72
             )
             for event in tracker.processFrame(frame, frameIndex: i) {
@@ -1424,7 +1426,9 @@ final class PitchOnsetTrackerTests: XCTestCase {
     }
 
     func testMklConfirmationAtFortyMilliseconds() {
-        XCTAssertEqual(replayExpected(60, clarity: 0.93, repeats: true), [60, 60])
+        XCTAssertEqual(replayExpected(60, clarity: 0.93, mklStart: 9), [60, 60])
+        XCTAssertEqual(replayExpected(60, clarity: 0.93, mklStart: 10), [60])
+        XCTAssertEqual(replayExpected(60, clarity: 0.93, mklStart: 10, periodMidi: 60.2), [60, 60])
     }
 
     private func replayMkl(enabled: Bool, repeats: Bool) -> [Int] {
