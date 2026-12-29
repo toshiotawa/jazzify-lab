@@ -87,10 +87,11 @@ const ATTACK_PEAK_MS = 25;
 const START_WINDOW_MS = 60;
 const BACKGROUND_CONTRAST_DB = 12;
 const REATTACK_RISE_DB = 4;
-/** 期待音の同音再発音。周期の乱れがあるときだけ、既存の立ち上がり条件を使う。 */
-const GUIDED_REPEAT_RISE_DB = 6;
-const GUIDED_REPEAT_PEAK_RECOVERY_MAX_DROP_DB = 6;
-const GUIDED_REPEAT_BREAK_MS = 25;
+/** 期待音の同音再発音。周期の乱れがあるときだけ、緩和した立ち上がり条件を使う。 */
+const GUIDED_REPEAT_RISE_DB = 3.8;
+const GUIDED_REPEAT_PEAK_RECOVERY_MAX_DROP_DB = 12.0;
+const GUIDED_REPEAT_BREAK_MS = 55.0;
+const GUIDED_REPEAT_DIP_DB = 2.5;
 const GUIDED_REPEAT_CLARITY = 0.95;
 const GUIDED_REPEAT_DEEP_DIP_DB = 8;
 const GUIDED_REPEAT_DEEP_DIP_CLARITY = 0.97;
@@ -149,12 +150,13 @@ export const scaleOnsetConfigForSensitivity = (
   const deltaDb = (5 - level) * 1.7;
   // Pitchy uses MPM clarity rather than the neural voicing confidence.
   const clarity = scale === 'pitchy5' ? 0.875 + (5 - level) * 0.01 : undefined;
+  const minConfidence = clarity ?? minConfidenceForSensitivity(level);
   return {
     ...base,
     onsetLevelDb: base.onsetLevelDb + deltaDb,
     releaseLevelDb: base.releaseLevelDb + deltaDb,
-    minConfidence: clarity ?? minConfidenceForSensitivity(level),
-    expectedAssistConfidence: clarity ?? base.expectedAssistConfidence,
+    minConfidence,
+    expectedAssistConfidence: clarity ?? Math.min(base.expectedAssistConfidence, minConfidence),
   };
 };
 
@@ -213,12 +215,16 @@ export class PitchOnsetTracker {
   private suspendedNote = -1;
   /** suspendedNote を設定した noteOff の frameIndex。 */
   private suspendedNoteOffFrame = -1;
+  /** noteOff 後の無音連続フレーム数（休符・お手本音後の残留リセット用）。 */
+  private unvoicedAfterOffFrames = 0;
   /** 同音連打待ち pitch class マスク。0 で無効。 */
   private repeatPitchClassMask = 0;
   /** 持続中ノートのピーク dB（同音待ちモード用）。 */
   private notePeakDb = -Infinity;
   /** ピークから repeatDipDb 以上下がった。 */
   private dippedFromPeak = false;
+  /** 周期乱れ時の緩和谷閾値（2.5 dB）以上下がった。 */
+  private guidedDippedFromPeak = false;
   /** 谷候補以降の最小 dB。 */
   private noteTroughDb = Infinity;
   /** 谷候補を更新した frameIndex。 */
@@ -257,6 +263,8 @@ export class PitchOnsetTracker {
   /** 期待音経路で周期が乱れた直近フレーム。周期情報が無いときは -1。 */
   private guidedBreakFrame = -1;
   private guidedPeriodicitySeen = false;
+  private guidedPrevRawDb: number | null = null;
+  private guidedRiseFrame = -1;
   private steadyPeriodSteps = 0;
   private risePeakDb = -Infinity;
   private steadyBackground = true;
@@ -310,6 +318,7 @@ export class PitchOnsetTracker {
     this.legatoHitIndex = 0;
     this.suspendedNote = -1;
     this.suspendedNoteOffFrame = -1;
+    this.unvoicedAfterOffFrames = 0;
     this.resetRepeatPeakState();
     this.recentFrameRing.length = 0;
     this.attackMidi = -1;
@@ -329,11 +338,14 @@ export class PitchOnsetTracker {
     this.legatoFromNoteExpectedAtOnset = false;
     this.guidedBreakFrame = -1;
     this.guidedPeriodicitySeen = false;
+    this.guidedPrevRawDb = null;
+    this.guidedRiseFrame = -1;
   }
 
   private resetRepeatPeakState(): void {
     this.notePeakDb = -Infinity;
     this.dippedFromPeak = false;
+    this.guidedDippedFromPeak = false;
     this.noteTroughDb = Infinity;
     this.noteTroughFrame = -1;
     this.notePeakAttackDb = -Infinity;
@@ -358,7 +370,10 @@ export class PitchOnsetTracker {
       : [];
     this.reset();
     // 音声欠落は発音ではない。フレーム時計を捨てても同音待ちは残す。
-    if (keepRepeatNote) this.suspendedNote = note;
+    if (keepRepeatNote) {
+      this.suspendedNote = note;
+      this.suspendedNoteExpectedAtOnset = true;
+    }
     return events;
   }
 
@@ -381,7 +396,7 @@ export class PitchOnsetTracker {
       this.noteRawPeakDb = frame.rawLevelDb;
     }
     if (frame.periodicity && frame.rawLevelDb !== undefined && Number.isFinite(frame.rawLevelDb)
-      && this.config.frameDurationMs === 5) {
+      && this.config.frameDurationMs === 5 && this.expectedPitchMask === 0 && this.repeatPitchClassMask === 0) {
       this.processPeriodicFrame(events, frame, frameIndex, frame.periodicity, frame.rawLevelDb, levelDb);
       this.flushPendingOff(events, frameIndex);
       return events;
@@ -399,13 +414,18 @@ export class PitchOnsetTracker {
       this.recentLevelDbRing.length = 0;
       this.recentFrameRing.length = 0;
     }
-    if (this.isRepeatPitchClassActive(this.suspendedNote) && !Number.isFinite(this.notePeakAttackDb)) {
+    if (this.isSuspendedRepeatWaitActive() && !Number.isFinite(this.notePeakAttackDb)) {
       // 復帰後の最初の包絡は基準値にし、復帰そのものをアタックにしない。
       this.notePeakAttackDb = attackLevelDb;
       this.noteTroughAttackDb = attackLevelDb;
     }
-    const quantized = frame.prediction > 0 ? quantizeMidi(frame.prediction) : -1;
+    let quantized = frame.prediction > 0 ? quantizeMidi(frame.prediction) : -1;
     const expectedAssist = this.isExpectedAssist(quantized, frame.confidence, levelDb);
+    const periodicExpectedNote = this.resolvePeriodicExpectedAssistNote(frame, frameIndex, levelDb);
+    const periodicExpectedAssist = periodicExpectedNote >= 0;
+    if (periodicExpectedAssist && !expectedAssist) {
+      quantized = periodicExpectedNote;
+    }
     const confidenceVoiced = (
       levelDb > this.config.onsetLevelDb
       && frame.confidence >= this.config.minConfidence
@@ -418,10 +438,11 @@ export class PitchOnsetTracker {
       && !belowRawRelease
       && pitchMatch(frame.prediction, this.currentNote, this.config.centsTolerance)
     );
-    const voiced = expectedAssist || confidenceVoiced || sustainingSameNote;
+    const voiced = expectedAssist || periodicExpectedAssist || confidenceVoiced || sustainingSameNote;
     this.pushLegatoHit(voiced ? quantized : -1);
 
     if (voiced) {
+      this.unvoicedAfterOffFrames = 0;
       if (this.lastStableNote === quantized) {
         this.pitchStableCount += 1;
       } else {
@@ -440,7 +461,7 @@ export class PitchOnsetTracker {
         );
         if (
           this.isSamePitchClass(quantized, this.suspendedNote)
-          && this.isRepeatPitchClassActive(this.suspendedNote)
+          && this.isSuspendedRepeatWaitActive()
         ) {
           const withinRepeatRetriggerGuard = (
             frameIndex - this.lastNoteOnFrame < this.repeatRetriggerGuardFrames()
@@ -449,7 +470,7 @@ export class PitchOnsetTracker {
             !withinRepeatRetriggerGuard
             && this.hasRepeatModeAttack(
               attackLevelDb,
-              quantized === this.suspendedNote,
+              false,
             )
           ) {
             this.suspendedNote = -1;
@@ -470,9 +491,10 @@ export class PitchOnsetTracker {
           quantized === this.suspendedNote
           && withinRetriggerGuard
           && this.recentLevelRise(levelDb) < this.config.attackRiseDb
+          && (this.expectedPitchMask === 0 || this.suspendedNoteExpectedAtOnset)
         ) {
           this.resumeSuspendedNote(quantized, frameIndex);
-        } else if (this.shouldStartNoteOn(expectedAssist, frame.confidence, quantized)) {
+        } else if (this.shouldStartNoteOn(expectedAssist, periodicExpectedAssist, frame.confidence, quantized)) {
           this.suspendedNote = -1;
           this.emitNoteOn(
             events,
@@ -579,6 +601,16 @@ export class PitchOnsetTracker {
         } else {
           this.releaseCount = 0;
         }
+      } else if (this.suspendedNote >= 0) {
+        this.unvoicedAfterOffFrames += 1;
+        if (this.unvoicedAfterOffFrames * this.config.frameDurationMs >= 80) {
+          this.suspendedNote = -1;
+          this.suspendedNoteOffFrame = -1;
+          this.suspendedNoteExpectedAtOnset = false;
+          this.resetRepeatPeakState();
+          this.noteRawPeakDb = -Infinity;
+          this.unvoicedAfterOffFrames = 0;
+        }
       }
     }
 
@@ -586,19 +618,60 @@ export class PitchOnsetTracker {
     return events;
   }
 
-  /** 期待音がある 5ms 経路でも、自由演奏と同じ周期の乱れを記録する。 */
+  /** 期待音あり経路の加算的（OR）周期アシスト。極小音量打鍵を救済する。 */
+  private resolvePeriodicExpectedAssistNote(
+    frame: PitchFrame,
+    frameIndex: number,
+    levelDb: number,
+  ): number {
+    if (this.expectedPitchMask === 0 || this.config.frameDurationMs !== 5) return -1;
+    const period = frame.periodicity;
+    const rawDb = frame.rawLevelDb;
+    if (!period || rawDb === undefined || !Number.isFinite(rawDb)) return -1;
+    if (levelDb <= this.config.onsetLevelDb || rawDb <= this.config.onsetLevelDb - 30) return -1;
+    if (!(frame.prediction > 0 && frame.prediction < 127.5 && frame.confidence > 0)) return -1;
+    if (!(period.clarity >= 0.85 && period.midi > 0 && period.midi < 127.5)) return -1;
+    const periodNote = quantizeMidi(period.midi);
+    if (!this.isExpectedPitchClass(periodNote)) return -1;
+    const distance = Math.abs(periodNote - frame.prediction);
+    if (!(distance <= 0.9 || Math.abs(distance - 12) <= 0.9)) return -1;
+    if (this.currentNote < 0) {
+      const hasRecentRise = this.guidedRiseFrame >= 0
+        && (frameIndex - this.guidedRiseFrame) * this.config.frameDurationMs <= START_WINDOW_MS;
+      if (!hasRecentRise && frame.confidence < this.config.minConfidence) return -1;
+    }
+    return periodNote;
+  }
+
+  /** 期待音がある 5ms / 10ms(low24k) 経路でも、自由演奏と同じ周期の乱れを記録する。 */
   private trackGuidedPeriodBreak(frame: PitchFrame, frameIndex: number): void {
-    if (!frame.periodicity || this.config.frameDurationMs !== 5) {
+    const rawDb = frame.rawLevelDb;
+    if (rawDb !== undefined && Number.isFinite(rawDb)) {
+      if (this.guidedPrevRawDb !== null && rawDb - this.guidedPrevRawDb >= 3) {
+        this.guidedRiseFrame = frameIndex;
+      }
+      this.guidedPrevRawDb = rawDb;
+    }
+    if (!frame.periodicity) {
       this.guidedPeriodicitySeen = false;
       return;
     }
     this.guidedPeriodicitySeen = true;
-    const rawDb = frame.rawLevelDb;
     const deepDip = rawDb !== undefined
       && Number.isFinite(rawDb)
       && Number.isFinite(this.noteRawPeakDb)
       && this.noteRawPeakDb - rawDb >= GUIDED_REPEAT_DEEP_DIP_DB;
-    if (frame.periodicity.clarity < (deepDip ? GUIDED_REPEAT_DEEP_DIP_CLARITY : GUIDED_REPEAT_CLARITY)) {
+    const breakThreshold = this.breakClarityThreshold(deepDip);
+    const transientRiseDb = frame.transientRiseDb ?? 0;
+    const transientBreak = Number.isFinite(transientRiseDb)
+      && transientRiseDb >= TRANSIENT_BREAK_RISE_DB
+      && frame.periodicity.clarity < TRANSIENT_BREAK_MAX_CLARITY;
+    const repeatActive = this.isRepeatPitchClassActive(this.getAttackReferenceNote());
+    const repeatGuardFrames = repeatActive
+      ? Math.max(7, this.config.minNoteFrames, this.config.retriggerGuardFrames, this.repeatRetriggerGuardFrames())
+      : 0;
+    const withinRepeatGuard = repeatActive && frameIndex - this.lastNoteOnFrame < repeatGuardFrames;
+    if ((frame.periodicity.clarity < breakThreshold || transientBreak) && !withinRepeatGuard) {
       this.guidedBreakFrame = frameIndex;
     }
   }
@@ -635,6 +708,28 @@ export class PitchOnsetTracker {
     if (!Number.isFinite(rawDb) || this.config.frameDurationMs !== 5) return;
     if (this.currentNote >= 0 && rawDb > this.noteRawPeakDb) {
       this.noteRawPeakDb = rawDb;
+    }
+    if (this.expectedPitchMask !== 0 || this.repeatPitchClassMask !== 0) {
+      if (this.guidedPrevRawDb !== null && rawDb - this.guidedPrevRawDb >= 3) {
+        this.guidedRiseFrame = frameIndex;
+      }
+      this.guidedPrevRawDb = rawDb;
+      this.guidedPeriodicitySeen = Boolean(period);
+      const clarity = period?.clarity ?? 1;
+      const deepDip = this.noteRawPeakDb - rawDb >= WEAK_REPEAT_DIP_DB;
+      const breakThreshold = this.breakClarityThreshold(deepDip);
+      const transientBreak = Number.isFinite(transientRiseDb)
+        && transientRiseDb >= TRANSIENT_BREAK_RISE_DB
+        && clarity < TRANSIENT_BREAK_MAX_CLARITY;
+      const repeatActive = this.isRepeatPitchClassActive(this.getAttackReferenceNote());
+      const repeatGuardFrames = repeatActive
+        ? Math.max(7, this.config.minNoteFrames, this.config.retriggerGuardFrames, this.repeatRetriggerGuardFrames())
+        : 0;
+      const withinRepeatGuard = repeatActive && frameIndex - this.lastNoteOnFrame < repeatGuardFrames;
+      if ((clarity < breakThreshold || transientBreak) && !withinRepeatGuard) {
+        this.guidedBreakFrame = frameIndex;
+      }
+      return;
     }
     const first = this.periodFrame < 0 || this.periodFrame !== frameIndex - 1;
     if (first) this.resetPeriodEvidence();
@@ -780,14 +875,20 @@ export class PitchOnsetTracker {
     // resonance can both have a clear period and a plausible weak prediction.
     const canStart = previous >= 0 || modelVoiced || (this.rawAttackFrame >= 0 && attackAgeMs <= 80);
     const audible = canStart && validModel && rawDb > rawFloorDb && levelDb > this.config.onsetLevelDb;
-    const note = audible && (clear || modelOnly)
+    const voiceModelMatch = modelVoiced
+      && frame.confidence >= Math.max(0.65, this.config.minConfidence)
+      && ((period.clarity < 0.5 && noRecentPeriod)
+        || (period.midi > 0 && pitchMatch(period.midi, frame.prediction, 75)));
+    const note = audible && (clear || modelOnly || voiceModelMatch)
       ? quantizeMidi(clear ? period.midi : frame.prediction) : -1;
     // A short dropout inside a phrase still uses the legato/repeat path.
     const starting = previous < 0 || (this.currentNote < 0
       && (frameIndex - this.suspendedNoteOffFrame) * hopMs >= 80);
     // A new attack must not inherit a stable candidate from a fading tail.
     // Limit the observation window so an initially unstable pitch can settle.
-    const restart = starting && (this.riseFrame === frameIndex || this.pitchStableCount * hopMs >= START_WINDOW_MS);
+    const allowLongSustain = modelVoiced && frame.confidence >= Math.max(0.75, this.config.minConfidence);
+    const startWindowLimitMs = allowLongSustain ? 100 : START_WINDOW_MS;
+    const restart = starting && (this.riseFrame === frameIndex || this.pitchStableCount * hopMs >= startWindowLimitMs);
     if (note !== this.lastStableNote || note <= 0 || restart) {
       this.pitchStableCount = 0;
       this.pitchStableStartFrame = frameIndex;
@@ -848,7 +949,7 @@ export class PitchOnsetTracker {
     if (confirmed && passesGuard && !repeatHold
       && (previous < 0 || this.rawAttackFrame < 0 || attackAgeMs >= 20 || period.clarity >= 0.9)
       && (starting || fresh || modelVoiced || rawDb >= this.noteRawPeakDb - 12 || riseAgeMs <= START_WINDOW_MS)
-      && (!starting || immediate || this.canStartPeriodicNote(period, rawDb, riseAgeMs, modelVoiced))
+      && (!starting || immediate || this.canStartPeriodicNote(period, rawDb, riseAgeMs, modelVoiced, frame.confidence, agrees))
       // Beating can recover slowly to an almost perfectly periodic waveform.
       && (!same || !this.slowRecovery || period.clarity < 0.98)
       && (fresh || (!same && !this.isRecentlyReleased(note, frameIndex)))) {
@@ -870,10 +971,10 @@ export class PitchOnsetTracker {
       if (this.currentNote >= 0 && this.releaseCount >= this.config.releaseFrames) {
         this.scheduleNoteOff(events, this.currentNote, frameIndex);
       }
-      if (this.currentNote < 0 && this.suspendedNote >= 0 && !clear
-        && rawDb <= rawFloorDb && this.releaseCount * hopMs >= 40) {
+      if (this.currentNote < 0 && this.suspendedNote >= 0 && this.releaseCount * hopMs >= 80) {
         this.suspendedNote = -1;
         this.rawAttackFrame = -1;
+        this.noteRawPeakDb = -Infinity;
       }
     } else {
       this.releaseCount = 0;
@@ -883,6 +984,7 @@ export class PitchOnsetTracker {
 
   private canStartPeriodicNote(
     period: NonNullable<PitchFrame['periodicity']>, rawDb: number, riseAgeMs: number, modelVoiced: boolean,
+    confidence: number, agrees: boolean,
   ): boolean {
     const durationMs = this.pitchStableCount * this.config.frameDurationMs;
     const clarity = period.clarity;
@@ -908,17 +1010,30 @@ export class PitchOnsetTracker {
           && pitchMatch(period.midi, this.clearestPeriodMidi, 10) && !period.upperHarmonicsDominate) return true;
       }
     }
+    // Sustained singing / slow attack route (high model confidence with modest vibrato).
+    if (modelVoiced
+      && agrees
+      && confidence >= Math.max(0.82, this.config.minConfidence)
+      && durationMs >= 75
+      && spreadCents <= 45
+      && pitchMatch(period.midi, this.lastStableNote, this.config.centsTolerance)) {
+      return true;
+    }
     // A slow attack or an already sounding key needs independent voicing.
     return modelVoiced && steady && centered && durationMs >= START_WINDOW_MS;
   }
 
   private shouldStartNoteOn(
     expectedAssist: boolean,
+    periodicExpectedAssist: boolean,
     confidence: number,
     quantized: number,
   ): boolean {
     if (expectedAssist) {
       return this.legatoHitCount(quantized) >= 2;
+    }
+    if (periodicExpectedAssist) {
+      return this.pitchStableCount >= 3;
     }
     return this.shouldEmitNoteOn(confidence, true);
   }
@@ -976,6 +1091,9 @@ export class PitchOnsetTracker {
   }
 
   private shouldEmitLegatoSwitch(quantized: number, confidence: number): boolean {
+    if (this.expectedPitchMask !== 0 && !this.isExpectedPitchClass(quantized)) {
+      return this.pitchStableCount >= Math.max(2, this.config.pitchStableFrames);
+    }
     if (
       !this.isOctaveRelatedJump(quantized)
       && this.config.fastResponse
@@ -1059,6 +1177,7 @@ export class PitchOnsetTracker {
     this.releaseCount = 0;
     this.pendingOff = false;
     this.suspendedNote = -1;
+    this.unvoicedAfterOffFrames = 0;
     if (restoreExpectedAtOnset) {
       this.currentNoteExpectedAtOnset = this.suspendedNoteExpectedAtOnset;
       this.suspendedNoteExpectedAtOnset = false;
@@ -1218,6 +1337,12 @@ export class PitchOnsetTracker {
     return (mask & (1 << pitchClass)) !== 0;
   }
 
+  /** 休符・お手本音後の誤ブロックを防ぐため、期待音あり時は期待音由来のみ同音待ちとする。 */
+  private isSuspendedRepeatWaitActive(): boolean {
+    return this.isRepeatPitchClassActive(this.suspendedNote)
+      && (this.expectedPitchMask === 0 || this.suspendedNoteExpectedAtOnset);
+  }
+
   /** 受理済み同音待ちまたは repeat マスクのみでホールド・半音揺れ抑制を有効化。 */
   private isRepeatWaitActive(note: number): boolean {
     if (!this.isRepeatPitchClassActive(note)) {
@@ -1303,10 +1428,14 @@ export class PitchOnsetTracker {
     attackLevelDb: number,
     frameIndex: number,
   ): void {
-    if (this.notePeakAttackDb - attackLevelDb >= this.config.repeatDipDb) {
+    const dipDb = this.notePeakAttackDb - attackLevelDb;
+    if (dipDb >= Math.min(this.config.repeatDipDb, GUIDED_REPEAT_DIP_DB)) {
+      this.guidedDippedFromPeak = true;
+    }
+    if (dipDb >= this.config.repeatDipDb) {
       this.dippedFromPeak = true;
     }
-    if (this.dippedFromPeak && attackLevelDb <= this.noteTroughAttackDb) {
+    if ((this.dippedFromPeak || this.guidedDippedFromPeak) && attackLevelDb <= this.noteTroughAttackDb) {
       this.noteTroughAttackDb = attackLevelDb;
       this.noteTroughAttackFrame = frameIndex;
     }
@@ -1334,10 +1463,10 @@ export class PitchOnsetTracker {
     attackLevelDb: number,
     requirePeakRecovery = false,
   ): boolean {
-    if (!this.dippedFromPeak) return false;
     const periodBreak = this.hasRecentGuidedPeriodBreak();
     // 周期情報がある同音待ちでは、音量だけの揺れを再発音にしない。
     if (this.guidedPeriodicitySeen && !periodBreak) return false;
+    if (periodBreak ? !this.guidedDippedFromPeak : !this.dippedFromPeak) return false;
     const riseDb = periodBreak ? GUIDED_REPEAT_RISE_DB : this.config.repeatRiseDb;
     const peakDropDb = periodBreak
       ? GUIDED_REPEAT_PEAK_RECOVERY_MAX_DROP_DB
@@ -1374,6 +1503,7 @@ export class PitchOnsetTracker {
     this.suspendedNoteExpectedAtOnset = this.currentNoteExpectedAtOnset;
     this.suspendedNote = note;
     this.suspendedNoteOffFrame = frameIndex;
+    this.unvoicedAfterOffFrames = 0;
     this.currentNote = -1;
     this.noteOnFrame = -1;
     this.releaseCount = 0;
@@ -1492,6 +1622,9 @@ export class PitchOnsetTracker {
     }
 
     this.recordLevels(levelDb, attackLevelDb, frameIndex);
+    if (this.guidedPeriodicitySeen && !this.hasRecentGuidedPeriodBreak()) {
+      return;
+    }
     const trough = this.recentTroughIndex();
     if (trough >= 0 && levelDb - this.recentLevelDbRing[trough] >= this.config.attackRiseDb
       && (!this.config.retriggerRequiresPitchBandRise

@@ -213,7 +213,7 @@ final class PestoPeriodicityTests: XCTestCase {
         XCTAssertEqual(events, [
             .noteOn(note: 64, frameIndex: 4, onsetFrameIndex: 1),
             .noteOff(note: 64, frameIndex: 22),
-            .noteOn(note: 64, frameIndex: 84, onsetFrameIndex: 80),
+            .noteOn(note: 64, frameIndex: 83, onsetFrameIndex: 80),
         ])
     }
 

@@ -549,7 +549,7 @@ describe('PESTO worker buffer recovery', () => {
     );
     await control({
       type: 'init', sensitivity: 3, generationId: 1, shiftSemitones: 0,
-      expectedPitchMask: 1, expectedPitchMidis: [60], repeatPitchClassMask: 1,
+      expectedPitchMask: 0, expectedPitchMidis: [], repeatPitchClassMask: 0,
       config: { pitchStableFrames: 4, fastResponse: false },
     });
     run.mockImplementation(async () => output(60));

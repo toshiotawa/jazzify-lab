@@ -1821,7 +1821,7 @@ describe('PitchOnsetTracker', () => {
         repeatRetriggerGuardMs: 80,
         legatoReturnGuardMs: 100,
       });
-      tracker.setExpectedPitchCandidates(1, [60], 1);
+      tracker.setExpectedPitchCandidates(0, [], 0);
       for (let i = 0; i < 30; i += 1) {
         const levelDb = i < 4 ? -60 + i * 12.5 : -10;
         tracker.processFrame({
@@ -1865,6 +1865,120 @@ describe('PitchOnsetTracker', () => {
       struckOns += evs.filter((e) => e.type === 'noteOn').length;
     }
     expect(struckOns).toBe(1);
+  });
+
+  it('recovers player ソソ after speaker cue ソ at sensitivity 5 without suspendedNote trap', () => {
+    const config = {
+      ...scaleOnsetConfigForSensitivity(5),
+      repeatRetriggerGuardMs: 80,
+      legatoReturnGuardMs: 100,
+    };
+    expect(config.expectedAssistConfidence).toBeCloseTo(0.24, 6);
+    const tracker = new PitchOnsetTracker(config);
+    const makeFrame = (levelDb: number, clarity: number, conf: number, transientRiseDb = 0): PitchFrame => ({
+      prediction: 67,
+      confidence: conf,
+      volume: 10 ** (levelDb / 10),
+      attackDb: levelDb,
+      rawLevelDb: levelDb - 20,
+      transientRiseDb,
+      attackMidi: tracker.getAttackReferenceNote(),
+      periodicity: { midi: 67, clarity, upperHarmonicsDominate: false },
+    });
+
+    const cueNotes: number[] = [];
+    // Speaker cue: expectedPitchMask = 0, loud G4 (-15 dB)
+    for (let i = 0; i < 16; i += 1) {
+      for (const ev of tracker.processFrame(makeFrame(-15, 0.99, 0.95), i)) {
+        if (ev.type === 'noteOn') cueNotes.push(ev.note);
+      }
+    }
+    expect(cueNotes).toEqual([67]);
+    // Short gap (40ms -> noteOff happens, suspendedNote is still 67, expectedAtOnset = false)
+    for (let i = 16; i < 24; i += 1) {
+      tracker.processFrame(makeFrame(-70, 0.1, 0.05), i);
+    }
+
+    // Player turn: ソソ (mask 1<<7, midis [67], repeat 1<<7), soft (-38 dB)
+    tracker.setExpectedPitchCandidates(1 << 7, [67], 1 << 7);
+    const playerNotes: number[] = [];
+    const runPlayer = (frameIdx: number, levelDb: number, clarity: number, conf = 0.85, transient = 0) => {
+      for (const ev of tracker.processFrame(makeFrame(levelDb, clarity, conf, transient), frameIdx)) {
+        if (ev.type === 'noteOn') playerNotes.push(ev.note);
+      }
+    };
+    // Strike 1 at frames 24..49 (sustained at -38 dB)
+    for (let i = 24; i < 50; i += 1) {
+      runPlayer(i, i < 27 ? -46 + (i - 24) * 3 : -38, i < 27 ? 0.65 : 0.99, 0.85, i === 25 ? 8 : 0);
+    }
+    // Dip + break + Strike 2 at frames 50..70 (softer at -36..-40 dB)
+    runPlayer(50, -42, 0.72, 0.6, 8);
+    runPlayer(51, -43, 0.68, 0.6, 8);
+    runPlayer(52, -38, 0.78, 0.8, 6);
+    for (let i = 53; i < 72; i += 1) {
+      runPlayer(i, -38, 0.99, 0.85, 0);
+    }
+    expect(playerNotes).toEqual([67, 67]);
+  });
+
+  it('detects singing voice with vibrato (clarity 0.72, confidence 0.88) on both guided and free paths', () => {
+    const runVoice = (guided: boolean): number[] => {
+      const tracker = new PitchOnsetTracker({
+        ...scaleOnsetConfigForSensitivity(5),
+        instrumentFamily: 'piano',
+        repeatRetriggerGuardMs: 80,
+        legatoReturnGuardMs: 100,
+      });
+      if (guided) tracker.setExpectedPitchCandidates(1 << 0, [60], 0);
+      const notes: number[] = [];
+      for (let i = 0; i < 40; i += 1) {
+        const levelDb = i < 6 ? -52 + i * 3.5 : -30;
+        const vibrato = Math.sin(i * 0.5) * 0.2; // ±20 cents
+        const events = tracker.processFrame({
+          prediction: 60 + vibrato,
+          confidence: 0.88,
+          volume: 10 ** (levelDb / 10),
+          attackDb: levelDb,
+          rawLevelDb: levelDb - 20,
+          attackMidi: tracker.getAttackReferenceNote(),
+          periodicity: { midi: 60 + vibrato, clarity: 0.72, upperHarmonicsDominate: false },
+        }, i);
+        for (const ev of events) if (ev.type === 'noteOn') notes.push(ev.note);
+      }
+      return notes;
+    };
+    expect(runVoice(true)).toEqual([60]);
+    expect(runVoice(false)).toEqual([60]);
+  });
+
+  it('accepts quiet sensitivity-5 expected notes (confidence 0.28, -44 dB) for non-repeat and repeat', () => {
+    const config = {
+      ...scaleOnsetConfigForSensitivity(5),
+      repeatRetriggerGuardMs: 80,
+      legatoReturnGuardMs: 100,
+    };
+    const tracker = new PitchOnsetTracker(config);
+    tracker.setExpectedPitchCandidates(1 << 0, [60], 1 << 0);
+    const notes: number[] = [];
+    const push = (i: number, levelDb: number, clarity: number, transient = 0) => {
+      const events = tracker.processFrame({
+        prediction: 60,
+        confidence: 0.28,
+        volume: 10 ** (levelDb / 10),
+        attackDb: levelDb,
+        rawLevelDb: levelDb - 20,
+        transientRiseDb: transient,
+        attackMidi: tracker.getAttackReferenceNote(),
+        periodicity: { midi: 60, clarity, upperHarmonicsDominate: false },
+      }, i);
+      for (const ev of events) if (ev.type === 'noteOn') notes.push(ev.note);
+    };
+    for (let i = 0; i < 26; i += 1) push(i, -44, i < 3 ? 0.65 : 0.99);
+    push(26, -48, 0.7, 7);
+    push(27, -48, 0.68, 7);
+    push(28, -43.5, 0.85, 6);
+    for (let i = 29; i < 40; i += 1) push(i, -43.5, 0.99);
+    expect(notes).toEqual([60, 60]);
   });
 
 });

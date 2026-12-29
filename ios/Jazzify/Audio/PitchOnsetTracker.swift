@@ -120,15 +120,18 @@ final class PitchOnsetTracker {
     /// 期待音経路で周期が乱れた直近フレーム。周期情報が無いときは -1。
     private var guidedBreakFrame = -1
     private var guidedPeriodicitySeen = false
+    private var guidedPrevRawDb: Double?
+    private var guidedRiseFrame = -1
     // Free 5 ms PESTO input. Keep in sync with pitchOnsetTracker.ts.
     private static let attackPeakMs = 25.0
     private static let startWindowMs = 60.0
     private static let backgroundContrastDb = 12.0
     private static let reattackRiseDb = 4.0
-    /// 期待音の同音再発音。周期の乱れがあるときだけ、既存の立ち上がり条件を使う。
-    private static let guidedRepeatRiseDb = 6.0
-    private static let guidedRepeatPeakRecoveryMaxDropDb = 6.0
-    private static let guidedRepeatBreakMs = 25.0
+    /// 期待音の同音再発音。周期の乱れがあるときだけ、緩和した立ち上がり条件を使う。
+    private static let guidedRepeatRiseDb = 3.8
+    private static let guidedRepeatPeakRecoveryMaxDropDb = 12.0
+    private static let guidedRepeatBreakMs = 55.0
+    private static let guidedRepeatDipDb = 2.5
     private static let guidedRepeatClarity = 0.95
     private static let guidedRepeatDeepDipDb = 8.0
     private static let guidedRepeatDeepDipClarity = 0.97
@@ -151,9 +154,11 @@ final class PitchOnsetTracker {
     private var expectedPitchMidis: [Int] = []
     private var suspendedNote = -1
     private var suspendedNoteOffFrame = -1
+    private var unvoicedAfterOffFrames = 0
     private var repeatPitchClassMask = 0
     private var notePeakDb = -Double.infinity
     private var dippedFromPeak = false
+    private var guidedDippedFromPeak = false
     private var noteTroughDb = Double.infinity
     private var noteTroughFrame = -1
     private var notePeakAttackDb = -Double.infinity
@@ -204,6 +209,7 @@ final class PitchOnsetTracker {
         legatoHitIndex = 0
         suspendedNote = -1
         suspendedNoteOffFrame = -1
+        unvoicedAfterOffFrames = 0
         resetRepeatPeakState()
         noteRawPeakDb = -.infinity
         legatoFromNote = -1
@@ -215,11 +221,14 @@ final class PitchOnsetTracker {
         legatoFromNoteExpectedAtOnset = false
         guidedBreakFrame = -1
         guidedPeriodicitySeen = false
+        guidedPrevRawDb = nil
+        guidedRiseFrame = -1
     }
 
     private func resetRepeatPeakState() {
         notePeakDb = -.infinity
         dippedFromPeak = false
+        guidedDippedFromPeak = false
         noteTroughDb = .infinity
         noteTroughFrame = -1
         notePeakAttackDb = -.infinity
@@ -242,7 +251,10 @@ final class PitchOnsetTracker {
             ? [.noteOff(note: currentNote, frameIndex: frameIndex)] : []
         reset()
         // 音声欠落は発音ではない。フレーム時計を捨てても同音待ちは残す。
-        if keepRepeatNote { suspendedNote = note }
+        if keepRepeatNote {
+            suspendedNote = note
+            suspendedNoteExpectedAtOnset = true
+        }
         return events
     }
 
@@ -279,6 +291,28 @@ final class PitchOnsetTracker {
         if currentNote >= 0, rawLevelDb > noteRawPeakDb {
             noteRawPeakDb = rawLevelDb
         }
+        if expectedPitchMask != 0 || repeatPitchClassMask != 0 {
+            if let prev = guidedPrevRawDb, rawLevelDb - prev >= 3 {
+                guidedRiseFrame = frameIndex
+            }
+            guidedPrevRawDb = rawLevelDb
+            guidedPeriodicitySeen = periodicity != nil
+            let clarity = periodicity?.clarity ?? 1.0
+            let deepDip = noteRawPeakDb - rawLevelDb >= Self.weakRepeatDipDb
+            let breakThreshold = breakClarityThreshold(deepDip: deepDip)
+            let transientBreak = transientRiseDb.isFinite
+                && transientRiseDb >= Self.transientBreakRiseDb
+                && clarity < Self.transientBreakMaxClarity
+            let repeatActive = isRepeatPitchClassActive(note: getAttackReferenceNote())
+            let repeatGuardFrames = repeatActive
+                ? max(7, config.minNoteFrames, config.retriggerGuardFrames, repeatRetriggerGuardFrames())
+                : 0
+            let withinRepeatGuard = repeatActive && frameIndex - lastNoteOnFrame < repeatGuardFrames
+            if (clarity < breakThreshold || transientBreak), !withinRepeatGuard {
+                guidedBreakFrame = frameIndex
+            }
+            return
+        }
         let first = periodFrame < 0 || periodFrame != frameIndex - 1
         if first { resetPeriodEvidence() }
         periodFrame = frameIndex
@@ -306,7 +340,8 @@ final class PitchOnsetTracker {
         if let rawLevelDb = frame.rawLevelDb, rawLevelDb.isFinite, currentNote >= 0, rawLevelDb > noteRawPeakDb {
             noteRawPeakDb = rawLevelDb
         }
-        if let rawDb = frame.rawLevelDb, rawDb.isFinite, config.frameDurationMs == 5 {
+        if let rawDb = frame.rawLevelDb, rawDb.isFinite,
+           config.frameDurationMs == 5, expectedPitchMask == 0, repeatPitchClassMask == 0 {
             let periodSnapshot: PitchPeriodicitySnapshot?
             if let period = frame.periodicity {
                 periodSnapshot = PitchPeriodicitySnapshot(
@@ -347,16 +382,21 @@ final class PitchOnsetTracker {
             noteTroughAttackDb = attackLevelDb
             recentLevels.removeAll(keepingCapacity: true)
         }
-        if isRepeatPitchClassActive(note: suspendedNote), !notePeakAttackDb.isFinite {
+        if isSuspendedRepeatWaitActive(), !notePeakAttackDb.isFinite {
             notePeakAttackDb = attackLevelDb
             noteTroughAttackDb = attackLevelDb
         }
-        let quantized = Self.quantizePrediction(frame.prediction)
+        var quantized = Self.quantizePrediction(frame.prediction)
         let expectedAssist = isExpectedAssist(
             quantized: quantized,
             confidence: frame.confidence,
             levelDb: levelDb
         )
+        let periodicExpectedNote = resolvePeriodicExpectedAssistNote(frame: frame, frameIndex: frameIndex, levelDb: levelDb)
+        let periodicExpectedAssist = periodicExpectedNote >= 0
+        if periodicExpectedAssist, !expectedAssist {
+            quantized = periodicExpectedNote
+        }
         let confidenceVoiced = levelDb > config.onsetLevelDb
             && frame.confidence >= config.minConfidence
             && quantized != nil
@@ -365,10 +405,11 @@ final class PitchOnsetTracker {
             && levelDb >= config.releaseLevelDb
             && !belowRawRelease
             && pitchMatch(frame.prediction, Double(currentNote), config.centsTolerance)
-        let voiced = expectedAssist || confidenceVoiced || sustainingSameNote
+        let voiced = expectedAssist || periodicExpectedAssist || confidenceVoiced || sustainingSameNote
         pushLegatoHit(voiced ? quantized ?? -1 : -1)
 
         if voiced, let quantized {
+            unvoicedAfterOffFrames = 0
             if lastStableNote == quantized {
                 pitchStableCount += 1
             } else {
@@ -384,12 +425,12 @@ final class PitchOnsetTracker {
                 let withinRetriggerGuard = suspendedNoteOffFrame >= 0
                     && frameIndex - suspendedNoteOffFrame < config.retriggerGuardFrames
                 if isSamePitchClass(quantized, suspendedNote),
-                   isRepeatPitchClassActive(note: suspendedNote) {
+                   isSuspendedRepeatWaitActive() {
                     let withinRepeatRetriggerGuard = frameIndex - lastNoteOnFrame < repeatRetriggerGuardFrames()
                     if !withinRepeatRetriggerGuard,
                        hasRepeatModeAttack(
                         attackLevelDb: attackLevelDb,
-                        requirePeakRecovery: quantized == suspendedNote
+                        requirePeakRecovery: false
                        ) {
                         suspendedNote = -1
                         emitNoteOn(
@@ -406,10 +447,12 @@ final class PitchOnsetTracker {
                     }
                 } else if quantized == suspendedNote,
                           withinRetriggerGuard,
-                          recentLevelRise(levelDb: levelDb) < config.attackRiseDb {
+                          recentLevelRise(levelDb: levelDb) < config.attackRiseDb,
+                          expectedPitchMask == 0 || suspendedNoteExpectedAtOnset {
                     resumeSuspendedNote(note: quantized, frameIndex: frameIndex)
                 } else if shouldStartNoteOn(
                     expectedAssist: expectedAssist,
+                    periodicExpectedAssist: periodicExpectedAssist,
                     confidence: frame.confidence,
                     quantized: quantized
                 ) {
@@ -514,6 +557,16 @@ final class PitchOnsetTracker {
                 } else {
                     releaseCount = 0
                 }
+            } else if suspendedNote >= 0 {
+                unvoicedAfterOffFrames += 1
+                if Double(unvoicedAfterOffFrames) * config.frameDurationMs >= 80 {
+                    suspendedNote = -1
+                    suspendedNoteOffFrame = -1
+                    suspendedNoteExpectedAtOnset = false
+                    resetRepeatPeakState()
+                    noteRawPeakDb = -.infinity
+                    unvoicedAfterOffFrames = 0
+                }
             }
         }
 
@@ -528,10 +581,49 @@ final class PitchOnsetTracker {
         currentNote >= 0 ? currentNote : suspendedNote
     }
 
-    /// 期待音がある 5ms 経路でも、自由演奏と同じ周期の乱れを記録する。
+    /// 期待音あり経路の加算的（OR）周期アシスト。極小音量打鍵を救済する。
+    private func resolvePeriodicExpectedAssistNote(
+        frame: PitchFrame,
+        frameIndex: Int,
+        levelDb: Double
+    ) -> Int {
+        guard expectedPitchMask != 0, config.frameDurationMs == 5 else { return -1 }
+        guard let rawDb = frame.rawLevelDb, rawDb.isFinite else { return -1 }
+        let periodMidi: Double
+        let periodClarity: Double
+        if let period = frame.periodicity {
+            periodMidi = period.midi
+            periodClarity = period.clarity
+        } else if let clarity = frame.periodicityClarity, clarity.isFinite {
+            periodMidi = frame.prediction
+            periodClarity = clarity
+        } else {
+            return -1
+        }
+        guard levelDb > config.onsetLevelDb, rawDb > config.onsetLevelDb - 30 else { return -1 }
+        guard frame.prediction > 0, frame.prediction < 127.5, frame.confidence > 0 else { return -1 }
+        guard periodClarity >= 0.85, periodMidi > 0, periodMidi < 127.5 else { return -1 }
+        guard let periodNote = Self.quantizePrediction(periodMidi), isExpectedPitchClass(periodNote) else { return -1 }
+        let distance = abs(Double(periodNote) - frame.prediction)
+        guard distance <= 0.9 || abs(distance - 12) <= 0.9 else { return -1 }
+        if currentNote < 0 {
+            let hasRecentRise = guidedRiseFrame >= 0
+                && Double(frameIndex - guidedRiseFrame) * config.frameDurationMs <= Self.startWindowMs
+            if !hasRecentRise && frame.confidence < config.minConfidence { return -1 }
+        }
+        return periodNote
+    }
+
+    /// 期待音がある 5ms / 10ms(low24k) 経路でも、自由演奏と同じ周期の乱れを記録する。
     private func trackGuidedPeriodBreak(frame: PitchFrame, frameIndex: Int) {
+        if let rawDb = frame.rawLevelDb, rawDb.isFinite {
+            if let prev = guidedPrevRawDb, rawDb - prev >= 3 {
+                guidedRiseFrame = frameIndex
+            }
+            guidedPrevRawDb = rawDb
+        }
         let clarity = frame.periodicity?.clarity ?? frame.periodicityClarity
-        guard let clarity, clarity.isFinite, config.frameDurationMs == 5 else {
+        guard let clarity, clarity.isFinite else {
             guidedPeriodicitySeen = false
             return
         }
@@ -542,7 +634,17 @@ final class PitchOnsetTracker {
         } else {
             deepDip = false
         }
-        if clarity < (deepDip ? Self.guidedRepeatDeepDipClarity : Self.guidedRepeatClarity) {
+        let breakThreshold = breakClarityThreshold(deepDip: deepDip)
+        let transientRiseDb = frame.transientRiseDb ?? 0
+        let transientBreak = transientRiseDb.isFinite
+            && transientRiseDb >= Self.transientBreakRiseDb
+            && clarity < Self.transientBreakMaxClarity
+        let repeatActive = isRepeatPitchClassActive(note: getAttackReferenceNote())
+        let repeatGuardFrames = repeatActive
+            ? max(7, config.minNoteFrames, config.retriggerGuardFrames, repeatRetriggerGuardFrames())
+            : 0
+        let withinRepeatGuard = repeatActive && frameIndex - lastNoteOnFrame < repeatGuardFrames
+        if (clarity < breakThreshold || transientBreak), !withinRepeatGuard {
             guidedBreakFrame = frameIndex
         }
     }
@@ -704,12 +806,18 @@ final class PitchOnsetTracker {
         // Require an actual attack before accepting a weak initial pitch (fan hum, late resonances).
         let canStart = previous >= 0 || modelVoiced || (rawAttackFrame >= 0 && attackAgeMs <= 80)
         let audible = canStart && validModel && rawDb > rawFloorDb && levelDb > config.onsetLevelDb
-        let note = audible && (clear || modelOnly)
+        let voiceModelMatch = modelVoiced
+            && frame.confidence >= max(0.65, config.minConfidence)
+            && ((period.clarity < 0.5 && noRecentPeriod)
+                || (period.midi > 0 && pitchMatch(period.midi, frame.prediction, 75)))
+        let note = audible && (clear || modelOnly || voiceModelMatch)
             ? Self.quantizePrediction(clear ? period.midi : frame.prediction) ?? -1 : -1
         // A new attack must not inherit a stable candidate from a fading tail.
         // Keep short dropouts on the legato/repeat path.
         let starting = previous < 0 || (currentNote < 0 && Double(frameIndex - suspendedNoteOffFrame) * hopMs >= 80)
-        let restart = starting && (riseFrame == frameIndex || Double(pitchStableCount) * hopMs >= Self.startWindowMs)
+        let allowLongSustain = modelVoiced && frame.confidence >= max(0.75, config.minConfidence)
+        let startWindowLimitMs = allowLongSustain ? 100.0 : Self.startWindowMs
+        let restart = starting && (riseFrame == frameIndex || Double(pitchStableCount) * hopMs >= startWindowLimitMs)
         if note != lastStableNote || note <= 0 || restart {
             pitchStableCount = 0
             pitchStableStartFrame = frameIndex
@@ -767,7 +875,7 @@ final class PitchOnsetTracker {
         if confirmed, passesGuard, !repeatHold,
            previous < 0 || rawAttackFrame < 0 || attackAgeMs >= 20 || period.clarity >= 0.9,
            starting || fresh || modelVoiced || rawDb >= noteRawPeakDb - 12 || riseAgeMs <= Self.startWindowMs,
-           !starting || immediate || canStartPeriodicNote(period, rawDb: rawDb, riseAgeMs: riseAgeMs, modelVoiced: modelVoiced),
+           !starting || immediate || canStartPeriodicNote(period, rawDb: rawDb, riseAgeMs: riseAgeMs, modelVoiced: modelVoiced, confidence: frame.confidence, agrees: agrees),
            // Beating can recover slowly to an almost perfectly periodic waveform.
            !same || !slowRecovery || period.clarity < 0.98,
            fresh || (!same && !isRecentlyReleased(quantized: note, frameIndex: frameIndex)) {
@@ -791,10 +899,10 @@ final class PitchOnsetTracker {
             if currentNote >= 0, releaseCount >= config.releaseFrames {
                 scheduleNoteOff(&events, note: currentNote, frameIndex: frameIndex)
             }
-            if currentNote < 0, suspendedNote >= 0, !clear,
-               rawDb <= rawFloorDb, Double(releaseCount) * hopMs >= 40 {
+            if currentNote < 0, suspendedNote >= 0, Double(releaseCount) * hopMs >= 80 {
                 suspendedNote = -1
                 rawAttackFrame = -1
+                noteRawPeakDb = -.infinity
             }
         } else {
             releaseCount = 0
@@ -803,7 +911,8 @@ final class PitchOnsetTracker {
     }
 
     private func canStartPeriodicNote(
-        _ period: PitchPeriodicitySnapshot, rawDb: Double, riseAgeMs: Double, modelVoiced: Bool
+        _ period: PitchPeriodicitySnapshot, rawDb: Double, riseAgeMs: Double, modelVoiced: Bool,
+        confidence: Double, agrees: Bool
     ) -> Bool {
         let durationMs = Double(pitchStableCount) * config.frameDurationMs
         let clarity = period.clarity
@@ -827,17 +936,30 @@ final class PitchOnsetTracker {
                    pitchMatch(period.midi, clearestPeriodMidi, 10), !period.upperHarmonicsDominate { return true }
             }
         }
+        // Sustained singing / slow attack route (high model confidence with modest vibrato).
+        if modelVoiced,
+           agrees,
+           confidence >= max(0.82, config.minConfidence),
+           durationMs >= 75,
+           spreadCents <= 45,
+           pitchMatch(period.midi, Double(lastStableNote), config.centsTolerance) {
+            return true
+        }
         // A slow attack or an already sounding key needs independent voicing.
         return modelVoiced && steady && centered && durationMs >= Self.startWindowMs
     }
 
     private func shouldStartNoteOn(
         expectedAssist: Bool,
+        periodicExpectedAssist: Bool,
         confidence: Double,
         quantized: Int
     ) -> Bool {
         if expectedAssist {
             return legatoHitCount(quantized) >= 2
+        }
+        if periodicExpectedAssist {
+            return pitchStableCount >= 3
         }
         return shouldEmitNoteOn(
             pitchStableCount: pitchStableCount,
@@ -893,6 +1015,9 @@ final class PitchOnsetTracker {
 
     /// 高速反応かつ超高確信は 1 フレーム。それ以外は直近 3 フレーム中 2 ヒット。
     private func shouldEmitLegatoSwitch(quantized: Int, confidence: Double) -> Bool {
+        if expectedPitchMask != 0, !isExpectedPitchClass(quantized) {
+            return pitchStableCount >= max(2, config.pitchStableFrames)
+        }
         if !isOctaveRelatedJump(quantized: quantized),
            config.fastResponse,
            confidence >= config.fastLegatoConfidence { return true }
@@ -965,6 +1090,7 @@ final class PitchOnsetTracker {
         releaseCount = 0
         pendingOff = false
         suspendedNote = -1
+        unvoicedAfterOffFrames = 0
         if restoreExpectedAtOnset {
             currentNoteExpectedAtOnset = suspendedNoteExpectedAtOnset
             suspendedNoteExpectedAtOnset = false
@@ -1007,6 +1133,7 @@ final class PitchOnsetTracker {
         recentLevels.removeAll(keepingCapacity: true)
         suspendedNote = -1
         suspendedNoteOffFrame = -1
+        unvoicedAfterOffFrames = 0
         resetRepeatPeakState()
         if let levelDb, levelDb.isFinite {
             notePeakDb = levelDb
@@ -1097,6 +1224,12 @@ final class PitchOnsetTracker {
         return (mask & (1 << pitchClass)) != 0
     }
 
+    /// 休符・お手本音後の誤ブロックを防ぐため、期待音あり時は期待音由来のみ同音待ちとする。
+    private func isSuspendedRepeatWaitActive() -> Bool {
+        isRepeatPitchClassActive(note: suspendedNote)
+            && (expectedPitchMask == 0 || suspendedNoteExpectedAtOnset)
+    }
+
     /// 受理済み同音待ちまたは repeat マスクのみでホールド・半音揺れ抑制を有効化。
     private func isRepeatWaitActive(note: Int) -> Bool {
         guard isRepeatPitchClassActive(note: note) else { return false }
@@ -1150,10 +1283,14 @@ final class PitchOnsetTracker {
     }
 
     private func updateRepeatTroughOnly(levelDb: Double, attackLevelDb: Double, frameIndex: Int) {
-        if notePeakAttackDb - attackLevelDb >= config.repeatDipDb {
+        let dipDb = notePeakAttackDb - attackLevelDb
+        if dipDb >= min(config.repeatDipDb, Self.guidedRepeatDipDb) {
+            guidedDippedFromPeak = true
+        }
+        if dipDb >= config.repeatDipDb {
             dippedFromPeak = true
         }
-        if dippedFromPeak, attackLevelDb <= noteTroughAttackDb {
+        if dippedFromPeak || guidedDippedFromPeak, attackLevelDb <= noteTroughAttackDb {
             noteTroughAttackDb = attackLevelDb
             noteTroughAttackFrame = frameIndex
         }
@@ -1171,10 +1308,10 @@ final class PitchOnsetTracker {
         attackLevelDb: Double,
         requirePeakRecovery: Bool = false
     ) -> Bool {
-        guard dippedFromPeak else { return false }
         let periodBreak = hasRecentGuidedPeriodBreak()
         // 周期情報がある同音待ちでは、音量だけの揺れを再発音にしない。
         if guidedPeriodicitySeen, !periodBreak { return false }
+        guard periodBreak ? guidedDippedFromPeak : dippedFromPeak else { return false }
         let riseDb = periodBreak ? Self.guidedRepeatRiseDb : config.repeatRiseDb
         let peakDropDb = periodBreak
             ? Self.guidedRepeatPeakRecoveryMaxDropDb
@@ -1214,6 +1351,7 @@ final class PitchOnsetTracker {
         suspendedNoteExpectedAtOnset = currentNoteExpectedAtOnset
         suspendedNote = note
         suspendedNoteOffFrame = frameIndex
+        unvoicedAfterOffFrames = 0
         currentNote = -1
         noteOnFrame = -1
         releaseCount = 0
@@ -1319,6 +1457,9 @@ final class PitchOnsetTracker {
         }
 
         recordLevels(levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex)
+        if guidedPeriodicitySeen, !hasRecentGuidedPeriodBreak() {
+            return
+        }
         if let trough = recentTrough(), levelDb - trough.db >= config.attackRiseDb {
             let note = currentNote
             let onsetFrameIndex = max(lastNoteOnFrame + 1, min(frameIndex, trough.frame + 1))
@@ -1376,6 +1517,7 @@ enum PitchOnsetSensitivity {
         config.onsetLevelDb += deltaDb
         config.releaseLevelDb += deltaDb
         config.minConfidence = minConfidence(for: level)
+        config.expectedAssistConfidence = min(base.expectedAssistConfidence, config.minConfidence)
         return config
     }
 }

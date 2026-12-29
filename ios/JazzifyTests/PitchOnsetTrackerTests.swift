@@ -1147,4 +1147,118 @@ final class PitchOnsetTrackerTests: XCTestCase {
         XCTAssertEqual(runStrikeAt(70), 1)
         XCTAssertEqual(runStrikeAt(180), 2)
     }
+
+    func testRecoversPlayerSoSoAfterSpeakerCueSoAtSensitivity5() {
+        var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
+        config.repeatRetriggerGuardMs = 80
+        config.legatoReturnGuardMs = 100
+        XCTAssertEqual(config.expectedAssistConfidence, 0.24, accuracy: 1e-6)
+        let tracker = PitchOnsetTracker(config: config)
+        func frame(_ levelDb: Double, _ clarity: Double, _ conf: Double, _ transient: Double = 0) -> PitchFrame {
+            PitchFrame(
+                prediction: 67,
+                confidence: conf,
+                volume: pow(10, levelDb / 10),
+                attackDb: levelDb,
+                rawLevelDb: levelDb - 20,
+                transientRiseDb: transient,
+                attackMidi: tracker.getAttackReferenceNote(),
+                periodicityClarity: clarity
+            )
+        }
+        var cueNotes: [Int] = []
+        for i in 0..<16 {
+            for ev in tracker.processFrame(frame(-15, 0.99, 0.95), frameIndex: i) {
+                if case let .noteOn(note, _, _) = ev { cueNotes.append(note) }
+            }
+        }
+        XCTAssertEqual(cueNotes, [67])
+        for i in 16..<24 {
+            _ = tracker.processFrame(frame(-70, 0.1, 0.05), frameIndex: i)
+        }
+        tracker.setExpectedPitchCandidates(mask: 1 << 7, midis: [67], repeatPitchClassMask: 1 << 7)
+        var playerNotes: [Int] = []
+        func push(_ i: Int, _ levelDb: Double, _ clarity: Double, _ conf: Double = 0.85, _ transient: Double = 0) {
+            for ev in tracker.processFrame(frame(levelDb, clarity, conf, transient), frameIndex: i) {
+                if case let .noteOn(note, _, _) = ev { playerNotes.append(note) }
+            }
+        }
+        for i in 24..<50 {
+            push(i, i < 27 ? -46 + Double(i - 24) * 3 : -38, i < 27 ? 0.65 : 0.99, 0.85, i == 25 ? 8 : 0)
+        }
+        push(50, -42, 0.72, 0.6, 8)
+        push(51, -43, 0.68, 0.6, 8)
+        push(52, -38, 0.78, 0.8, 6)
+        for i in 53..<72 {
+            push(i, -38, 0.99, 0.85, 0)
+        }
+        XCTAssertEqual(playerNotes, [67, 67])
+    }
+
+    func testDetectsSingingVoiceWithVibratoOnGuidedAndFreePaths() {
+        func runVoice(guided: Bool) -> [Int] {
+            var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
+            config.instrumentFamily = .piano
+            config.repeatRetriggerGuardMs = 80
+            config.legatoReturnGuardMs = 100
+            let tracker = PitchOnsetTracker(config: config)
+            if guided { tracker.setExpectedPitchCandidates(mask: 1 << 0, midis: [60], repeatPitchClassMask: 0) }
+            var notes: [Int] = []
+            for i in 0..<40 {
+                let levelDb = i < 6 ? -52 + Double(i) * 3.5 : -30
+                let vibrato = sin(Double(i) * 0.5) * 0.2
+                let events = tracker.processFrame(
+                    PitchFrame(
+                        prediction: 60 + vibrato,
+                        confidence: 0.88,
+                        volume: pow(10, levelDb / 10),
+                        attackDb: levelDb,
+                        rawLevelDb: levelDb - 20,
+                        attackMidi: tracker.getAttackReferenceNote(),
+                        periodicityClarity: 0.72
+                    ),
+                    frameIndex: i
+                )
+                for ev in events {
+                    if case let .noteOn(note, _, _) = ev { notes.append(note) }
+                }
+            }
+            return notes
+        }
+        XCTAssertEqual(runVoice(guided: true), [60])
+        XCTAssertEqual(runVoice(guided: false), [60])
+    }
+
+    func testAcceptsQuietSensitivity5ExpectedNotesNonRepeatAndRepeat() {
+        var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
+        config.repeatRetriggerGuardMs = 80
+        config.legatoReturnGuardMs = 100
+        let tracker = PitchOnsetTracker(config: config)
+        tracker.setExpectedPitchCandidates(mask: 1 << 0, midis: [60], repeatPitchClassMask: 1 << 0)
+        var notes: [Int] = []
+        func push(_ i: Int, _ levelDb: Double, _ clarity: Double, _ transient: Double = 0) {
+            let events = tracker.processFrame(
+                PitchFrame(
+                    prediction: 60,
+                    confidence: 0.28,
+                    volume: pow(10, levelDb / 10),
+                    attackDb: levelDb,
+                    rawLevelDb: levelDb - 20,
+                    transientRiseDb: transient,
+                    attackMidi: tracker.getAttackReferenceNote(),
+                    periodicityClarity: clarity
+                ),
+                frameIndex: i
+            )
+            for ev in events {
+                if case let .noteOn(note, _, _) = ev { notes.append(note) }
+            }
+        }
+        for i in 0..<26 { push(i, -44, i < 3 ? 0.65 : 0.99) }
+        push(26, -48, 0.7, 7)
+        push(27, -48, 0.68, 7)
+        push(28, -43.5, 0.85, 6)
+        for i in 29..<40 { push(i, -43.5, 0.99) }
+        XCTAssertEqual(notes, [60, 60])
+    }
 }
