@@ -445,7 +445,7 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
     stopBgm();
     try {
       if (result.isStageClear) {
-        FantasySoundManager.playStageClear();
+        FantasySoundManager.playGameClearJingle();
       } else {
         FantasySoundManager.playGameOverJingle();
       }
@@ -466,7 +466,7 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
       stopBgm();
       try {
         if (outcome === 'clear') {
-          FantasySoundManager.playStageClear();
+          FantasySoundManager.playGameClearJingle();
         } else {
           FantasySoundManager.playGameOverJingle();
         }
