@@ -273,7 +273,7 @@ const observation: PitchObservation = {
 };
 const attackEnvelope = new PitchAttackEnvelope();
 const isMklEnabled = (): boolean => pitchEngine === 'pesto' && shiftSemitones === 0
-  && instrumentFamily !== 'sustained' && (expectedPitchMask | repeatPitchClassMask) !== 0;
+  && instrumentFamily !== 'sustained' && repeatPitchClassMask !== 0;
 let periodicity: PestoPeriodicity | undefined;
 let frameTraceEnabled = isPitchDiagnosticsEnabled();
 

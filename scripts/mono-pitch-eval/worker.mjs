@@ -25,6 +25,9 @@ function candidatesAtSample(expected, sample) {
     if (!midis.includes(note.midi)) midis.push(note.midi);
     expectedPitchMask |= 1 << (note.midi % 12);
     if (expected.repeats.includes(index)) repeatPitchClassMask |= 1 << (note.midi % 12);
+    const next = expected.notes[index + 1];
+    // Production raises the repeat mask after the first accepted strike, before the restrike.
+    if (next && next.midi % 12 === note.midi % 12) repeatPitchClassMask |= 1 << (note.midi % 12);
   }
   return { expectedPitchMask, expectedPitchMidis: midis, repeatPitchClassMask };
 }
@@ -76,7 +79,8 @@ export async function createReplay(directory, gitFile) {
   await control({ type: 'connectPort' });
   return {
     modelSha256: sha(bytes), runtime: 'onnxruntime-web ' + ort.env.versions.web + ' WASM',
-    async run(pcm, sensitivity = 3, sensitivityScale = 'ui5', expected = null) {
+    async run(pcm, sensitivity = 3, sensitivityScale = 'ui5', expected = null, replayOptions = {}) {
+      const guidanceLagSamples = replayOptions.guidanceLagSamples ?? 0;
       generationId++;
       sample = 0;
       events = [];
@@ -94,7 +98,7 @@ export async function createReplay(directory, gitFile) {
       assert.equal(pcm.length % chunk, 0);
       for (let start = 0; start < pcm.length; start += chunk) {
         sample = start + chunk;
-        const next = candidatesAtSample(expected, sample);
+        const next = candidatesAtSample(expected, Math.max(0, sample - guidanceLagSamples));
         const encoded = JSON.stringify(next);
         if (encoded !== lastCandidates) {
           await control({
@@ -131,7 +135,7 @@ export async function createReplay(directory, gitFile) {
         modelFrames[3 * i + 2] = 10 ** (trace.volumeDb[i] / 10);
       }
       assert.ok(modelFrames.every(Number.isFinite));
-      return { events, modelFrames };
+      return { events, modelFrames, diagnostics: diagnostics.diagnostics };
     },
   };
 }

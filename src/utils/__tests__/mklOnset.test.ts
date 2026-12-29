@@ -116,9 +116,45 @@ describe('ストリーミング MKL', () => {
     expect(envelope.computeMklOnsetAgeMs()).toBeLessThan(100);
     envelope.pushSamples(repeated, false);
     expect(envelope.computeMklOnsetAgeMs()).toBe(Infinity);
-    envelope.pushSamples(Float32Array.from({ length: 4800 }, (_, i) => 0.2 * tone(i, 440)));
+    const held = Float32Array.from({ length: 4800 }, (_, i) => 0.2 * tone(i, 440));
+    envelope.pushSamples(held, false);
+    envelope.pushSamples(held);
     expect(envelope.computeMklOnsetAgeMs()).toBe(Infinity);
     envelope.pushSamples(repeated);
     expect(envelope.computeMklOnsetAgeMs()).toBeLessThan(100);
+  });
+
+  it('再開時は直前の持続音を基準にし、直後の再打鍵を拾う', () => {
+    const envelope = new PitchAttackEnvelope();
+    envelope.pushSamples(repeated.subarray(0, 4800), false);
+    envelope.pushSamples(repeated.subarray(4800, 7200), false);
+    expect(envelope.computeMklOnsetAgeMs()).toBe(Infinity);
+    const positions: number[] = [];
+    for (let end = 7200; end <= repeated.length; end += 240) {
+      envelope.pushSamples(repeated.subarray(end - 240, end));
+      const age = envelope.computeMklOnsetAgeMs();
+      if (!Number.isFinite(age)) continue;
+      const position = end - Math.round(age * samplesPerMs);
+      if (positions[positions.length - 1] === position) continue;
+      positions.push(position);
+    }
+    expect(positions.some((position) => Math.abs(position - (989 + 9600)) < 8 * samplesPerMs)).toBe(true);
+  });
+
+  it('連打待ちの直前に解析を再開しても、その打鍵を拾う', () => {
+    const envelope = new PitchAttackEnvelope();
+    const restrike = 989 + 4800;
+    envelope.pushSamples(repeated.subarray(0, restrike - 960), false);
+    envelope.pushSamples(repeated.subarray(restrike - 960, restrike));
+    const positions: number[] = [];
+    for (let end = restrike + 240; end <= restrike + 4800; end += 240) {
+      envelope.pushSamples(repeated.subarray(end - 240, end));
+      const age = envelope.computeMklOnsetAgeMs();
+      if (!Number.isFinite(age)) continue;
+      const position = end - Math.round(age * samplesPerMs);
+      if (positions[positions.length - 1] === position) continue;
+      positions.push(position);
+    }
+    expect(positions.some((position) => Math.abs(position - restrike) < 8 * samplesPerMs)).toBe(true);
   });
 });

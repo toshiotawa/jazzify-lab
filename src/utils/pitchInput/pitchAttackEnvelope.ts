@@ -117,6 +117,13 @@ class MklDetector {
     this.pending = -Infinity;
   }
 
+  prime(): void {
+    // 再開直前の持続音を基準スペクトルにし、その立ち上がりは発音にしない。
+    this.onset = -Infinity;
+    this.pending = -Infinity;
+    this.lastTrigger = -Infinity;
+  }
+
   ageMs(): number {
     return (this.count - this.onset) * 1000 / PITCH_ATTACK_SAMPLE_RATE;
   }
@@ -250,6 +257,13 @@ export class PitchAttackEnvelope {
 
   pushSamples(samples: Float32Array, mklEnabled = true): void {
     if (mklEnabled) {
+      if (!this.mklActive && this.filled > 0) {
+        this.mkl.reset();
+        const history = this.orderedWindow(this.filled);
+        const seedStart = Math.max(0, this.filled - FFT_SIZE);
+        this.mkl.push(history.subarray(seedStart));
+        this.mkl.prime();
+      }
       this.mkl.push(samples);
     } else if (this.mklActive) {
       this.mkl.reset();

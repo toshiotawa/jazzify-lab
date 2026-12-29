@@ -160,6 +160,50 @@ describe('PESTO worker buffer recovery', () => {
     expect(notes).toEqual([69, 69, 69]);
   });
 
+  it('keeps a guided pitch change when only the expected mask is set', async () => {
+    let prediction = 60;
+    run.mockImplementation(async () => output(prediction));
+    await control({ type: 'setExpectedPitchCandidates', mask: 1 << 0, midis: [60], repeatPitchClassMask: 0 });
+    for (let sequence = 0; sequence < 16; sequence += 1) {
+      const buffer = send(sequence);
+      await vi.waitFor(() => expect(recycled()).toContain(buffer), { interval: 1 });
+    }
+    prediction = 62;
+    await control({ type: 'setExpectedPitchCandidates', mask: 1 << 2, midis: [62], repeatPitchClassMask: 0 });
+    for (let sequence = 16; sequence < 32; sequence += 1) {
+      const buffer = send(sequence);
+      await vi.waitFor(() => expect(recycled()).toContain(buffer), { interval: 1 });
+    }
+    const notes = worker.postMessage.mock.calls
+      .filter(([message]) => message.type === 'noteOn').map(([message]) => message.note);
+    expect(notes).toEqual([60, 62]);
+  });
+
+  it('detects a restrike after the repeat mask turns on during a held expected note', async () => {
+    run.mockImplementation(async () => output(69));
+    await control({ type: 'setExpectedPitchCandidates', mask: 1 << 9, midis: [69], repeatPitchClassMask: 0 });
+    for (let sequence = 0; sequence < 48; sequence++) {
+      if (sequence === 34) {
+        await control({ type: 'setExpectedPitchCandidates', mask: 1 << 9, midis: [69], repeatPitchClassMask: 1 << 9 });
+      }
+      const samples = Float32Array.from({ length: 240 }, (_, offset) => {
+        if (sequence < 4) return 0;
+        const sample = (sequence - 4) * 240 + offset;
+        const restrikeAt = 36 * 240;
+        const local = sample < restrikeAt ? sample : sample - restrikeAt;
+        const time = local / 48000;
+        const phase = 2 * Math.PI * 440 * time;
+        const level = (sample < restrikeAt ? 0.2 : 0.16) * Math.exp(-time / (sample < restrikeAt ? 0.12 : 0.03));
+        return level * (Math.sin(phase) + 0.25 * Math.sin(2 * phase));
+      });
+      const buffer = send(sequence, sequence * 240, 1, 0, undefined, samples);
+      await vi.waitFor(() => expect(recycled()).toContain(buffer), { interval: 1 });
+    }
+    const notes = worker.postMessage.mock.calls
+      .filter(([message]) => message.type === 'noteOn').map(([message]) => message.note);
+    expect(notes).toEqual([69, 69]);
+  });
+
   it('does not emit another noteOn for a sustained repeat pitch after a sequence gap', async () => {
     await control({ type: 'setExpectedPitchCandidates', mask: 1 << 4, midis: [64], repeatPitchClassMask: 1 << 4 });
     for (let sequence = 0; sequence < 10; sequence += 1) {

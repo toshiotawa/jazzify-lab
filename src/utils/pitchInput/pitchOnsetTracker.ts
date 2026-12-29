@@ -602,12 +602,15 @@ export class PitchOnsetTracker {
         } else if (this.shouldHoldRepeatModeUnexpectedPitch(quantized)) {
           this.updateRepeatTroughOnly(levelDb, attackLevelDb, frameIndex);
           this.recordLevels(levelDb, attackLevelDb, frameIndex);
-        } else if (this.shouldSuppressLegatoReturnToRecentNote(quantized, frameIndex)) {
+        } else if (
+          this.shouldSuppressLegatoReturnToRecentNote(quantized, frameIndex)
+          && !this.allowsGuidedReturnAttack(quantized, frame, attackLevelDb)
+        ) {
           const wobbleReturn = (
             quantized === this.legatoFromNote
             && Math.abs(quantized - this.currentNote) === 1
           );
-          if (wobbleReturn) {
+          if (wobbleReturn && !this.isExpectedReturnNote(quantized)) {
             const wobbleNote = this.currentNote;
             this.legatoFromNoteExpectedAtOnset = this.currentNoteExpectedAtOnset;
             this.emitNoteOff(events, wobbleNote, frameIndex);
@@ -1461,6 +1464,37 @@ export class PitchOnsetTracker {
       return false;
     }
     return this.isRecentlyReleased(quantized, frameIndex);
+  }
+
+  private isExpectedReturnNote(quantized: number): boolean {
+    if (this.expectedPitchMask === 0 || quantized < 0) {
+      return false;
+    }
+    return this.expectedPitchMidis.length > 0
+      ? this.expectedPitchMidis.includes(quantized)
+      : this.isExpectedPitchClass(quantized);
+  }
+
+  /** 譜面が求める折り返しは、残響ではなく新しい打鍵があるときだけ通す。 */
+  private allowsGuidedReturnAttack(
+    quantized: number,
+    frame: PitchFrame,
+    attackLevelDb: number,
+  ): boolean {
+    if (!this.isExpectedReturnNote(quantized)) {
+      return false;
+    }
+    const transientRiseDb = frame.transientRiseDb ?? 0;
+    if (Number.isFinite(transientRiseDb) && transientRiseDb >= TRANSIENT_BREAK_RISE_DB) {
+      return true;
+    }
+    if (this.hasRecentGuidedPeriodBreak()) {
+      return true;
+    }
+    return this.recentAttackRiseWithinLookback(
+      attackLevelDb,
+      this.repeatAttackLookbackFrames(),
+    ) >= GUIDED_REPEAT_RISE_DB;
   }
 
   private isSamePitchClass(a: number, b: number): boolean {

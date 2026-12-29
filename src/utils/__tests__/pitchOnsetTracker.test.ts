@@ -1637,6 +1637,105 @@ describe('PitchOnsetTracker', () => {
     expect(tracker.getCurrentNote()).toBe(77);
   });
 
+  it('accepts a written return with a fresh attack inside legatoReturnGuardMs', () => {
+    const tracker = new PitchOnsetTracker({
+      ...legatoReturnGuardConfig,
+      pitchStableFrames: 2,
+      fastResponse: true,
+    });
+    const struck = (
+      prediction: number,
+      attackDb: number,
+      transientRiseDb: number,
+    ): PitchFrame => ({
+      prediction,
+      confidence: 0.99,
+      volume: 0.01,
+      attackDb,
+      rawLevelDb: attackDb,
+      transientRiseDb,
+      periodicity: { midi: prediction, clarity: 0.95, upperHarmonicsDominate: false },
+    });
+    tracker.setExpectedPitchCandidates(1 << 0, [60], 0);
+    collectNoteOns(tracker, [
+      { frame: struck(60, -12, 0), index: 0 },
+      { frame: struck(60, -12, 0), index: 1 },
+    ]);
+    tracker.setExpectedPitchCandidates(1 << 2, [62], 0);
+    collectNoteOns(tracker, [
+      { frame: struck(62, -28, 8), index: 8 },
+      { frame: struck(62, -14, 7), index: 9 },
+      { frame: struck(62, -13, 1), index: 10 },
+    ]);
+    tracker.setExpectedPitchCandidates(1 << 0, [60], 0);
+    const backToDo = collectNoteOns(tracker, [
+      { frame: struck(60, -27, 8), index: 16 },
+      { frame: struck(60, -13, 7), index: 17 },
+      { frame: struck(60, -12, 1), index: 18 },
+    ]);
+    expect(backToDo).toContain(60);
+  });
+
+  it('emits a written semitone return after the pitch arrives before the attack', () => {
+    const tracker = new PitchOnsetTracker({
+      ...legatoReturnGuardConfig,
+      pitchStableFrames: 2,
+      fastResponse: true,
+    });
+    const struck = (
+      prediction: number,
+      attackDb: number,
+      transientRiseDb: number,
+    ): PitchFrame => ({
+      prediction,
+      confidence: 0.99,
+      volume: 0.01,
+      attackDb,
+      rawLevelDb: attackDb,
+      transientRiseDb,
+      periodicity: { midi: prediction, clarity: 0.95, upperHarmonicsDominate: false },
+    });
+    tracker.setExpectedPitchCandidates(1 << 11, [71], 0);
+    collectNoteOns(tracker, [
+      { frame: struck(71, -12, 0), index: 0 },
+      { frame: struck(71, -12, 0), index: 1 },
+    ]);
+    tracker.setExpectedPitchCandidates(1 << 0, [72], 0);
+    collectNoteOns(tracker, [
+      { frame: struck(72, -14, 7), index: 8 },
+      { frame: struck(72, -13, 1), index: 9 },
+    ]);
+    tracker.setExpectedPitchCandidates(1 << 11, [71], 0);
+    const backToSi = collectNoteOns(tracker, [
+      { frame: struck(71, -8, 0), index: 16 },
+      { frame: struck(71, -11, 0), index: 17 },
+      { frame: struck(71, -6, 7), index: 18 },
+      { frame: struck(71, -3, 2), index: 19 },
+    ]);
+    expect(backToSi).toContain(71);
+  });
+
+  it('still suppresses a written return without a fresh attack inside legatoReturnGuardMs', () => {
+    const tracker = new PitchOnsetTracker(legatoReturnGuardConfig);
+    tracker.setExpectedPitchCandidates(1 << 0, [60], 0);
+    collectNoteOns(tracker, [
+      { frame: highConfidenceVoiced(60), index: 0 },
+      { frame: highConfidenceVoiced(60), index: 1 },
+    ]);
+    tracker.setExpectedPitchCandidates(1 << 2, [62], 0);
+    collectNoteOns(tracker, [
+      { frame: highConfidenceVoiced(62), index: 2 },
+      { frame: highConfidenceVoiced(62), index: 3 },
+    ]);
+    tracker.setExpectedPitchCandidates(1 << 0, [60], 0);
+    const backToDo = collectNoteOns(tracker, [
+      { frame: highConfidenceVoiced(60), index: 4 },
+      { frame: highConfidenceVoiced(60), index: 5 },
+    ]);
+    expect(backToDo).toEqual([]);
+    expect(tracker.getCurrentNote()).toBe(62);
+  });
+
   it('still holds unexpected pitch during accepted same-pitch repeat wait', () => {
     const tracker = new PitchOnsetTracker({
       ...legatoReturnGuardConfig,
