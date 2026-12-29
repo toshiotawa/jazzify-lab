@@ -17,7 +17,7 @@ vi.mock('@/utils/pitchInput/gameVoiceInput', () => ({
 
     disconnect = disconnect;
 
-    setExpectedPitchClassMask = vi.fn();
+    setExpectedPitchCandidates = vi.fn();
 
     setInstrumentFamily = vi.fn();
 

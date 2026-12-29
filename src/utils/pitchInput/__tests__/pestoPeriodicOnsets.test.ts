@@ -242,15 +242,19 @@ describe('unshifted PESTO onsets', () => {
     expect(events.filter((e) => e.type === 'noteOn').map((e) => e.note)).toEqual([48]);
   });
 
-  it('keeps guided input and shifted modes on their existing confidence gates', () => {
+  it('uses periodic onset confirmation for guided 5ms input while keeping shifted modes on confidence gates', () => {
     const guided = new PitchOnsetTracker();
     guided.setExpectedPitchCandidates(1 << 4, [64], 1 << 4);
     const shifted = new PitchOnsetTracker({ frameDurationMs: 10 });
     expect(guided.processFrame(rest, 0)).toEqual([]);
     expect(shifted.processFrame(rest, 0)).toEqual([]);
+    const guidedNotes: number[] = [];
     for (let i = 1; i <= 12; i++) {
-      expect(guided.processFrame(quiet, i)).toEqual([]);
+      for (const event of guided.processFrame(quiet, i)) {
+        if (event.type === 'noteOn') guidedNotes.push(event.note);
+      }
       expect(shifted.processFrame(quiet, i)).toEqual([]);
     }
+    expect(guidedNotes).toEqual([64]);
   });
 });

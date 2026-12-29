@@ -16,6 +16,10 @@ export interface CapturedChunk {
   receivedTimeMs?: number;
   /** Workletで転送待ちした原音時間。 */
   captureQueueAgeMs?: number;
+  /** WorkletがpostMessageした時刻 (timeOrigin + performance.now)。 */
+  postEpochMs?: number;
+  /** Worklet→Worker間のMessagePort転送遅延 (ms)。 */
+  portTransitMs?: number;
   rawRmsDbfs: number;
   rawPeak: number;
   clipCount: number;
@@ -47,8 +51,34 @@ export interface PitchObservation {
   preprocessMs?: number;
   captureQueueAgeMs?: number;
   workerQueueAgeMs?: number;
+  portTransitMs?: number;
   discontinuity: boolean;
   rejectReason: TrackerRejectReason;
+}
+
+export interface LatencyHistogramSummary {
+  mean: number;
+  p50: number;
+  p95: number;
+  p99: number;
+  max: number;
+  count: number;
+}
+
+export interface IntervalHistogramSummary extends LatencyHistogramSummary {
+  spikesOver30Ms: number;
+  spikesOver50Ms: number;
+}
+
+export interface CompactLatencyHistogramSummary {
+  p50: number;
+  p95: number;
+  p99: number;
+  max: number;
+}
+
+export interface MainDeliveryDelaySummary extends CompactLatencyHistogramSummary {
+  spikesOver30Ms: number;
 }
 
 export interface PitchInputDiagnosticSnapshot {
@@ -89,7 +119,19 @@ export interface PitchInputDiagnosticSnapshot {
   lastSourceEndTimeSec?: number | null;
   lastRejectReason: TrackerRejectReason;
   warmupFramesRemaining: number;
+  sessionInferenceMs?: LatencyHistogramSummary;
+  sessionCaptureIntervalMs?: IntervalHistogramSummary;
+  sessionQueueAgeMs?: CompactLatencyHistogramSummary;
+  sessionPortTransitMs?: CompactLatencyHistogramSummary;
+  totalSourceSamples?: number;
+  dropRate?: number;
 }
+
+export const monotonicNowMs = (): number => (
+  typeof performance !== 'undefined'
+    ? (typeof performance.timeOrigin === 'number' ? performance.timeOrigin : 0) + performance.now()
+    : Date.now()
+);
 
 export const PESTO_TARGET_SAMPLE_RATE = 48_000;
 export const PESTO_CHUNK_SIZE = 240;

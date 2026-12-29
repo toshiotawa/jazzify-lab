@@ -30,6 +30,20 @@ struct PitchOnsetTrackerConfig: Equatable {
     var frameDurationMs: Double = 5
     /// false のとき 1 観測だけでは即 noteOn しない（+12 実験用）。
     var allowImmediateFirstFrame: Bool = true
+    /// 楽器特性。sustained ではビブラート誤発火を防ぐため周期乱れ閾値を厳格化。
+    var instrumentFamily: InstrumentFamily = .piano
+
+    enum InstrumentFamily: String, Equatable {
+        case piano
+        case plucked
+        case sustained
+    }
+}
+
+struct PitchPeriodicitySnapshot {
+    let midi: Double
+    let clarity: Double
+    let upperHarmonicsDominate: Bool
 }
 
 struct PitchFrame {
@@ -38,8 +52,11 @@ struct PitchFrame {
     let volume: Double
     let attackDb: Double?
     let rawLevelDb: Double?
+    let transientRiseDb: Double?
     let attackMidi: Int?
     let periodicity: PestoPeriodicity?
+    /// テスト用。本番は periodicity.clarity を使う。
+    let periodicityClarity: Double?
 
     init(
         prediction: Double,
@@ -47,16 +64,20 @@ struct PitchFrame {
         volume: Double,
         attackDb: Double? = nil,
         rawLevelDb: Double? = nil,
+        transientRiseDb: Double? = nil,
         attackMidi: Int? = nil,
-        periodicity: PestoPeriodicity? = nil
+        periodicity: PestoPeriodicity? = nil,
+        periodicityClarity: Double? = nil
     ) {
         self.prediction = prediction
         self.confidence = confidence
         self.volume = volume
         self.attackDb = attackDb
         self.rawLevelDb = rawLevelDb
+        self.transientRiseDb = transientRiseDb
         self.attackMidi = attackMidi
         self.periodicity = periodicity
+        self.periodicityClarity = periodicityClarity
     }
 }
 
@@ -76,6 +97,7 @@ final class PitchOnsetTracker {
     private var periodFrame = -1
     private var lastClearFrame = -1
     private var lastBreakFrame = -1
+    private var minBreakClarity = 1.0
     private var modelSupportFrame = -1
     private var rawTroughDb = 0.0
     private var rawTroughFrame = -1
@@ -95,11 +117,29 @@ final class PitchOnsetTracker {
     private var steadyPeriodSteps = 0
     private var risePeakDb = -Double.infinity
     private var steadyBackground = true
+    /// 期待音経路で周期が乱れた直近フレーム。周期情報が無いときは -1。
+    private var guidedBreakFrame = -1
+    private var guidedPeriodicitySeen = false
     // Free 5 ms PESTO input. Keep in sync with pitchOnsetTracker.ts.
     private static let attackPeakMs = 25.0
     private static let startWindowMs = 60.0
     private static let backgroundContrastDb = 12.0
     private static let reattackRiseDb = 4.0
+    /// 期待音の同音再発音。周期の乱れがあるときだけ、既存の立ち上がり条件を使う。
+    private static let guidedRepeatRiseDb = 6.0
+    private static let guidedRepeatPeakRecoveryMaxDropDb = 6.0
+    private static let guidedRepeatBreakMs = 25.0
+    private static let guidedRepeatClarity = 0.95
+    private static let guidedRepeatDeepDipDb = 8.0
+    private static let guidedRepeatDeepDipClarity = 0.97
+    private static let transientBreakRiseDb = 6.0
+    private static let transientBreakMaxClarity = 0.985
+    private static let weakRepeatDipDb = 8.0
+    private static let weakRepeatRiseDb = 6.0
+    private static let weakRepeatMaxDropDb = 12.0
+    private static let weakRepeatMinBreakClarity = 0.90
+    private static let sustainedRepeatClarity = 0.90
+    private static let sustainedRepeatDeepDipClarity = 0.92
     private var lastStableNote = -1
     private var releaseCount = 0
     private var recentLevels: [(db: Double, frame: Int)] = []
@@ -173,6 +213,8 @@ final class PitchOnsetTracker {
         currentNoteExpectedAtOnset = false
         suspendedNoteExpectedAtOnset = false
         legatoFromNoteExpectedAtOnset = false
+        guidedBreakFrame = -1
+        guidedPeriodicitySeen = false
     }
 
     private func resetRepeatPeakState() {
@@ -220,9 +262,33 @@ final class PitchOnsetTracker {
         let frame = PitchFrame(
             prediction: prediction, confidence: confidence, volume: volume,
             attackDb: envelope.computeAttackDb(referenceMidi: reference),
-            rawLevelDb: envelope.computeBroadbandDb(), attackMidi: reference, periodicity: periodicity
+            rawLevelDb: envelope.computeBroadbandDb(),
+            transientRiseDb: envelope.computeTransientRiseDb(),
+            attackMidi: reference, periodicity: periodicity
         )
         return processFrame(frame, frameIndex: frameIndex)
+    }
+
+    func observeAudioHop(
+        rawLevelDb: Double,
+        periodicity: PestoPeriodicity?,
+        transientRiseDb: Double,
+        frameIndex: Int
+    ) {
+        guard rawLevelDb.isFinite, config.frameDurationMs == 5 else { return }
+        if currentNote >= 0, rawLevelDb > noteRawPeakDb {
+            noteRawPeakDb = rawLevelDb
+        }
+        let first = periodFrame < 0 || periodFrame != frameIndex - 1
+        if first { resetPeriodEvidence() }
+        periodFrame = frameIndex
+        trackPeriodicAttack(rawLevelDb, frameIndex: frameIndex, first: first)
+        updatePeriodicBreakAndAttack(
+            rawDb: rawLevelDb,
+            clarity: periodicity?.clarity ?? 1.0,
+            transientRiseDb: transientRiseDb,
+            frameIndex: frameIndex
+        )
     }
 
     func processFrame(_ frame: PitchFrame, frameIndex: Int) -> [PitchInputEvent] {
@@ -240,13 +306,38 @@ final class PitchOnsetTracker {
         if let rawLevelDb = frame.rawLevelDb, rawLevelDb.isFinite, currentNote >= 0, rawLevelDb > noteRawPeakDb {
             noteRawPeakDb = rawLevelDb
         }
-        if let period = frame.periodicity, let rawDb = frame.rawLevelDb, rawDb.isFinite,
-           config.frameDurationMs == 5, expectedPitchMask == 0, repeatPitchClassMask == 0 {
-            processPeriodicFrame(&events, frame: frame, frameIndex: frameIndex, period: period, rawDb: rawDb, levelDb: levelDb)
-            flushPendingOff(&events, frameIndex: frameIndex)
-            return events
+        if let rawDb = frame.rawLevelDb, rawDb.isFinite, config.frameDurationMs == 5 {
+            let periodSnapshot: PitchPeriodicitySnapshot?
+            if let period = frame.periodicity {
+                periodSnapshot = PitchPeriodicitySnapshot(
+                    midi: period.midi,
+                    clarity: period.clarity,
+                    upperHarmonicsDominate: period.upperHarmonicsDominate
+                )
+            } else if let clarity = frame.periodicityClarity, clarity.isFinite {
+                periodSnapshot = PitchPeriodicitySnapshot(
+                    midi: frame.prediction,
+                    clarity: clarity,
+                    upperHarmonicsDominate: false
+                )
+            } else {
+                periodSnapshot = nil
+            }
+            if let periodSnapshot {
+                processPeriodicFrame(
+                    &events,
+                    frame: frame,
+                    frameIndex: frameIndex,
+                    period: periodSnapshot,
+                    rawDb: rawDb,
+                    levelDb: levelDb
+                )
+                flushPendingOff(&events, frameIndex: frameIndex)
+                return events
+            }
         }
         if periodFrame >= 0 { resetPeriodEvidence() }
+        trackGuidedPeriodBreak(frame: frame, frameIndex: frameIndex)
         let attackLevelDb = resolveAttackLevelDb(frame: frame, levelDb: levelDb)
         let belowRawRelease = isBelowRawRelease(rawLevelDb: frame.rawLevelDb)
         if let reference = frame.attackMidi, reference != attackMidi {
@@ -432,10 +523,41 @@ final class PitchOnsetTracker {
 
     func getCurrentNote() -> Int { currentNote }
 
+    /// 正解待ちの音やオクターブ誤検出が変わっても測定帯域を保持する。
+    func getAttackReferenceNote() -> Int {
+        currentNote >= 0 ? currentNote : suspendedNote
+    }
+
+    /// 期待音がある 5ms 経路でも、自由演奏と同じ周期の乱れを記録する。
+    private func trackGuidedPeriodBreak(frame: PitchFrame, frameIndex: Int) {
+        let clarity = frame.periodicity?.clarity ?? frame.periodicityClarity
+        guard let clarity, clarity.isFinite, config.frameDurationMs == 5 else {
+            guidedPeriodicitySeen = false
+            return
+        }
+        guidedPeriodicitySeen = true
+        let deepDip: Bool
+        if let rawDb = frame.rawLevelDb, rawDb.isFinite, noteRawPeakDb.isFinite {
+            deepDip = noteRawPeakDb - rawDb >= Self.guidedRepeatDeepDipDb
+        } else {
+            deepDip = false
+        }
+        if clarity < (deepDip ? Self.guidedRepeatDeepDipClarity : Self.guidedRepeatClarity) {
+            guidedBreakFrame = frameIndex
+        }
+    }
+
+    private func hasRecentGuidedPeriodBreak() -> Bool {
+        guard guidedPeriodicitySeen, guidedBreakFrame >= 0 else { return false }
+        return Double(processingFrameIndex - guidedBreakFrame) * config.frameDurationMs
+            <= Self.guidedRepeatBreakMs
+    }
+
     private func resetPeriodEvidence() {
         periodFrame = -1
         lastClearFrame = -1
         lastBreakFrame = -1
+        minBreakClarity = 1.0
         modelSupportFrame = -1
         rawTroughFrame = -1
         rawAttackFrame = -1
@@ -445,6 +567,69 @@ final class PitchOnsetTracker {
         pitchStableCount = 0
         lastStableNote = -1
         pitchStableStartFrame = -1
+    }
+
+    private func breakClarityThreshold(deepDip: Bool) -> Double {
+        if config.instrumentFamily == .sustained {
+            return deepDip ? Self.sustainedRepeatDeepDipClarity : Self.sustainedRepeatClarity
+        }
+        return deepDip ? Self.guidedRepeatDeepDipClarity : Self.guidedRepeatClarity
+    }
+
+    private func updatePeriodicBreakAndAttack(
+        rawDb: Double,
+        clarity: Double,
+        transientRiseDb: Double,
+        frameIndex: Int
+    ) {
+        let hopMs = config.frameDurationMs
+        let previous = getAttackReferenceNote()
+        let repeatActive = isRepeatPitchClassActive(note: previous)
+        let baseGuardFrames = max(7, config.minNoteFrames, config.retriggerGuardFrames)
+        let repeatGuardFrames = repeatActive
+            ? max(baseGuardFrames, repeatRetriggerGuardFrames())
+            : baseGuardFrames
+        let pastAttackGuard = frameIndex - lastNoteOnFrame >= repeatGuardFrames
+
+        let deepDip = noteRawPeakDb - rawDb >= Self.weakRepeatDipDb
+        let breakThreshold = breakClarityThreshold(deepDip: deepDip)
+        let transientBreak = transientRiseDb.isFinite
+            && transientRiseDb >= Self.transientBreakRiseDb
+            && clarity < Self.transientBreakMaxClarity
+        if (clarity < breakThreshold || transientBreak), (!repeatActive || pastAttackGuard) {
+            if lastBreakFrame < 0 || Double(frameIndex - lastBreakFrame) * hopMs > Self.guidedRepeatBreakMs {
+                minBreakClarity = clarity
+            } else {
+                minBreakClarity = min(minBreakClarity, clarity)
+            }
+            lastBreakFrame = frameIndex
+        }
+
+        if rawTroughFrame < 0 || rawDb <= rawTroughDb
+            || Double(frameIndex - rawTroughFrame) * hopMs > config.repeatAttackWindowMs {
+            rawTroughDb = rawDb
+            rawTroughFrame = frameIndex
+        }
+        let riseDb = rawDb - rawTroughDb
+        let hasBreak = lastBreakFrame >= 0 && Double(frameIndex - lastBreakFrame) * hopMs <= Self.guidedRepeatBreakMs
+        if previous < 0 {
+            if riseDb >= config.attackRiseDb { rawAttackFrame = frameIndex }
+        } else if pastAttackGuard, hasBreak,
+           noteRawPeakDb - rawTroughDb >= config.repeatDipDb,
+           rawAttackFrame < 0 || Double(frameIndex - rawAttackFrame) * hopMs >= 50 {
+            let standardRecovery = riseDb >= Self.reattackRiseDb
+                && ((currentNote < 0 && riseFrame == frameIndex)
+                    || rawDb >= noteRawPeakDb - config.repeatPeakRecoveryMaxDropDb)
+            let weakRecovery = isRepeatPitchClassActive(note: previous)
+                && minBreakClarity < Self.weakRepeatMinBreakClarity
+                && noteRawPeakDb - rawTroughDb >= Self.weakRepeatDipDb
+                && riseDb >= Self.weakRepeatRiseDb
+                && rawDb >= noteRawPeakDb - Self.weakRepeatMaxDropDb
+            if standardRecovery || weakRecovery {
+                slowRecovery = lastJumpFrame < rawTroughFrame && Double(frameIndex - rawTroughFrame) * hopMs > 15
+                rawAttackFrame = frameIndex
+            }
+        }
     }
 
     /// Freeze the pre-attack reference for one 25 ms window (5 ms hops).
@@ -481,41 +666,27 @@ final class PitchOnsetTracker {
     /// Free PESTO input at 5 ms. Keep parameter values aligned with pitchOnsetTracker.ts.
     private func processPeriodicFrame(
         _ events: inout [PitchInputEvent], frame: PitchFrame, frameIndex: Int,
-        period: PestoPeriodicity, rawDb: Double, levelDb: Double
+        period: PitchPeriodicitySnapshot, rawDb: Double, levelDb: Double
     ) {
         let first = periodFrame < 0 || periodFrame != frameIndex - 1
         if first { resetPeriodEvidence() }
         periodFrame = frameIndex
         trackPeriodicAttack(rawDb, frameIndex: frameIndex, first: first)
         let hopMs = config.frameDurationMs
-        // A deep trough can separate two strikes even when the strings keep ringing.
-        let deepDip = noteRawPeakDb - rawDb >= 8
-        if period.clarity < (deepDip ? 0.97 : 0.95) { lastBreakFrame = frameIndex }
         // Raw Hann RMS and model volume have different reference levels.
         let rawFloorDb = config.onsetLevelDb - 30
         let previous = currentNote >= 0 ? currentNote : suspendedNote
         // The 25 ms window needs two new 5 ms hops clear of the last strike.
         let guardFrames = max(7, config.minNoteFrames, config.retriggerGuardFrames)
         let pastGuard = frameIndex - lastNoteOnFrame >= guardFrames
+        let pastRepeatGuard = frameIndex - lastNoteOnFrame >= max(guardFrames, repeatRetriggerGuardFrames())
 
-        if rawTroughFrame < 0 || rawDb <= rawTroughDb
-            || Double(frameIndex - rawTroughFrame) * hopMs > config.repeatAttackWindowMs {
-            rawTroughDb = rawDb
-            rawTroughFrame = frameIndex
-        }
-        // Require both a break in periodicity and recovery near the old peak.
-        let riseDb = rawDb - rawTroughDb
-        if previous < 0 {
-            if riseDb >= config.attackRiseDb { rawAttackFrame = frameIndex }
-        } else if pastGuard, lastBreakFrame >= 0, Double(frameIndex - lastBreakFrame) * hopMs <= 25,
-           noteRawPeakDb - rawTroughDb >= config.repeatDipDb,
-           riseDb >= Self.reattackRiseDb,
-           // A softer re-attack after release can be well below the old peak.
-           (currentNote < 0 && riseFrame == frameIndex) || rawDb >= noteRawPeakDb - config.repeatPeakRecoveryMaxDropDb,
-           rawAttackFrame < 0 || Double(frameIndex - rawAttackFrame) * hopMs >= 50 {
-            slowRecovery = lastJumpFrame < rawTroughFrame && Double(frameIndex - rawTroughFrame) * hopMs > 15
-            rawAttackFrame = frameIndex
-        }
+        updatePeriodicBreakAndAttack(
+            rawDb: rawDb,
+            clarity: period.clarity,
+            transientRiseDb: frame.transientRiseDb ?? 0,
+            frameIndex: frameIndex
+        )
 
         // Accept a noisier period only after a corroborated re-attack,
         // allowing 20 ms for the new pitch to displace the previous one.
@@ -571,12 +742,29 @@ final class PitchOnsetTracker {
             && frame.confidence >= config.onsetImmediateConfidence
         let strong = agrees && modelVoiced && period.clarity >= 0.9
         let required = strong ? max(2, config.pitchStableFrames - 1) : max(4, config.pitchStableFrames)
-        let confirmed = note > 0 && note < 128 && modelSupportFrame >= 0
-            && Double(frameIndex - modelSupportFrame) * hopMs <= 20 && (immediate || pitchStableCount >= required)
         let same = isSamePitchClass(note, previous)
+        let repeatActive = isRepeatPitchClassActive(note: previous)
+        let repeatHold = currentNote >= 0
+            && note > 0
+            && note != currentNote
+            && !isSamePitchClass(note, currentNote)
+            && isRepeatWaitActive(note: currentNote)
+            && (shouldTreatRepeatModePitchWobble(quantized: note) || shouldHoldRepeatModeUnexpectedPitch(quantized: note))
+        let fastLegatoSwitch = config.fastResponse
+            && !same
+            && !repeatHold
+            && currentNote >= 0
+            && frame.confidence >= config.fastLegatoConfidence
+            && agrees
+            && isExpectedPitchClass(note)
+        let fastGuidedRepeat = same && repeatActive && fresh && agrees
+        let confirmed = note > 0 && note < 128 && modelSupportFrame >= 0
+            && Double(frameIndex - modelSupportFrame) * hopMs <= 20
+            && (immediate || fastGuidedRepeat || fastLegatoSwitch || pitchStableCount >= required)
         let riseAgeMs = riseFrame < 0 ? Double.infinity : Double(frameIndex - riseFrame) * hopMs
+        let passesGuard = previous < 0 || (same && repeatActive ? pastRepeatGuard : pastGuard)
         // Reject transient semitones and drift on a fading tail without new evidence.
-        if confirmed, previous < 0 || pastGuard,
+        if confirmed, passesGuard, !repeatHold,
            previous < 0 || rawAttackFrame < 0 || attackAgeMs >= 20 || period.clarity >= 0.9,
            starting || fresh || modelVoiced || rawDb >= noteRawPeakDb - 12 || riseAgeMs <= Self.startWindowMs,
            !starting || immediate || canStartPeriodicNote(period, rawDb: rawDb, riseAgeMs: riseAgeMs, modelVoiced: modelVoiced),
@@ -592,6 +780,7 @@ final class PitchOnsetTracker {
             )
             rawAttackFrame = -1
             rawTroughFrame = -1
+            minBreakClarity = 1.0
             return
         }
 
@@ -614,7 +803,7 @@ final class PitchOnsetTracker {
     }
 
     private func canStartPeriodicNote(
-        _ period: PestoPeriodicity, rawDb: Double, riseAgeMs: Double, modelVoiced: Bool
+        _ period: PitchPeriodicitySnapshot, rawDb: Double, riseAgeMs: Double, modelVoiced: Bool
     ) -> Bool {
         let durationMs = Double(pitchStableCount) * config.frameDurationMs
         let clarity = period.clarity
@@ -983,16 +1172,23 @@ final class PitchOnsetTracker {
         requirePeakRecovery: Bool = false
     ) -> Bool {
         guard dippedFromPeak else { return false }
-        guard attackLevelDb - noteTroughAttackDb >= config.repeatRiseDb else { return false }
+        let periodBreak = hasRecentGuidedPeriodBreak()
+        // 周期情報がある同音待ちでは、音量だけの揺れを再発音にしない。
+        if guidedPeriodicitySeen, !periodBreak { return false }
+        let riseDb = periodBreak ? Self.guidedRepeatRiseDb : config.repeatRiseDb
+        let peakDropDb = periodBreak
+            ? Self.guidedRepeatPeakRecoveryMaxDropDb
+            : config.repeatPeakRecoveryMaxDropDb
+        guard attackLevelDb - noteTroughAttackDb >= riseDb else { return false }
         if requirePeakRecovery,
            notePeakAttackDb.isFinite,
-           attackLevelDb < notePeakAttackDb - config.repeatPeakRecoveryMaxDropDb {
+           attackLevelDb < notePeakAttackDb - peakDropDb {
             return false
         }
         return recentAttackRiseWithinLookback(
             attackLevelDb: attackLevelDb,
             lookbackFrames: repeatAttackLookbackFrames()
-        ) >= config.repeatRiseDb
+        ) >= riseDb
     }
 
     private func recentLookbackStart(_ frames: Int) -> Int {

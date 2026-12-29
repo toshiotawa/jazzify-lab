@@ -94,6 +94,7 @@ final class PitchInputEngine: @unchecked Sendable {
     private var configuredSensitivity = 3
     private var sensitivityScale: PitchOnsetSensitivity.Scale = .ui5
     private var configuredPitchStableFrames = 4
+    private var configuredInstrumentFamily: PitchOnsetTrackerConfig.InstrumentFamily = .piano
     private var shiftSemitones = 0
     private var generationId = 0
     private var warmupFramesRemaining = 0
@@ -258,6 +259,14 @@ final class PitchInputEngine: @unchecked Sendable {
         }
     }
 
+    func setInstrumentFamily(_ family: PitchOnsetTrackerConfig.InstrumentFamily) {
+        inferenceQueue.async { [self] in
+            guard self.configuredInstrumentFamily != family else { return }
+            self.configuredInstrumentFamily = family
+            self.applyTrackerConfig()
+        }
+    }
+
     /// Phrase Defense の期待 pitch class。0 で補助オフ。
     func setExpectedPitchMask(_ mask: Int) {
         setExpectedPitchCandidates(ExpectedPitchCandidates(
@@ -304,11 +313,21 @@ final class PitchInputEngine: @unchecked Sendable {
         config.allowImmediateFirstFrame = Self.decimationFactor(for: shiftSemitones) <= 1
         config.repeatRetriggerGuardMs = 80
         config.legatoReturnGuardMs = 100
+        config.instrumentFamily = configuredInstrumentFamily
         tracker.setConfig(config)
     }
 
     private func applyShiftMode(_ shift: Int) {
         shiftSemitones = shift
+        if shift == 0 {
+            periodicity = periodicity ?? PestoPeriodicity()
+            periodicity?.setProfile(.default)
+        } else if shift == 12 {
+            periodicity = periodicity ?? PestoPeriodicity()
+            periodicity?.setProfile(.low24k)
+        } else {
+            periodicity = nil
+        }
         decimationFactor = Self.decimationFactor(for: shift)
         decimator = PestoDecimatorState(q: decimationFactor)
         inferenceFrameSec = Self.frameDurationMs(for: shift) / 1000
@@ -1378,8 +1397,12 @@ final class PitchInputEngine: @unchecked Sendable {
         guard let modelBase = Self.prepareModelInput(source: slotBase, count: chunkSize,
                                                      decimator: decimator, envelope: attackEnvelope) else { return }
 
-        let meter = shiftSemitones == 0 ? periodicity : nil
-        meter?.push(slotBase, count: chunkSize)
+        let meter = (shiftSemitones == 0 || shiftSemitones == 12) ? periodicity : nil
+        if shiftSemitones == 12 {
+            meter?.push(modelBase, count: chunkSize)
+        } else {
+            meter?.push(slotBase, count: chunkSize)
+        }
         do {
             // Stable tensor storage avoids two ORTValue/NSMutableData wrappers per inference.
             // Copy only 240 Float samples (960 bytes); captured raw PCM stays intact for the attack envelope.

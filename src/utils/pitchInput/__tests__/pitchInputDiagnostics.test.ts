@@ -1,5 +1,5 @@
 import type { PitchObservation } from '../pitchInputTypes';
-import { PitchInputDiagnostics } from '@/utils/pitchInput/pitchInputDiagnostics';
+import { FixedLatencyHistogram, PitchInputDiagnostics } from '@/utils/pitchInput/pitchInputDiagnostics';
 
 const createDiagnostics = () => new PitchInputDiagnostics({
   deviceLabel: 'test mic', sampleRate: 48_000,
@@ -78,6 +78,43 @@ describe('PitchInputDiagnostics', () => {
       inferenceMsP50: 3, inferenceMsP95: 3, preprocessMsP50: 0.25, preprocessMsP95: 0.25,
       queueAgeMsP95: 12, captureQueueAgeMsP95: 8, workerQueueAgeMsP95: 4,
     });
+  });
+
+  it('aggregates session-wide latency percentiles, spikes and drop rate without losing old samples', () => {
+    const hist = new FixedLatencyHistogram();
+    for (let i = 1; i <= 100; i += 1) hist.record(i);
+    hist.record(140);
+    expect(hist.intervalSummary()).toMatchObject({
+      count: 101,
+      max: 140,
+      spikesOver30Ms: 71,
+      spikesOver50Ms: 51,
+    });
+    expect(hist.percentile(0.5)).toBeCloseTo(51.5, 1);
+    expect(hist.percentile(0.95)).toBeCloseTo(96.5, 1);
+    expect(hist.percentile(0.99)).toBeCloseTo(100, 1);
+
+    const diagnostics = createDiagnostics();
+    diagnostics.recordCaptureInterval(12);
+    diagnostics.recordCaptureInterval(35);
+    diagnostics.recordCaptureInterval(60);
+    diagnostics.recordProcessedSamples(760);
+    diagnostics.recordDrop(240);
+    const frame: PitchObservation = {
+      generationId: 1, sourceStartSample: 0, sourceEndSample: 240, sourceEndTimeSec: 0.005,
+      shiftSemitones: 0, modelMidi: 60, concertMidi: 60, confidence: 0.9,
+      modelVolume: 0.01, rawRmsDbfs: -20, inferenceMs: 4.5, queueAgeMs: 9,
+      portTransitMs: 1.5, discontinuity: false, rejectReason: 'voiced',
+    };
+    for (let i = 0; i < 150; i += 1) diagnostics.recordObservation(frame);
+    const snap = diagnostics.snapshot(0);
+    expect(snap.sessionInferenceMs?.count).toBe(150);
+    expect(snap.sessionInferenceMs?.p95).toBeCloseTo(4.5, 0.5);
+    expect(snap.sessionCaptureIntervalMs).toMatchObject({ spikesOver30Ms: 2, spikesOver50Ms: 1 });
+    expect(snap.sessionQueueAgeMs?.p50).toBeCloseTo(9, 0.5);
+    expect(snap.sessionPortTransitMs?.p50).toBeCloseTo(1.5, 0.5);
+    expect(snap.totalSourceSamples).toBe(1000);
+    expect(snap.dropRate).toBeCloseTo(0.24, 6);
   });
 
 });

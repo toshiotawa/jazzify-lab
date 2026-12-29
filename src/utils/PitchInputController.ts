@@ -17,7 +17,19 @@ import {
   EMPTY_EXPECTED_PITCH_CANDIDATES,
   type ExpectedPitchCandidates,
 } from '@/utils/pitchInput/expectedPitchCandidates';
-import type { PitchInputDiagnosticSnapshot, PestoShiftSemitones, PitchEngine } from '@/utils/pitchInput/pitchInputTypes';
+import type {
+  MainDeliveryDelaySummary,
+  PitchInputDiagnosticSnapshot,
+  PestoShiftSemitones,
+  PitchEngine,
+} from '@/utils/pitchInput/pitchInputTypes';
+import { monotonicNowMs } from '@/utils/pitchInput/pitchInputTypes';
+import { FixedLatencyHistogram } from '@/utils/pitchInput/pitchInputDiagnostics';
+import {
+  createPestoSabBuffer,
+  isPestoSabSupported,
+} from '@/utils/pitchInput/pestoSabRingBuffer';
+import type { PolyOnsetInstrumentFamily } from '@/utils/pitchInput/polyOnsetInstrumentFamily';
 import {
   capturedVoiceInputChannelCount,
   voiceInputChannelUnavailableMessage,
@@ -58,6 +70,8 @@ export interface PitchInputLatencyStats {
   captureQueueAgeMs: number | null;
   workerQueueAgeMs: number | null;
   diagnostics: PitchInputDiagnosticSnapshot | null;
+  mainDeliveryDelayMs?: MainDeliveryDelaySummary | null;
+  maxBurstCount?: number;
 }
 
 const isVoiceInputSupported = (): boolean =>
@@ -90,7 +104,12 @@ export class PitchInputController {
   static async downloadDiagnostics(): Promise<void> {
     const requests: Promise<void>[] = [];
     for (const controller of PitchInputController.activeControllers) {
-      controller.recordDiagnostic('exportState', undefined, true);
+      controller.recordDiagnostic('exportState', {
+        mainDeliveryDelayMs: controller.deliveryDelayHist.getCount() > 0
+          ? controller.deliveryDelayHist.deliveryDelaySummary()
+          : null,
+        maxBurstCount: controller.maxBurstCount,
+      }, true);
       requests.push(controller.requestDiagnosticState());
     }
     await Promise.all(requests);
@@ -162,6 +181,8 @@ export class PitchInputController {
     captureQueueAgeMs: null,
     workerQueueAgeMs: null,
     diagnostics: null,
+    mainDeliveryDelayMs: null,
+    maxBurstCount: 0,
   };
 
   static isPermissionGranted(): boolean {
@@ -220,6 +241,8 @@ export class PitchInputController {
       captureQueueAgeMs: null,
       workerQueueAgeMs: null,
       diagnostics: null,
+      mainDeliveryDelayMs: null,
+      maxBurstCount: 0,
     };
   }
 
@@ -309,6 +332,7 @@ export class PitchInputController {
   private silentGainNode: GainNode | null = null;
   private worker: Worker | null = null;
   private workerChannel: MessageChannel | null = null;
+  private sabBuffer: SharedArrayBuffer | null = null;
   private currentDeviceId: string | null = null;
   private isProcessing = false;
   private readonly echoCancellation = false;
@@ -316,6 +340,7 @@ export class PitchInputController {
   private usingSharedWorker = false;
   private workerMessageHandler: ((event: MessageEvent) => void) | null = null;
   private pitchEngine: PitchEngine = 'pesto';
+  private instrumentFamily: PolyOnsetInstrumentFamily = 'piano';
   private captureChannelCount: number | null = null;
   private sensitivityLevel = 3;
   private sensitivityScale: PitchSensitivityScale = 'ui5';
@@ -330,6 +355,10 @@ export class PitchInputController {
   private diagnosticTrack: MediaStreamTrack | null = null;
   private lastMonitorAtMs: number | null = null;
   private lastNoteAtMs: number | null = null;
+  private lastNoteOnReceivedAtMs: number | null = null;
+  private noteOnBurstCount = 0;
+  private maxBurstCount = 0;
+  private readonly deliveryDelayHist = new FixedLatencyHistogram();
   private readonly diagnosticCleanups: (() => void)[] = [];
 
   private recordDiagnostic(event: string, details?: object, force = false): void {
@@ -704,9 +733,45 @@ export class PitchInputController {
         this.onNoteOff(this.currentNote);
       }
       this.currentNote = data.note;
-      this.lastNoteAtMs = performance.now();
+      const receivedAtMs = performance.now();
+      const receivedEpochMs = monotonicNowMs();
+      this.lastNoteAtMs = receivedAtMs;
+      const postedEpochMs = typeof data.postedEpochMs === 'number' && Number.isFinite(data.postedEpochMs)
+        ? data.postedEpochMs
+        : null;
+      const postedAtMs = typeof data.postedAtMs === 'number' && Number.isFinite(data.postedAtMs)
+        ? data.postedAtMs
+        : null;
+      const deliveryDelayMs = postedEpochMs !== null
+        ? Math.max(0, receivedEpochMs - postedEpochMs)
+        : postedAtMs !== null
+          ? Math.max(0, receivedAtMs - postedAtMs)
+          : null;
+      if (deliveryDelayMs !== null) {
+        this.deliveryDelayHist.record(deliveryDelayMs);
+      }
+      const burstWindowMs = 20;
+      if (
+        this.lastNoteOnReceivedAtMs !== null
+        && receivedAtMs - this.lastNoteOnReceivedAtMs <= burstWindowMs
+      ) {
+        this.noteOnBurstCount += 1;
+      } else {
+        this.noteOnBurstCount = 1;
+      }
+      if (this.noteOnBurstCount > this.maxBurstCount) {
+        this.maxBurstCount = this.noteOnBurstCount;
+      }
+      this.lastNoteOnReceivedAtMs = receivedAtMs;
       if (pitchDiagnosticRecording.enabled) {
-        this.recordDiagnostic('noteOn', { note: data.note, audioContextTimeOfNote: data.audioContextTime });
+        this.recordDiagnostic('noteOn', {
+          note: data.note,
+          audioContextTimeOfNote: data.audioContextTime,
+          workerPostedAtMs: postedAtMs,
+          workerPostedEpochMs: postedEpochMs,
+          deliveryDelayMs,
+          burstCount: this.noteOnBurstCount,
+        });
       }
       const domTimeStampMs = this.resolveDomTimeStampMs(data.audioContextTime);
       this.onNoteOn(data.note, 64, domTimeStampMs);
@@ -741,6 +806,10 @@ export class PitchInputController {
         diagnostics: (isPitchDiagnosticsEnabled() || pitchDiagnosticRecording.enabled) && data.diagnostics
           ? data.diagnostics as PitchInputDiagnosticSnapshot
           : null,
+        mainDeliveryDelayMs: this.deliveryDelayHist.getCount() > 0
+          ? this.deliveryDelayHist.deliveryDelaySummary()
+          : null,
+        maxBurstCount: this.maxBurstCount,
       };
     } else if (data?.type === 'error') {
       this.recordDiagnostic('inferenceError', { message: data.message });
@@ -767,7 +836,15 @@ export class PitchInputController {
     }
 
     this.workerChannel = new MessageChannel();
-    this.worker.postMessage({ type: 'connectPort' }, [this.workerChannel.port1]);
+    this.sabBuffer = this.pitchEngine === 'pesto' && isPestoSabSupported()
+      ? createPestoSabBuffer()
+      : null;
+    this.worker.postMessage(
+      this.sabBuffer
+        ? { type: 'connectPort', sharedBuffer: this.sabBuffer }
+        : { type: 'connectPort' },
+      [this.workerChannel.port1],
+    );
 
     this.detachWorkerListeners();
     this.workerMessageHandler = (event: MessageEvent): void => {
@@ -803,6 +880,7 @@ export class PitchInputController {
           pitchStableFrames: this.pitchStableFrames,
           fastResponse: this.pitchStableFrames <= 2,
         },
+        instrumentFamily: this.instrumentFamily,
         expectedPitchMask: this.expectedPitchMask,
         expectedPitchMidis: this.expectedPitchMidis,
         repeatPitchClassMask: this.repeatPitchClassMask,
@@ -837,10 +915,12 @@ export class PitchInputController {
     );
     this.workletNode.addEventListener('processorerror', () => this.recordDiagnostic('workletProcessorError'));
 
-    this.workletNode.port.postMessage({
-      type: 'connectWorker',
-      port: this.workerChannel.port2,
-    }, [this.workerChannel.port2]);
+    this.workletNode.port.postMessage(
+      this.sabBuffer
+        ? { type: 'connectWorker', port: this.workerChannel.port2, sharedBuffer: this.sabBuffer }
+        : { type: 'connectWorker', port: this.workerChannel.port2 },
+      [this.workerChannel.port2],
+    );
     this.workletNode.port.postMessage({
       type: 'resetCapture',
       generationId: this.generationId,
@@ -873,6 +953,14 @@ export class PitchInputController {
     this.pitchStableFrames = Math.max(1, Math.min(8, Math.round(frames)));
     this.recordDiagnostic('stableFramesChanged');
     this.postOnsetConfig();
+  }
+
+  setInstrumentFamily(family: PolyOnsetInstrumentFamily): void {
+    this.instrumentFamily = family;
+    this.worker?.postMessage({
+      type: 'setInstrumentFamily',
+      instrumentFamily: family,
+    });
   }
 
   /** Phrase Defense の期待 pitch class。0 で補助オフ。自由演奏では 0 のまま。 */
@@ -966,6 +1054,7 @@ export class PitchInputController {
     // port1/port2 は Worker と Worklet へ transfer 済みで detach されている。
     // 参照を捨てるだけでよく、close() を呼ぶ意味はない。
     this.workerChannel = null;
+    this.sabBuffer = null;
 
     this.detachWorkerListeners();
     if (this.worker) {
@@ -1005,6 +1094,10 @@ export class PitchInputController {
       this.onNoteOff(this.currentNote);
       this.currentNote = -1;
     }
+    this.lastNoteOnReceivedAtMs = null;
+    this.noteOnBurstCount = 0;
+    this.maxBurstCount = 0;
+    this.deliveryDelayHist.reset();
 
     this.currentDeviceId = null;
     updateVoiceInputRuntimeStatus({ connected: false });

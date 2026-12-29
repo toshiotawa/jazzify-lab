@@ -122,7 +122,7 @@ struct DefenseGameView: View {
         .onAppear {
             OrientationManager.shared.lock(.portrait)
             scene.session = session
-            PitchInputEngine.shared.setExpectedPitchCandidates(expectedPitchCandidates)
+            NoteInputManager.shared.setExpectedPitchCandidates(expectedPitchCandidates)
             #if DEBUG
             if QAHarness.isActive {
                 QAHarness.shared.registerDefenseSession(session)
@@ -136,7 +136,7 @@ struct DefenseGameView: View {
         .onDisappear {
             OrientationManager.shared.lock(.portrait)
             session.stop()
-            PitchInputEngine.shared.setExpectedPitchCandidates(.empty)
+            NoteInputManager.shared.setExpectedPitchCandidates(.empty)
             #if DEBUG
             if QAHarness.isActive {
                 QAHarness.shared.unregisterDefenseSession(session)
@@ -144,7 +144,7 @@ struct DefenseGameView: View {
             #endif
         }
         .onChange(of: expectedPitchCandidates) { candidates in
-            PitchInputEngine.shared.setExpectedPitchCandidates(candidates)
+            NoteInputManager.shared.setExpectedPitchCandidates(candidates)
         }
         .onChange(of: session.hud.result) { result in
             if isTutorialSession || session.isWeakReview { return }

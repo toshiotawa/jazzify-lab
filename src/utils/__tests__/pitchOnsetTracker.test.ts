@@ -1653,4 +1653,218 @@ describe('PitchOnsetTracker', () => {
     expect(tracker.getCurrentNote()).toBe(76);
   });
 
+  it('uses a periodicity break to separate a held note from a same-pitch restrike', () => {
+    type Point = readonly [number, number];
+    const interp = (points: readonly Point[], timeMs: number): number => {
+      if (timeMs <= points[0][0]) return points[0][1];
+      for (let index = 1; index < points.length; index += 1) {
+        if (timeMs <= points[index][0]) {
+          const [startMs, startDb] = points[index - 1];
+          const [endMs, endDb] = points[index];
+          return startDb + (endDb - startDb) * (timeMs - startMs) / (endMs - startMs);
+        }
+      }
+      return points[points.length - 1][1];
+    };
+    const cases: Record<string, { env: readonly Point[]; strikes: readonly number[]; expected: number }> = {
+      sustain: { env: [[0, -60], [20, -10], [600, -14]], strikes: [20], expected: 1 },
+      steepDip: { env: [[0, -60], [20, -10], [290, -11], [300, -18], [310, -11.5], [600, -13]], strikes: [20], expected: 1 },
+      slowDip: { env: [[0, -60], [20, -10], [250, -11], [290, -18], [330, -11], [600, -13]], strikes: [20], expected: 1 },
+      smallRise: { env: [[0, -60], [20, -10], [290, -12], [300, -16], [315, -11.5], [600, -13]], strikes: [20, 305], expected: 2 },
+      clearRepeat: { env: [[0, -60], [20, -10], [280, -12], [300, -24], [315, -10], [600, -13]], strikes: [20, 305], expected: 2 },
+      weakRepeat: { env: [[0, -60], [20, -10], [280, -14], [300, -28], [315, -18], [600, -21]], strikes: [20, 305], expected: 2 },
+    };
+    for (const [name, fixture] of Object.entries(cases)) {
+      const tracker = new PitchOnsetTracker({
+        ...scaleOnsetConfigForSensitivity(3),
+        repeatRetriggerGuardMs: 80,
+        legatoReturnGuardMs: 100,
+      });
+      tracker.setExpectedPitchCandidates(1, [60], 1);
+      const noteOns: number[] = [];
+      for (let frameIndex = 0; frameIndex < 120; frameIndex += 1) {
+        const timeMs = frameIndex * 5;
+        const levelDb = interp(fixture.env, timeMs);
+        const sinceStrike = Math.min(
+          ...fixture.strikes.map((strike) => timeMs - strike).filter((age) => age >= 0),
+          1e9,
+        );
+        const events = tracker.processFrame({
+          prediction: 60,
+          confidence: levelDb > -40 ? 0.9 : 0.1,
+          volume: 10 ** (levelDb / 10),
+          attackDb: levelDb,
+          attackMidi: tracker.getAttackReferenceNote(),
+          rawLevelDb: levelDb - 20,
+          periodicity: {
+            midi: 60,
+            clarity: sinceStrike < 20 ? 0.6 : 0.99,
+            upperHarmonicsDominate: false,
+          },
+        }, frameIndex);
+        for (const event of events) {
+          if (event.type === 'noteOn') noteOns.push(timeMs);
+        }
+      }
+      expect(noteOns, name).toHaveLength(fixture.expected);
+    }
+  });
+
+  it('keeps the volume-only repeat gate when periodicity is absent', () => {
+    const tracker = new PitchOnsetTracker({
+      ...DEFAULT_ONSET_CONFIG,
+      pitchStableFrames: 1,
+      retriggerGuardFrames: 2,
+      repeatDipDb: 2,
+      repeatRiseDb: 4,
+      onsetImmediateConfidence: 2,
+      frameDurationMs: 10,
+    });
+    tracker.setExpectedPitchCandidates(1 << 0, [60], 1 << 0);
+    const peak: PitchFrame = { prediction: 60, confidence: 0.9, volume: 0.01 };
+    const dip: PitchFrame = { prediction: 60, confidence: 0.9, volume: 0.0063 };
+    const rise: PitchFrame = { prediction: 60, confidence: 0.9, volume: 0.016 };
+    expect(collectNoteOns(tracker, [
+      { frame: peak, index: 0 },
+      { frame: peak, index: 1 },
+      { frame: peak, index: 2 },
+      { frame: dip, index: 3 },
+      { frame: dip, index: 4 },
+      { frame: rise, index: 5 },
+      { frame: rise, index: 6 },
+    ])).toEqual([60, 60]);
+  });
+
+  it('uses transient rise and sustained instrument family thresholds in periodic repeat mode', () => {
+    const runCase = (instrumentFamily: 'piano' | 'sustained', clarity: number, transientRiseDb: number): number => {
+      const tracker = new PitchOnsetTracker({
+        ...scaleOnsetConfigForSensitivity(3),
+        repeatRetriggerGuardMs: 80,
+        legatoReturnGuardMs: 100,
+        instrumentFamily,
+      });
+      tracker.setExpectedPitchCandidates(1, [60], 1);
+      let count = 0;
+      for (let i = 0; i < 100; i += 1) {
+        const ms = i * 5;
+        let levelDb = -10;
+        if (ms < 20) levelDb = -60 + (ms / 20) * 50;
+        else if (ms >= 290 && ms <= 300) levelDb = -18;
+        else if (ms > 300 && ms <= 315) levelDb = -10;
+        const strikeWindow = ms >= 300 && ms <= 315;
+        const events = tracker.processFrame({
+          prediction: 60,
+          confidence: levelDb > -40 ? 0.9 : 0.1,
+          volume: 10 ** (levelDb / 10),
+          attackDb: levelDb,
+          rawLevelDb: levelDb - 20,
+          transientRiseDb: strikeWindow ? transientRiseDb : 0,
+          periodicity: {
+            midi: 60,
+            clarity: strikeWindow ? clarity : 0.99,
+            upperHarmonicsDominate: false,
+          },
+        }, i);
+        count += events.filter((e) => e.type === 'noteOn').length;
+      }
+      return count;
+    };
+    // High-frequency transient alone (with clarity 0.98) triggers on piano.
+    expect(runCase('piano', 0.98, 7)).toBe(2);
+    // Mild clarity dip (0.93) without transient triggers on piano, rejected on sustained (vibrato guard).
+    expect(runCase('piano', 0.93, 0)).toBe(2);
+    expect(runCase('sustained', 0.93, 0)).toBe(1);
+    // Volume-only dip (clarity 0.99, no transient) never retriggers.
+    expect(runCase('piano', 0.99, 0)).toBe(1);
+  });
+
+  it('suppresses periodic repeat inside 80ms guard and accepts after 80ms', () => {
+    const runStrikeAt = (strikeMs: number): number => {
+      const tracker = new PitchOnsetTracker({
+        ...scaleOnsetConfigForSensitivity(3),
+        repeatRetriggerGuardMs: 80,
+        legatoReturnGuardMs: 100,
+      });
+      tracker.setExpectedPitchCandidates(1, [60], 1);
+      let count = 0;
+      for (let i = 0; i < 80; i += 1) {
+        const ms = i * 5;
+        let levelDb = -10;
+        if (ms < 20) levelDb = -60 + (ms / 20) * 50;
+        else if (ms >= strikeMs - 10 && ms <= strikeMs) levelDb = -20;
+        else if (ms > strikeMs && ms <= strikeMs + 15) levelDb = -10;
+        const strikeWindow = ms >= strikeMs && ms <= strikeMs + 15;
+        const events = tracker.processFrame({
+          prediction: 60,
+          confidence: levelDb > -40 ? 0.9 : 0.1,
+          volume: 10 ** (levelDb / 10),
+          attackDb: levelDb,
+          rawLevelDb: levelDb - 20,
+          periodicity: {
+            midi: 60,
+            clarity: strikeWindow ? 0.6 : 0.99,
+            upperHarmonicsDominate: false,
+          },
+        }, i);
+        count += events.filter((e) => e.type === 'noteOn').length;
+      }
+      return count;
+    };
+    expect(runStrikeAt(70)).toBe(1);
+    expect(runStrikeAt(180)).toBe(2);
+  });
+
+  it('recovers a clear strike observed during audio hops without emitting on sustain', () => {
+    const makeTracker = () => {
+      const tracker = new PitchOnsetTracker({
+        ...scaleOnsetConfigForSensitivity(3),
+        repeatRetriggerGuardMs: 80,
+        legatoReturnGuardMs: 100,
+      });
+      tracker.setExpectedPitchCandidates(1, [60], 1);
+      for (let i = 0; i < 30; i += 1) {
+        const levelDb = i < 4 ? -60 + i * 12.5 : -10;
+        tracker.processFrame({
+          prediction: 60,
+          confidence: 0.9,
+          volume: 10 ** (levelDb / 10),
+          attackDb: levelDb,
+          rawLevelDb: levelDb - 20,
+          periodicity: { midi: 60, clarity: 0.99, upperHarmonicsDominate: false },
+        }, i);
+      }
+      return tracker;
+    };
+
+    const sustained = makeTracker();
+    for (let i = 30; i < 35; i += 1) {
+      sustained.observeAudioHop(-30, { midi: 60, clarity: 0.99, upperHarmonicsDominate: false }, 0, i);
+    }
+    let sustainOns = 0;
+    for (let i = 35; i < 55; i += 1) {
+      const evs = sustained.processFrame({
+        prediction: 60, confidence: 0.9, volume: 0.1, attackDb: -10, rawLevelDb: -30,
+        periodicity: { midi: 60, clarity: 0.99, upperHarmonicsDominate: false },
+      }, i);
+      sustainOns += evs.filter((e) => e.type === 'noteOn').length;
+    }
+    expect(sustainOns).toBe(0);
+
+    const struck = makeTracker();
+    struck.observeAudioHop(-42, { midi: 60, clarity: 0.65, upperHarmonicsDominate: false }, 8, 30);
+    struck.observeAudioHop(-44, { midi: 60, clarity: 0.65, upperHarmonicsDominate: false }, 8, 31);
+    struck.observeAudioHop(-36, { midi: 60, clarity: 0.72, upperHarmonicsDominate: false }, 8, 32);
+    struck.observeAudioHop(-30, { midi: 60, clarity: 0.85, upperHarmonicsDominate: false }, 4, 33);
+    struck.observeAudioHop(-30, { midi: 60, clarity: 0.95, upperHarmonicsDominate: false }, 0, 34);
+    let struckOns = 0;
+    for (let i = 35; i < 45; i += 1) {
+      const evs = struck.processFrame({
+        prediction: 60, confidence: 0.9, volume: 0.1, attackDb: -10, rawLevelDb: -30,
+        periodicity: { midi: 60, clarity: 0.98, upperHarmonicsDominate: false },
+      }, i);
+      struckOns += evs.filter((e) => e.type === 'noteOn').length;
+    }
+    expect(struckOns).toBe(1);
+  });
+
 });

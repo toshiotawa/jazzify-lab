@@ -11,6 +11,21 @@ const root = new URL('../../', import.meta.url);
 const chunk = 240;
 const warmup = 4;
 
+function candidatesAtSample(expected, sample) {
+  const empty = { expectedPitchMask: 0, expectedPitchMidis: [], repeatPitchClassMask: 0 };
+  if (!expected?.notes) return empty;
+  const midis = [];
+  let expectedPitchMask = 0;
+  let repeatPitchClassMask = 0;
+  for (const [index, note] of expected.notes.entries()) {
+    if (sample < note.start || sample >= note.end) continue;
+    if (!midis.includes(note.midi)) midis.push(note.midi);
+    expectedPitchMask |= 1 << (note.midi % 12);
+    if (expected.repeats.includes(index)) repeatPitchClassMask |= 1 << (note.midi % 12);
+  }
+  return { expectedPitchMask, expectedPitchMidis: midis, repeatPitchClassMask };
+}
+
 // Run the production Worker sequentially, with the worklet's message format.
 // Only the local model is served. Use diagnostics to share the raw observations
 // with Swift, which independently computes its own envelope from the same PCM.
@@ -58,19 +73,35 @@ export async function createReplay(directory, gitFile) {
   await control({ type: 'connectPort' });
   return {
     modelSha256: sha(bytes), runtime: 'onnxruntime-web ' + ort.env.versions.web + ' WASM',
-    async run(pcm, sensitivity = 3, sensitivityScale = 'ui5') {
+    async run(pcm, sensitivity = 3, sensitivityScale = 'ui5', expected = null) {
       generationId++;
       sample = 0;
       events = [];
       diagnostics = undefined;
+      const initial = candidatesAtSample(expected, 0);
       await control({
         type: 'init', generationId, pitchEngine: 'pesto', sensitivity, sensitivityScale, shiftSemitones: 0,
         config: { pitchStableFrames: 4, fastResponse: false },
+        expectedPitchMask: initial.expectedPitchMask,
+        expectedPitchMidis: initial.expectedPitchMidis,
+        repeatPitchClassMask: initial.repeatPitchClassMask,
         diagnostics: { deviceLabel: 'offline', sampleRate: rate, requestedEchoCancellation: false, actualEchoCancellation: false },
       });
+      let lastCandidates = JSON.stringify(initial);
       assert.equal(pcm.length % chunk, 0);
       for (let start = 0; start < pcm.length; start += chunk) {
         sample = start + chunk;
+        const next = candidatesAtSample(expected, sample);
+        const encoded = JSON.stringify(next);
+        if (encoded !== lastCandidates) {
+          await control({
+            type: 'setExpectedPitchCandidates',
+            mask: next.expectedPitchMask,
+            midis: next.expectedPitchMidis,
+            repeatPitchClassMask: next.repeatPitchClassMask,
+          });
+          lastCandidates = encoded;
+        }
         const samples = pcm.slice(start, sample);
         const rms = samples.reduce((sum, x) => sum + x * x, 0) / chunk;
         await new Promise((resolve) => {
@@ -91,7 +122,7 @@ export async function createReplay(directory, gitFile) {
       const modelFrames = new Float32Array(trace.frameIndex.length * 3);
       for (const [i, frame] of trace.frameIndex.entries()) {
         assert.equal(frame, i + warmup + 1);
-        assert.equal(trace.expectedMask[i] | trace.repeatMask[i], 0);
+        if (!expected) assert.equal(trace.expectedMask[i] | trace.repeatMask[i], 0);
         modelFrames[3 * i] = trace.prediction[i];
         modelFrames[3 * i + 1] = trace.confidence[i];
         modelFrames[3 * i + 2] = 10 ** (trace.volumeDb[i] / 10);

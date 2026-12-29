@@ -1,6 +1,8 @@
 /** 48kHz 直近窓の Goertzel 包絡。同音連打の再発音検出用。 */
 export const PITCH_ATTACK_ENVELOPE_WINDOW_SAMPLES = 1024;
 export const PITCH_ATTACK_SAMPLE_RATE = 48_000;
+const HP_HOP_SAMPLES = 240; // 5 ms at 48 kHz
+const HP_FLOOR_HOPS = 5; // 25 ms background floor
 
 const MIN_ENERGY = 1e-12;
 
@@ -64,10 +66,17 @@ export class PitchAttackEnvelope {
   private readonly ring: Float32Array;
   private readonly hannWindow: Float32Array;
   private readonly orderedScratch: Float32Array;
+  private readonly hpFloorRing = new Float32Array(HP_FLOOR_HOPS);
   private writeIndex = 0;
   private filled = 0;
   private ordered = false;
   private broadbandDb: number | undefined;
+  private prevSample = 0;
+  private hpEnergyAccum = 0;
+  private hpSampleCount = 0;
+  private lastHpHopDb = -120;
+  private hpFloorIndex = 0;
+  private hpFloorFilled = 0;
 
   constructor(
     windowSamples = PITCH_ATTACK_ENVELOPE_WINDOW_SAMPLES,
@@ -75,6 +84,7 @@ export class PitchAttackEnvelope {
     this.ring = new Float32Array(windowSamples);
     this.hannWindow = buildHannWindow(windowSamples);
     this.orderedScratch = new Float32Array(windowSamples);
+    this.hpFloorRing.fill(-120);
   }
 
   reset(): void {
@@ -83,6 +93,13 @@ export class PitchAttackEnvelope {
     this.filled = 0;
     this.ordered = false;
     this.broadbandDb = undefined;
+    this.prevSample = 0;
+    this.hpEnergyAccum = 0;
+    this.hpSampleCount = 0;
+    this.lastHpHopDb = -120;
+    this.hpFloorRing.fill(-120);
+    this.hpFloorIndex = 0;
+    this.hpFloorFilled = 0;
   }
 
   pushSamples(samples: Float32Array): void {
@@ -91,10 +108,41 @@ export class PitchAttackEnvelope {
     // 復元履歴が窓より長い場合、最終窓に残らない先頭部分は処理しない。
     const start = Math.max(0, samples.length - this.ring.length);
     for (let index = start; index < samples.length; index += 1) {
-      this.ring[this.writeIndex] = samples[index];
+      const sample = samples[index];
+      this.ring[this.writeIndex] = sample;
       this.writeIndex = (this.writeIndex + 1) % this.ring.length;
       this.filled = Math.min(this.ring.length, this.filled + 1);
+      const hp = sample - this.prevSample;
+      this.prevSample = sample;
+      this.hpEnergyAccum += hp * hp;
+      this.hpSampleCount += 1;
+      if (this.hpSampleCount >= HP_HOP_SAMPLES) {
+        const hopDb = energyToDb(this.hpEnergyAccum / this.hpSampleCount);
+        if (this.hpFloorFilled > 0 || this.lastHpHopDb > -120) {
+          this.hpFloorRing[this.hpFloorIndex] = this.lastHpHopDb;
+          this.hpFloorIndex = (this.hpFloorIndex + 1) % HP_FLOOR_HOPS;
+          this.hpFloorFilled = Math.min(HP_FLOOR_HOPS, this.hpFloorFilled + 1);
+        }
+        this.lastHpHopDb = hopDb;
+        this.hpEnergyAccum = 0;
+        this.hpSampleCount = 0;
+      }
     }
+  }
+
+  /** 直近 25ms 背景フロアに対する 5ms 1次ハイパス RMS の立ち上がり量 (dB)。 */
+  computeTransientRiseDb(): number {
+    if (this.hpFloorFilled === 0) {
+      return 0;
+    }
+    const currentDb = this.hpSampleCount > 0
+      ? energyToDb(this.hpEnergyAccum / this.hpSampleCount)
+      : this.lastHpHopDb;
+    let floorDb = this.hpFloorRing[0];
+    for (let i = 1; i < this.hpFloorFilled; i += 1) {
+      if (this.hpFloorRing[i] < floorDb) floorDb = this.hpFloorRing[i];
+    }
+    return Math.max(0, currentDb - floorDb);
   }
 
   computeBroadbandDb(): number {

@@ -52,6 +52,8 @@ export interface PitchOnsetTrackerConfig {
   frameDurationMs: number;
   /** false のとき 1 観測だけでは即 noteOn しない（+12 実験用）。 */
   allowImmediateFirstFrame: boolean;
+  /** 楽器特性。sustained ではビブラート誤発火を防ぐため周期乱れ閾値を厳格化。 */
+  instrumentFamily?: 'piano' | 'plucked' | 'sustained';
 }
 
 export const DEFAULT_ONSET_CONFIG: PitchOnsetTrackerConfig = {
@@ -85,6 +87,21 @@ const ATTACK_PEAK_MS = 25;
 const START_WINDOW_MS = 60;
 const BACKGROUND_CONTRAST_DB = 12;
 const REATTACK_RISE_DB = 4;
+/** 期待音の同音再発音。周期の乱れがあるときだけ、既存の立ち上がり条件を使う。 */
+const GUIDED_REPEAT_RISE_DB = 6;
+const GUIDED_REPEAT_PEAK_RECOVERY_MAX_DROP_DB = 6;
+const GUIDED_REPEAT_BREAK_MS = 25;
+const GUIDED_REPEAT_CLARITY = 0.95;
+const GUIDED_REPEAT_DEEP_DIP_DB = 8;
+const GUIDED_REPEAT_DEEP_DIP_CLARITY = 0.97;
+const TRANSIENT_BREAK_RISE_DB = 6;
+const TRANSIENT_BREAK_MAX_CLARITY = 0.985;
+const WEAK_REPEAT_DIP_DB = 8;
+const WEAK_REPEAT_RISE_DB = 6;
+const WEAK_REPEAT_MAX_DROP_DB = 12;
+const WEAK_REPEAT_MIN_BREAK_CLARITY = 0.90;
+const SUSTAINED_REPEAT_CLARITY = 0.90;
+const SUSTAINED_REPEAT_DEEP_DIP_CLARITY = 0.92;
 
 /** UI の保存値と、単音エンジンの校正値は別のスケール。 */
 export type PitchSensitivityScale = 'ui5' | 'mono10';
@@ -153,6 +170,8 @@ export interface PitchFrame {
   attackMidi?: number;
   /** Hann 窓の広帯域 RMS (dB)。未指定時は releaseRawDropDb を使わない。 */
   rawLevelDb?: number;
+  /** 48kHz 1次ハイパス 5ms RMS の背景フロアからの立ち上がり量 (dB)。 */
+  transientRiseDb?: number;
   /** Unshifted PESTO only. Borrowed until processFrame returns. */
   periodicity?: { readonly midi: number; readonly clarity: number; readonly upperHarmonicsDominate: boolean };
 }
@@ -218,6 +237,7 @@ export class PitchOnsetTracker {
   private periodFrame = -1;
   private lastClearFrame = -1;
   private lastBreakFrame = -1;
+  private minBreakClarity = 1;
   private modelSupportFrame = -1;
   private rawTroughDb = 0;
   private rawTroughFrame = -1;
@@ -234,6 +254,9 @@ export class PitchOnsetTracker {
   private clearestPeriodMidi = 0;
   private peakClarity = 0;
   private previousPeriodMidi = 0;
+  /** 期待音経路で周期が乱れた直近フレーム。周期情報が無いときは -1。 */
+  private guidedBreakFrame = -1;
+  private guidedPeriodicitySeen = false;
   private steadyPeriodSteps = 0;
   private risePeakDb = -Infinity;
   private steadyBackground = true;
@@ -304,6 +327,8 @@ export class PitchOnsetTracker {
     this.currentNoteExpectedAtOnset = false;
     this.suspendedNoteExpectedAtOnset = false;
     this.legatoFromNoteExpectedAtOnset = false;
+    this.guidedBreakFrame = -1;
+    this.guidedPeriodicitySeen = false;
   }
 
   private resetRepeatPeakState(): void {
@@ -356,12 +381,13 @@ export class PitchOnsetTracker {
       this.noteRawPeakDb = frame.rawLevelDb;
     }
     if (frame.periodicity && frame.rawLevelDb !== undefined && Number.isFinite(frame.rawLevelDb)
-      && this.config.frameDurationMs === 5 && this.expectedPitchMask === 0 && this.repeatPitchClassMask === 0) {
+      && this.config.frameDurationMs === 5) {
       this.processPeriodicFrame(events, frame, frameIndex, frame.periodicity, frame.rawLevelDb, levelDb);
       this.flushPendingOff(events, frameIndex);
       return events;
     }
     if (this.periodFrame >= 0) this.resetPeriodEvidence();
+    this.trackGuidedPeriodBreak(frame, frameIndex);
     const attackLevelDb = this.resolveAttackLevelDb(frame, levelDb);
     const belowRawRelease = this.isBelowRawRelease(frame.rawLevelDb);
     if (frame.attackMidi !== undefined && frame.attackMidi !== this.attackMidi) {
@@ -560,10 +586,34 @@ export class PitchOnsetTracker {
     return events;
   }
 
+  /** 期待音がある 5ms 経路でも、自由演奏と同じ周期の乱れを記録する。 */
+  private trackGuidedPeriodBreak(frame: PitchFrame, frameIndex: number): void {
+    if (!frame.periodicity || this.config.frameDurationMs !== 5) {
+      this.guidedPeriodicitySeen = false;
+      return;
+    }
+    this.guidedPeriodicitySeen = true;
+    const rawDb = frame.rawLevelDb;
+    const deepDip = rawDb !== undefined
+      && Number.isFinite(rawDb)
+      && Number.isFinite(this.noteRawPeakDb)
+      && this.noteRawPeakDb - rawDb >= GUIDED_REPEAT_DEEP_DIP_DB;
+    if (frame.periodicity.clarity < (deepDip ? GUIDED_REPEAT_DEEP_DIP_CLARITY : GUIDED_REPEAT_CLARITY)) {
+      this.guidedBreakFrame = frameIndex;
+    }
+  }
+
+  private hasRecentGuidedPeriodBreak(): boolean {
+    if (!this.guidedPeriodicitySeen || this.guidedBreakFrame < 0) return false;
+    return (this.processingFrameIndex - this.guidedBreakFrame) * this.config.frameDurationMs
+      <= GUIDED_REPEAT_BREAK_MS;
+  }
+
   private resetPeriodEvidence(): void {
     this.periodFrame = -1;
     this.lastClearFrame = -1;
     this.lastBreakFrame = -1;
+    this.minBreakClarity = 1;
     this.modelSupportFrame = -1;
     this.rawTroughFrame = -1;
     this.rawAttackFrame = -1;
@@ -573,6 +623,88 @@ export class PitchOnsetTracker {
     this.pitchStableCount = 0;
     this.lastStableNote = -1;
     this.pitchStableStartFrame = -1;
+  }
+
+  /** 欠落ギャップ内の 5ms 音声ホップから包絡・周期乱れ証拠だけを更新する（発音はしない）。 */
+  observeAudioHop(
+    rawDb: number,
+    period: NonNullable<PitchFrame['periodicity']> | undefined,
+    transientRiseDb: number,
+    frameIndex: number,
+  ): void {
+    if (!Number.isFinite(rawDb) || this.config.frameDurationMs !== 5) return;
+    if (this.currentNote >= 0 && rawDb > this.noteRawPeakDb) {
+      this.noteRawPeakDb = rawDb;
+    }
+    const first = this.periodFrame < 0 || this.periodFrame !== frameIndex - 1;
+    if (first) this.resetPeriodEvidence();
+    this.periodFrame = frameIndex;
+    this.trackPeriodicAttack(rawDb, frameIndex, first);
+    const clarity = period?.clarity ?? 1;
+    this.updatePeriodicBreakAndAttack(rawDb, clarity, transientRiseDb, frameIndex);
+  }
+
+  private breakClarityThreshold(deepDip: boolean): number {
+    if (this.config.instrumentFamily === 'sustained') {
+      return deepDip ? SUSTAINED_REPEAT_DEEP_DIP_CLARITY : SUSTAINED_REPEAT_CLARITY;
+    }
+    return deepDip ? GUIDED_REPEAT_DEEP_DIP_CLARITY : GUIDED_REPEAT_CLARITY;
+  }
+
+  private updatePeriodicBreakAndAttack(
+    rawDb: number,
+    clarity: number,
+    transientRiseDb: number,
+    frameIndex: number,
+  ): void {
+    const hopMs = this.config.frameDurationMs;
+    const previous = this.getAttackReferenceNote();
+    const repeatActive = this.isRepeatPitchClassActive(previous);
+    const baseGuardFrames = Math.max(7, this.config.minNoteFrames, this.config.retriggerGuardFrames);
+    const repeatGuardFrames = repeatActive
+      ? Math.max(baseGuardFrames, this.repeatRetriggerGuardFrames())
+      : baseGuardFrames;
+    const pastAttackGuard = frameIndex - this.lastNoteOnFrame >= repeatGuardFrames;
+
+    const deepDip = this.noteRawPeakDb - rawDb >= WEAK_REPEAT_DIP_DB;
+    const breakThreshold = this.breakClarityThreshold(deepDip);
+    const transientBreak = Number.isFinite(transientRiseDb)
+      && transientRiseDb >= TRANSIENT_BREAK_RISE_DB
+      && clarity < TRANSIENT_BREAK_MAX_CLARITY;
+    if ((clarity < breakThreshold || transientBreak) && (!repeatActive || pastAttackGuard)) {
+      if (this.lastBreakFrame < 0 || (frameIndex - this.lastBreakFrame) * hopMs > GUIDED_REPEAT_BREAK_MS) {
+        this.minBreakClarity = clarity;
+      } else {
+        this.minBreakClarity = Math.min(this.minBreakClarity, clarity);
+      }
+      this.lastBreakFrame = frameIndex;
+    }
+
+    if (this.rawTroughFrame < 0 || rawDb <= this.rawTroughDb
+      || (frameIndex - this.rawTroughFrame) * hopMs > this.config.repeatAttackWindowMs) {
+      this.rawTroughDb = rawDb;
+      this.rawTroughFrame = frameIndex;
+    }
+    const riseDb = rawDb - this.rawTroughDb;
+    const hasBreak = this.lastBreakFrame >= 0 && (frameIndex - this.lastBreakFrame) * hopMs <= GUIDED_REPEAT_BREAK_MS;
+    if (previous < 0) {
+      if (riseDb >= this.config.attackRiseDb) this.rawAttackFrame = frameIndex;
+    } else if (pastAttackGuard && hasBreak
+      && this.noteRawPeakDb - this.rawTroughDb >= this.config.repeatDipDb
+      && (this.rawAttackFrame < 0 || (frameIndex - this.rawAttackFrame) * hopMs >= 50)) {
+      const standardRecovery = riseDb >= REATTACK_RISE_DB
+        && ((this.currentNote < 0 && this.riseFrame === frameIndex)
+          || rawDb >= this.noteRawPeakDb - this.config.repeatPeakRecoveryMaxDropDb);
+      const weakRecovery = this.isRepeatPitchClassActive(previous)
+        && this.minBreakClarity < WEAK_REPEAT_MIN_BREAK_CLARITY
+        && this.noteRawPeakDb - this.rawTroughDb >= WEAK_REPEAT_DIP_DB
+        && riseDb >= WEAK_REPEAT_RISE_DB
+        && rawDb >= this.noteRawPeakDb - WEAK_REPEAT_MAX_DROP_DB;
+      if (standardRecovery || weakRecovery) {
+        this.slowRecovery = this.lastJumpFrame < this.rawTroughFrame && (frameIndex - this.rawTroughFrame) * hopMs > 15;
+        this.rawAttackFrame = frameIndex;
+      }
+    }
   }
 
   /** Only called on the 5 ms PESTO path. Freeze the pre-attack reference
@@ -620,36 +752,14 @@ export class PitchOnsetTracker {
     this.periodFrame = frameIndex;
     this.trackPeriodicAttack(rawDb, frameIndex, first);
     const hopMs = this.config.frameDurationMs;
-    // A deep trough can separate two strikes even when the strings keep ringing.
-    const deepDip = this.noteRawPeakDb - rawDb >= 8;
-    if (period.clarity < (deepDip ? 0.97 : 0.95)) this.lastBreakFrame = frameIndex;
-    // Raw Hann RMS and model volume have different reference levels.
     const rawFloorDb = this.config.onsetLevelDb - 30;
     const previous = this.getAttackReferenceNote();
     // The 25 ms window needs two new 5 ms hops clear of the last strike.
     const guardFrames = Math.max(7, this.config.minNoteFrames, this.config.retriggerGuardFrames);
     const pastGuard = frameIndex - this.lastNoteOnFrame >= guardFrames;
+    const pastRepeatGuard = frameIndex - this.lastNoteOnFrame >= Math.max(guardFrames, this.repeatRetriggerGuardFrames());
 
-    if (this.rawTroughFrame < 0 || rawDb <= this.rawTroughDb
-      || (frameIndex - this.rawTroughFrame) * hopMs > this.config.repeatAttackWindowMs) {
-      this.rawTroughDb = rawDb;
-      this.rawTroughFrame = frameIndex;
-    }
-    // A rising envelope alone can be beating between two strings. Also require
-    // a break in periodicity within 25 ms, a dip and recovery near the old peak.
-    const riseDb = rawDb - this.rawTroughDb;
-    if (previous < 0) {
-      if (riseDb >= this.config.attackRiseDb) this.rawAttackFrame = frameIndex;
-    } else if (pastGuard && this.lastBreakFrame >= 0 && (frameIndex - this.lastBreakFrame) * hopMs <= 25
-      && this.noteRawPeakDb - this.rawTroughDb >= this.config.repeatDipDb
-      && riseDb >= REATTACK_RISE_DB
-      // A softer re-attack after release can be well below the old peak.
-      && ((this.currentNote < 0 && this.riseFrame === frameIndex)
-        || rawDb >= this.noteRawPeakDb - this.config.repeatPeakRecoveryMaxDropDb)
-      && (this.rawAttackFrame < 0 || (frameIndex - this.rawAttackFrame) * hopMs >= 50)) {
-      this.slowRecovery = this.lastJumpFrame < this.rawTroughFrame && (frameIndex - this.rawTroughFrame) * hopMs > 15;
-      this.rawAttackFrame = frameIndex;
-    }
+    this.updatePeriodicBreakAndAttack(rawDb, period.clarity, frame.transientRiseDb ?? 0, frameIndex);
 
     // Allow a noisier period only after a corroborated re-attack. Wait 20 ms
     // for the new key to displace the old one in the analysis window.
@@ -712,13 +822,30 @@ export class PitchOnsetTracker {
     const strong = agrees && modelVoiced && period.clarity >= 0.9;
     const required = strong ? Math.max(2, this.config.pitchStableFrames - 1)
       : Math.max(4, this.config.pitchStableFrames);
-    const confirmed = note > 0 && note < 128 && this.modelSupportFrame >= 0
-      && (frameIndex - this.modelSupportFrame) * hopMs <= 20 && (immediate || this.pitchStableCount >= required);
     const same = this.isSamePitchClass(note, previous);
+    const repeatActive = this.isRepeatPitchClassActive(previous);
+    const repeatHold = this.currentNote >= 0
+      && note > 0
+      && note !== this.currentNote
+      && !this.isSamePitchClass(note, this.currentNote)
+      && this.isRepeatWaitActive(this.currentNote)
+      && (this.shouldTreatRepeatModePitchWobble(note) || this.shouldHoldRepeatModeUnexpectedPitch(note));
+    const fastLegatoSwitch = this.config.fastResponse
+      && !same
+      && !repeatHold
+      && this.currentNote >= 0
+      && frame.confidence >= this.config.fastLegatoConfidence
+      && agrees
+      && this.isExpectedPitchClass(note);
+    const fastGuidedRepeat = same && repeatActive && fresh && agrees;
+    const confirmed = note > 0 && note < 128 && this.modelSupportFrame >= 0
+      && (frameIndex - this.modelSupportFrame) * hopMs <= 20
+      && (immediate || fastGuidedRepeat || fastLegatoSwitch || this.pitchStableCount >= required);
     const riseAgeMs = this.riseFrame < 0 ? Infinity : (frameIndex - this.riseFrame) * hopMs;
+    const passesGuard = previous < 0 || (same && repeatActive ? pastRepeatGuard : pastGuard);
     // A transient can briefly land on the adjacent semitone. Also reject
     // pitch drift on a fading tail unless the model or a new rise supports it.
-    if (confirmed && (previous < 0 || pastGuard)
+    if (confirmed && passesGuard && !repeatHold
       && (previous < 0 || this.rawAttackFrame < 0 || attackAgeMs >= 20 || period.clarity >= 0.9)
       && (starting || fresh || modelVoiced || rawDb >= this.noteRawPeakDb - 12 || riseAgeMs <= START_WINDOW_MS)
       && (!starting || immediate || this.canStartPeriodicNote(period, rawDb, riseAgeMs, modelVoiced))
@@ -732,6 +859,7 @@ export class PitchOnsetTracker {
         levelDb, frame.attackDb, false, rawDb);
       this.rawAttackFrame = -1;
       this.rawTroughFrame = -1;
+      this.minBreakClarity = 1;
       return;
     }
 
@@ -1207,18 +1335,25 @@ export class PitchOnsetTracker {
     requirePeakRecovery = false,
   ): boolean {
     if (!this.dippedFromPeak) return false;
-    if (attackLevelDb - this.noteTroughAttackDb < this.config.repeatRiseDb) return false;
+    const periodBreak = this.hasRecentGuidedPeriodBreak();
+    // 周期情報がある同音待ちでは、音量だけの揺れを再発音にしない。
+    if (this.guidedPeriodicitySeen && !periodBreak) return false;
+    const riseDb = periodBreak ? GUIDED_REPEAT_RISE_DB : this.config.repeatRiseDb;
+    const peakDropDb = periodBreak
+      ? GUIDED_REPEAT_PEAK_RECOVERY_MAX_DROP_DB
+      : this.config.repeatPeakRecoveryMaxDropDb;
+    if (attackLevelDb - this.noteTroughAttackDb < riseDb) return false;
     if (
       requirePeakRecovery
       && Number.isFinite(this.notePeakAttackDb)
-      && attackLevelDb < this.notePeakAttackDb - this.config.repeatPeakRecoveryMaxDropDb
+      && attackLevelDb < this.notePeakAttackDb - peakDropDb
     ) {
       return false;
     }
     return this.recentAttackRiseWithinLookback(
       attackLevelDb,
       this.repeatAttackLookbackFrames(),
-    ) >= this.config.repeatRiseDb;
+    ) >= riseDb;
   }
 
   private recentAttackRiseWithinLookback(attackLevelDb: number, lookbackFrames: number): number {

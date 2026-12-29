@@ -555,9 +555,13 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     }
   }, []);
   const voiceExpectedPitchCandidatesRef = useRef<ExpectedPitchCandidates>(EMPTY_EXPECTED_PITCH_CANDIDATES);
-  const [voiceExpectedPitchCandidates, setVoiceExpectedPitchCandidates] = useState<ExpectedPitchCandidates>(
-    EMPTY_EXPECTED_PITCH_CANDIDATES,
-  );
+  const setStandaloneExpectedPitchCandidatesRef = useRef<(candidates: ExpectedPitchCandidates) => void>(() => undefined);
+  const sendVoiceExpectedPitchCandidates = useCallback((nextCandidates: ExpectedPitchCandidates) => {
+    if (!expectedPitchCandidatesEqual(voiceExpectedPitchCandidatesRef.current, nextCandidates)) {
+      voiceExpectedPitchCandidatesRef.current = nextCandidates;
+      setStandaloneExpectedPitchCandidatesRef.current(nextCandidates);
+    }
+  }, []);
   const battleEffectIdRef = useRef(0);
   const parryChainAnchorRef = useRef<ChordOsmdParrySpanAnchor | null>(null);
   const progressSaveStartedRef = useRef(false);
@@ -1181,9 +1185,10 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     runtimeByTargetIdRef.current = runtime;
     resetPhraseTimelineIndices();
     resetVoicingHintDisplay();
+    sendVoiceExpectedPitchCandidates(EMPTY_EXPECTED_PITCH_CANDIDATES);
     setTargets([...nextTargets]);
     setCompletedTargetCount(0);
-  }, [resetPhraseTimelineIndices, resetVoicingHintDisplay]);
+  }, [resetPhraseTimelineIndices, resetVoicingHintDisplay, sendVoiceExpectedPitchCandidates]);
 
   const resolveHammerLeadMeasures = useCallback(
     (): number => Math.max(1, stage.hammer_lead_measures ?? CHORD_OSMD_HAMMER_LEAD_MEASURES_DEFAULT),
@@ -1305,6 +1310,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       }
     });
     resetVoicingHintDisplay();
+    sendVoiceExpectedPitchCandidates(EMPTY_EXPECTED_PITCH_CANDIDATES);
     publishTargetStates();
     const phraseTotal = Math.max(1, phraseTargets.length);
     const accuracy = completed / phraseTotal;
@@ -1773,7 +1779,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     spawnDueApproachCircles(phraseTimeSec);
     autoCompleteDueTargetsInTimingCalibrationRef.current(phraseTimeSec);
     failExpiredTargets(phraseTimeSec);
-    if (monophonicVoice) {
+    if (judgmentInputMethod === 'voice') {
       const earlyW = resolveEffectiveTimingWindowSec(CHORD_OSMD_JUDGMENT_WINDOW_EARLY_SEC);
       const lateW = resolveEffectiveTimingWindowSec(CHORD_OSMD_JUDGMENT_WINDOW_LATE_SEC);
       const phraseTargets = targetsRef.current;
@@ -1801,10 +1807,9 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         lateW,
         resolveTargetMidis,
       );
-      if (!expectedPitchCandidatesEqual(voiceExpectedPitchCandidatesRef.current, nextCandidates)) {
-        voiceExpectedPitchCandidatesRef.current = nextCandidates;
-        setVoiceExpectedPitchCandidates(nextCandidates);
-      }
+      sendVoiceExpectedPitchCandidates(nextCandidates);
+    } else {
+      sendVoiceExpectedPitchCandidates(EMPTY_EXPECTED_PITCH_CANDIDATES);
     }
     applyMusicXmlLyricQuotes(phraseTimeSec);
     syncPracticeVoicingHints();
@@ -1821,7 +1826,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     isTargetCompleted,
     resolveCalibratedTargetTimeSec,
     resolveEffectiveTimingWindowSec,
-    monophonicVoice,
+    judgmentInputMethod,
+    sendVoiceExpectedPitchCandidates,
     syncPracticeVoicingHints,
     syncSelfPacedMeasureAndHints,
     spawnDueApproachCircles,
@@ -2748,6 +2754,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   const {
     isConnected: isStandaloneInputConnected,
     connectionStatus: standaloneInputStatus,
+    setExpectedPitchCandidates: setStandaloneExpectedPitchCandidates,
   } = useStandaloneNoteInput({
     onNoteOn: (note, domTimeStampMs) => {
       handleMidiNoteOn(note, domTimeStampMs);
@@ -2760,7 +2767,6 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     },
     inputMethod: playSession?.inputMethod,
     midiDeviceIdOverride: playSession ? playSession.midiDeviceId : undefined,
-    expectedPitchClassMask: monophonicVoice ? voiceExpectedPitchCandidates.pitchClassMask : 0,
     voiceSensitivityOverride: playSession ? voiceSensitivity : undefined,
     instrumentFamily: judgmentInputMethod === 'voice' ? voiceInstrumentFamily : 'piano',
     voiceRecognitionModeOverride: playSession?.voiceRecognitionMode,
@@ -2770,6 +2776,17 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     audioDeviceIdOverride: playSession ? (playSession.voiceAudioDeviceId ?? 'default') : undefined,
     voiceInputChannelOverride: playSession ? (playSession.voiceInputChannel ?? 1) : undefined,
   });
+  setStandaloneExpectedPitchCandidatesRef.current = setStandaloneExpectedPitchCandidates;
+  useEffect(() => {
+    if (judgmentInputMethod !== 'voice') {
+      sendVoiceExpectedPitchCandidates(EMPTY_EXPECTED_PITCH_CANDIDATES);
+    }
+  }, [judgmentInputMethod, sendVoiceExpectedPitchCandidates]);
+  useEffect(() => (
+    () => {
+      sendVoiceExpectedPitchCandidates(EMPTY_EXPECTED_PITCH_CANDIDATES);
+    }
+  ), [sendVoiceExpectedPitchCandidates]);
   const playSessionInputReady = !playSession
     || playSession.inputMethod === 'touch'
     || standaloneInputStatus === 'ready';

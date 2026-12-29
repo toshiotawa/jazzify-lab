@@ -106,8 +106,13 @@ import {
 } from '@/game/defense/defenseCallResponseTier';
 import { DefenseEndlessContinueModal } from '@/components/defense/DefenseEndlessContinueModal';
 import {
+  EMPTY_EXPECTED_PITCH_CANDIDATES,
+  buildExpectedPitchCandidates,
+} from '@/utils/pitchInput/expectedPitchCandidates';
+import {
   createInitialPhraseJudgeState,
   evaluateDefensePhraseNoteOn,
+  getDefenseExpectedPitchCandidates,
   getDefensePhraseKeyboardHints,
   nextPhraseIndex,
   resetDefensePhraseProgressForNextCycle,
@@ -1130,21 +1135,23 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     [activePhrases, judgeSnapshot, orderedAnswer],
   );
 
-  const voicePhrasePitchClassMask = useMemo(() => {
+  const voiceExpectedPitchCandidates = useMemo(() => {
     if (!voiceInput || isTutorialSession || stage.playStyle !== 'phrase' || phase !== 'playing') {
-      return 0;
+      return EMPTY_EXPECTED_PITCH_CANDIDATES;
     }
-    let mask = 0;
-    for (const midi of keyboardHints.pendingMidis) {
-      const pitchClass = ((midi % 12) + 12) % 12;
-      mask |= 1 << pitchClass;
+    if (orderedAnswer) {
+      return getDefenseExpectedPitchCandidates(activePhrases, judgeSnapshot, true);
     }
-    return mask;
+    const pendingMidis = keyboardHints.pendingMidis;
+    return buildExpectedPitchCandidates(pendingMidis);
   }, [
     voiceInput,
     isTutorialSession,
     stage.playStyle,
     phase,
+    orderedAnswer,
+    activePhrases,
+    judgeSnapshot,
     keyboardHints.pendingMidis,
   ]);
 
@@ -1808,12 +1815,11 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     updateSettings({ selectedMidiDevice: deviceId });
   }, [updateSettings]);
 
-  useStandaloneNoteInput({
+  const { setExpectedPitchCandidates: setStandaloneExpectedPitchCandidates } = useStandaloneNoteInput({
     enabled: !isTutorialSession
       || effectiveInputMethod === 'midi'
       || effectiveInputMethod === 'voice',
     inputMethod: effectiveInputMethod,
-    expectedPitchClassMask: voicePhrasePitchClassMask,
     masterVolume: isTutorialSession ? 1 : settings.masterVolume,
     onNoteOn: (note, domTimeStampMs) => {
       if (pitchDiagnosticRecording.enabled && effectiveInputMethod === 'voice') {
@@ -1834,6 +1840,16 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     },
     playMidiSound: effectiveInputMethod !== 'touch',
   });
+
+  useEffect(() => {
+    setStandaloneExpectedPitchCandidates(voiceExpectedPitchCandidates);
+  }, [setStandaloneExpectedPitchCandidates, voiceExpectedPitchCandidates]);
+
+  useEffect(() => (
+    () => {
+      setStandaloneExpectedPitchCandidates(EMPTY_EXPECTED_PITCH_CANDIDATES);
+    }
+  ), [setStandaloneExpectedPitchCandidates]);
 
   useEffect(() => {
     const volume = isTutorialSession

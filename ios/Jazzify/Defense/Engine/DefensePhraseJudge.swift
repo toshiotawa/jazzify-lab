@@ -324,6 +324,7 @@ enum DefensePhraseJudge {
         guard sequential else { return .empty }
         let hints = keyboardHints(state: state, sequential: true)
         var midis = Array(hints.nextMidis)
+        var boundaryRepeatMask = 0
         if let phrase = state.phrases[safe: state.phraseIndex],
            isOnPhraseLoopBoundary(phrase: phrase, state: state),
            let firstChord = phrase.chords.first {
@@ -334,9 +335,15 @@ enum DefensePhraseJudge {
                     fromMidis: firstMidis,
                     inputPitchClasses: []
                 )
-                if let loopStart = firstMidis.first(where: { (($0 % 12) + 12) % 12 == nextPc }),
-                   !midis.contains(loopStart) {
-                    midis.append(loopStart)
+                if let loopStart = firstMidis.first(where: { (($0 % 12) + 12) % 12 == nextPc }) {
+                    if let currentNext = hints.nextMidis.first,
+                       ((currentNext % 12) + 12) % 12 == ((loopStart % 12) + 12) % 12 {
+                        // 末尾の発音前にゲートを有効化し、ループ先頭を同じ発音で進めない。
+                        boundaryRepeatMask = 1 << (((currentNext % 12) + 12) % 12)
+                    }
+                    if !midis.contains(loopStart) {
+                        midis.append(loopStart)
+                    }
                 }
             }
         }
@@ -347,7 +354,7 @@ enum DefensePhraseJudge {
         } else {
             repeatMask = 0
         }
-        return ExpectedPitchCandidates.build(from: midis, repeatPitchClassMask: repeatMask)
+        return ExpectedPitchCandidates.build(from: midis, repeatPitchClassMask: repeatMask | boundaryRepeatMask)
     }
 
     private static func sequentialCompletedPitchClasses(

@@ -502,6 +502,25 @@ describe('PESTO worker buffer recovery', () => {
     expect(run).toHaveBeenCalledTimes(2);
   });
 
+  it('applies the repeat mask supplied at init, including after a shared worker is reused', async () => {
+    await control({
+      type: 'init', sensitivity: 3, generationId: 2, shiftSemitones: 0,
+      expectedPitchMask: 1, expectedPitchMidis: [60], repeatPitchClassMask: 1,
+      config: { pitchStableFrames: 1, fastResponse: false },
+      diagnostics: { deviceLabel: 'test mic', sampleRate: 48_000, requestedEchoCancellation: false, actualEchoCancellation: false },
+    });
+    run.mockImplementation(async () => output(60));
+    for (let sequence = 0; sequence < 8; sequence += 1) {
+      const buffer = send(sequence, sequence * 240, 2);
+      await vi.waitFor(() => expect(recycled()).toContain(buffer), { interval: 1 });
+    }
+    await control({ type: 'dumpDiagnostics' });
+    const dump = worker.postMessage.mock.calls.at(-1)?.[0] as {
+      frameTrace?: { repeatMask: number[] };
+    };
+    expect(dump.frameTrace?.repeatMask.at(-1)).toBe(1);
+  });
+
   it('posts ready only after the first silent inference finishes', async () => {
     vi.resetModules();
     let finish: ((value: ReturnType<typeof output>) => void) | undefined;
@@ -521,5 +540,52 @@ describe('PESTO worker buffer recovery', () => {
     finish(output());
     await initPromise;
     expect(worker.postMessage).toHaveBeenCalledWith({ type: 'ready' });
+  });
+
+  it('scans missed hops during recoveryCache restore without double-firing on sustain and recovers a clear strike', async () => {
+    const omega = (2 * Math.PI * 440 * 2 ** ((60 - 69) / 12)) / 48_000;
+    const makeToneAt = (amp: number, startSample: number, len: number): Float32Array => (
+      Float32Array.from({ length: len }, (_, i) => amp * Math.sin(omega * (startSample + i)))
+    );
+    await control({
+      type: 'init', sensitivity: 3, generationId: 1, shiftSemitones: 0,
+      expectedPitchMask: 1, expectedPitchMidis: [60], repeatPitchClassMask: 1,
+      config: { pitchStableFrames: 4, fastResponse: false },
+    });
+    run.mockImplementation(async () => output(60));
+    for (let seq = 0; seq < 30; seq += 1) {
+      const buf = send(seq, seq * 240, 1, 0, undefined, makeToneAt(0.2, seq * 240, 240));
+      await vi.waitFor(() => expect(recycled()).toContain(buf), { interval: 1 });
+    }
+    const noteOnCount = () => worker.postMessage.mock.calls.filter(([m]) => m.type === 'noteOn').length;
+    expect(noteOnCount()).toBe(1);
+
+    // Sustained recovery cache across 5 missed hops (1200 samples) -> no double trigger.
+    const sustainStart = 35 * 240;
+    const sustainHistory = makeToneAt(0.2, sustainStart - 3976, 3976);
+    const sustainBuf = send(35, sustainStart, 1, 0, sustainHistory, makeToneAt(0.2, sustainStart, 240));
+    await vi.waitFor(() => expect(recycled()).toContain(sustainBuf), { interval: 1 });
+    for (let seq = 36; seq < 48; seq += 1) {
+      const buf = send(seq, seq * 240, 1, 0, undefined, makeToneAt(0.2, seq * 240, 240));
+      await vi.waitFor(() => expect(recycled()).toContain(buf), { interval: 1 });
+    }
+    expect(noteOnCount()).toBe(1);
+
+    // Recovery cache with a clear dip + transient break + rise inside the 5 missed hops -> recovers noteOn!
+    const strikeStart = 53 * 240;
+    const strikeHistory = makeToneAt(0.2, strikeStart - 3976, 3976);
+    const seedEnd = 3976 - 5 * 240;
+    strikeHistory.set(makeToneAt(0.03, strikeStart - 5 * 240, 480), seedEnd);
+    const noisyAttack = Float32Array.from({ length: 240 }, (_, i) => (i % 2 === 0 ? 0.15 : -0.15));
+    strikeHistory.set(noisyAttack, seedEnd + 480);
+    strikeHistory.set(makeToneAt(0.22, strikeStart - 2 * 240, 480), seedEnd + 720);
+
+    const strikeBuf = send(53, strikeStart, 1, 0, strikeHistory, makeToneAt(0.22, strikeStart, 240));
+    await vi.waitFor(() => expect(recycled()).toContain(strikeBuf), { interval: 1 });
+    for (let seq = 54; seq < 66; seq += 1) {
+      const buf = send(seq, seq * 240, 1, 0, undefined, makeToneAt(0.22, seq * 240, 240));
+      await vi.waitFor(() => expect(recycled()).toContain(buf), { interval: 1 });
+    }
+    expect(noteOnCount()).toBe(2);
   });
 });

@@ -992,4 +992,159 @@ final class PitchOnsetTrackerTests: XCTestCase {
         }))
         XCTAssertEqual(tracker.getCurrentNote(), 76)
     }
+
+    func testUsesPeriodicityBreakToSeparateHeldNoteFromSamePitchRestrike() {
+        struct Point {
+            let timeMs: Double
+            let db: Double
+        }
+        func interp(_ points: [Point], _ timeMs: Double) -> Double {
+            if timeMs <= points[0].timeMs { return points[0].db }
+            for index in 1..<points.count where timeMs <= points[index].timeMs {
+                let start = points[index - 1]
+                let end = points[index]
+                return start.db + (end.db - start.db) * (timeMs - start.timeMs) / (end.timeMs - start.timeMs)
+            }
+            return points[points.count - 1].db
+        }
+        let cases: [(String, [Point], [Double], Int)] = [
+            ("sustain", [Point(timeMs: 0, db: -60), Point(timeMs: 20, db: -10), Point(timeMs: 600, db: -14)], [20], 1),
+            ("steepDip", [Point(timeMs: 0, db: -60), Point(timeMs: 20, db: -10), Point(timeMs: 290, db: -11), Point(timeMs: 300, db: -18), Point(timeMs: 310, db: -11.5), Point(timeMs: 600, db: -13)], [20], 1),
+            ("slowDip", [Point(timeMs: 0, db: -60), Point(timeMs: 20, db: -10), Point(timeMs: 250, db: -11), Point(timeMs: 290, db: -18), Point(timeMs: 330, db: -11), Point(timeMs: 600, db: -13)], [20], 1),
+            ("smallRise", [Point(timeMs: 0, db: -60), Point(timeMs: 20, db: -10), Point(timeMs: 290, db: -12), Point(timeMs: 300, db: -16), Point(timeMs: 315, db: -11.5), Point(timeMs: 600, db: -13)], [20, 305], 2),
+            ("clearRepeat", [Point(timeMs: 0, db: -60), Point(timeMs: 20, db: -10), Point(timeMs: 280, db: -12), Point(timeMs: 300, db: -24), Point(timeMs: 315, db: -10), Point(timeMs: 600, db: -13)], [20, 305], 2),
+            ("weakRepeat", [Point(timeMs: 0, db: -60), Point(timeMs: 20, db: -10), Point(timeMs: 280, db: -14), Point(timeMs: 300, db: -28), Point(timeMs: 315, db: -18), Point(timeMs: 600, db: -21)], [20, 305], 2),
+        ]
+        for (name, envelope, strikes, expected) in cases {
+            var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 3)
+            config.repeatRetriggerGuardMs = 80
+            config.legatoReturnGuardMs = 100
+            let tracker = PitchOnsetTracker(config: config)
+            tracker.setExpectedPitchCandidates(mask: 1, midis: [60], repeatPitchClassMask: 1)
+            var noteOnCount = 0
+            for frameIndex in 0..<120 {
+                let timeMs = Double(frameIndex) * 5
+                let levelDb = interp(envelope, timeMs)
+                let sinceStrike = strikes.map { timeMs - $0 }.filter { $0 >= 0 }.min() ?? 1e9
+                let events = tracker.processFrame(
+                    PitchFrame(
+                        prediction: 60,
+                        confidence: levelDb > -40 ? 0.9 : 0.1,
+                        volume: pow(10, levelDb / 10),
+                        attackDb: levelDb,
+                        rawLevelDb: levelDb - 20,
+                        attackMidi: tracker.getAttackReferenceNote(),
+                        periodicityClarity: sinceStrike < 20 ? 0.6 : 0.99
+                    ),
+                    frameIndex: frameIndex
+                )
+                noteOnCount += events.filter {
+                    if case .noteOn = $0 { return true }
+                    return false
+                }.count
+            }
+            XCTAssertEqual(noteOnCount, expected, name)
+        }
+    }
+
+    func testKeepsVolumeOnlyRepeatGateWhenPeriodicityIsAbsent() {
+        var config = PitchOnsetTrackerConfig()
+        config.pitchStableFrames = 1
+        config.retriggerGuardFrames = 2
+        config.repeatDipDb = 2
+        config.repeatRiseDb = 4
+        config.onsetImmediateConfidence = 2
+        config.frameDurationMs = 10
+        let tracker = PitchOnsetTracker(config: config)
+        tracker.setExpectedPitchCandidates(mask: 1 << 0, midis: [60], repeatPitchClassMask: 1 << 0)
+        let peak = PitchFrame(prediction: 60, confidence: 0.9, volume: 0.01)
+        let dip = PitchFrame(prediction: 60, confidence: 0.9, volume: 0.0063)
+        let rise = PitchFrame(prediction: 60, confidence: 0.9, volume: 0.016)
+        var noteOnCount = 0
+        for (frame, index) in [(peak, 0), (peak, 1), (peak, 2), (dip, 3), (dip, 4), (rise, 5), (rise, 6)] {
+            noteOnCount += tracker.processFrame(frame, frameIndex: index).filter {
+                if case .noteOn = $0 { return true }
+                return false
+            }.count
+        }
+        XCTAssertEqual(noteOnCount, 2)
+    }
+
+    func testUsesTransientRiseAndSustainedInstrumentFamilyThresholdsInPeriodicRepeatMode() {
+        func runCase(family: PitchOnsetTrackerConfig.InstrumentFamily, clarity: Double, transientRiseDb: Double) -> Int {
+            var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 3)
+            config.repeatRetriggerGuardMs = 80
+            config.legatoReturnGuardMs = 100
+            config.instrumentFamily = family
+            let tracker = PitchOnsetTracker(config: config)
+            tracker.setExpectedPitchCandidates(mask: 1, midis: [60], repeatPitchClassMask: 1)
+            var count = 0
+            for index in 0..<100 {
+                let ms = Double(index) * 5
+                var levelDb = -10.0
+                if ms < 20 { levelDb = -60 + (ms / 20) * 50 }
+                else if ms >= 290 && ms <= 300 { levelDb = -18 }
+                else if ms > 300 && ms <= 315 { levelDb = -10 }
+                let strikeWindow = ms >= 300 && ms <= 315
+                let events = tracker.processFrame(
+                    PitchFrame(
+                        prediction: 60,
+                        confidence: levelDb > -40 ? 0.9 : 0.1,
+                        volume: pow(10, levelDb / 10),
+                        attackDb: levelDb,
+                        rawLevelDb: levelDb - 20,
+                        transientRiseDb: strikeWindow ? transientRiseDb : 0,
+                        periodicityClarity: strikeWindow ? clarity : 0.99
+                    ),
+                    frameIndex: index
+                )
+                count += events.filter {
+                    if case .noteOn = $0 { return true }
+                    return false
+                }.count
+            }
+            return count
+        }
+        XCTAssertEqual(runCase(family: .piano, clarity: 0.98, transientRiseDb: 7), 2)
+        XCTAssertEqual(runCase(family: .piano, clarity: 0.93, transientRiseDb: 0), 2)
+        XCTAssertEqual(runCase(family: .sustained, clarity: 0.93, transientRiseDb: 0), 1)
+        XCTAssertEqual(runCase(family: .piano, clarity: 0.99, transientRiseDb: 0), 1)
+    }
+
+    func testSuppressesPeriodicRepeatInside80msGuardAndAcceptsAfter() {
+        func runStrikeAt(_ strikeMs: Double) -> Int {
+            var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 3)
+            config.repeatRetriggerGuardMs = 80
+            config.legatoReturnGuardMs = 100
+            let tracker = PitchOnsetTracker(config: config)
+            tracker.setExpectedPitchCandidates(mask: 1, midis: [60], repeatPitchClassMask: 1)
+            var count = 0
+            for index in 0..<80 {
+                let ms = Double(index) * 5
+                var levelDb = -10.0
+                if ms < 20 { levelDb = -60 + (ms / 20) * 50 }
+                else if ms >= strikeMs - 10 && ms <= strikeMs { levelDb = -20 }
+                else if ms > strikeMs && ms <= strikeMs + 15 { levelDb = -10 }
+                let strikeWindow = ms >= strikeMs && ms <= strikeMs + 15
+                let events = tracker.processFrame(
+                    PitchFrame(
+                        prediction: 60,
+                        confidence: levelDb > -40 ? 0.9 : 0.1,
+                        volume: pow(10, levelDb / 10),
+                        attackDb: levelDb,
+                        rawLevelDb: levelDb - 20,
+                        periodicityClarity: strikeWindow ? 0.6 : 0.99
+                    ),
+                    frameIndex: index
+                )
+                count += events.filter {
+                    if case .noteOn = $0 { return true }
+                    return false
+                }.count
+            }
+            return count
+        }
+        XCTAssertEqual(runStrikeAt(70), 1)
+        XCTAssertEqual(runStrikeAt(180), 2)
+    }
 }

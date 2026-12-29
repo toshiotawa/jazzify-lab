@@ -649,4 +649,50 @@ final class DefensePhraseJudgeTests: XCTestCase {
         XCTAssertFalse(extra.phraseCompleted)
         XCTAssertEqual(extra.nextState, cleared.nextState)
     }
+
+    func testLoopBoundaryEnablesRepeatMaskWhenLastAndFirstPitchClassesMatch() {
+        let midis = [62, 64, 65, 67, 64, 62]
+        let notes = midis.enumerated().map { index, midi in
+            SurvivalPhraseChordNote(
+                orderIndex: index,
+                pitchMidi: midi,
+                pitchClass: midi % 12,
+                noteName: "",
+                staff: 1,
+                stepIndex: index
+            )
+        }
+        let chord = SurvivalPhraseChord(
+            id: "loop",
+            orderIndex: 0,
+            chordName: "Loop",
+            measureNumber: 1,
+            notes: notes
+        )
+        let phrase = DefensePhraseDefinition(
+            id: "loop",
+            orderIndex: 0,
+            title: "Loop",
+            audioUrl: "",
+            loopStartMeasure: nil,
+            loopEndMeasure: nil,
+            keyFifths: nil,
+            requiredCompletionCount: nil,
+            chords: [chord]
+        )
+        var state = DefensePhraseJudge.createInitialState(phrases: [phrase])
+        for pitchClass in [2, 4, 5, 7, 4] {
+            state = DefensePhraseJudge.evaluateNoteOn(
+                state: state,
+                stageRequiredCompletionCount: 3,
+                pitchClass: pitchClass,
+                sequential: true
+            ).nextState
+        }
+        XCTAssertEqual(state.targetStepIndex, 5)
+        XCTAssertEqual(state.lastAcceptedPitchClass, 4)
+        let candidates = DefensePhraseJudge.expectedPitchCandidates(state: state, sequential: true)
+        XCTAssertEqual(candidates.repeatPitchClassMask, 1 << 2)
+        XCTAssertTrue(candidates.midis.contains(62))
+    }
 }

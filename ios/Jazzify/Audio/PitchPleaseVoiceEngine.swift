@@ -33,6 +33,7 @@ final class PitchPleaseVoiceEngine: NSObject {
     private var webDelegate: VoiceWebDelegate?
     private var keepKernelWarm = false
     private var configuredMicSensitivity = NoteInputPreferences.micSensitivity
+    private var expectedPitchClassMask = 0
     private var soundingNotes = Set<UInt8>()
     private var readyWaiters: [UUID: CheckedContinuation<Bool, Never>] = [:]
     private var readyTimeoutTasks: [UUID: Task<Void, Never>] = [:]
@@ -63,6 +64,11 @@ final class PitchPleaseVoiceEngine: NSObject {
         configuredMicSensitivity = max(1, min(PolyPitchPleaseSensitivity.maxLevel, level))
         VoiceSpeakerBleedCoordinator.shared.setMicSensitivity(configuredMicSensitivity)
         pushPitchThresholdsToWebView()
+    }
+
+    func setExpectedPitchClassMask(_ mask: Int) {
+        expectedPitchClassMask = mask & 0xFFF
+        pushExpectedPitchClassMaskToWebView()
     }
 
     func subscribe(_ handler: @escaping (UInt8, UInt8, UInt8) -> Void) -> MIDISubscription {
@@ -623,6 +629,7 @@ final class PitchPleaseVoiceEngine: NSObject {
         guard generation == sessionGeneration, generation == mountedSessionGeneration else { return }
         isKernelReady = true
         pushPitchThresholdsToWebView()
+        pushExpectedPitchClassMaskToWebView()
         if isNativeCaptureReady {
             isActive = true
             lastError = nil
@@ -634,6 +641,14 @@ final class PitchPleaseVoiceEngine: NSObject {
         guard let webView else { return }
         let script = """
         window.__jazzifySetPitchSensitivity?.(\(configuredMicSensitivity));
+        """
+        webView.evaluateJavaScript(script, completionHandler: nil)
+    }
+
+    private func pushExpectedPitchClassMaskToWebView() {
+        guard let webView, isKernelReady else { return }
+        let script = """
+        window.__jazzifySetExpectedPitchClassMask?.(\(expectedPitchClassMask));
         """
         webView.evaluateJavaScript(script, completionHandler: nil)
     }

@@ -4,7 +4,8 @@ const pesto = vi.hoisted(() => ({
   connect: vi.fn().mockResolvedValue(true),
   disconnect: vi.fn().mockResolvedValue(undefined),
   setSensitivity: vi.fn(),
-  setExpectedPitchMask: vi.fn(),
+  setExpectedPitchCandidates: vi.fn(),
+  setInstrumentFamily: vi.fn(),
   setLowRegister: vi.fn(),
 }));
 
@@ -26,7 +27,8 @@ vi.mock('@/utils/PitchInputController', () => ({
       await pesto.disconnect();
     };
     setSensitivity = pesto.setSensitivity;
-    setExpectedPitchMask = pesto.setExpectedPitchMask;
+    setExpectedPitchCandidates = pesto.setExpectedPitchCandidates;
+    setInstrumentFamily = pesto.setInstrumentFamily;
     setLowRegister = pesto.setLowRegister;
   },
 }));
@@ -82,5 +84,29 @@ describe('GameVoiceInput', () => {
       'pesto-disconnect',
       'pesto-connect',
     ]);
+  });
+
+  it('forwards score candidates to PESTO and only the pitch-class mask to PitchPlease', async () => {
+    const { GameVoiceInput } = await import('@/utils/pitchInput/gameVoiceInput');
+    const input = new GameVoiceInput();
+    const callbacks = { onNoteOn: vi.fn(), onNoteOff: vi.fn() };
+    const candidates = { pitchClassMask: 1, midis: [60], repeatPitchClassMask: 1 };
+    input.setExpectedPitchCandidates(candidates);
+    expect(await input.connect(callbacks, undefined, 1, 3, 'single')).toBe(true);
+    expect(pesto.setExpectedPitchCandidates).toHaveBeenCalledWith(candidates);
+    expect(await input.connect(callbacks, undefined, 1, 3, 'chord')).toBe(true);
+    expect(pitchPlease.setExpectedPitchClassMask).toHaveBeenCalledWith(1);
+  });
+
+  it('restores score candidates after reconnecting the same engine', async () => {
+    const { GameVoiceInput } = await import('@/utils/pitchInput/gameVoiceInput');
+    const input = new GameVoiceInput();
+    const callbacks = { onNoteOn: vi.fn(), onNoteOff: vi.fn() };
+    const candidates = { pitchClassMask: 1, midis: [60], repeatPitchClassMask: 1 };
+    input.setExpectedPitchCandidates(candidates);
+    expect(await input.connect(callbacks, undefined, 1, 3, 'single')).toBe(true);
+    pesto.setExpectedPitchCandidates.mockClear();
+    expect(await input.connect(callbacks, 'external-mic', 2, 3, 'single')).toBe(true);
+    expect(pesto.setExpectedPitchCandidates).toHaveBeenCalledWith(candidates);
   });
 });

@@ -3,6 +3,8 @@ import Foundation
 enum PitchAttackEnvelopeConstants {
     static let windowSamples = 1024
     static let sampleRate = 48_000
+    static let hpHopSamples = 240 // 5 ms at 48 kHz
+    static let hpFloorHops = 5 // 25 ms background floor
 }
 
 final class PitchAttackEnvelope {
@@ -13,10 +15,18 @@ final class PitchAttackEnvelope {
     private var ordered = false
     private var broadbandDb: Double?
     private var mutableRing: [Float]
+    private var hpFloorRing: [Double]
+    private var prevSample = 0.0
+    private var hpEnergyAccum = 0.0
+    private var hpSampleCount = 0
+    private var lastHpHopDb = -120.0
+    private var hpFloorIndex = 0
+    private var hpFloorFilled = 0
 
     init(windowSamples: Int = PitchAttackEnvelopeConstants.windowSamples) {
         orderedScratch = Array(repeating: 0, count: windowSamples)
         mutableRing = Array(repeating: 0, count: windowSamples)
+        hpFloorRing = Array(repeating: -120.0, count: PitchAttackEnvelopeConstants.hpFloorHops)
         hannWindow = Self.buildHannWindow(size: windowSamples)
     }
 
@@ -25,6 +35,15 @@ final class PitchAttackEnvelope {
         filled = 0
         ordered = false
         broadbandDb = nil
+        prevSample = 0.0
+        hpEnergyAccum = 0.0
+        hpSampleCount = 0
+        lastHpHopDb = -120.0
+        hpFloorIndex = 0
+        hpFloorFilled = 0
+        for index in 0..<hpFloorRing.count {
+            hpFloorRing[index] = -120.0
+        }
     }
 
     func pushSamples(_ samples: UnsafePointer<Float>, count: Int) {
@@ -44,6 +63,37 @@ final class PitchAttackEnvelope {
         }
         writeIndex = (writeIndex + copied) % capacity
         filled = min(capacity, filled + copied)
+        for index in 0..<copied {
+            let sample = Double(source[index])
+            let hp = sample - prevSample
+            prevSample = sample
+            hpEnergyAccum += hp * hp
+            hpSampleCount += 1
+            if hpSampleCount >= PitchAttackEnvelopeConstants.hpHopSamples {
+                let hopDb = Self.energyToDb(hpEnergyAccum / Double(hpSampleCount))
+                if hpFloorFilled > 0 || lastHpHopDb > -120.0 {
+                    hpFloorRing[hpFloorIndex] = lastHpHopDb
+                    hpFloorIndex = (hpFloorIndex + 1) % PitchAttackEnvelopeConstants.hpFloorHops
+                    hpFloorFilled = min(PitchAttackEnvelopeConstants.hpFloorHops, hpFloorFilled + 1)
+                }
+                lastHpHopDb = hopDb
+                hpEnergyAccum = 0.0
+                hpSampleCount = 0
+            }
+        }
+    }
+
+    /// 直近 25ms 背景フロアに対する 5ms 1次ハイパス RMS の立ち上がり量 (dB)。
+    func computeTransientRiseDb() -> Double {
+        guard hpFloorFilled > 0 else { return 0 }
+        let currentDb = hpSampleCount > 0
+            ? Self.energyToDb(hpEnergyAccum / Double(hpSampleCount))
+            : lastHpHopDb
+        var floorDb = hpFloorRing[0]
+        for index in 1..<hpFloorFilled where hpFloorRing[index] < floorDb {
+            floorDb = hpFloorRing[index]
+        }
+        return max(0, currentDb - floorDb)
     }
 
     func computeBroadbandDb() -> Double {

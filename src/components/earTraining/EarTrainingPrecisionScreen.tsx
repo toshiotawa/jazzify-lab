@@ -902,6 +902,10 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
       resolveEffectiveTimingWindowSec(PRECISION_JUDGMENT_WINDOW_SEC),
     );
     stopPhraseAudio();
+    if (settings.inputMethod === 'voice') {
+      voiceExpectedPitchCandidatesRef.current = EMPTY_EXPECTED_PITCH_CANDIDATES;
+      earMidi.setExpectedPitchCandidates(EMPTY_EXPECTED_PITCH_CANDIDATES);
+    }
     const rate = precisionGoodRate(notesRef.current, runtimeStatesRef.current);
     const rank = precisionRankForGoodRate(rate);
     if (practiceModeRef.current) {
@@ -916,8 +920,10 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
     }
     void finishStageClear(rank, rate);
   }, [
+    earMidi,
     finishStageClear,
     resolveEffectiveTimingWindowSec,
+    settings.inputMethod,
     stopPhraseAudio,
     syncPlayheadForTimeline,
     syncRenderer,
@@ -1093,6 +1099,18 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
     if (newlyMissed > 0) {
       syncRendererStates();
     }
+    if (settings.inputMethod === 'voice') {
+      const nextCandidates = collectPrecisionExpectedPitchCandidates(
+        notesRef.current,
+        runtimeStatesRef.current,
+        phraseTimeSec,
+        windowSec,
+      );
+      if (!expectedPitchCandidatesEqual(voiceExpectedPitchCandidatesRef.current, nextCandidates)) {
+        voiceExpectedPitchCandidatesRef.current = nextCandidates;
+        earMidi.setExpectedPitchCandidates(nextCandidates);
+      }
+    }
     if (precisionAutoPlayEnabledRef.current) {
       const autoPlayChanged = autoPlaySchedulerRef.current.tick(
         phraseTimeSec,
@@ -1144,10 +1162,10 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
     }
   }, [
     earMidi,
+    settings.inputMethod,
     syncPlayheadForTimeline,
     resolveCalibratedTargetTimeSec,
     resolveEffectiveTimingWindowSec,
-    settings.inputMethod,
     syncRendererStates,
     syncRendererTime,
     updateSeekSliderUi,
@@ -1163,8 +1181,14 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
       rafId = window.requestAnimationFrame(tick);
     };
     rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [gameState, handlePhraseTimelineTick]);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (settings.inputMethod === 'voice') {
+        voiceExpectedPitchCandidatesRef.current = EMPTY_EXPECTED_PITCH_CANDIDATES;
+        earMidi.setExpectedPitchCandidates(EMPTY_EXPECTED_PITCH_CANDIDATES);
+      }
+    };
+  }, [earMidi, gameState, handlePhraseTimelineTick, settings.inputMethod]);
 
   const startBattle = useCallback(() => {
     if (!phrase) {

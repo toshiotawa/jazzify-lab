@@ -13,6 +13,22 @@ const RESAMPLE_SCRATCH = 4096;
 const CACHE_SIZE = 3976;
 const HISTORY_SIZE = 8192;
 
+// SAB SPSC layout (mirrors src/utils/pitchInput/pestoSabRingBuffer.ts).
+const SAB_SLOT_COUNT = 32;
+const SAB_SLOT_MASK = SAB_SLOT_COUNT - 1;
+const SAB_HEADER_INT32_COUNT = 16;
+const SAB_SLOT_SEQ_OFFSET = SAB_HEADER_INT32_COUNT * 4;
+const SAB_META_DOUBLES_PER_SLOT = 10;
+const SAB_META_OFFSET = SAB_SLOT_SEQ_OFFSET + SAB_SLOT_COUNT * 4;
+const SAB_SAMPLES_OFFSET = SAB_META_OFFSET + SAB_SLOT_COUNT * SAB_META_DOUBLES_PER_SLOT * 8;
+const SAB_HISTORY_OFFSET = SAB_SAMPLES_OFFSET + SAB_SLOT_COUNT * DEFAULT_TARGET_CHUNK * 4;
+const SAB_TOTAL_BYTES = SAB_HISTORY_OFFSET + HISTORY_SIZE * 4;
+const SAB_H_WRITE_IDX = 0;
+const SAB_H_READ_IDX = 1;
+const SAB_H_WAKE_FLAG = 2;
+const SAB_H_GENERATION_ID = 3;
+const SAB_H_DROPPED_SLOTS = 4;
+
 const fillChunkMetrics = (samples, target) => {
   let sumSq = 0;
   let peak = 0;
@@ -80,6 +96,12 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
     this.historyWriteIndex = 0;
     this.historyPool = [];
     this.lastSentSourceEndSample = 0;
+    this.sabHeader = null;
+    this.sabSlotSeq = null;
+    this.sabMeta = null;
+    this.sabSlots = null;
+    this.sabHistory = null;
+    this.sabEnabled = false;
 
     if (this.enableRecoveryCache) {
       for (let i = 0; i < this.maxInFlight; i += 1) {
@@ -100,6 +122,7 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
       const data = event.data;
       if (data?.type === 'connectWorker' && data.port) {
         this.workerPort = data.port;
+        this.attachSharedBuffer(data.sharedBuffer);
         this.workerPort.onmessage = (workerEvent) => {
           const payload = workerEvent.data;
           if (payload?.type === 'recycle' && payload.buffer instanceof ArrayBuffer
@@ -125,6 +148,32 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
     };
   }
 
+  attachSharedBuffer(sharedBuffer) {
+    this.sabHeader = null;
+    this.sabSlotSeq = null;
+    this.sabMeta = null;
+    this.sabSlots = null;
+    this.sabHistory = null;
+    this.sabEnabled = false;
+    if (
+      typeof SharedArrayBuffer === 'undefined'
+      || typeof Atomics === 'undefined'
+      || typeof Int32Array === 'undefined'
+      || typeof Float64Array === 'undefined'
+      || !(sharedBuffer instanceof SharedArrayBuffer)
+      || sharedBuffer.byteLength < SAB_TOTAL_BYTES
+      || this.targetChunk !== DEFAULT_TARGET_CHUNK
+    ) {
+      return;
+    }
+    this.sabHeader = new Int32Array(sharedBuffer, 0, SAB_HEADER_INT32_COUNT);
+    this.sabSlotSeq = new Int32Array(sharedBuffer, SAB_SLOT_SEQ_OFFSET, SAB_SLOT_COUNT);
+    this.sabMeta = new Float64Array(sharedBuffer, SAB_META_OFFSET, SAB_SLOT_COUNT * SAB_META_DOUBLES_PER_SLOT);
+    this.sabSlots = new Float32Array(sharedBuffer, SAB_SAMPLES_OFFSET, SAB_SLOT_COUNT * DEFAULT_TARGET_CHUNK);
+    this.sabHistory = new Float32Array(sharedBuffer, SAB_HISTORY_OFFSET, HISTORY_SIZE);
+    this.sabEnabled = true;
+  }
+
   clearPendingChunks() {
     for (const chunk of this.pendingChunks) this.pool.push(chunk.samples);
     this.pendingChunks.length = 0;
@@ -143,6 +192,13 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
     this.accumulatedLength = 0;
     this.historyWriteIndex = 0;
     this.lastSentSourceEndSample = 0;
+    if (this.sabEnabled && this.sabHeader && typeof Atomics !== 'undefined') {
+      Atomics.store(this.sabHeader, SAB_H_GENERATION_ID, generationId | 0);
+      const writeIdx = Atomics.load(this.sabHeader, SAB_H_WRITE_IDX);
+      Atomics.store(this.sabHeader, SAB_H_READ_IDX, writeIdx);
+      Atomics.store(this.sabHeader, SAB_H_WAKE_FLAG, 0);
+      Atomics.store(this.sabHeader, SAB_H_DROPPED_SLOTS, 0);
+    }
   }
 
   sendPendingChunks() {
@@ -154,6 +210,10 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
       const chunk = this.pendingChunks.shift();
       if (!chunk) return;
       chunk.captureQueueAgeMs = (this.totalSourceSamples - chunk.sourceEndSample) / TARGET_RATE * 1000;
+      if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+        chunk.postEpochMs = (typeof performance.timeOrigin === 'number' ? performance.timeOrigin : 0)
+          + performance.now();
+      }
       this.inFlight += 1;
       this.lastSentSourceEndSample = chunk.sourceEndSample;
       if (hasGap && this.history) {
@@ -226,6 +286,44 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
     const sourceStartSample = sourceEndSample - this.targetChunk;
     const sourceEndTimeSec = this.streamStartTimeSec + sourceEndSample / TARGET_RATE;
     fillChunkMetrics(chunk, this.metricsScratch);
+
+    if (this.sabEnabled && this.sabHeader && this.sabSlotSeq && this.sabMeta && this.sabSlots && this.sabHistory
+        && typeof Atomics !== 'undefined') {
+      const writeIdx = Atomics.load(this.sabHeader, SAB_H_WRITE_IDX);
+      const slot = writeIdx & SAB_SLOT_MASK;
+      const prevSeq = Atomics.load(this.sabSlotSeq, slot);
+      Atomics.store(this.sabSlotSeq, slot, (prevSeq + 1) | 0);
+
+      for (let i = 0; i < chunk.length; i += 1) {
+        this.sabHistory[(sourceStartSample + i) & (HISTORY_SIZE - 1)] = chunk[i];
+      }
+      this.sabSlots.set(chunk, slot * DEFAULT_TARGET_CHUNK);
+
+      const postEpochMs = (typeof performance !== 'undefined' && typeof performance.now === 'function')
+        ? (typeof performance.timeOrigin === 'number' ? performance.timeOrigin : 0) + performance.now()
+        : 0;
+      const base = slot * SAB_META_DOUBLES_PER_SLOT;
+      this.sabMeta[base] = this.generationId;
+      this.sabMeta[base + 1] = this.sequence;
+      this.sabMeta[base + 2] = sourceStartSample;
+      this.sabMeta[base + 3] = sourceEndSample;
+      this.sabMeta[base + 4] = sourceEndTimeSec;
+      this.sabMeta[base + 5] = this.metricsScratch.rmsDbfs;
+      this.sabMeta[base + 6] = this.metricsScratch.peak;
+      this.sabMeta[base + 7] = this.metricsScratch.clipCount;
+      this.sabMeta[base + 8] = postEpochMs;
+      this.sabMeta[base + 9] = 0;
+
+      Atomics.store(this.sabSlotSeq, slot, (prevSeq + 2) | 0);
+      Atomics.store(this.sabHeader, SAB_H_WRITE_IDX, (writeIdx + 1) | 0);
+      this.lastSentSourceEndSample = sourceEndSample;
+      this.sequence += 1;
+      this.pool.push(chunk);
+      if (Atomics.compareExchange(this.sabHeader, SAB_H_WAKE_FLAG, 0, 1) === 0) {
+        this.workerPort.postMessage({ type: 'sabWake' });
+      }
+      return;
+    }
 
     const oldest = this.pendingChunks[0];
     const pendingLimitSamples = this.queueLimitSamples
