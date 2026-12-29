@@ -425,9 +425,9 @@ const COPY_JA: LandingCopy = {
   community: COMMUNITY_JA,
   promoVideo: {
     eyebrow: 'PROMO VIDEO',
-    heading: 'Jazzifyの世界を、90秒で。',
+    heading: 'Jazzifyの世界を、18秒で。',
     sub: [
-      'ゲーム感覚でジャズピアノを学ぶ様子を、音声付きでご覧ください。',
+      '自分の楽器でジャズを学ぶ様子を、音声付きでご覧ください。',
     ],
     videoAlt: 'Jazzify 宣伝動画',
   },
@@ -889,9 +889,9 @@ const COPY_EN: LandingCopy = {
   community: COMMUNITY_EN,
   promoVideo: {
     eyebrow: 'PROMO VIDEO',
-    heading: 'See Jazzify in 90 seconds.',
+    heading: 'See Jazzify in 14 seconds.',
     sub: [
-      'Watch how jazz piano practice feels like a game — with sound.',
+      'Watch how practice with your instrument feels like a game — with sound.',
     ],
     videoAlt: 'Jazzify promotional video',
   },

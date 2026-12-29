@@ -65,7 +65,7 @@ export const COPY_ZH_HANT: LandingCopy = {
   },
   promoVideo: {
     eyebrow: '介紹影片',
-    heading: '90 秒認識 Jazzify。',
+    heading: '14 秒認識 Jazzify。',
     sub: ['開啟聲音，看看爵士練習如何變成一場遊戲。'],
     videoAlt: 'Jazzify 介紹影片',
   },

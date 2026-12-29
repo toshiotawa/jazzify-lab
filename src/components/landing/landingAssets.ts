@@ -78,6 +78,7 @@ export const getLpDiscordCommunityShot = (english: boolean): LandingResponsiveIm
 );
 
 const PROMO_CDN_BASE = 'https://jazzify-cdn.com/promo';
+const PROMO_ASSET_VERSION = 'short';
 
 export interface LandingPromoVideoAssets {
   src1080: string;
@@ -87,17 +88,17 @@ export interface LandingPromoVideoAssets {
 }
 
 const LP_PROMO_JA: LandingPromoVideoAssets = {
-  src1080: `${PROMO_CDN_BASE}/jazzify-promo-ja-1080.mp4`,
-  src720: `${PROMO_CDN_BASE}/jazzify-promo-ja-720.mp4`,
-  poster: '/newLP/promo-poster-ja.webp',
-  posterMobile: '/newLP/promo-poster-ja-960.webp',
+  src1080: `${PROMO_CDN_BASE}/jazzify-promo-ja-1080.mp4?v=${PROMO_ASSET_VERSION}`,
+  src720: `${PROMO_CDN_BASE}/jazzify-promo-ja-720.mp4?v=${PROMO_ASSET_VERSION}`,
+  poster: `/newLP/promo-poster-ja.webp?v=${PROMO_ASSET_VERSION}`,
+  posterMobile: `/newLP/promo-poster-ja-960.webp?v=${PROMO_ASSET_VERSION}`,
 };
 
 const LP_PROMO_EN: LandingPromoVideoAssets = {
-  src1080: `${PROMO_CDN_BASE}/jazzify-promo-en-1080.mp4`,
-  src720: `${PROMO_CDN_BASE}/jazzify-promo-en-720.mp4`,
-  poster: '/newLP/promo-poster-en.webp',
-  posterMobile: '/newLP/promo-poster-en-960.webp',
+  src1080: `${PROMO_CDN_BASE}/jazzify-promo-en-1080.mp4?v=${PROMO_ASSET_VERSION}`,
+  src720: `${PROMO_CDN_BASE}/jazzify-promo-en-720.mp4?v=${PROMO_ASSET_VERSION}`,
+  poster: `/newLP/promo-poster-en.webp?v=${PROMO_ASSET_VERSION}`,
+  posterMobile: `/newLP/promo-poster-en-960.webp?v=${PROMO_ASSET_VERSION}`,
 };
 
 export const getPromoVideo = (english: boolean): LandingPromoVideoAssets => (

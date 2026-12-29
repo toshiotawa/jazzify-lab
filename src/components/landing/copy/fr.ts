@@ -65,7 +65,7 @@ export const COPY_FR: LandingCopy = {
   },
   promoVideo: {
     eyebrow: 'VIDÉO DE PRÉSENTATION',
-    heading: 'Découvrez Jazzify en 90 secondes.',
+    heading: 'Découvrez Jazzify en 14 secondes.',
     sub: ['Regardez comment la pratique du jazz devient un jeu — avec le son.'],
     videoAlt: 'Vidéo de présentation Jazzify',
   },

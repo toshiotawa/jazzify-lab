@@ -65,7 +65,7 @@ export const COPY_KO: LandingCopy = {
   },
   promoVideo: {
     eyebrow: '프레젠테이션 동영상',
-    heading: '90초 만에 재즈파이를 알아보세요.',
+    heading: '14초 만에 재즈파이를 알아보세요.',
     sub: ['재즈 연주가 어떻게 소리를 가지고 노는 놀이가 되는지 보세요.'],
     videoAlt: 'Jazzify 소개 동영상',
   },
