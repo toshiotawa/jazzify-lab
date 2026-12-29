@@ -255,6 +255,7 @@ describe('EmbedDoSolPage', () => {
     expect(screen.getByRole('button', { name: 'Preparing note recognition…' })).toHaveProperty('disabled', true);
     expect(screen.getByRole('button', { name: 'Finish the mic test to start' })).toHaveProperty('disabled', true);
     expect(voiceConnect).not.toHaveBeenCalled();
+    expect(pestoPrepare.prepare).toHaveBeenCalledWith({ keepAlive: true });
     await act(async () => {
       resolvePrepare?.();
       await Promise.resolve();

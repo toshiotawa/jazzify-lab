@@ -171,6 +171,8 @@ export class PitchInputController {
   private static sharedPestoWorker: Worker | null = null;
   private static sharedPestoReady: Promise<void> | null = null;
   private static sharedPestoPrepareToken = 0;
+  /** true の間は先読み Worker を接続後も残す（LP デモ）。通常は接続した側が専有し、切断時に破棄する。 */
+  private static keepSharedPestoWorker = false;
   private static _latestLatencyStats: PitchInputLatencyStats = {
     inputChannel: null,
     captureChannelCount: null,
@@ -254,7 +256,10 @@ export class PitchInputController {
     PitchInputController._permissionGranted = false;
   }
 
-  static prepareSharedPestoWorker(): Promise<void> {
+  static prepareSharedPestoWorker(options?: { keepAlive?: boolean }): Promise<void> {
+    if (options?.keepAlive) {
+      PitchInputController.keepSharedPestoWorker = true;
+    }
     if (PitchInputController.sharedPestoReady) {
       return PitchInputController.sharedPestoReady;
     }
@@ -318,6 +323,7 @@ export class PitchInputController {
     PitchInputController.sharedPestoWorker?.terminate();
     PitchInputController.sharedPestoWorker = null;
     PitchInputController.sharedPestoReady = null;
+    PitchInputController.keepSharedPestoWorker = false;
   }
 
   private onNoteOn: (note: number, velocity?: number, domTimeStampMs?: number) => void;
@@ -820,9 +826,18 @@ export class PitchInputController {
   private async setupWorker(): Promise<void> {
     const sharedWorker = PitchInputController.sharedPestoWorker;
     if (sharedWorker && this.pitchEngine === 'pesto') {
-      await PitchInputController.sharedPestoReady;
+      const ready = PitchInputController.sharedPestoReady;
+      // 準備完了を待つ前に保持し、準備失敗時も切断処理で破棄できるようにする。
       this.worker = sharedWorker;
-      this.usingSharedWorker = true;
+      this.usingSharedWorker = PitchInputController.keepSharedPestoWorker;
+      if (!this.usingSharedWorker) {
+        // 前の接続の状態を次のステージへ渡さないよう、先読み Worker は 1 接続で使い切る。
+        // 準備トークンも進め、準備失敗時の後始末が次の先読み Worker を消さないようにする。
+        PitchInputController.sharedPestoPrepareToken += 1;
+        PitchInputController.sharedPestoWorker = null;
+        PitchInputController.sharedPestoReady = null;
+      }
+      await ready;
     } else {
       this.worker = new Worker(
         new URL('../workers/pestoPitchWorker.ts', import.meta.url),

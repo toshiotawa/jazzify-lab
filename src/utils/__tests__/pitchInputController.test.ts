@@ -262,41 +262,133 @@ describe('PitchInputController microphone setup', () => {
     expect(events).toContain('workerState');
   });
 
-  it('reuses the prepared PESTO worker across reconnects until the demo disposes it', async () => {
+  const stubCountingWorkers = (): { count: () => number; terminated: () => number } => {
     let workerCount = 0;
-    const terminate = vi.fn();
+    let terminateCount = 0;
     vi.stubGlobal('Worker', class {
+      private readonly target = new EventTarget();
       constructor() { workerCount += 1; }
-      addEventListener(...args: Parameters<EventTarget['addEventListener']>) { worker.addEventListener(...args); }
-      removeEventListener(...args: Parameters<EventTarget['removeEventListener']>) { worker.removeEventListener(...args); }
-      postMessage(message: { type: string; warmup?: boolean }) {
+      addEventListener(...args: Parameters<EventTarget['addEventListener']>) { this.target.addEventListener(...args); }
+      removeEventListener(...args: Parameters<EventTarget['removeEventListener']>) { this.target.removeEventListener(...args); }
+      postMessage(message: { type: string }) {
         postMessage(message);
         if (message.type === 'init') {
-          queueMicrotask(() => worker.dispatchEvent(new MessageEvent('message', { data: { type: 'ready' } })));
+          queueMicrotask(() => this.target.dispatchEvent(new MessageEvent('message', { data: { type: 'ready' } })));
+        } else if (message.type === 'dumpDiagnostics') {
+          queueMicrotask(() => this.target.dispatchEvent(new MessageEvent('message', {
+            data: { type: 'diagnosticState', isInferring: false, sourceEndSample: 0 },
+          })));
         }
       }
-      terminate() { terminate(); }
+      terminate() { terminateCount += 1; }
     });
+    return { count: () => workerCount, terminated: () => terminateCount };
+  };
+
+  it('hands the prepared PESTO worker to one connection and terminates it on disconnect', async () => {
+    const workers = stubCountingWorkers();
 
     await PitchInputController.prepareSharedPestoWorker();
-    expect(workerCount).toBe(1);
+    expect(workers.count()).toBe(1);
     expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: 'init', warmup: true }));
 
     expect(await controller.connect('external-mic')).toBe(true);
-    expect(workerCount).toBe(1);
+    expect(workers.count()).toBe(1);
     await controller.disconnect();
-    expect(terminate).not.toHaveBeenCalled();
+    expect(workers.terminated()).toBe(1);
 
+    // The next stage prepares its own worker instead of inheriting the previous one.
+    await PitchInputController.prepareSharedPestoWorker();
+    expect(workers.count()).toBe(2);
     expect(await controller.connect('external-mic')).toBe(true);
-    expect(workerCount).toBe(1);
+    expect(workers.count()).toBe(2);
     await controller.disconnect();
-    expect(terminate).not.toHaveBeenCalled();
-
-    PitchInputController.disposeSharedPestoWorker();
-    expect(terminate).toHaveBeenCalledTimes(1);
+    expect(workers.terminated()).toBe(2);
   });
 
-  it('sends score candidates on init and restores them after reconnecting the shared worker', async () => {
+  it('gives overlapping connections separate PESTO workers', async () => {
+    const workers = stubCountingWorkers();
+    const next = new PitchInputController({ onNoteOn: vi.fn(), onNoteOff: vi.fn() });
+
+    await PitchInputController.prepareSharedPestoWorker();
+    expect(await controller.connect('external-mic')).toBe(true);
+    // The previous screen has not finished disconnecting when the next one connects.
+    expect(await next.connect('external-mic')).toBe(true);
+    expect(workers.count()).toBe(2);
+
+    await controller.disconnect();
+    expect(workers.terminated()).toBe(1);
+    expect(next.isConnected()).toBe(true);
+    await next.disconnect();
+    expect(workers.terminated()).toBe(2);
+  });
+
+  it('terminates a claimed PESTO worker whose preparation fails and connects the next one', async () => {
+    let workerCount = 0;
+    let terminateCount = 0;
+    let failPreparation: () => void = () => undefined;
+    vi.stubGlobal('Worker', class {
+      private readonly target = new EventTarget();
+      private readonly index: number;
+      constructor() {
+        workerCount += 1;
+        this.index = workerCount;
+        if (this.index === 1) {
+          failPreparation = () => this.target.dispatchEvent(new ErrorEvent('error', { message: 'boom' }));
+        }
+      }
+      addEventListener(...args: Parameters<EventTarget['addEventListener']>) { this.target.addEventListener(...args); }
+      removeEventListener(...args: Parameters<EventTarget['removeEventListener']>) { this.target.removeEventListener(...args); }
+      postMessage(message: { type: string }) {
+        postMessage(message);
+        if (message.type === 'init' && this.index > 1) {
+          queueMicrotask(() => this.target.dispatchEvent(new MessageEvent('message', { data: { type: 'ready' } })));
+        } else if (message.type === 'dumpDiagnostics') {
+          queueMicrotask(() => this.target.dispatchEvent(new MessageEvent('message', {
+            data: { type: 'diagnosticState', isInferring: false, sourceEndSample: 0 },
+          })));
+        }
+      }
+      terminate() { terminateCount += 1; }
+    });
+
+    const prepared = PitchInputController.prepareSharedPestoWorker();
+    const connecting = controller.connect('external-mic');
+    // Let the connection claim the still-preparing worker before it fails.
+    await vi.waitFor(() => expect(getUserMedia).toHaveBeenCalled());
+    await new Promise((resolve) => { setTimeout(resolve, 0); });
+    failPreparation();
+    expect(await connecting).toBe(false);
+    await expect(prepared).rejects.toThrow('Worker init failed');
+    expect(terminateCount).toBe(1);
+    expect(workerCount).toBe(1);
+
+    expect(await controller.connect('external-mic')).toBe(true);
+    expect(workerCount).toBe(2);
+  });
+
+  it('reuses the prepared PESTO worker across reconnects only while keepAlive is requested', async () => {
+    const workers = stubCountingWorkers();
+
+    await PitchInputController.prepareSharedPestoWorker({ keepAlive: true });
+    expect(await controller.connect('external-mic')).toBe(true);
+    await controller.disconnect();
+    expect(await controller.connect('external-mic')).toBe(true);
+    await controller.disconnect();
+    expect(workers.count()).toBe(1);
+    expect(workers.terminated()).toBe(0);
+
+    PitchInputController.disposeSharedPestoWorker();
+    expect(workers.terminated()).toBe(1);
+
+    // Disposing also ends keepAlive, so later connections go back to one worker each.
+    await PitchInputController.prepareSharedPestoWorker();
+    expect(await controller.connect('external-mic')).toBe(true);
+    await controller.disconnect();
+    expect(workers.terminated()).toBe(2);
+  });
+
+  it('sends score candidates on init and restores them after reconnecting', async () => {
     const candidates = { pitchClassMask: 1, midis: [60], repeatPitchClassMask: 1 };
     controller.setExpectedPitchCandidates(candidates);
     expect(await controller.connect('external-mic')).toBe(true);
