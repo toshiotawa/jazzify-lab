@@ -77,8 +77,8 @@ const posterMobile = '/newLP/promo-poster-en-960.webp?v=short';
 
       playButton.addEventListener('click', () => {
         const src = window.matchMedia('(max-width: 767px)').matches
-          ? container.dataset.src720
-          : container.dataset.src1080;
+          ? container.getAttribute('data-src-720')
+          : container.getAttribute('data-src-1080');
         if (!src) return;
 
         if (!video.getAttribute('src')) {

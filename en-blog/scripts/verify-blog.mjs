@@ -206,6 +206,11 @@ const promoVideoSource = await readFile(
 const promoVideoCss = await readFile(resolve(import.meta.dirname, '../src/styles/global.css'), 'utf8');
 assert(promoVideoSource.includes('video.src = src'), 'Promo video must set video.src on play');
 assert(
+  promoVideoSource.includes("container.getAttribute('data-src-1080')") &&
+    promoVideoSource.includes("container.getAttribute('data-src-720')"),
+  'Promo video must read data-src-1080/data-src-720 via getAttribute',
+);
+assert(
   promoVideoCss.includes('.promo-video__player[hidden]') &&
     promoVideoCss.includes('display: none !important'),
   'Promo video CSS must keep [hidden] players collapsed',
