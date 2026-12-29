@@ -266,15 +266,6 @@ export const COPY_ES: LandingCopy = {
       translationText:
         '¿Y si un juego para aprender jazz se basara solo en la parada? El rival toca una frase → tú repites las mismas notas a tiempo → parada exitosa.',
     },
-    chordRunDemo: {
-      heading: 'Juega a Chord Run ahora',
-      caption: 'Directamente en tu navegador. Elige EASY (notas simples) o NORMAL (voicings ii–V–I).',
-      startLabel: 'Jugar a Chord Run',
-      thumbnailAlt: 'Vista previa de Chord Run',
-      iframeTitle: 'Demo Chord Run',
-      midiNote: 'Toca con teclado MIDI o el teclado en pantalla.',
-      iosNote: 'Los navegadores en iPhone e iPad no admiten MIDI. Usa la app.',
-    },
   },
   platforms: {
     heading: 'Qué necesitas para empezar',

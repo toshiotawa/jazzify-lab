@@ -266,15 +266,6 @@ export const COPY_ZH_HANT: LandingCopy = {
       translationText:
         '如果有一款爵士學習遊戲只靠「格擋」來玩會怎樣？對手彈一段樂句 → 你照節奏彈出完全一樣的音 → 格擋成功。',
     },
-    chordRunDemo: {
-      heading: '現在就玩 Chord Run',
-      caption: '直接在瀏覽器開玩。可選 EASY（單音）或 NORMAL（ii–V–I Voicing）。',
-      startLabel: '開始玩 Chord Run',
-      thumbnailAlt: 'Chord Run 預覽圖',
-      iframeTitle: 'Chord Run 試玩',
-      midiNote: '支援 MIDI 鍵盤或螢幕鍵盤遊玩。',
-      iosNote: 'iPhone 與 iPad 的瀏覽器不支援 MIDI，請使用 iOS App。',
-    },
   },
   platforms: {
     heading: '開始前需要準備什麼',

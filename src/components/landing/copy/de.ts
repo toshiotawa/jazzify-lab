@@ -266,15 +266,6 @@ export const COPY_DE: LandingCopy = {
       translationText:
         'Was wäre, wenn ein Jazz-Lernspiel nur über Parieren funktioniert? Der Gegner spielt eine Phrase → du spielst exakt dieselben Töne im Takt zurück → Parade gelungen.',
     },
-    chordRunDemo: {
-      heading: 'Spiele Chord Run sofort',
-      caption: 'Direkt im Browser. Wähle EASY (Einzeltöne) oder NORMAL (ii–V–I Voicings).',
-      startLabel: 'Chord Run spielen',
-      thumbnailAlt: 'Chord Run Vorschau',
-      iframeTitle: 'Chord Run Demo',
-      midiNote: 'Spiele mit MIDI-Keyboard oder Bildschirmklavier.',
-      iosNote: 'Auf iPhone und iPad unterstützen Browser kein MIDI. Bitte nutze die App.',
-    },
   },
   platforms: {
     heading: 'Was du zum Start brauchst',
