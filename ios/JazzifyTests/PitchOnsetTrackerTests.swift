@@ -113,6 +113,51 @@ final class PitchOnsetTrackerTests: XCTestCase {
         XCTAssertEqual(tracker.getCurrentNote(), -1)
     }
 
+    func testKeepsCurrentNoteWhilePredictionStaysWithin50Cents() {
+        XCTAssertEqual(PitchOnsetTrackerConfig().centsTolerance, 50)
+        var config = PitchOnsetTrackerConfig()
+        config.pitchStableFrames = 1
+        config.onsetImmediateConfidence = 2
+        config.fastResponse = true
+        config.fastLegatoConfidence = 0.8
+        let tracker = PitchOnsetTracker(config: config)
+        let voiced60 = PitchFrame(prediction: 60, confidence: 0.9, volume: 0.01)
+        let within50 = PitchFrame(prediction: 60.5, confidence: 0.9, volume: 0.01)
+
+        _ = tracker.processFrame(voiced60, frameIndex: 0)
+        XCTAssertTrue(tracker.processFrame(within50, frameIndex: 1).isEmpty)
+        XCTAssertEqual(tracker.getCurrentNote(), 60)
+    }
+
+    func testSwitchesPitchWhenPredictionExceeds50Cents() {
+        var config = PitchOnsetTrackerConfig()
+        config.pitchStableFrames = 1
+        config.onsetImmediateConfidence = 2
+        config.fastResponse = true
+        config.fastLegatoConfidence = 0.8
+        let tracker = PitchOnsetTracker(config: config)
+        let voiced60 = PitchFrame(prediction: 60, confidence: 0.9, volume: 0.01)
+        let beyond50 = PitchFrame(prediction: 60.51, confidence: 0.9, volume: 0.01)
+
+        _ = tracker.processFrame(voiced60, frameIndex: 0)
+        let events = tracker.processFrame(beyond50, frameIndex: 1)
+        XCTAssertEqual(events.count, 2)
+        if case let .noteOff(note, frameIndex) = events[0] {
+            XCTAssertEqual(note, 60)
+            XCTAssertEqual(frameIndex, 1)
+        } else {
+            XCTFail("expected noteOff")
+        }
+        if case let .noteOn(note, frameIndex, onsetFrameIndex) = events[1] {
+            XCTAssertEqual(note, 61)
+            XCTAssertEqual(frameIndex, 1)
+            XCTAssertEqual(onsetFrameIndex, 1)
+        } else {
+            XCTFail("expected noteOn")
+        }
+        XCTAssertEqual(tracker.getCurrentNote(), 61)
+    }
+
     func testIgnoresOctaveJumpWithoutAttackRiseWhileSustaining() {
         var config = PitchOnsetTrackerConfig()
         config.pitchStableFrames = 1

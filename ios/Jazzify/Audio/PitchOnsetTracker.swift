@@ -17,7 +17,7 @@ struct PitchOnsetTrackerConfig: Equatable {
     var repeatRiseDb: Double = 6
     var repeatAttackWindowMs: Double = 40
     var repeatPeakRecoveryMaxDropDb: Double = 6
-    var centsTolerance: Double = 40
+    var centsTolerance: Double = 50
     /// 1 フレーム目でも confidence がこの値以上なら即 noteOn（高確信 = 5ms）。
     var onsetImmediateConfidence: Double = 0.85
     /// 高速反応 ON のとき、この confidence 以上ならレガートを 1 フレームで切る。

@@ -153,6 +153,42 @@ describe('PitchOnsetTracker', () => {
     expect(events).toEqual([{ type: 'noteOff', note: 60, frameIndex: 4 }]);
   });
 
+  it('keeps the current note while prediction stays within 50 cents', () => {
+    expect(DEFAULT_ONSET_CONFIG.centsTolerance).toBe(50);
+    const tracker = new PitchOnsetTracker({
+      ...DEFAULT_ONSET_CONFIG,
+      pitchStableFrames: 1,
+      onsetImmediateConfidence: 2,
+      fastResponse: true,
+      fastLegatoConfidence: 0.8,
+    });
+    const voiced60: PitchFrame = { prediction: 60, confidence: 0.9, volume: 0.01 };
+    const within50: PitchFrame = { prediction: 60.5, confidence: 0.9, volume: 0.01 };
+
+    tracker.processFrame(voiced60, 0);
+    expect(tracker.processFrame(within50, 1)).toEqual([]);
+    expect(tracker.getCurrentNote()).toBe(60);
+  });
+
+  it('switches pitch when prediction exceeds 50 cents', () => {
+    const tracker = new PitchOnsetTracker({
+      ...DEFAULT_ONSET_CONFIG,
+      pitchStableFrames: 1,
+      onsetImmediateConfidence: 2,
+      fastResponse: true,
+      fastLegatoConfidence: 0.8,
+    });
+    const voiced60: PitchFrame = { prediction: 60, confidence: 0.9, volume: 0.01 };
+    const beyond50: PitchFrame = { prediction: 60.51, confidence: 0.9, volume: 0.01 };
+
+    tracker.processFrame(voiced60, 0);
+    expect(tracker.processFrame(beyond50, 1)).toEqual([
+      { type: 'noteOff', note: 60, frameIndex: 1 },
+      { type: 'noteOn', note: 61, frameIndex: 1, onsetFrameIndex: 1 },
+    ]);
+    expect(tracker.getCurrentNote()).toBe(61);
+  });
+
   it('counts pitch stability by quantized semitone not raw cents', () => {
     const tracker = new PitchOnsetTracker({
       ...DEFAULT_ONSET_CONFIG,

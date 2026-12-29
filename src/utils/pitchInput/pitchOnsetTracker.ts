@@ -71,7 +71,7 @@ export const DEFAULT_ONSET_CONFIG: PitchOnsetTrackerConfig = {
   repeatRiseDb: 6,
   repeatAttackWindowMs: 40,
   repeatPeakRecoveryMaxDropDb: 6,
-  centsTolerance: 40,
+  centsTolerance: 50,
   onsetImmediateConfidence: 0.85,
   fastLegatoConfidence: 0.8,
   expectedAssistConfidence: 0.38,
