@@ -74,7 +74,7 @@ const webTermsJa: TermsArticle[] = [
     id: 'fees',
     title: '第6条（利用料金）',
     paragraphs: [
-      '本サービスの新規受付対象の有料プランは「プレミアムプラン」および上位プランの「プレミアム＋コーチングプラン」とします。利用料金は、プレミアムプランが月額3,980円（税込）または$24.99/月、プレミアム＋コーチングプランが月額9,960円（税込）または$59.99/月とします（既存のStripe月額プレミアム会員から上位プランへ即時アップグレードする場合は残期間分の差額を日割り請求します）。なお、年額プラン（34,800円（税込）または$199/年）は新規受付を終了しており、既存契約者のみ解約または月額プランへ変更するまで現行条件で継続されます。',
+      '本サービスの新規受付対象の有料プランは「プレミアムプラン」および上位プランの「プレミアム＋コーチングプラン」とします。利用料金は、プレミアムプランが月額2,980円（税込）または$19.99/月、プレミアム＋コーチングプランが月額5,980円（税込）または$39.99/月とします（既存のStripe月額プレミアム会員から上位プランへ即時アップグレードする場合は残期間分の差額を日割り請求します）。なお、年額プラン（34,800円（税込）または$199/年）は新規受付を終了しており、既存契約者のみ解約または月額プランへ変更するまで現行条件で継続されます。',
       '当社所定の条件に該当する利用者には、無料プラン（Free会員）からのプレミアム＋コーチングプラン初回申込時に限り、7日間の無料トライアル期間（以下「トライアル」といいます。）を付与することがあります。プレミアムプラン単体への新規申込、既存プレミアムプラン会員からのアップグレード、又は過去に無料トライアルを利用済みの場合はトライアルの対象外となり、その他所定の条件により対象外となる場合があります。',
       '利用料金は、申込画面、決済画面又は当社が別途表示する方法により明示します。',
       '当社は、必要に応じて利用料金を変更することがあります。この場合、変更後の料金の適用時期及び内容を事前に合理的な方法で周知します。',
@@ -235,7 +235,7 @@ const webTermsEn: TermsArticle[] = [
     id: 'fees',
     title: 'Article 6 (Fees)',
     paragraphs: [
-      'Paid plans open for new signups are the Premium Plan (¥3,980/month tax included or $24.99/month) and the higher-tier Premium + Coaching Plan (¥9,960/month tax included or $59.99/month), depending on your account billing currency (existing monthly Stripe Premium members can upgrade immediately with the prorated difference billed at the time of upgrade). Annual plans (¥34,800/year tax included or $199/year) are closed to new signups; existing annual subscribers continue under their current terms until cancelled or switched to monthly.',
+      'Paid plans open for new signups are the Premium Plan (¥2,980/month tax included or $19.99/month) and the higher-tier Premium + Coaching Plan (¥5,980/month tax included or $39.99/month), depending on your account billing currency (existing monthly Stripe Premium members can upgrade immediately with the prorated difference billed at the time of upgrade). Annual plans (¥34,800/year tax included or $199/year) are closed to new signups; existing annual subscribers continue under their current terms until cancelled or switched to monthly.',
       'Eligible users may be granted a seven-day free trial period (the “Trial”) only upon initial signup for the Premium + Coaching Plan from a Free account. Standalone Premium signups, upgrades from an existing Premium Plan, users who have previously used a free trial, and other ineligible users do not qualify for the Trial.',
       'Fees are displayed on the application screen, checkout screen, or by other means specified by the Company.',
       'The Company may change fees when necessary. In such cases, the Company shall notify users in advance by reasonable means of the effective date and content of the change.',
@@ -671,7 +671,7 @@ const iosTermsEn: TermsArticle[] = [
 
 const webHighlightsJa: string[] = [
   '本サービスはジャズ学習支援を目的としたウェブサービスです。',
-  '有料プランはプレミアム（月額3,980円（税込））と上位プランのプレミアム＋コーチング（月額9,960円（税込））です。7日間無料トライアルはFree会員からのプレミアム＋コーチング初回申込時のみ対象となります（既存プレミアム会員からのアップグレード・過去の無料体験利用済みは対象外。年額プランは新規受付終了、既存契約者のみ継続・月額変更可）。',
+  '有料プランはプレミアム（月額2,980円（税込））と上位プランのプレミアム＋コーチング（月額5,980円（税込））です。7日間無料トライアルはFree会員からのプレミアム＋コーチング初回申込時のみ対象となります（既存プレミアム会員からのアップグレード・過去の無料体験利用済みは対象外。年額プランは新規受付終了、既存契約者のみ継続・月額変更可）。',
   'お支払いはStripeまたはLemon Squeezy等を通じて行い、トライアル終了後は月額プランは1か月単位、年額プランは1年単位で自動更新されます。解約は次回更新前までに所定の手続きが必要です。',
   '実況配信・動画投稿は原則として許可されています（第9条）。有料コンテンツを含む配信も可能です。',
   '禁止事項、免責、個人情報の取扱いは本規約およびプライバシーポリシーに従います。',
@@ -679,7 +679,7 @@ const webHighlightsJa: string[] = [
 
 const webHighlightsEn: string[] = [
   'The Service is a web-based platform for jazz learning support.',
-  'Paid plans are Premium (¥3,980/month tax incl. or $24.99/month) and Premium + Coaching (¥9,960/month tax incl. or $59.99/month). The 7-day free trial applies only to eligible first-time Premium + Coaching signups from a Free account (not available for upgrades from Premium or if previously used). Annual plans are closed to new signups; existing annual subscribers remain active until cancelled or switched to monthly.',
+  'Paid plans are Premium (¥2,980/month tax incl. or $19.99/month) and Premium + Coaching (¥5,980/month tax incl. or $39.99/month). The 7-day free trial applies only to eligible first-time Premium + Coaching signups from a Free account (not available for upgrades from Premium or if previously used). Annual plans are closed to new signups; existing annual subscribers remain active until cancelled or switched to monthly.',
   'Payment is processed through Stripe, Lemon Squeezy, or other designated processors; after any trial, monthly plans renew every month and annual plans renew every year. Cancel before the next renewal as instructed.',
   'Live streaming and video uploads are generally permitted (Article 9), including paid plan content.',
   'Prohibited conduct, disclaimers, and personal data handling are governed by these Terms and the Privacy Policy.',
@@ -768,7 +768,7 @@ const webTermsDe: TermsArticle[] = [
     id: 'fees',
     title: 'Artikel 6 (Entgelte)',
     paragraphs: [
-      'Für Neuanmeldungen stehen der Premium-Plan (¥3,980/Monat inkl. Steuer oder $24.99/Monat) und der höherwertige Premium + Coaching-Plan (¥9,960/Monat inkl. Steuer oder $59.99/Monat) je nach Kontowährung zur Verfügung (bestehende monatliche Stripe Premium-Mitglieder können sofort gegen anteilige Berechnung upgraden). Jahrespläne (¥34,800/Jahr oder $199/Jahr) sind für Neuanmeldungen geschlossen; bestehende Jahresabonnenten laufen zu ihren aktuellen Bedingungen weiter.',
+      'Für Neuanmeldungen stehen der Premium-Plan (¥2,980/Monat inkl. Steuer oder $19.99/Monat) und der höherwertige Premium + Coaching-Plan (¥5,980/Monat inkl. Steuer oder $39.99/Monat) je nach Kontowährung zur Verfügung (bestehende monatliche Stripe Premium-Mitglieder können sofort gegen anteilige Berechnung upgraden). Jahrespläne (¥34,800/Jahr oder $199/Jahr) sind für Neuanmeldungen geschlossen; bestehende Jahresabonnenten laufen zu ihren aktuellen Bedingungen weiter.',
       'Berechtigte Nutzer können ausschließlich bei der erstmaligen Anmeldung für den Premium + Coaching-Plan von einem Free-Konto eine 7-tägige kostenlose Testphase („Testphase“) erhalten. Einzelne Premium-Anmeldungen, Upgrades von einem bestehenden Premium-Plan sowie Nutzer mit bereits genutzter Testphase sind nicht berechtigt.',
       'Die Preise werden auf dem Antrags-, Bestell- oder Checkout-Bildschirm angegeben.',
       'Das Unternehmen kann Preise bei Bedarf anpassen und informiert Nutzer vorab in angemessener Weise über Zeitpunkt und Inhalt der Änderung.',
@@ -1012,7 +1012,7 @@ const iosTermsDe: TermsArticle[] = [
 const webHighlightsDe: string[] = [
   'Hinweis: Im Zweifel sind die japanische bzw. englische Originalfassung rechtlich maßgeblich.',
   'Der Dienst ist eine webbasierte Plattform zum Jazz-Lernen.',
-  'Kostenpflichtige Pläne sind Premium (¥3,980/Monat oder $24.99/Monat) und Premium + Coaching (¥9,960/Monat oder $59.99/Monat). Die 7-tägige Testphase gilt nur für berechtigte Erst-Anmeldungen für Premium + Coaching von einem Free-Konto.',
+  'Kostenpflichtige Pläne sind Premium (¥2,980/Monat oder $19.99/Monat) und Premium + Coaching (¥5,980/Monat oder $39.99/Monat). Die 7-tägige Testphase gilt nur für berechtigte Erst-Anmeldungen für Premium + Coaching von einem Free-Konto.',
   'Die Abrechnung erfolgt über Stripe oder Lemon Squeezy mit automatischer Verlängerung. Kündigung ist jederzeit vor dem nächsten Verlängerungsdatum möglich.',
   'Streaming und Video-Uploads sind grundsätzlich erlaubt (Artikel 9).',
 ];
@@ -1083,7 +1083,7 @@ const webTermsFr: TermsArticle[] = [
     id: 'fees',
     title: 'Article 6 (Tarifs)',
     paragraphs: [
-      'Les offres ouvertes aux nouvelles inscriptions sont le Plan Premium (¥3,980/mois ou $24.99/mois) et le Plan Premium + Coaching (¥9,960/mois ou $59.99/mois), selon la devise du compte (mise à niveau immédiate au prorata pour les abonnés mensuels Stripe Premium). Les plans annuels sont fermés aux nouvelles inscriptions.',
+      'Les offres ouvertes aux nouvelles inscriptions sont le Plan Premium (¥2,980/mois ou $19.99/mois) et le Plan Premium + Coaching (¥5,980/mois ou $39.99/mois), selon la devise du compte (mise à niveau immédiate au prorata pour les abonnés mensuels Stripe Premium). Les plans annuels sont fermés aux nouvelles inscriptions.',
       'Un essai gratuit de 7 jours peut être accordé uniquement lors d’une première souscription à Premium + Coaching depuis un compte Free.',
       'Les tarifs sont affichés sur l’écran de souscription ou de paiement.',
     ],
@@ -1223,7 +1223,7 @@ const webTermsZhHant: TermsArticle[] = [
     id: 'fees',
     title: '第 6 條（費用）',
     paragraphs: [
-      '目前開放新訂閱之付費方案為 Premium 方案（含稅 ¥3,980/月 或 $24.99/月）及進階之 Premium + Coaching 方案（含稅 ¥9,960/月 或 $59.99/月），依帳號計費幣別而定（現有 Stripe 月繳 Premium 會員可立即升級，並於升級時依比例補收差額）。年繳方案（含稅 ¥34,800/年 或 $199/年）已停止受理新訂閱；現有年繳會員於取消或改為月繳前仍依原條件續約。',
+      '目前開放新訂閱之付費方案為 Premium 方案（含稅 ¥2,980/月 或 $19.99/月）及進階之 Premium + Coaching 方案（含稅 ¥5,980/月 或 $39.99/月），依帳號計費幣別而定（現有 Stripe 月繳 Premium 會員可立即升級，並於升級時依比例補收差額）。年繳方案（含稅 ¥34,800/年 或 $199/年）已停止受理新訂閱；現有年繳會員於取消或改為月繳前仍依原條件續約。',
       '符合資格之使用者僅於自 Free 帳號首次訂閱 Premium + Coaching 方案時，得享有 7 天免費試用期（以下稱「試用」）。單獨訂閱 Premium、自現有 Premium 方案升級、曾使用過免費試用者及其他不符資格者，不適用本試用。',
       '各項費用將顯示於申請畫面、結帳畫面或本公司指定之其他方式。',
       '本公司得於必要時調整費用；調整時將以合理方式事前通知生效日期及變更內容。',
@@ -1503,7 +1503,7 @@ const iosTermsZhHant: TermsArticle[] = [
 const webHighlightsZhHant: string[] = [
   '若條文解釋有歧異，以日文或英文原文為法律效力準據。',
   '本服務為支援爵士樂學習的網頁平台。',
-  '付費方案為 Premium（含稅 ¥3,980/月 或 $24.99/月）及 Premium + Coaching（含稅 ¥9,960/月 或 $59.99/月）。7 天免費試用僅限 Free 帳號首次訂閱 Premium + Coaching。',
+  '付費方案為 Premium（含稅 ¥2,980/月 或 $19.99/月）及 Premium + Coaching（含稅 ¥5,980/月 或 $39.99/月）。7 天免費試用僅限 Free 帳號首次訂閱 Premium + Coaching。',
   '透過 Stripe 或 Lemon Squeezy 付款並自動續約，可於下次續約前依規定方式取消。',
   '原則上允許直播與影片投稿（第 9 條），亦包含付費內容。',
 ];
@@ -1581,7 +1581,7 @@ const webTermsIt: TermsArticle[] = [
     id: 'fees',
     title: 'Articolo 6 (Tariffe)',
     paragraphs: [
-      'I piani a pagamento aperti alle nuove iscrizioni sono il Piano Premium (¥3,980/mese tasse incluse o $24.99/mese) e il Piano Premium + Coaching (¥9,960/mese tasse incluse o $59.99/mese), in base alla valuta di fatturazione dell’account (gli abbonati mensili Stripe Premium possono effettuare subito l’upgrade pagando la differenza proporzionale). I piani annuali (¥34,800/anno tasse incluse o $199/anno) sono chiusi alle nuove iscrizioni; gli abbonati annuali esistenti proseguono alle condizioni attuali fino a disdetta o passaggio al mensile.',
+      'I piani a pagamento aperti alle nuove iscrizioni sono il Piano Premium (¥2,980/mese tasse incluse o $19.99/mese) e il Piano Premium + Coaching (¥5,980/mese tasse incluse o $39.99/mese), in base alla valuta di fatturazione dell’account (gli abbonati mensili Stripe Premium possono effettuare subito l’upgrade pagando la differenza proporzionale). I piani annuali (¥34,800/anno tasse incluse o $199/anno) sono chiusi alle nuove iscrizioni; gli abbonati annuali esistenti proseguono alle condizioni attuali fino a disdetta o passaggio al mensile.',
       'Gli utenti idonei possono usufruire di una prova gratuita di sette giorni (la «Prova») solo alla prima iscrizione al Piano Premium + Coaching da un account Free. Non sono idonei gli abbonamenti al solo Premium, gli upgrade da un Piano Premium esistente e gli utenti che hanno già utilizzato una prova gratuita.',
       'Le tariffe sono indicate nella schermata di iscrizione, nella schermata di pagamento o tramite altri mezzi stabiliti dalla Società.',
       'La Società può modificare le tariffe quando necessario, informando preventivamente gli utenti con mezzi ragionevoli circa la data di decorrenza e il contenuto della modifica.',
@@ -1861,7 +1861,7 @@ const iosTermsIt: TermsArticle[] = [
 const webHighlightsIt: string[] = [
   'Nota: in caso di discrepanze, fanno legalmente fede le versioni originali in giapponese o inglese.',
   'Il Servizio è una piattaforma web dedicata allo studio del jazz.',
-  'Piani: Premium (¥3,980/mese o $24.99/mese) e Premium + Coaching (¥9,960/mese o $59.99/mese). La prova gratuita di 7 giorni si applica solo alla prima iscrizione a Premium + Coaching da un account Free.',
+  'Piani: Premium (¥2,980/mese o $19.99/mese) e Premium + Coaching (¥5,980/mese o $39.99/mese). La prova gratuita di 7 giorni si applica solo alla prima iscrizione a Premium + Coaching da un account Free.',
   'Pagamento tramite Stripe o Lemon Squeezy con rinnovo automatico. Disdetta possibile prima della scadenza successiva.',
   'Streaming e pubblicazione di video sono in linea di principio consentiti (Articolo 9), anche per contenuti a pagamento.',
 ];
@@ -1938,7 +1938,7 @@ const webTermsKo: TermsArticle[] = [
     id: 'fees',
     title: '제6조(수수료)',
     paragraphs: [
-      '신규 가입을 위한 유료 플랜은 계정 청구 통화에 따라 프리미엄 플랜(월 세금 포함 3,980엔 또는 월 $24.99)과 상위 프리미엄 + 코칭 플랜(월 세금 포함 9,960엔 또는 월 $59.99)이 있습니다(기존 월간 Stripe 프리미엄 회원은 업그레이드 시 청구되는 비례 배분 차액으로 즉시 업그레이드할 수 있습니다). 연간 요금제(연간 세금 포함 34,800엔 또는 연 199달러)는 신규 가입이 마감됩니다. 기존 연간 구독자는 취소하거나 월간 구독으로 전환할 때까지 현재 기간을 유지합니다.',
+      '신규 가입을 위한 유료 플랜은 계정 청구 통화에 따라 프리미엄 플랜(월 세금 포함 2,980엔 또는 월 $19.99)과 상위 프리미엄 + 코칭 플랜(월 세금 포함 5,980엔 또는 월 $39.99)이 있습니다(기존 월간 Stripe 프리미엄 회원은 업그레이드 시 청구되는 비례 배분 차액으로 즉시 업그레이드할 수 있습니다). 연간 요금제(연간 세금 포함 34,800엔 또는 연 199달러)는 신규 가입이 마감됩니다. 기존 연간 구독자는 취소하거나 월간 구독으로 전환할 때까지 현재 기간을 유지합니다.',
       '적격 사용자는 무료 계정에서 프리미엄 + 코칭 플랜에 처음 가입하는 경우에만 7일 무료 평가판 기간("평가판")을 부여받을 수 있습니다. 독립형 프리미엄 가입, 기존 프리미엄 플랜의 업그레이드, 이전에 무료 평가판을 사용한 사용자 및 기타 자격이 없는 사용자는 평가판을 이용할 수 없습니다.',
       '수수료는 애플리케이션 화면, 결제 화면 또는 회사가 지정한 기타 수단에 표시됩니다.',
       '회사는 필요한 경우 수수료를 변경할 수 있습니다. 이 경우 회사는 변경사항의 적용일자 및 내용을 합리적인 방법으로 사전에 이용자에게 공지합니다.',
@@ -2217,7 +2217,7 @@ const iosTermsKo: TermsArticle[] = [
 
 const webHighlightsKo: string[] = [
   '서비스는 재즈 학습 지원을 위한 웹 기반 플랫폼입니다.',
-  '유료 플랜은 프리미엄(세금 포함 월 3,980엔 또는 월 $24.99) 및 프리미엄 + 코칭(세금 포함 월 9,960엔 또는 월 $59.99)입니다. 7일 무료 평가판은 무료 계정에서 적격한 최초 Premium + 코칭 등록에만 적용됩니다(Premium에서 업그레이드하거나 이전에 사용한 경우에는 사용할 수 없음). 연간 요금제는 신규 가입이 종료됩니다. 기존 연간 구독자는 취소하거나 월간 구독으로 전환할 때까지 활성 상태로 유지됩니다.',
+  '유료 플랜은 프리미엄(세금 포함 월 2,980엔 또는 월 $19.99) 및 프리미엄 + 코칭(세금 포함 월 5,980엔 또는 월 $39.99)입니다. 7일 무료 평가판은 무료 계정에서 적격한 최초 Premium + 코칭 등록에만 적용됩니다(Premium에서 업그레이드하거나 이전에 사용한 경우에는 사용할 수 없음). 연간 요금제는 신규 가입이 종료됩니다. 기존 연간 구독자는 취소하거나 월간 구독으로 전환할 때까지 활성 상태로 유지됩니다.',
   '결제는 Stripe, Lemon Squeezy 또는 기타 지정된 프로세서를 통해 처리됩니다. 평가판 사용 후 월간 요금제는 매달 갱신되고 연간 요금제는 매년 갱신됩니다. 지시에 따라 다음 갱신 전에 취소하세요.',
   '유료 플랜 콘텐츠를 포함하여 라이브 스트리밍 및 비디오 업로드는 일반적으로 허용됩니다(9조).',
   '금지된 행위, 면책조항 및 개인 데이터 처리에는 본 약관 및 개인정보 보호정책이 적용됩니다.',
@@ -2329,7 +2329,7 @@ const iosTermsFr: TermsArticle[] = [
 const webHighlightsFr: string[] = [
   'Note : en cas de divergence, les versions originales japonaise ou anglaise font juridiquement foi.',
   'Le Service est une plateforme web dédiée à l’apprentissage du jazz.',
-  'Offres : Premium (¥3,980/mois ou $24.99/mois) et Premium + Coaching (¥9,960/mois ou $59.99/mois). L’essai de 7 jours concerne uniquement la première souscription à Premium + Coaching depuis Free.',
+  'Offres : Premium (¥2,980/mois ou $19.99/mois) et Premium + Coaching (¥5,980/mois ou $39.99/mois). L’essai de 7 jours concerne uniquement la première souscription à Premium + Coaching depuis Free.',
   'Paiement via Stripe ou Lemon Squeezy avec renouvellement automatique. Résiliation possible avant la prochaine échéance.',
   'Streaming et vidéos en principe autorisés (Article 9).',
 ];
@@ -2406,7 +2406,7 @@ const webTermsEs: TermsArticle[] = [
     id: 'fees',
     title: 'Artículo 6 (Tarifas)',
     paragraphs: [
-      'Los planes de pago abiertos a nuevas altas son el Plan Premium (¥3,980/mes impuestos incluidos o $24.99/mes) y el Plan Premium + Coaching (¥9,960/mes impuestos incluidos o $59.99/mes), según la divisa de facturación de la cuenta (los suscriptores mensuales de Stripe Premium pueden actualizar de inmediato abonando la diferencia prorrateada). Los planes anuales (¥34,800/año impuestos incluidos o $199/año) están cerrados a nuevas altas; los suscriptores anuales existentes continúan bajo sus condiciones actuales hasta que cancelen o cambien al plan mensual.',
+      'Los planes de pago abiertos a nuevas altas son el Plan Premium (¥2,980/mes impuestos incluidos o $19.99/mes) y el Plan Premium + Coaching (¥5,980/mes impuestos incluidos o $39.99/mes), según la divisa de facturación de la cuenta (los suscriptores mensuales de Stripe Premium pueden actualizar de inmediato abonando la diferencia prorrateada). Los planes anuales (¥34,800/año impuestos incluidos o $199/año) están cerrados a nuevas altas; los suscriptores anuales existentes continúan bajo sus condiciones actuales hasta que cancelen o cambien al plan mensual.',
       'Los usuarios elegibles pueden recibir una prueba gratuita de siete días (la «Prueba») únicamente al suscribirse por primera vez al Plan Premium + Coaching desde una cuenta Free. No califican las altas al plan Premium individual, las actualizaciones desde un Plan Premium existente ni los usuarios que ya hayan utilizado una prueba gratuita.',
       'Las tarifas se muestran en la pantalla de suscripción, en la pantalla de pago o por otros medios indicados por la Compañía.',
       'La Compañía podrá modificar las tarifas cuando sea necesario, notificando previamente a los usuarios por medios razonables la fecha de entrada en vigor y el contenido del cambio.',
@@ -2686,7 +2686,7 @@ const iosTermsEs: TermsArticle[] = [
 const webHighlightsEs: string[] = [
   'Nota: si hay diferencias, prevalecen los originales en japonés o inglés.',
   'El Servicio es una plataforma web dedicada al aprendizaje del jazz.',
-  'Planes: Premium (¥3,980/mes o $24.99/mes) y Premium + Coaching (¥9,960/mes o $59.99/mes). La prueba gratuita de 7 días aplica solo a la primera suscripción a Premium + Coaching desde una cuenta Free.',
+  'Planes: Premium (¥2,980/mes o $19.99/mes) y Premium + Coaching (¥5,980/mes o $39.99/mes). La prueba gratuita de 7 días aplica solo a la primera suscripción a Premium + Coaching desde una cuenta Free.',
   'Pago mediante Stripe o Lemon Squeezy con renovación automática. Puedes cancelar antes de la próxima renovación.',
   'El streaming y la publicación de vídeos están permitidos en principio (Artículo 9), incluso con contenido de pago.',
 ];

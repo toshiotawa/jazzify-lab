@@ -136,7 +136,7 @@
       },
       {
         "name": "Premium + Coaching",
-        "price": "$59.99",
+        "price": "$39.99",
         "suffix": "/miesiąc",
         "badge": "7 dni za darmo (Web)",
         "highlight": true,
@@ -150,7 +150,7 @@
         "cta": "Zacznij przez Web"
       }
     ],
-    "premiumNote": "Premium Miesięczny: $24.99/miesiąc"
+    "premiumNote": "Premium Miesięczny: $19.99/miesiąc"
   },
   "blogSection": {
     "pageTitle": "Blog Jazzify (Polski) — Pianino jazzowe, teoria i poradniki odsłuchowe",

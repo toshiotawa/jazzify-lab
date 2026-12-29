@@ -4,7 +4,7 @@
  * - Correct <html lang="..."> and dir="rtl" for ar/he
  * - canonical and hreflang="x-default" (en.jazzify.jp)
  * - App UI language notice present
- * - Web vs IAP billing notice present; IAP locales (pt-BR, zh-CN) NEVER advertise $13 campaign
+ * - Web vs IAP billing notice present; IAP locales (pt-BR, zh-CN) NEVER advertise $4.99 campaign
  * - Discord paid-only & international/JP community separation note present
  * - All 5 flagship blog articles present per completed locale
  */
@@ -42,8 +42,8 @@ for (const loc of PATH_LOCALES) {
   }
 
   const lpSerialized = JSON.stringify(lpData);
-  if (loc.billingMode === 'iap' && /\$13|\b13\s*USD\b/i.test(lpSerialized)) {
-    errors.push(`[${loc.code}] IAP locale must NOT advertise $13 Web campaign in landing.json`);
+  if (loc.billingMode === 'iap' && /\$4\.99|\b13\s*USD\b/i.test(lpSerialized)) {
+    errors.push(`[${loc.code}] IAP locale must NOT advertise $4.99 Web campaign in landing.json`);
   }
 
   for (const slug of TARGET_BLOG_SLUGS) {
@@ -53,8 +53,8 @@ for (const loc of PATH_LOCALES) {
       continue;
     }
     const blogData = JSON.parse(readFileSync(blogPath, 'utf8'));
-    if (loc.billingMode === 'iap' && /\$13|\b13\s*USD\b/i.test(JSON.stringify(blogData))) {
-      errors.push(`[${loc.code}] IAP locale must NOT advertise $13 Web campaign in ${slug}.json`);
+    if (loc.billingMode === 'iap' && /\$4\.99|\b13\s*USD\b/i.test(JSON.stringify(blogData))) {
+      errors.push(`[${loc.code}] IAP locale must NOT advertise $4.99 Web campaign in ${slug}.json`);
     }
   }
 

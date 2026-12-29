@@ -46,7 +46,7 @@ const WEB_TOKUSHOHO_JA: TokushohoPageCopy = {
     {
       label: '販売価格',
       value:
-        'プレミアム：月額3,980円（税込） / プレミアム＋コーチング：月額9,960円（税込）（既存のStripe月額プレミアム会員からの即時アップグレード時は残期間分の差額を日割り請求）※年額プラン（34,800円（税込））は新規受付を終了しており、既存契約者のみ継続・月額プランへの変更が可能です。',
+        'プレミアム：月額2,980円（税込） / プレミアム＋コーチング：月額5,980円（税込）（既存のStripe月額プレミアム会員からの即時アップグレード時は残期間分の差額を日割り請求）※年額プラン（34,800円（税込））は新規受付を終了しており、既存契約者のみ継続・月額プランへの変更が可能です。',
     },
     {
       label: '商品代金以外の必要料金',
@@ -120,7 +120,7 @@ const WEB_TOKUSHOHO_EN: TokushohoPageCopy = {
     {
       label: 'Price',
       value:
-        'Premium: ¥3,980/month (tax included) or $24.99/month. Premium + Coaching: ¥9,960/month (tax included) or $59.99/month (existing monthly Stripe Premium members can upgrade immediately with the prorated difference billed at the time of upgrade). Billing currency depends on your account region. Annual plans (¥34,800/year or $199/year) are closed to new signups; existing annual subscribers continue until cancelled or switched to monthly.',
+        'Premium: ¥2,980/month (tax included) or $19.99/month. Premium + Coaching: ¥5,980/month (tax included) or $39.99/month (existing monthly Stripe Premium members can upgrade immediately with the prorated difference billed at the time of upgrade). Billing currency depends on your account region. Annual plans (¥34,800/year or $199/year) are closed to new signups; existing annual subscribers continue until cancelled or switched to monthly.',
     },
     {
       label: 'Fees other than product price',
@@ -386,7 +386,7 @@ const WEB_TOKUSHOHO_DE: TokushohoPageCopy = {
     {
       label: 'Preis',
       value:
-        'Premium: ¥3,980/Monat (inkl. Steuer) oder $24.99/Monat. Premium + Coaching: ¥9,960/Monat (inkl. Steuer) oder $59.99/Monat (bestehende monatliche Stripe Premium-Mitglieder können sofort gegen anteilige Berechnung upgraden). Die Abrechnungswährung richtet sich nach Ihrer Kontoregion. Jahrespläne (¥34,800/Jahr oder $199/Jahr) sind für Neuanmeldungen geschlossen.',
+        'Premium: ¥2,980/Monat (inkl. Steuer) oder $19.99/Monat. Premium + Coaching: ¥5,980/Monat (inkl. Steuer) oder $39.99/Monat (bestehende monatliche Stripe Premium-Mitglieder können sofort gegen anteilige Berechnung upgraden). Die Abrechnungswährung richtet sich nach Ihrer Kontoregion. Jahrespläne (¥34,800/Jahr oder $199/Jahr) sind für Neuanmeldungen geschlossen.',
     },
     {
       label: 'Zusätzliche Kosten',
@@ -528,7 +528,7 @@ const WEB_TOKUSHOHO_FR: TokushohoPageCopy = {
     { label: 'URL', value: 'https://fr.jazzify.jp/', href: 'https://fr.jazzify.jp/' },
     {
       label: 'Tarifs',
-      value: 'Premium : ¥3,980/mois ou $24.99/mois. Premium + Coaching : ¥9,960/mois ou $59.99/mois (selon la devise du compte). Plans annuels fermés aux nouvelles inscriptions.',
+      value: 'Premium : ¥2,980/mois ou $19.99/mois. Premium + Coaching : ¥5,980/mois ou $39.99/mois (selon la devise du compte). Plans annuels fermés aux nouvelles inscriptions.',
     },
     {
       label: 'Paiement',
@@ -570,7 +570,7 @@ const WEB_TOKUSHOHO_ZH_HANT: TokushohoPageCopy = {
     { label: 'URL', value: 'https://zh-hant.jazzify.jp/', href: 'https://zh-hant.jazzify.jp/' },
     {
       label: '價格',
-      value: 'Premium：¥3,980/月或 $24.99/月。Premium + Coaching：¥9,960/月或 $59.99/月（依帳戶幣別）。年度方案已停止新訂閱。',
+      value: 'Premium：¥2,980/月或 $19.99/月。Premium + Coaching：¥5,980/月或 $39.99/月（依帳戶幣別）。年度方案已停止新訂閱。',
     },
     {
       label: '付款',
@@ -644,7 +644,7 @@ const WEB_TOKUSHOHO_KO: TokushohoPageCopy = {
     { label: 'URL', value: 'https://ko.jazzify.jp/', href: 'https://ko.jazzify.jp/' },
     {
       label: '요금',
-      value: 'Premium: ¥3,980/월 또는 $24.99/월. Premium + Coaching: ¥9,960/월 또는 $59.99/월(계정 통화 기준). 연간 플랜은 신규 가입 종료.',
+      value: 'Premium: ¥2,980/월 또는 $19.99/월. Premium + Coaching: ¥5,980/월 또는 $39.99/월(계정 통화 기준). 연간 플랜은 신규 가입 종료.',
     },
     {
       label: '해지 및 환불',
@@ -682,7 +682,7 @@ const WEB_TOKUSHOHO_IT: TokushohoPageCopy = {
     { label: 'URL', value: 'https://it.jazzify.jp/', href: 'https://it.jazzify.jp/' },
     {
       label: 'Tarifs',
-      value: 'Premium : ¥3,980/mois ou $24.99/mois. Premium + Coaching : ¥9,960/mois ou $59.99/mois (selon la devise du compte). Plans annuels fermés aux nouvelles inscriptions.',
+      value: 'Premium : ¥2,980/mois ou $19.99/mois. Premium + Coaching : ¥5,980/mois ou $39.99/mois (selon la devise du compte). Plans annuels fermés aux nouvelles inscriptions.',
     },
     {
       label: 'Paiement',
@@ -760,7 +760,7 @@ const WEB_TOKUSHOHO_ES: TokushohoPageCopy = {
     { label: 'URL', value: 'https://es.jazzify.jp/', href: 'https://es.jazzify.jp/' },
     {
       label: 'Precios',
-      value: 'Premium: ¥3,980/mes o $24.99/mes. Premium + Coaching: ¥9,960/mes o $59.99/mes (según moneda de la cuenta). Planes anuales cerrados a nuevas altas.',
+      value: 'Premium: ¥2,980/mes o $19.99/mes. Premium + Coaching: ¥5,980/mes o $39.99/mes (según moneda de la cuenta). Planes anuales cerrados a nuevas altas.',
     },
     {
       label: 'Pago',

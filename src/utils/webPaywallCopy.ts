@@ -24,7 +24,7 @@ interface WebPaywallResolvedCopy {
 export type WebPaywallSelectedPlan = 'bundle_monthly' | 'monthly';
 
 interface WebPaywallCampaignCopyContext {
-  /** e.g. "¥2,027/月 (最初の2ヶ月)" or "$13/mo (first 2 months)" */
+  /** e.g. "¥500（初月）" or "$4.99 for the first month" */
   discountedPriceLabel: string;
 }
 

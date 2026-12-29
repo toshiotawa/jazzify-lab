@@ -86,8 +86,8 @@ vi.mock('@/hooks/useInAppCheckout', () => ({
         ctaLabel: '7日間無料で始める',
         ctaFootnote:
           billingCurrency === 'USD'
-            ? 'No charge today. $59.99/month after 7 days. Cancel anytime.'
-            : '本日のお支払いはありません。7日後から月額¥9,960。いつでもキャンセルできます。',
+            ? 'No charge today. $39.99/month after 7 days. Cancel anytime.'
+            : '本日のお支払いはありません。7日後から月額¥5,980。いつでもキャンセルできます。',
       },
       trialNotice: undefined,
       loading: false,
@@ -139,7 +139,7 @@ describe('PricingTable', () => {
     expect(screen.getByText(/フレーズディフェンスの第1ブロック/)).toBeDefined();
     expect(screen.getByText('プレミアムの全機能')).toBeDefined();
     expect(screen.getByText(/おすすめ/)).toBeDefined();
-    expect(screen.getAllByText(/¥9,960/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/¥5,980/).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /プレミアム単体/ })).toBeDefined();
     expect(screen.queryByText(/メインクエスト/)).toBeNull();
     expect(screen.queryByText(/年額/)).toBeNull();
@@ -215,10 +215,10 @@ describe('PricingTable', () => {
     mockState.geoCountry = 'US';
     renderPricing();
 
-    expect(screen.getAllByText(/\$59\.99/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/\$24\.99/).length).toBeGreaterThan(0);
-    expect(screen.queryByText(/¥9,960/)).toBeNull();
-    expect(screen.queryByText(/¥3,980/)).toBeNull();
+    expect(screen.getAllByText(/\$39\.99|\$4\.99/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/\$19\.99/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/¥5,980/)).toBeNull();
+    expect(screen.queryByText(/¥2,980/)).toBeNull();
   });
 
   it('shows applications closed instead of a reload error when coaching checkout is off', () => {

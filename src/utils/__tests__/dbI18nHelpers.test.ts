@@ -300,17 +300,17 @@ describe('billingCampaigns campaignDisplayTexts i18n resolution', () => {
     copy_ja: '今だけお得',
     copy_en: 'Limited offer',
     discounted_price_label_ja: '¥2,000/月',
-    discounted_price_label_en: '$13/mo',
+    discounted_price_label_en: '$4.99',
     i18n: {
       de: {
         badge_text: 'Kampagne',
         copy: 'Zeitlich begrenztes Angebot',
-        discounted_price_label: '$13/Monat',
+        discounted_price_label: '$4.99/Monat',
       },
       fr: {
         badge_text: 'Offre spéciale',
         copy: 'Offre limitée',
-        discounted_price_label: '$13/mois',
+        discounted_price_label: '$4.99/mois',
       },
     },
   };
@@ -324,22 +324,22 @@ describe('billingCampaigns campaignDisplayTexts i18n resolution', () => {
     expect(campaignDisplayTexts(campaign, true)).toEqual({
       badge: 'Campaign',
       copy: 'Limited offer',
-      discountedPriceLabel: '$13/mo',
+      discountedPriceLabel: '$4.99',
     });
     expect(campaignDisplayTexts(campaign, true, 'de')).toEqual({
       badge: 'Kampagne',
       copy: 'Zeitlich begrenztes Angebot',
-      discountedPriceLabel: '$13/Monat',
+      discountedPriceLabel: '$4.99/Monat',
     });
     expect(campaignDisplayTexts(campaign, true, 'fr')).toEqual({
       badge: 'Offre spéciale',
       copy: 'Offre limitée',
-      discountedPriceLabel: '$13/mois',
+      discountedPriceLabel: '$4.99/mois',
     });
     expect(campaignDisplayTexts(campaign, true, 'ko')).toEqual({
       badge: 'Campaign',
       copy: 'Limited offer',
-      discountedPriceLabel: '$13/mo',
+      discountedPriceLabel: '$4.99',
     });
   });
 

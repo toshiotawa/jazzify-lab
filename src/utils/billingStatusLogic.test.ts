@@ -8,7 +8,7 @@ import {
 describe('billing-status production Edge Function logic', () => {
   const nowMs = Date.parse('2026-12-20T12:00:00Z');
 
-  it('aggregates Premium (3,980 JPY) + Coaching (5,980 JPY) to 9,960 JPY for bundled Stripe subscriptions', () => {
+  it('aggregates Premium (2,980 JPY) + Coaching (5,980 JPY) to 8,960 JPY for bundled Stripe subscriptions', () => {
     const coaching = buildCoachingBillingStatus(
       {
         provider: 'stripe',
@@ -39,12 +39,12 @@ describe('billing-status production Edge Function logic', () => {
       coaching,
     );
 
-    expect(response.next_billing_amount_jpy).toBe(9960);
+    expect(response.next_billing_amount_jpy).toBe(8960);
     expect(response.next_billing_amount_usd).toBeNull();
     expect(response.coaching_subscription?.next_billing_amount_jpy).toBe(5980);
   });
 
-  it('aggregates USD bundled Stripe subscriptions to 63.99 USD', () => {
+  it('aggregates USD bundled Stripe subscriptions to 58.99 USD', () => {
     const coaching = buildCoachingBillingStatus(
       {
         provider: 'stripe',
@@ -75,11 +75,11 @@ describe('billing-status production Edge Function logic', () => {
       coaching,
     );
 
-    expect(response.next_billing_amount_usd).toBe(63.99);
+    expect(response.next_billing_amount_usd).toBe(58.99);
     expect(response.next_billing_amount_jpy).toBeNull();
   });
 
-  it('reverts bundled next billing amount to 3,980 JPY when coaching-only cancellation is scheduled', () => {
+  it('reverts bundled next billing amount to 2,980 JPY when coaching-only cancellation is scheduled', () => {
     const coaching = buildCoachingBillingStatus(
       {
         provider: 'stripe',
@@ -110,7 +110,7 @@ describe('billing-status production Edge Function logic', () => {
       coaching,
     );
 
-    expect(response.next_billing_amount_jpy).toBe(3980);
+    expect(response.next_billing_amount_jpy).toBe(2980);
     expect(response.coaching_subscription?.next_billing_amount_jpy).toBeNull();
   });
 
@@ -145,7 +145,7 @@ describe('billing-status production Edge Function logic', () => {
       coaching,
     );
 
-    expect(response.next_billing_amount_jpy).toBe(3980);
+    expect(response.next_billing_amount_jpy).toBe(2980);
     expect(response.coaching_subscription?.next_billing_amount_jpy).toBe(5980);
   });
 
@@ -191,7 +191,7 @@ describe('billing-status production Edge Function logic', () => {
     expect(response.can_start_coaching).toBe(false);
   });
 
-  it('returns 9,960 JPY and 59.99 USD without double-adding for single coaching_plan_monthly subscriptions', () => {
+  it('returns 5,980 JPY and 39.99 USD without double-adding for single coaching_plan_monthly subscriptions', () => {
     const jpyCoaching = buildCoachingBillingStatus(
       {
         provider: 'stripe',
@@ -222,9 +222,9 @@ describe('billing-status production Edge Function logic', () => {
       'JPY',
       jpyCoaching,
     );
-    expect(jpyRes.next_billing_amount_jpy).toBe(9960);
+    expect(jpyRes.next_billing_amount_jpy).toBe(5980);
     expect(jpyRes.next_billing_amount_usd).toBeNull();
-    expect(jpyRes.coaching_subscription?.next_billing_amount_jpy).toBe(9960);
+    expect(jpyRes.coaching_subscription?.next_billing_amount_jpy).toBe(5980);
 
     const usdCoaching = buildCoachingBillingStatus(
       {
@@ -256,7 +256,7 @@ describe('billing-status production Edge Function logic', () => {
       'USD',
       usdCoaching,
     );
-    expect(usdRes.next_billing_amount_usd).toBe(59.99);
+    expect(usdRes.next_billing_amount_usd).toBe(39.99);
     expect(usdRes.next_billing_amount_jpy).toBeNull();
 
     // Explicit invoicePreview: null must remain null (never fall back to list price).
@@ -351,10 +351,10 @@ describe('billing-status production Edge Function logic', () => {
     expect(mappedLemon.can_resume).toBe(false);
     expect(mappedLemon.can_manage_payment).toBe(false);
     expect(mappedLemon.can_change_plan).toBe(false);
-    expect(usdRes.coaching_subscription?.next_billing_amount_usd).toBe(59.99);
+    expect(usdRes.coaching_subscription?.next_billing_amount_usd).toBe(39.99);
   });
 
-  it('reverts next billing amount to 24.99 USD when single coaching_plan_monthly has scheduled downgrade to core_monthly', () => {
+  it('reverts next billing amount to 19.99 USD when single coaching_plan_monthly has scheduled downgrade to core_monthly', () => {
     const usdCoaching = buildCoachingBillingStatus(
       {
         provider: 'stripe',
@@ -385,7 +385,7 @@ describe('billing-status production Edge Function logic', () => {
       'USD',
       usdCoaching,
     );
-    expect(res.next_billing_amount_usd).toBe(24.99);
+    expect(res.next_billing_amount_usd).toBe(19.99);
     expect(res.coaching_subscription?.next_billing_amount_usd).toBeNull();
   });
 

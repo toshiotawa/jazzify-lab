@@ -136,7 +136,7 @@
       },
       {
         "name": "Premium + Coaching",
-        "price": "$59.99",
+        "price": "$39.99",
         "suffix": "/mes.",
         "badge": "7 dana besplatno (Web)",
         "highlight": true,
@@ -150,7 +150,7 @@
         "cta": "Započni na Webu"
       }
     ],
-    "premiumNote": "Premium Mesečno: $24.99/mes."
+    "premiumNote": "Premium Mesečno: $19.99/mes."
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Srpski) — Džez klavir, teorija i vodiči za slušanje",

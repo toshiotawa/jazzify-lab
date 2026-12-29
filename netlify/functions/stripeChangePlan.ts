@@ -5,6 +5,7 @@ import {
   fetchMigrationMappingByStripeSubId,
   verifyStripeSubscriptionAgainstMapping,
 } from './lib/billingMigration';
+import { isKnownStripePriceId } from '../../src/utils/stripePriceCatalog';
 import {
   STRIPE_SUBSCRIPTION_EXPAND,
   assertUsdPriceEligibleForManagedPayments,
@@ -23,6 +24,8 @@ import {
   stripeCoachingPlanLookupKeyForCurrency,
   stripeLookupKeyForPlan,
   stripePlanCodeForLookupKey,
+  stripePlanCodeForPriceId,
+  canonicalLookupKeyForPrice,
   userHasCurrentCoaching,
 } from './lib/stripeBilling';
 
@@ -214,7 +217,7 @@ export const handler: Handler = async (event) => {
       };
     }
     let verifiedProductIds: readonly string[] | undefined;
-    if (current.items.data.some(item => !item.price.lookup_key)) {
+    if (current.items.data.some(item => !item.price.lookup_key && !isKnownStripePriceId(item.price.id))) {
       const mapping = await fetchMigrationMappingByStripeSubId(supabase, row.provider_subscription_id);
       if (
         mapping?.verification_status !== 'cutover_completed' ||
@@ -422,8 +425,13 @@ export const handler: Handler = async (event) => {
           payload: {
             provider_subscription_id: updated.id,
             from_plan_code: row.plan_code,
-            to_plan_code: stripePlanCodeForLookupKey(coachingPrice.lookup_key ?? null),
-            to_price_lookup_key: coachingPrice.lookup_key,
+            to_plan_code: stripePlanCodeForPriceId(coachingPrice.id) !== 'unknown'
+              ? stripePlanCodeForPriceId(coachingPrice.id)
+              : stripePlanCodeForLookupKey(coachingPrice.lookup_key ?? null),
+            to_price_lookup_key: canonicalLookupKeyForPrice(
+              coachingPrice.id,
+              coachingPrice.lookup_key,
+            ),
             proration_behavior: 'always_invoice',
             proration_date: prorationDate,
           },
@@ -440,7 +448,9 @@ export const handler: Handler = async (event) => {
           ok: true,
           upgraded: true,
           pending_sync: syncPending,
-          plan_code: stripePlanCodeForLookupKey(coachingPrice.lookup_key ?? null),
+          plan_code: stripePlanCodeForPriceId(coachingPrice.id) !== 'unknown'
+            ? stripePlanCodeForPriceId(coachingPrice.id)
+            : stripePlanCodeForLookupKey(coachingPrice.lookup_key ?? null),
         }),
       };
     }
@@ -471,8 +481,10 @@ export const handler: Handler = async (event) => {
       provider_event_id: null,
       payload: {
         provider_subscription_id: current.id,
-        pending_plan_code: stripePlanCodeForLookupKey(price.lookup_key ?? null),
-        pending_price_lookup_key: price.lookup_key,
+        pending_plan_code: stripePlanCodeForPriceId(price.id) !== 'unknown'
+          ? stripePlanCodeForPriceId(price.id)
+          : stripePlanCodeForLookupKey(price.lookup_key ?? null),
+        pending_price_lookup_key: canonicalLookupKeyForPrice(price.id, price.lookup_key),
         pending_plan_effective_at: new Date(current.current_period_end * 1000).toISOString(),
       },
       processing_status: 'processed',

@@ -136,7 +136,7 @@
       },
       {
         "name": "Premium + Coaching",
-        "price": "$59.99",
+        "price": "$39.99",
         "suffix": "/måned",
         "badge": "7 dages gratis prøve (Web)",
         "highlight": true,
@@ -150,7 +150,7 @@
         "cta": "Start på Web"
       }
     ],
-    "premiumNote": "Premium Månedlig: $24.99/måned"
+    "premiumNote": "Premium Månedlig: $19.99/måned"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Dansk) — Jazzklaver, teori og lytteguides",

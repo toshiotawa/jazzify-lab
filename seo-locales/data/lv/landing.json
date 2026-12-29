@@ -136,7 +136,7 @@
       },
       {
         "name": "Premium + Coaching",
-        "price": "$59.99",
+        "price": "$39.99",
         "suffix": "/mēn.",
         "badge": "7 dienas bez maksas (Web)",
         "highlight": true,
@@ -150,7 +150,7 @@
         "cta": "Sākt tīmeklī"
       }
     ],
-    "premiumNote": "Premium Mēneša: $24.99/mēn."
+    "premiumNote": "Premium Mēneša: $19.99/mēn."
   },
   "blogSection": {
     "pageTitle": "Jazzify Blogs (Latviešu) — Džeza klavieres, teorija un klausīšanās ceļveži",

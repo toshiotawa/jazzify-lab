@@ -13,6 +13,10 @@ import {
   type ManagedPaymentsCountryEnvOverrides,
 } from '../../../src/utils/managedPaymentsCountries';
 import {
+  checkoutPriceIdForLookupKey,
+  stripePriceCatalogEntry,
+} from '../../../src/utils/stripePriceCatalog';
+import {
   authenticateRequest,
   billingCorsHeaders,
   ensureEnv,
@@ -85,44 +89,121 @@ export type StripePlanTarget = 'monthly' | 'yearly';
 
 export const STRIPE_MANAGED_PAYMENTS_API_VERSION = '2025-03-31.basil' as const;
 
+/**
+ * Monthly Checkout retrieves live Price IDs from stripePriceCatalog.ts because the
+ * new Prices do not have lookup keys yet. After deploy, transfer the existing
+ * lookup keys onto those Prices (`transfer_lookup_key=true`).
+ *
+ * Optional overrides:
+ * - STRIPE_PRICE_ID_PREMIUM_MONTHLY_JPY / USD
+ * - STRIPE_PRICE_ID_COACHING_PLAN_MONTHLY_JPY / USD
+ * - STRIPE_LOOKUP_KEY_PREMIUM_MONTHLY_JPY / USD
+ * - STRIPE_LOOKUP_KEY_COACHING_PLAN_MONTHLY_JPY / USD
+ *
+ * Yearly / App Store IAP prices are unchanged.
+ */
+const envLookupKey = (envName: string, fallback: string): string => {
+  const raw = process.env[envName];
+  if (typeof raw !== 'string') return fallback;
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : fallback;
+};
+
 export const STRIPE_PRICE_LOOKUP_KEYS = {
-  premiumMonthly: 'jazzify_premium_monthly_jpy',
+  premiumMonthly: envLookupKey(
+    'STRIPE_LOOKUP_KEY_PREMIUM_MONTHLY_JPY',
+    'jazzify_premium_monthly_jpy',
+  ),
   premiumYearly: 'jazzify_premium_yearly_jpy',
-  premiumMonthlyUsd: 'jazzify_premium_monthly_usd',
+  premiumMonthlyUsd: envLookupKey(
+    'STRIPE_LOOKUP_KEY_PREMIUM_MONTHLY_USD',
+    'jazzify_premium_monthly_usd',
+  ),
   premiumYearlyUsd: 'jazzify_premium_yearly_usd',
   coachingMonthlyJpy: 'jazzify_coaching_monthly_jpy',
   coachingMonthlyUsd: 'jazzify_coaching_monthly_usd',
-  coachingPlanMonthlyJpy: 'jazzify_coaching_plan_monthly_jpy',
-  coachingPlanMonthlyUsd: 'jazzify_coaching_plan_monthly_usd',
+  coachingPlanMonthlyJpy: envLookupKey(
+    'STRIPE_LOOKUP_KEY_COACHING_PLAN_MONTHLY_JPY',
+    'jazzify_coaching_plan_monthly_jpy',
+  ),
+  coachingPlanMonthlyUsd: envLookupKey(
+    'STRIPE_LOOKUP_KEY_COACHING_PLAN_MONTHLY_USD',
+    'jazzify_coaching_plan_monthly_usd',
+  ),
 } as const;
+
+/** Expected unit_amount for new monthly Checkout prices (JPY yen / USD cents). */
+export const EXPECTED_MONTHLY_PRICE_UNIT_AMOUNT: Readonly<Record<string, number>> = {
+  jazzify_premium_monthly_jpy: 2980,
+  jazzify_premium_monthly_usd: 1999,
+  jazzify_coaching_plan_monthly_jpy: 5980,
+  jazzify_coaching_plan_monthly_usd: 3999,
+};
 
 export const isSingleCoachingPlanLookupKey = (
   lookupKey: string | null | undefined,
 ): boolean =>
   lookupKey === STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyJpy ||
-  lookupKey === STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyUsd;
+  lookupKey === STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyUsd ||
+  lookupKey === 'jazzify_coaching_plan_monthly_jpy' ||
+  lookupKey === 'jazzify_coaching_plan_monthly_usd';
+
+export const stripePlanCodeForPriceId = (priceId: string | null | undefined): string =>
+  stripePriceCatalogEntry(priceId)?.planCode ?? 'unknown';
+
+export const canonicalLookupKeyForPrice = (
+  priceId: string | null | undefined,
+  lookupKey: string | null | undefined,
+): string | null => {
+  if (typeof lookupKey === 'string' && lookupKey.length > 0) return lookupKey;
+  return stripePriceCatalogEntry(priceId)?.lookupKey ?? null;
+};
 
 const LOOKUP_KEY_TO_PRODUCT_KIND: Record<string, StripeBillingProduct> = {
-  [STRIPE_PRICE_LOOKUP_KEYS.premiumMonthly]: 'premium',
-  [STRIPE_PRICE_LOOKUP_KEYS.premiumYearly]: 'premium',
-  [STRIPE_PRICE_LOOKUP_KEYS.premiumMonthlyUsd]: 'premium',
-  [STRIPE_PRICE_LOOKUP_KEYS.premiumYearlyUsd]: 'premium',
-  [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyJpy]: 'coaching',
-  [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyUsd]: 'coaching',
-  [STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyJpy]: 'coaching',
-  [STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyUsd]: 'coaching',
+  jazzify_premium_monthly_jpy: 'premium',
+  jazzify_premium_yearly_jpy: 'premium',
+  jazzify_premium_monthly_usd: 'premium',
+  jazzify_premium_yearly_usd: 'premium',
+  jazzify_coaching_monthly_jpy: 'coaching',
+  jazzify_coaching_monthly_usd: 'coaching',
+  jazzify_coaching_plan_monthly_jpy: 'coaching',
+  jazzify_coaching_plan_monthly_usd: 'coaching',
 };
+for (const [lookupKey, kind] of [
+  [STRIPE_PRICE_LOOKUP_KEYS.premiumMonthly, 'premium'],
+  [STRIPE_PRICE_LOOKUP_KEYS.premiumYearly, 'premium'],
+  [STRIPE_PRICE_LOOKUP_KEYS.premiumMonthlyUsd, 'premium'],
+  [STRIPE_PRICE_LOOKUP_KEYS.premiumYearlyUsd, 'premium'],
+  [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyJpy, 'coaching'],
+  [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyUsd, 'coaching'],
+  [STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyJpy, 'coaching'],
+  [STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyUsd, 'coaching'],
+] as const) {
+  LOOKUP_KEY_TO_PRODUCT_KIND[lookupKey] = kind;
+}
 
 const LOOKUP_KEY_TO_PLAN_CODE: Record<string, string> = {
-  [STRIPE_PRICE_LOOKUP_KEYS.premiumMonthly]: 'core_monthly',
-  [STRIPE_PRICE_LOOKUP_KEYS.premiumYearly]: 'core_yearly',
-  [STRIPE_PRICE_LOOKUP_KEYS.premiumMonthlyUsd]: 'core_monthly',
-  [STRIPE_PRICE_LOOKUP_KEYS.premiumYearlyUsd]: 'core_yearly',
-  [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyJpy]: 'coaching_monthly',
-  [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyUsd]: 'coaching_monthly',
-  [STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyJpy]: 'coaching_plan_monthly',
-  [STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyUsd]: 'coaching_plan_monthly',
+  jazzify_premium_monthly_jpy: 'core_monthly',
+  jazzify_premium_yearly_jpy: 'core_yearly',
+  jazzify_premium_monthly_usd: 'core_monthly',
+  jazzify_premium_yearly_usd: 'core_yearly',
+  jazzify_coaching_monthly_jpy: 'coaching_monthly',
+  jazzify_coaching_monthly_usd: 'coaching_monthly',
+  jazzify_coaching_plan_monthly_jpy: 'coaching_plan_monthly',
+  jazzify_coaching_plan_monthly_usd: 'coaching_plan_monthly',
 };
+for (const [lookupKey, planCode] of [
+  [STRIPE_PRICE_LOOKUP_KEYS.premiumMonthly, 'core_monthly'],
+  [STRIPE_PRICE_LOOKUP_KEYS.premiumYearly, 'core_yearly'],
+  [STRIPE_PRICE_LOOKUP_KEYS.premiumMonthlyUsd, 'core_monthly'],
+  [STRIPE_PRICE_LOOKUP_KEYS.premiumYearlyUsd, 'core_yearly'],
+  [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyJpy, 'coaching_monthly'],
+  [STRIPE_PRICE_LOOKUP_KEYS.coachingMonthlyUsd, 'coaching_monthly'],
+  [STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyJpy, 'coaching_plan_monthly'],
+  [STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyUsd, 'coaching_plan_monthly'],
+] as const) {
+  LOOKUP_KEY_TO_PLAN_CODE[lookupKey] = planCode;
+}
 
 export type StripePremiumCheckoutKind = 'japan_jpy' | 'global_usd_managed_payments';
 
@@ -326,6 +407,8 @@ export const resolveCampaignTargetPlan = (
 export const COACHING_PLAN_CAMPAIGN_LOOKUP_KEYS = [
   'jazzify_coaching_plan_monthly_jpy',
   'jazzify_coaching_plan_monthly_usd',
+  STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyJpy,
+  STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyUsd,
 ] as const;
 
 /**
@@ -443,6 +526,8 @@ export const validateStripeCouponForCheckout = async (
     if (!coupon.valid) {
       return { valid: false, reason: 'coupon_invalid' };
     }
+    const campaignAmountCheck = assertJan2027CampaignCouponAmount(trimmed, coupon);
+    if (campaignAmountCheck) return campaignAmountCheck;
     if (
       typeof coupon.amount_off === 'number' &&
       coupon.currency &&
@@ -464,6 +549,87 @@ export const validateStripeCouponForCheckout = async (
   } catch {
     return { valid: false, reason: 'coupon_retrieve_failed' };
   }
+};
+
+const JAN2027_CAMPAIGN_COUPON_AMOUNT_OFF: Readonly<Record<string, { currency: 'JPY' | 'USD'; amountOff: number }>> = {
+  jazzify_2027_coaching_first1_500_jpy_20270131: { currency: 'JPY', amountOff: 5480 },
+  jazzify_2027_coaching_first1_499_usd_20270131: { currency: 'USD', amountOff: 3500 },
+};
+
+/**
+ * Re-attach a campaign coupon when a 7-day trial's $0 invoice consumed a `once`
+ * (or repeating-1-month) discount before the first paid invoice.
+ * Safe to call repeatedly: no-ops when the coupon is already on the subscription
+ * or a paid invoice already received it.
+ */
+export const ensureCampaignCouponOnFirstPaidInvoice = async (
+  stripe: Stripe,
+  subscriptionId: string,
+): Promise<'kept' | 'reattached' | 'skipped'> => {
+  const subscription = await stripe.subscriptions.retrieve(subscriptionId, {
+    expand: ['discounts', 'latest_invoice'],
+  });
+  const couponId = subscription.metadata?.applied_coupon_id?.trim() ?? '';
+  if (!couponId) return 'skipped';
+  if (subscription.status !== 'trialing' && subscription.status !== 'active') {
+    return 'skipped';
+  }
+
+  const discounts = Array.isArray(subscription.discounts) ? subscription.discounts : [];
+  const hasCoupon = discounts.some((entry) => {
+    if (typeof entry === 'string') return false;
+    const coupon = entry.coupon;
+    if (typeof coupon === 'string') return coupon === couponId;
+    return coupon?.id === couponId;
+  });
+  if (hasCoupon) return 'kept';
+
+  const invoices = await stripe.invoices.list({
+    subscription: subscriptionId,
+    limit: 10,
+  });
+  const paidInvoiceAlreadyDiscounted = invoices.data.some((invoice) => {
+    if ((invoice.amount_paid ?? 0) <= 0 && (invoice.total ?? 0) <= 0) return false;
+    const invoiceDiscounts = Array.isArray(invoice.discounts) ? invoice.discounts : [];
+    const matchedCoupon = invoiceDiscounts.some((entry) => {
+      if (typeof entry === 'string') return false;
+      const coupon = entry.coupon;
+      if (typeof coupon === 'string') return coupon === couponId;
+      return coupon?.id === couponId;
+    });
+    const paidWithDiscount =
+      (invoice.total_discount_amounts ?? []).length > 0 && (invoice.amount_paid ?? 0) > 0;
+    return matchedCoupon || paidWithDiscount;
+  });
+  if (paidInvoiceAlreadyDiscounted) return 'skipped';
+
+  if (subscription.status !== 'trialing') return 'skipped';
+
+  await stripe.subscriptions.update(subscriptionId, {
+    discounts: [{ coupon: couponId }],
+  });
+  return 'reattached';
+};
+
+export const assertJan2027CampaignCouponAmount = (
+  couponId: string,
+  coupon: Pick<Stripe.Coupon, 'amount_off' | 'currency' | 'duration' | 'duration_in_months'>,
+): StripeCouponValidationResult | null => {
+  const expected = JAN2027_CAMPAIGN_COUPON_AMOUNT_OFF[couponId];
+  if (!expected) return null;
+  if (coupon.amount_off !== expected.amountOff) {
+    return { valid: false, reason: 'coupon_invalid' };
+  }
+  if ((coupon.currency ?? '').toUpperCase() !== expected.currency) {
+    return { valid: false, reason: 'coupon_currency_mismatch' };
+  }
+  if (coupon.duration === 'repeating' && coupon.duration_in_months != null && coupon.duration_in_months !== 1) {
+    return { valid: false, reason: 'coupon_invalid' };
+  }
+  if (coupon.duration !== 'once' && coupon.duration !== 'repeating') {
+    return { valid: false, reason: 'coupon_invalid' };
+  }
+  return null;
 };
 
 export interface BuildCheckoutSessionInput {
@@ -1329,12 +1495,16 @@ export const extractSubscriptionItemsByKind = (
   for (const item of subscription.items.data) {
     const price = item.price;
     if (!price) continue;
-    const lookupKey = price.lookup_key ?? null;
+    const catalogEntry = stripePriceCatalogEntry(price.id);
+    const lookupKey = canonicalLookupKeyForPrice(price.id, price.lookup_key);
     const currency = normalizeCurrency(price.currency);
     const interval = normalizeInterval(price.recurring?.interval);
     const productId = getStringId(price.product);
-    let productKind = stripeProductKindForLookupKey(lookupKey);
-    let planCode = stripePlanCodeForLookupKey(lookupKey);
+    let productKind = stripeProductKindForLookupKey(lookupKey) ?? catalogEntry?.productKind ?? null;
+    let planCode =
+      stripePlanCodeForLookupKey(lookupKey) !== 'unknown'
+        ? stripePlanCodeForLookupKey(lookupKey)
+        : (catalogEntry?.planCode ?? 'unknown');
 
     // Fallback when lookup_key is null is strictly restricted to products explicitly
     // verified in billing_migration_mappings (never metadata.source or product metadata alone).
@@ -1362,7 +1532,10 @@ export const extractSubscriptionItemsByKind = (
       interval,
       quantity: item.quantity ?? 1,
     };
-    if (isSingleCoachingPlanLookupKey(lookupKey) && !coachingPlan) {
+    if (
+      (isSingleCoachingPlanLookupKey(lookupKey) || catalogEntry?.planCode === 'coaching_plan_monthly') &&
+      !coachingPlan
+    ) {
       coachingPlan = info;
     } else if (productKind === 'premium' && !premium) {
       premium = info;
@@ -1374,10 +1547,48 @@ export const extractSubscriptionItemsByKind = (
   return { premium, coaching, coachingPlan };
 };
 
+export const assertExpectedMonthlyPriceUnitAmount = (
+  lookupKey: string,
+  price: Pick<Stripe.Price, 'unit_amount'>,
+): void => {
+  const expected =
+    EXPECTED_MONTHLY_PRICE_UNIT_AMOUNT[lookupKey] ??
+    EXPECTED_MONTHLY_PRICE_UNIT_AMOUNT[
+      lookupKey === STRIPE_PRICE_LOOKUP_KEYS.premiumMonthly
+        ? 'jazzify_premium_monthly_jpy'
+        : lookupKey === STRIPE_PRICE_LOOKUP_KEYS.premiumMonthlyUsd
+          ? 'jazzify_premium_monthly_usd'
+          : lookupKey === STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyJpy
+            ? 'jazzify_coaching_plan_monthly_jpy'
+            : lookupKey === STRIPE_PRICE_LOOKUP_KEYS.coachingPlanMonthlyUsd
+              ? 'jazzify_coaching_plan_monthly_usd'
+              : lookupKey
+    ];
+  if (expected == null) return;
+  if (price.unit_amount !== expected) {
+    throw new Error(
+      `Stripe price unit_amount mismatch for ${lookupKey}: expected ${expected}, got ${String(price.unit_amount)}`,
+    );
+  }
+};
+
 export const resolveStripePriceByLookupKey = async (
   stripe: Stripe,
   lookupKey: string,
 ): Promise<Stripe.Price> => {
+  const checkoutPriceId = checkoutPriceIdForLookupKey(lookupKey);
+  if (checkoutPriceId) {
+    const price = await stripe.prices.retrieve(checkoutPriceId, {
+      expand: ['product'],
+    });
+    if (!price.active) {
+      throw new Error(`Stripe checkout price is inactive: ${checkoutPriceId}`);
+    }
+    assertStripeResourceLivemode(price.livemode, `Stripe price ${checkoutPriceId}`);
+    assertExpectedMonthlyPriceUnitAmount(lookupKey, price);
+    return price;
+  }
+
   const prices = await stripe.prices.list({
     active: true,
     lookup_keys: [lookupKey],
@@ -1543,11 +1754,11 @@ const lookupKeyFromSchedulePhaseItem = (
 ): { priceId: string | null; lookupKey: string | null } => {
   const nextPrice = item?.price ?? null;
   const priceId = typeof nextPrice === 'string' ? nextPrice : (nextPrice?.id ?? null);
-  const lookupKey =
+  const rawLookupKey =
     typeof nextPrice === 'string' || !nextPrice || !('lookup_key' in nextPrice)
       ? null
       : (nextPrice.lookup_key ?? null);
-  return { priceId, lookupKey };
+  return { priceId, lookupKey: canonicalLookupKeyForPrice(priceId, rawLookupKey) };
 };
 
 export interface PreservedScheduleDiscounts {

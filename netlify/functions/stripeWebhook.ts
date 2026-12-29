@@ -1,6 +1,7 @@
 import Stripe from 'stripe';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
+  ensureCampaignCouponOnFirstPaidInvoice,
   evaluateCompletedCheckoutRegion,
   extractCheckoutSessionCountries,
   getStripeClient,
@@ -554,6 +555,9 @@ export const handler = async (event: NetlifyEvent) => {
           }
         }
         result = await mirrorSubscriptionById(stripe, stripeEvent.id, subscription.id);
+        if (subscription.status === 'trialing') {
+          await ensureCampaignCouponOnFirstPaidInvoice(stripe, subscription.id);
+        }
         break;
       }
       case 'customer.subscription.deleted': {
@@ -581,6 +585,13 @@ export const handler = async (event: NetlifyEvent) => {
           }
         }
         result = await mirrorSubscriptionById(stripe, stripeEvent.id, invoiceSubId);
+        if (
+          invoiceSubId &&
+          (stripeEvent.type === 'invoice.paid' || stripeEvent.type === 'invoice.payment_succeeded') &&
+          (invoice.amount_paid ?? 0) <= 0
+        ) {
+          await ensureCampaignCouponOnFirstPaidInvoice(stripe, invoiceSubId);
+        }
         break;
       }
       case 'subscription_schedule.updated':

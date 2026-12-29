@@ -89,16 +89,16 @@ export function deriveBillingCapabilities(
 }
 
 function billingAmountUsdForPlanCode(planCode: string): number | null {
-  if (planCode === 'core_monthly') return 24.99;
+  if (planCode === 'core_monthly') return 19.99;
   if (planCode === 'core_yearly') return 199;
-  if (planCode === 'coaching_plan_monthly') return 59.99;
+  if (planCode === 'coaching_plan_monthly') return 39.99;
   return null;
 }
 
 function billingAmountJpyForPlanCode(planCode: string): number | null {
-  if (planCode === 'core_monthly') return 3980;
+  if (planCode === 'core_monthly') return 2980;
   if (planCode === 'core_yearly') return 34800;
-  if (planCode === 'coaching_plan_monthly') return 9960;
+  if (planCode === 'coaching_plan_monthly') return 5980;
   return null;
 }
 
@@ -106,6 +106,15 @@ function isSingleCoachingPlanLookupKey(lookupKey: unknown): boolean {
   return (
     lookupKey === 'jazzify_coaching_plan_monthly_jpy' ||
     lookupKey === 'jazzify_coaching_plan_monthly_usd'
+  );
+}
+
+function isSingleCoachingPlanPriceId(priceId: unknown): boolean {
+  return (
+    priceId === 'price_1UrnlQA1EYnM1hyVNpHifRwh' ||
+    priceId === 'price_1UrnlSA1EYnM1hyVnTRRPD6v' ||
+    priceId === 'price_1UovFqA1EYnM1hyVLkJwztq4' ||
+    priceId === 'price_1UovFsA1EYnM1hyVwcPdggfd'
   );
 }
 
@@ -231,14 +240,13 @@ export function buildCoachingBillingStatus(
     next_billing_amount_jpy:
       hideNextBilling || currency !== 'JPY'
         ? null
-        : isSingleCoachingPlanLookupKey(row.provider_price_lookup_key)
-          ? 9960
-          : 5980,
+        : 5980,
     next_billing_amount_usd:
       hideNextBilling || currency !== 'USD'
         ? null
-        : isSingleCoachingPlanLookupKey(row.provider_price_lookup_key)
-          ? 59.99
+        : isSingleCoachingPlanLookupKey(row.provider_price_lookup_key) ||
+            isSingleCoachingPlanPriceId(row.provider_price_id)
+          ? 39.99
           : 39,
     billing_currency: currency,
     is_bundled_with_premium: isBundledWithPremium,

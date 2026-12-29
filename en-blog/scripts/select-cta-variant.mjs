@@ -2,7 +2,7 @@
 /**
  * Point English blog CTA <img> tags at campaign or evergreen CDN assets.
  *
- * Campaign assets bake in the Jan 2027 Coaching plan offer ($13 / ends Jan 31).
+ * Campaign assets bake in the Jan 2027 Coaching plan offer ($4.99 / ends Jan 31).
  * After the overseas deadline, rewrite markdown to the evergreen filenames so a
  * rebuild serves non-campaign art (CDN must host both object keys).
  *
@@ -24,9 +24,9 @@ const CAMPAIGN = {
   topAsset: 'jazzify-cta-top-en.png',
   bottomAsset: 'jazzify-cta-bottom-en.png',
   topAlt:
-    'Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $13/mo for 2 months',
+    'Know what to practice on your instrument with Jazzify — Coaching plan: 7-day free trial, then $4.99 for the first month',
   bottomAlt:
-    'Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first 2 months at $13',
+    'Know what to practice on your instrument with Jazzify — Coaching plan campaign: free trial + first month at $4.99',
 };
 
 const EVERGREEN = {

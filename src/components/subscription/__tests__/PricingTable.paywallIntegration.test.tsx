@@ -286,28 +286,28 @@ describe('PricingTable inline checkout integration', () => {
         allow_with_trial: true,
         badge_text_ja: 'キャンペーン・コーチングプラン',
         badge_text_en: 'Campaign',
-        copy_ja: '7日間無料のあと、最初の2ヶ月は月額¥2,027。',
-        copy_en: 'After 7 days free, first 2 months are $13.',
-        discounted_price_label_ja: '¥2,027/月 (最初の2ヶ月)',
-        discounted_price_label_en: '$13/mo (first 2 months)',
+        copy_ja: '7日間無料のあと、初月は月額¥500。',
+        copy_en: 'After 7 days free, the first month is $4.99.',
+        discounted_price_label_ja: '¥500/月 (初月)',
+        discounted_price_label_en: '$4.99 (first month)',
       },
     ]);
 
     renderPricing();
 
     await waitFor(() => {
-      expect(screen.getAllByText(/¥2,027\/月 \(最初の2ヶ月\)/).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/¥500\/月 \(初月\)/).length).toBeGreaterThan(0);
     });
     expect(screen.getByRole('heading', { name: '2027年ジャズ始めようキャンペーン' })).toBeDefined();
     expect(screen.getAllByText('2027/01/31(日) 23:59までのお申し込み').length).toBeGreaterThan(0);
     expect(screen.getByText('期間限定')).toBeDefined();
     expect(document.querySelector('.iap-price-regular-struck')).not.toBeNull();
     expect(document.querySelector('.iap-price-campaign')?.textContent).toContain(
-      '¥2,027/月 (最初の2ヶ月)',
+      '¥500/月 (初月)',
     );
-    expect(screen.getAllByText(/その後は月額¥9,960/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/その後は月額¥5,980/).length).toBeGreaterThan(0);
     expect(screen.getByText(/無料トライアルは利用済みです/)).toBeDefined();
-    expect(screen.queryByText(/購入時に月額¥9,960が請求されます/)).toBeNull();
+    expect(screen.queryByText(/購入時に月額¥5,980が請求されます/)).toBeNull();
     expect(screen.getByText(/トライアル利用済み/)).toBeDefined();
   });
 

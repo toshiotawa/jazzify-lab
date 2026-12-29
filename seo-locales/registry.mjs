@@ -3,7 +3,7 @@
  *
  * billingMode:
  *  - 'web': Web signup CTA + iOS App Store CTA; Web-only campaign disclaimer required.
- *  - 'iap': Primary CTA routes to iOS App Store (id6761457001); NEVER advertise the $13 Web campaign price.
+ *  - 'iap': Primary CTA routes to iOS App Store (id6761457001); NEVER advertise the $4.99 Web campaign price.
  */
 
 export const SITE_ORIGIN = 'https://en.jazzify.jp';

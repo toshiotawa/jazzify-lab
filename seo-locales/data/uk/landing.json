@@ -136,7 +136,7 @@
       },
       {
         "name": "Premium + Coaching",
-        "price": "$59.99",
+        "price": "$39.99",
         "suffix": "/міс",
         "badge": "7 днів безкоштовно (Web)",
         "highlight": true,
@@ -150,7 +150,7 @@
         "cta": "Почати у Web"
       }
     ],
-    "premiumNote": "Premium Щомісячний: $24.99/міс"
+    "premiumNote": "Premium Щомісячний: $19.99/міс"
   },
   "blogSection": {
     "pageTitle": "Блог Jazzify (Українська) — Джазове фортепіано, теорія та путівники слухача",

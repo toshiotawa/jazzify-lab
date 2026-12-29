@@ -878,6 +878,43 @@ describe('stripe billing helpers', () => {
     await expect(
       validateStripeCouponForCheckout(stripe, 'COUPON_WRONG_PROD', 'JPY', ['prod_prem']),
     ).resolves.toEqual({ valid: false, reason: 'coupon_product_mismatch' });
+
+    retrieve.mockResolvedValueOnce({
+      id: 'jazzify_2027_coaching_first1_500_jpy_20270131',
+      valid: true,
+      amount_off: 5480,
+      currency: 'jpy',
+      duration: 'repeating',
+      duration_in_months: 1,
+    });
+    await expect(
+      validateStripeCouponForCheckout(
+        stripe,
+        'jazzify_2027_coaching_first1_500_jpy_20270131',
+        'JPY',
+        ['prod_coach'],
+      ),
+    ).resolves.toEqual({
+      valid: true,
+      couponId: 'jazzify_2027_coaching_first1_500_jpy_20270131',
+    });
+
+    retrieve.mockResolvedValueOnce({
+      id: 'jazzify_2027_coaching_first1_500_jpy_20270131',
+      valid: true,
+      amount_off: 7933,
+      currency: 'jpy',
+      duration: 'repeating',
+      duration_in_months: 2,
+    });
+    await expect(
+      validateStripeCouponForCheckout(
+        stripe,
+        'jazzify_2027_coaching_first1_500_jpy_20270131',
+        'JPY',
+        ['prod_coach'],
+      ),
+    ).resolves.toEqual({ valid: false, reason: 'coupon_invalid' });
   });
 
   it('falls back cleanly when Managed Payments rejects discount parameters', async () => {
@@ -2181,6 +2218,77 @@ describe('single coaching plan and Lemon Squeezy migration fallback', () => {
       planCode: 'coaching_plan_monthly',
       currency: 'USD',
       interval: 'month',
+    });
+  });
+
+  it('recognizes new monthly Price IDs even when lookup_key is still null', () => {
+    const premium = extractSubscriptionItemsByKind({
+      items: {
+        data: [
+          {
+            id: 'si_new_prem',
+            quantity: 1,
+            price: {
+              id: 'price_1UrnlUA1EYnM1hyVXHdSZwpq',
+              lookup_key: null,
+              currency: 'jpy',
+              recurring: { interval: 'month' },
+              product: 'prod_VhlBKbjwdnMRfB',
+            },
+          },
+        ],
+      },
+    } as unknown as Stripe.Subscription);
+    expect(premium.premium).toMatchObject({
+      priceId: 'price_1UrnlUA1EYnM1hyVXHdSZwpq',
+      lookupKey: 'jazzify_premium_monthly_jpy',
+      planCode: 'core_monthly',
+    });
+
+    const coaching = extractSubscriptionItemsByKind({
+      items: {
+        data: [
+          {
+            id: 'si_new_coach',
+            quantity: 1,
+            price: {
+              id: 'price_1UrnlSA1EYnM1hyVnTRRPD6v',
+              lookup_key: null,
+              currency: 'usd',
+              recurring: { interval: 'month' },
+              product: 'prod_VkJAJV4vXMBOzj',
+            },
+          },
+        ],
+      },
+    } as unknown as Stripe.Subscription);
+    expect(coaching.coachingPlan).toMatchObject({
+      priceId: 'price_1UrnlSA1EYnM1hyVnTRRPD6v',
+      lookupKey: 'jazzify_coaching_plan_monthly_usd',
+      planCode: 'coaching_plan_monthly',
+    });
+
+    const oldPremium = extractSubscriptionItemsByKind({
+      items: {
+        data: [
+          {
+            id: 'si_old_prem',
+            quantity: 1,
+            price: {
+              id: 'price_1UgLfeA1EYnM1hyVqKJPh1Qh',
+              lookup_key: null,
+              currency: 'jpy',
+              recurring: { interval: 'month' },
+              product: 'prod_old_prem',
+            },
+          },
+        ],
+      },
+    } as unknown as Stripe.Subscription);
+    expect(oldPremium.premium).toMatchObject({
+      priceId: 'price_1UgLfeA1EYnM1hyVqKJPh1Qh',
+      lookupKey: 'jazzify_premium_monthly_jpy',
+      planCode: 'core_monthly',
     });
   });
 
