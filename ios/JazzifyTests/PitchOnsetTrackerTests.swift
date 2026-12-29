@@ -1356,6 +1356,77 @@ final class PitchOnsetTrackerTests: XCTestCase {
     }
 
     /// Web の MKL assisted guided repeats と同じ PCM。PESTO の推論値のみ固定する。
+    private func replayExpected(
+        _ midi: Double, clarity: Double? = 0.72, guided: Bool = true,
+        change: Bool = false, repeats: Bool = false, periodMidi: Double? = nil
+    ) -> [Int] {
+        var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
+        config.instrumentFamily = .piano
+        config.repeatRetriggerGuardMs = 80
+        let tracker = PitchOnsetTracker(config: config)
+        if guided {
+            tracker.setExpectedPitchCandidates(mask: 1, midis: [60], repeatPitchClassMask: repeats ? 1 : 0)
+        }
+        let period = clarity.map { PestoPeriodicity(midi: periodMidi ?? midi, clarity: $0) }
+        let wobble = PestoPeriodicity(midi: 60.6, clarity: 0.93)
+        var notes: [Int] = []
+        for i in 0..<40 {
+            if change && i == 12 { tracker.setExpectedPitchCandidates(mask: 2, midis: [61]) }
+            let sample = repeats && i >= 10 && i < 16 ? wobble : period
+            let frame = PitchFrame(
+                prediction: sample === wobble ? wobble.midi : midi, confidence: 0.88, volume: 0.01,
+                attackDb: repeats && i >= 8 ? (i < 17 ? -20 : -18.3) : -10,
+                mklOnsetAgeMs: repeats && i >= 9 ? Double(i - 9) * 5 : .infinity,
+                attackMidi: 60, periodicity: sample, periodicityClarity: sample?.clarity ?? 0.72
+            )
+            for event in tracker.processFrame(frame, frameIndex: i) {
+                if case let .noteOn(note, _, _) = event { notes.append(note) }
+            }
+        }
+        return notes
+    }
+
+    func testExpectedPitchBoundariesAndHold() {
+        for midi in [60.7, 59.3] { XCTAssertEqual(replayExpected(midi), [60]) }
+        for midi in [60.71, 59.29] { XCTAssertFalse(replayExpected(midi).contains(60)) }
+        for midi in [61, 59] { XCTAssertEqual(replayExpected(Double(midi)), [midi]) }
+        XCTAssertFalse(replayExpected(60.7, periodMidi: 61).contains(60))
+        XCTAssertFalse(replayExpected(60.7, clarity: 0.69).contains(60))
+        XCTAssertFalse(replayExpected(60.7, clarity: nil).contains(60))
+        XCTAssertFalse(replayExpected(60.7, guided: false).contains(60))
+        XCTAssertEqual(replayExpected(60.35, change: true), [60])
+    }
+
+    func testG4RestrikeRequiresRawReturn() {
+        for restrike in [false, true] {
+            var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
+            config.instrumentFamily = .piano
+            config.repeatRetriggerGuardMs = 80
+            let tracker = PitchOnsetTracker(config: config)
+            tracker.setExpectedPitchCandidates(mask: 1 << 7, midis: [67], repeatPitchClassMask: 1 << 7)
+            let held = PestoPeriodicity(midi: 67, clarity: 0.93)
+            let high = PestoPeriodicity(midi: 68, clarity: 0.93)
+            let returning = PestoPeriodicity(midi: 67.67, clarity: 0.93)
+            var notes: [Int] = []
+            for i in 0..<48 {
+                let period = i < 10 || (restrike && i >= 36) ? held : (i < 13 ? high : returning)
+                let frame = PitchFrame(
+                    prediction: period.midi, confidence: 0.95, volume: 0.01,
+                    attackDb: (i >= 10 && i < 18) || (i >= 30 && i < 36) ? -28 : -10,
+                    attackMidi: 67, periodicity: period
+                )
+                for event in tracker.processFrame(frame, frameIndex: i) {
+                    if case let .noteOn(note, _, _) = event { notes.append(note) }
+                }
+            }
+            XCTAssertEqual(notes, restrike ? [67, 67] : [67])
+        }
+    }
+
+    func testMklConfirmationAtFortyMilliseconds() {
+        XCTAssertEqual(replayExpected(60, clarity: 0.93, repeats: true), [60, 60])
+    }
+
     private func replayMkl(enabled: Bool, repeats: Bool) -> [Int] {
         var config = PitchOnsetTrackerConfig()
         config.repeatRetriggerGuardMs = 80

@@ -2138,7 +2138,7 @@ describe('MKL assisted guided repeats', () => {
     const frames: number[] = [];
     for (let i = 0; i < 16; i++) {
       const events = tracker.processFrame({
-        prediction: i >= 10 && i < 10 + wobble ? 69.7 : 69,
+        prediction: i >= 10 && i < 10 + wobble ? 69.71 : 69,
         confidence: i < 10 ? 0.95 : confidence, volume: 0.01,
         attackMidi: 69, attackDb: i < 8 ? -10 : -10 - dip + (i >= 11 ? 1.7 : 0),
         periodicity: { midi: 69.2, clarity, upperHarmonicsDominate: false },
@@ -2177,4 +2177,55 @@ describe('MKL assisted guided repeats', () => {
     }
     expect(notes).toEqual([69]);
   });
+});
+
+describe('guided expected pitch', () => {
+  const replay = (midi: number, clarity = 0.72, guided = true, change = false, repeat = false, periodMidi = midi) => {
+    const tracker = new PitchOnsetTracker({
+      ...scaleOnsetConfigForSensitivity(5), instrumentFamily: 'piano', repeatRetriggerGuardMs: 80,
+    });
+    if (guided) tracker.setExpectedPitchCandidates(1, [60], repeat ? 1 : 0);
+    const notes: number[] = [];
+    for (let i = 0; i < 40; i++) {
+      if (change && i === 12) tracker.setExpectedPitchCandidates(2, [61], 0);
+      const pitch = repeat && i >= 10 && i < 16 ? 60.6 : midi;
+      const events = tracker.processFrame({
+        prediction: pitch, confidence: 0.88, volume: 0.01,
+        attackMidi: 60, attackDb: repeat && i >= 8 ? (i < 17 ? -20 : -18.3) : -10,
+        periodicity: clarity ? { midi: repeat ? pitch : periodMidi, clarity, upperHarmonicsDominate: false } : undefined,
+        mklOnsetAgeMs: repeat && i >= 9 ? (i - 9) * 5 : Infinity,
+      }, i);
+      for (const event of events) if (event.type === 'noteOn') notes.push(event.note);
+    }
+    return notes;
+  };
+
+  it.each([60.7, 59.3])('counts held %f once', midi => expect(replay(midi)).toEqual([60]));
+  it.each([60.71, 59.29])('excludes %f', midi => expect(replay(midi)).not.toContain(60));
+  it.each([61, 59])('preserves %f', midi => expect(replay(midi)).toEqual([midi]));
+  it('requires matching periodicity', () => expect(replay(60.7, 0.72, true, false, false, 61)).not.toContain(60));
+  it.each([false, true])('requires a raw return for a G4 restrike: %s', restrike => {
+    const tracker = new PitchOnsetTracker({
+      ...scaleOnsetConfigForSensitivity(5), instrumentFamily: 'piano', repeatRetriggerGuardMs: 80,
+    });
+    tracker.setExpectedPitchCandidates(1 << 7, [67], 1 << 7);
+    const notes: number[] = [];
+    for (let i = 0; i < 48; i++) {
+      const midi = i < 10 || (restrike && i >= 36) ? 67 : i < 13 ? 68 : 67.67;
+      const events = tracker.processFrame({
+        prediction: midi, confidence: 0.95, volume: 0.01, attackMidi: 67,
+        attackDb: (i >= 10 && i < 18) || (i >= 30 && i < 36) ? -28 : -10,
+        periodicity: { midi, clarity: 0.93, upperHarmonicsDominate: false },
+      }, i);
+      for (const event of events) if (event.type === 'noteOn') notes.push(event.note);
+    }
+    expect(notes).toEqual(restrike ? [67, 67] : [67]);
+  });
+  it('requires guided periodicity', () => {
+    expect(replay(60.7, 0.69)).not.toContain(60);
+    expect(replay(60.7, 0)).not.toContain(60);
+    expect(replay(60.7, 0.72, false)).not.toContain(60);
+  });
+  it('protects held C', () => expect(replay(60.35, 0.72, true, true)).toEqual([60]));
+  it('confirms MKL at 40 ms', () => expect(replay(60, 0.93, true, false, true)).toEqual([60, 60]));
 });

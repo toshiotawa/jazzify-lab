@@ -94,6 +94,7 @@ final class PitchOnsetTracker {
     private var currentNote = -1
     private var noteOnFrame = -1
     private var lastNoteOnFrame = -1
+    private var lastNoteOnsetFrame = -1
     private var pitchStableCount = 0
     private var pitchStableStartFrame = -1
     private var attackMidi = -1
@@ -221,6 +222,7 @@ final class PitchOnsetTracker {
         currentNote = -1
         noteOnFrame = -1
         lastNoteOnFrame = -1
+        lastNoteOnsetFrame = -1
         releaseCount = 0
         recentLevels.removeAll(keepingCapacity: true)
         pendingOff = false
@@ -411,6 +413,21 @@ final class PitchOnsetTracker {
             guidedVoicingBreakFrame = -1
         }
         var quantized = Self.quantizePrediction(frame.prediction)
+        var snappedToHeld = false
+        if expectedPitchMask != 0, config.frameDurationMs == 5,
+           let rounded = quantized, rounded != currentNote,
+           frame.confidence >= config.expectedAssistConfidence,
+           let period = frame.periodicity, period.clarity >= 0.7 {
+            let target = rounded + (frame.prediction > Double(rounded) ? 1 : -1)
+            let range = (Double(target) - 0.7)...(Double(target) + 0.7)
+            if range.contains(frame.prediction), range.contains(period.midi),
+               expectedPitchMidis.isEmpty
+                ? !isExpectedPitchClass(rounded) && isExpectedPitchClass(target)
+                : !expectedPitchMidis.contains(rounded) && expectedPitchMidis.contains(target) {
+                quantized = target
+                snappedToHeld = target == currentNote
+            }
+        }
         let referenceNote = getAttackReferenceNote()
         if frameIndex != guidedLastProcessedFrame + 1
             || (frame.confidence >= config.minConfidence && frame.prediction > 0 && quantized != referenceNote
@@ -587,7 +604,7 @@ final class PitchOnsetTracker {
                     updateRepeatPeakAndDip(levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex)
                     recordLevels(levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex)
                 }
-                if allowsRepeatRetrigger(confidenceVoiced: confidenceVoiced, expectedAssist: expectedAssist) {
+                if !snappedToHeld, allowsRepeatRetrigger(confidenceVoiced: confidenceVoiced, expectedAssist: expectedAssist) {
                     tryRetrigger(&events, levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex, frame: frame)
                 }
             }
@@ -1234,6 +1251,7 @@ final class PitchOnsetTracker {
         currentNote = note
         noteOnFrame = frameIndex
         lastNoteOnFrame = frameIndex
+        lastNoteOnsetFrame = onsetFrameIndex
         releaseCount = 0
         pendingOff = false
         recentLevels.removeAll(keepingCapacity: true)
@@ -1559,7 +1577,7 @@ final class PitchOnsetTracker {
     /// 一時的な半音揺れでは候補だけを維持する。確定には PESTO の同音復帰も必要。
     private func isMklPitchWobble(predicted: Int?, reference: Int, period: PestoPeriodicity?) -> Bool {
         guard let predicted, abs(predicted - reference) == 1, let period else { return false }
-        return period.clarity >= 0.85 && Self.quantizePrediction(period.midi) == reference
+        return Self.quantizePrediction(period.midi) == reference
             && (lastStableNote != predicted || pitchStableCount < 2)
             && !isExpectedPitchClass(predicted)
     }
@@ -1568,7 +1586,7 @@ final class PitchOnsetTracker {
     private func mklRepeatOnset(frame: PitchFrame, frameIndex: Int, attackLevelDb: Double) -> Int? {
         let age = frame.mklOnsetAgeMs
         guard config.frameDurationMs == 5, config.instrumentFamily != .sustained,
-              frameIndex - lastNoteOnFrame >= 10, age >= 10, age <= 30,
+              frameIndex - lastNoteOnFrame >= 10, age >= 10, age <= 40,
               frame.attackMidi == currentNote, frame.attackDb?.isFinite == true,
               frame.confidence >= config.minConfidence,
               Self.quantizePrediction(frame.prediction) == currentNote,
@@ -1577,7 +1595,7 @@ final class PitchOnsetTracker {
         let onset = frameIndex - Int((age / 5).rounded())
         let dip = notePeakAttackDb - noteTroughAttackDb
         let minRise = dip >= 8 && period.clarity >= 0.9 && frame.confidence >= 0.85 ? 1.5 : 2.5
-        guard onset > mklBlockedFrame, onset - lastNoteOnFrame >= 6,
+        guard onset > mklBlockedFrame, onset > lastNoteOnFrame, onset - lastNoteOnsetFrame >= 6,
               dip >= 3,
               notePeakAttackDb - attackLevelDb <= 15,
               recentAttackRiseWithinLookback(attackLevelDb: attackLevelDb, lookbackFrames: 7) >= minRise

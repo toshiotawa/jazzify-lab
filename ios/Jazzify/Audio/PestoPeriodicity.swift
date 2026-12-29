@@ -29,6 +29,11 @@ final class PestoPeriodicity {
     private(set) var midi = 0.0
     private(set) var clarity = 0.0
 
+    init(midi: Double = 0, clarity: Double = 0) {
+        self.midi = midi
+        self.clarity = clarity
+    }
+
     func setProfile(_ profile: Profile) {
         guard self.profile != profile else { return }
         self.profile = profile

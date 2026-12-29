@@ -439,9 +439,25 @@ export class PitchOnsetTracker {
       this.guidedBreakFrame = -1;
       this.guidedVoicingBreakFrame = -1;
     }
+    let quantized = frame.prediction > 0 ? quantizeMidi(frame.prediction) : -1;
+    let snappedToHeld = false;
+    if (this.expectedPitchMask !== 0 && this.config.frameDurationMs === 5
+      && quantized >= 0 && quantized !== this.currentNote
+      && frame.confidence >= this.config.expectedAssistConfidence
+      && frame.periodicity && frame.periodicity.clarity >= 0.7) {
+      const target = quantized + (frame.prediction > quantized ? 1 : -1);
+      if (frame.prediction >= target - 0.7 && frame.prediction <= target + 0.7
+        && frame.periodicity.midi >= target - 0.7 && frame.periodicity.midi <= target + 0.7
+        && (this.expectedPitchMidis.length > 0
+          ? !this.expectedPitchMidis.includes(quantized) && this.expectedPitchMidis.includes(target)
+          : !this.isExpectedPitchClass(quantized) && this.isExpectedPitchClass(target))) {
+        quantized = target;
+        snappedToHeld = target === this.currentNote;
+      }
+    }
     // 欠落前や、別音への遷移中に検出した候補は、同音へ戻っても使わない。
     if (frameIndex !== this.guidedLastProcessedFrame + 1
-      || this.blocksMklCandidate(frame)) {
+      || this.blocksMklCandidate(frame, quantized)) {
       this.mklBlockedFrame = frameIndex;
     }
     this.guidedLastProcessedFrame = frameIndex;
@@ -462,7 +478,6 @@ export class PitchOnsetTracker {
       this.notePeakAttackDb = attackLevelDb;
       this.noteTroughAttackDb = attackLevelDb;
     }
-    let quantized = frame.prediction > 0 ? quantizeMidi(frame.prediction) : -1;
     const expectedAssist = this.isExpectedAssist(quantized, frame.confidence, levelDb);
     const periodicExpectedNote = this.resolvePeriodicExpectedAssistNote(frame, frameIndex, levelDb);
     const periodicExpectedAssist = periodicExpectedNote >= 0;
@@ -630,7 +645,7 @@ export class PitchOnsetTracker {
           this.updateRepeatPeakAndDip(levelDb, attackLevelDb, frameIndex);
           this.recordLevels(levelDb, attackLevelDb, frameIndex);
         }
-        if (this.allowsRepeatRetrigger(confidenceVoiced, expectedAssist)) {
+        if (!snappedToHeld && this.allowsRepeatRetrigger(confidenceVoiced, expectedAssist)) {
           this.tryRetrigger(events, levelDb, attackLevelDb, frameIndex, frame);
         }
       }
@@ -1730,9 +1745,8 @@ export class PitchOnsetTracker {
     return onsetFrameIndex;
   }
 
-  private blocksMklCandidate(frame: PitchFrame): boolean {
+  private blocksMklCandidate(frame: PitchFrame, predicted: number): boolean {
     if (frame.confidence < this.config.minConfidence || !(frame.prediction > 0)) return false;
-    const predicted = quantizeMidi(frame.prediction);
     const held = this.getAttackReferenceNote();
     if (predicted === held) return false;
     // 周期は同音のまま、モデルだけが半音揺れた場合は最大 2 観測まで候補を保留。
