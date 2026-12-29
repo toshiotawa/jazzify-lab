@@ -36,6 +36,8 @@ import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { resolveLocalizedRecordField, type AppLocale } from '@/i18n/locales';
 import { useTranslation } from '@/i18n/useTranslation';
 import { parseLocalizedI18nMap } from '@/platform/localizedI18n';
+import { parseBalloonConfig } from '@/platform/balloonLongTone';
+import { CoachingBalloon, type BalloonAssignment } from './CoachingBalloon';
 import {
   resolveCatalogEffectiveAudience,
   resolveCourseEffectiveAudience,
@@ -159,6 +161,11 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
     useState<CoachingCompletionStatus | null>(null);
   const [skipEmbeddedBusyId, setSkipEmbeddedBusyId] = useState<string | null>(null);
   const [embeddedError, setEmbeddedError] = useState<string | null>(null);
+  const [embeddedBalloon, setEmbeddedBalloon] = useState<{
+    readonly assignment: BalloonAssignment;
+    readonly slideId: string;
+    readonly coachingTaskId: string | null;
+  } | null>(null);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [expandedCourseIds, setExpandedCourseIds] = useState<Record<string, boolean>>({});
@@ -220,6 +227,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
       setCompletedByButton(false);
       setLastCompletionStatus(null);
       setEmbeddedError(null);
+      setEmbeddedBalloon(null);
       setActiveTaskId(nextTaskId);
       if (!nextTaskId) {
         setActiveTaskContext(null);
@@ -440,6 +448,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
 
   const openCourse = (courseId: string): void => {
     slideRequestSeqRef.current += 1;
+    setEmbeddedBalloon(null);
     setSelectedCourseId(courseId);
     setActiveSlideId(null);
     setActiveTaskId(null);
@@ -453,6 +462,7 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
 
   const openCoursesHome = (): void => {
     slideRequestSeqRef.current += 1;
+    setEmbeddedBalloon(null);
     setView('courses');
     setActiveSlideId(null);
     setActiveTaskId(null);
@@ -673,6 +683,25 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
     if (!activeSlideId) {
       return;
     }
+    if (block.taskType === 'training' && block.launchConfig.miniGame === 'balloon_long_tone') {
+      const config = parseBalloonConfig(block.launchConfig);
+      if (!config) {
+        setEmbeddedError(t('common.loadError'));
+        return;
+      }
+      setEmbeddedError(null);
+      const query = new URLSearchParams({
+        slideId: activeSlideId,
+        slideBlockId: block.id,
+        ...(activeTaskId ? { coachingTaskId: activeTaskId } : {}),
+      }).toString();
+      setEmbeddedBalloon({
+        assignment: { config, query, review: false },
+        slideId: activeSlideId,
+        coachingTaskId: activeTaskId,
+      });
+      return;
+    }
     const hash = buildCoachingSlideEmbeddedTaskLaunchHash({
       slideId: activeSlideId,
       block,
@@ -681,6 +710,24 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
     if (hash) {
       window.location.hash = hash;
     }
+  };
+
+  const handleEmbeddedBalloonCleared = async (
+    slideId: string,
+    coachingTaskId: string | null,
+  ): Promise<void> => {
+    const requestSeq = slideRequestSeqRef.current;
+    const [refreshedDetail, refreshedTaskContext] = await Promise.all([
+      fetchCoachingSlideDetail(slideId, coachingTaskId),
+      coachingTaskId ? fetchCoachingDayTaskContext(coachingTaskId) : Promise.resolve(null),
+    ]);
+    if (requestSeq === slideRequestSeqRef.current) {
+      setDetail(refreshedDetail);
+      if (coachingTaskId) {
+        setActiveTaskContext(refreshedTaskContext);
+      }
+    }
+    await refreshCatalog();
   };
 
   const handleSkipEmbeddedGameTask = async (
@@ -2074,6 +2121,15 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
             document.body,
           )
         : null}
+      {embeddedBalloon ? (
+        <CoachingBalloon
+          assignment={embeddedBalloon.assignment}
+          onClose={() => setEmbeddedBalloon(null)}
+          onError={() => setEmbeddedError(t('report.submitFailed'))}
+          onCleared={() =>
+            handleEmbeddedBalloonCleared(embeddedBalloon.slideId, embeddedBalloon.coachingTaskId)}
+        />
+      ) : null}
     </div>
   );
 };

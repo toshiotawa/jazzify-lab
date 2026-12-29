@@ -112,4 +112,51 @@ final class CoachingTaskLaunchTests: XCTestCase {
         XCTAssertTrue(hash.contains("returnTo=coaching-review"))
         XCTAssertFalse(hash.contains("coachingTaskId="))
     }
+
+    func testSlideBalloonGameTaskBlockIsWebOnlyAndHasNoTargetRank() throws {
+        let slideId = UUID()
+        let userId = UUID()
+        let json = """
+        {
+          "type": "game_task",
+          "id": "balloon-block-1",
+          "task_type": "training",
+          "title": "風船ロングトーン",
+          "launch_config": {
+            "miniGame": "balloon_long_tone",
+            "notes": ["G4", "C5"],
+            "order": "ordered",
+            "seconds": 60,
+            "octaves": true,
+            "transpose": 0
+          },
+          "clear_conditions": {}
+        }
+        """
+        let block = try JSONDecoder().decode(CoachingSlideBlockDTO.self, from: Data(json.utf8))
+        let task = try XCTUnwrap(
+            CoachingTaskLaunch.virtualTaskRow(from: block, slideId: slideId, userId: userId)
+        )
+        XCTAssertEqual(task.taskType, "training")
+        XCTAssertEqual(task.launchConfig["miniGame"]?.stringValue, "balloon_long_tone")
+        XCTAssertTrue(
+            CoachingTaskLaunch.isWebOnlyMiniGame(taskType: task.taskType, launchConfig: task.launchConfig)
+        )
+        XCTAssertNil(
+            CoachingTargetRank.resolve(
+                taskType: task.taskType,
+                clearConditions: task.clearConditions,
+                launchConfig: task.launchConfig
+            )
+        )
+    }
+
+    func testIsWebOnlyMiniGame_onlyMatchesBalloonLongTone() {
+        let balloon: [String: CoachingJSONValue] = ["miniGame": .string("balloon_long_tone")]
+        let other: [String: CoachingJSONValue] = ["miniGame": .string("fingering_rainbow")]
+        XCTAssertTrue(CoachingTaskLaunch.isWebOnlyMiniGame(taskType: "training", launchConfig: balloon))
+        XCTAssertFalse(CoachingTaskLaunch.isWebOnlyMiniGame(taskType: "training", launchConfig: other))
+        XCTAssertFalse(CoachingTaskLaunch.isWebOnlyMiniGame(taskType: "defense", launchConfig: balloon))
+        XCTAssertFalse(CoachingTaskLaunch.isWebOnlyMiniGame(taskType: "training", launchConfig: nil))
+    }
 }

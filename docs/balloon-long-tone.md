@@ -6,7 +6,7 @@
 
 Web版のトレーニングは `balloon_long_tone_presets` の white、black、mixed を読む。表示名は順に「臨時記号なし」「臨時記号あり」「混合」。区分は記譜音を基準にする。通常トレーニングの notes は候補音名として扱い、重複を除いて選択した楽器の練習音域内に展開する。B♭管で臨時記号なしなら実音はB♭メジャーの構成音になる。楽器IDはアプリの譜面設定を引き継ぎ、初期移調は楽器から決める。選択画面で変更可能。22種類の練習音域は `src/game/balloonLongTone/rules.ts` で記譜MIDI音高の下限・上限を定義し、初心者〜中級者向けの目安としている。note_order は random または ordered（音域展開後の昇順）、duration_seconds は本番の秒数、allow_octaves はオクターブ違いを認めるかを指定する。コーチングでは音域展開を行わず notes と transpose をそのまま使用する。練習は終了操作まで続く。ランクとランキングは使わない。
 
-iOSアプリではゲームを起動しない。トレーニングのミニゲーム欄と、コーチングの風船ロングトーン課題は「Web版専用」と案内し、ログイン画面へ進む。ログイン後の戻り先は、トレーニングが `/main/play/training`、コーチングが `/main/coaching`。
+iOSアプリではゲームを起動しない。iOSのトレーニングタブにはミニゲーム欄を表示しない。コーチング課題・スライド課題・復習の風船ロングトーン課題を開いた場合は「Web版専用」アラートを表示し、ログイン画面へ進める。ログイン後の戻り先はコーチングが `/main/coaching`（`BalloonWebLogin` は `/main/play/training` も生成できる）。
 
 ## コーチングの設定例
 
@@ -26,6 +26,30 @@ iOSアプリではゲームを起動しない。トレーニングのミニゲ�
 notes は記譜音で1〜128個。C3〜B6の範囲で英字 A〜G、必要に応じて # または b、数字の順に記載する。例は C#4、Eb4。order を random にすると毎回候補から無作為に選ぶ。seconds は1〜3600秒。octaves が true ならオクターブ違いを認める。transpose は記譜音から実音への半音差。B♭クラリネットは -2、アルトサックスは -9。notes 以外の設定を省略すると例の値を使う。
 
 本番の時間が終了し、1個以上完成したら達成。0個の場合も試行を記録する。練習と途中終了では達成にならない。復習では1回の起動につき1項目だけを進める。課題の説明には「制限時間内に風船を1個以上完成させ、最後まで演奏しましょう」と記載できる。
+
+## スライド課題の設定例
+
+スライドの blocks に game_task ブロックを追加し、task_type に training、launch_config に上と同じ JSON を指定する。Web版のスライド画面で「課題に挑戦する」を押すとその場で風船ロングトーンが開き、達成するとそのブロックが完了扱いになる。clear_conditions は空のオブジェクトにする。
+
+```json
+{
+  "type": "game_task",
+  "id": "balloon-block-1",
+  "task_type": "training",
+  "title": "風船ロングトーン",
+  "launch_config": {
+    "miniGame": "balloon_long_tone",
+    "notes": ["G4", "C5"],
+    "order": "ordered",
+    "seconds": 60,
+    "octaves": true,
+    "transpose": 0
+  },
+  "clear_conditions": {}
+}
+```
+
+launch_config が不正（notes が空など）の場合は読み込みエラーを表示し、ゲームは開かない。iOSではコーチング課題・スライド課題・復習のいずれでも「Web版専用」アラートを表示し、ゲームは起動しない。
 
 ## 確認手順
 

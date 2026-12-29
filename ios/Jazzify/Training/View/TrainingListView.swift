@@ -312,7 +312,6 @@ struct TrainingListView: View {
                             )
                         }
                     }
-                    if !isLessonLaunch { LongToneCategory(locale: locale) }
                     ForEach(categories) { category in
                         section(category)
                     }
@@ -629,54 +628,5 @@ enum BalloonWebLogin {
         var parts = URLComponents(string: locale.webOrigin + "/login")
         parts?.queryItems = [URLQueryItem(name: "redirect", value: redirect)]
         return parts?.url
-    }
-}
-
-private struct LongToneCategory: View {
-    let locale: AppLocale
-    @Environment(\.openURL) private var openURL
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(L10n.t("training.miniGames", locale: locale, namespace: "game"))
-                .font(.headline)
-            HStack(spacing: 8) {
-                Text(L10n.t("training.balloonLongTone", locale: locale, namespace: "game"))
-                    .font(.subheadline.weight(.semibold))
-                Text(L10n.t("training.webOnly", locale: locale, namespace: "game"))
-                    .font(.caption.weight(.semibold))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(Color.orange.opacity(0.16))
-                    .clipShape(Capsule())
-            }
-            Button(L10n.t("training.loginOnWeb", locale: locale, namespace: "game")) {
-                if let url = BalloonWebLogin.url(locale: locale, redirect: "/main/play/training") {
-                    openURL(url)
-                }
-            }
-            .buttonStyle(.borderedProminent)
-            HStack(spacing: 8) {
-                Text(L10n.t("training.fingeringRainbow", locale: locale, namespace: "game"))
-                    .font(.subheadline.weight(.semibold))
-                Text(L10n.t("training.webOnly", locale: locale, namespace: "game"))
-                    .font(.caption.weight(.semibold))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(Color.orange.opacity(0.16))
-                    .clipShape(Capsule())
-            }
-            Button(L10n.t("training.loginOnWeb", locale: locale, namespace: "game")) {
-                if let url = BalloonWebLogin.url(locale: locale, redirect: "/main/play/training") {
-                    openURL(url)
-                }
-            }
-            .buttonStyle(.borderedProminent)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .padding(.horizontal)
     }
 }
