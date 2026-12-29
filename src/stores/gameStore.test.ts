@@ -30,4 +30,10 @@ describe('useGameStore updateSettings', () => {
     useGameStore.getState().updateSettings({ voiceSensitivity: 0 });
     expect(useGameStore.getState().settings.voiceSensitivity).toBe(1);
   });
+
+  it('voiceRecognitionMode の既定値は chord で、single に切り替えられる', () => {
+    expect(useGameStore.getState().settings.voiceRecognitionMode).toBe('chord');
+    useGameStore.getState().updateSettings({ voiceRecognitionMode: 'single' });
+    expect(useGameStore.getState().settings.voiceRecognitionMode).toBe('single');
+  });
 });

@@ -12,13 +12,17 @@ const { connect, disconnect, setSensitivity } = vi.hoisted(() => ({
   setSensitivity: vi.fn(),
 }));
 
-vi.mock('@/utils/pitchInput/polyPitchVoiceInput', () => ({
-  PolyPitchVoiceInput: class {
+vi.mock('@/utils/pitchInput/gameVoiceInput', () => ({
+  GameVoiceInput: class {
     connect = connect;
 
     disconnect = disconnect;
 
     setExpectedPitchClassMask = vi.fn();
+
+    setInstrumentFamily = vi.fn();
+
+    setLowRegister = vi.fn();
 
     setSensitivity = setSensitivity;
   },
@@ -64,11 +68,11 @@ describe('VoiceEchoCancellationControl with a microphone session', () => {
   it('reconnects with OFF and ON, retains the selection on remount, and does not reconnect for volume changes', async () => {
     const view = render(<InputSession />);
     await act(async () => { await Promise.resolve(); });
-    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', true, 1, 3));
+    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', true, 1, 3, 'chord'));
     await act(async () => {
       fireEvent.click(screen.getByRole('checkbox', { name: 'エコーキャンセル' }));
     });
-    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', false, 1, 3));
+    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', false, 1, 3, 'chord'));
     expect(connect).toHaveBeenCalledTimes(2);
     expect(useGameStore.getState().settings.voiceEchoCancellation).toBe(false);
     await act(async () => {
@@ -80,29 +84,29 @@ describe('VoiceEchoCancellationControl with a microphone session', () => {
     render(<InputSession />);
     await act(async () => { await Promise.resolve(); });
     await waitFor(() => expect(connect).toHaveBeenCalledTimes(3));
-    expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', false, 1, 3);
+    expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', false, 1, 3, 'chord');
     expect(screen.getByRole('checkbox', { name: 'エコーキャンセル' })).not.toBeChecked();
     await act(async () => {
       fireEvent.click(screen.getByRole('checkbox', { name: 'エコーキャンセル' }));
     });
-    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', true, 1, 3));
+    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', true, 1, 3, 'chord'));
     expect(connect).toHaveBeenCalledTimes(4);
   });
 
   it('reconnects on channel selection and keeps Input 2 on remount', async () => {
     const view = render(<InputSession />);
     await act(async () => { await Promise.resolve(); });
-    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', true, 1, 3));
+    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', true, 1, 3, 'chord'));
     await act(async () => {
       fireEvent.change(screen.getByRole('combobox', { name: 'マイク入力チャンネル' }), { target: { value: '2' } });
     });
-    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', true, 2, 3));
+    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', true, 2, 3, 'chord'));
     expect(connect).toHaveBeenCalledTimes(2);
     view.unmount();
     render(<InputSession />);
     await act(async () => { await Promise.resolve(); });
     await waitFor(() => expect(connect).toHaveBeenCalledTimes(3));
-    expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', true, 2, 3);
+    expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', true, 2, 3, 'chord');
     expect(screen.getByRole('combobox', { name: 'マイク入力チャンネル' })).toHaveValue('2');
   });
 

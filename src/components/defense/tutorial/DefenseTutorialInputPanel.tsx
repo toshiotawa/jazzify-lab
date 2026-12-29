@@ -1,5 +1,6 @@
 import type { AppLocale } from '@/i18n/locales';
 import { VoiceEchoCancellationControl } from '@/components/ui/VoiceEchoCancellationControl';
+import { VoiceRecognitionModeControl } from '@/components/ui/VoiceRecognitionModeControl';
 import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import { useTranslation } from '@/i18n/useTranslation';
 import { isVoiceMicrophoneSupported } from '@/utils/pitchInput/voiceMicrophoneSupport';
@@ -157,6 +158,7 @@ export const DefenseTutorialInputPanel: React.FC<DefenseTutorialInputPanelProps>
         />
       )}
       <p className="text-sm text-slate-300">{connectionStatus}</p>
+      <VoiceRecognitionModeControl isEnglishCopy={isEnglishCopy} locale={locale} />
       <VoiceEchoCancellationControl isEnglishCopy={isEnglishCopy} />
       <VoiceInputChannelControl isEnglishCopy={isEnglishCopy} />
       <div className="rounded-lg bg-slate-900/60 p-3 text-sm">

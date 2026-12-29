@@ -5,6 +5,13 @@ import EarTrainingBattleRenderer from './EarTrainingBattleRenderer';
 import DeferredEarTrainingPianoOverlay, { type EarTrainingPianoOverlayHandle } from './DeferredEarTrainingPianoOverlay';
 import { useOsmdPhraseWindow } from './useOsmdPhraseWindow';
 import { loadEarTrainingOsmdUserZoom } from '@/utils/earTrainingOsmdScorePreferences';
+import { resolveCurrentSignupDeviceContext } from '@/utils/analytics/deviceContext';
+import { resolvePolyOnsetInstrumentFamily } from '@/utils/pitchInput/polyOnsetInstrumentFamily';
+import { isLowRegisterNotationInstrument } from '@/utils/notationInstrument';
+import {
+  normalizeVoiceOutputRoute,
+  resolveOsmdVoiceAccompanimentVolume,
+} from '@/utils/voiceOutputRoute';
 import EarTrainingChordOSMDScore, { type EarTrainingChordOSMDScoreHandle } from './EarTrainingChordOSMDScore';
 import type {
   ClearConditions,
@@ -308,7 +315,17 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   }, [timingCalibrationMode, tutorial]);
   const { settings, updateSettings } = useGameStore();
   const judgmentInputMethod = playSession?.inputMethod ?? settings.inputMethod;
-  const monophonicVoice = false;
+  const notationInstrumentId = playSession?.notationInstrumentId ?? settings.notationInstrumentId;
+  const voiceInstrumentFamily = resolvePolyOnsetInstrumentFamily(notationInstrumentId);
+  const voiceSensitivity = playSession?.voiceSensitivity ?? settings.voiceSensitivity ?? 3;
+  const voiceOutputRoute = playSession?.voiceOutputRoute
+    ?? normalizeVoiceOutputRoute(settings.voiceOutputRoute);
+  const accompanimentVolume = resolveOsmdVoiceAccompanimentVolume(
+    settings.musicVolume,
+    settings.masterVolume,
+    judgmentInputMethod,
+    voiceOutputRoute,
+  );
   const { profile } = useAuthStore(state => ({ profile: state.profile }));
   const geoCountry = useGeoStore(state => state.country);
   const audienceContext = useMemo(
@@ -476,7 +493,13 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   const [isMidiConnected, setIsMidiConnected] = useState(false);
   const [feedback, setFeedback] = useState<'correct' | 'miss' | 'clear' | null>(null);
   const [progressSaved, setProgressSaved] = useState(false);
-  const [scoreZoom, setScoreZoom] = useState(loadEarTrainingOsmdUserZoom);
+  const [scoreZoom, setScoreZoom] = useState(() => loadEarTrainingOsmdUserZoom({
+    mobileDefault: Boolean(playSession)
+      && resolveCurrentSignupDeviceContext().signup_device_category === 'mobile',
+  }));
+  const monophonicVoice = judgmentInputMethod === 'voice'
+    && musicXmlText != null
+    && musicXmlIgnoresOctave(musicXmlText);
 
   const phrasePlayerRef = useRef<EarTrainingChordVoicingPhrasePlayer | null>(null);
   const phaserGameRef = useRef<EarTrainingBattleSceneHandle | null>(null);
@@ -663,8 +686,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   }, []);
 
   useEffect(() => {
-    phrasePlayerRef.current?.setVolume(settings.musicVolume * settings.masterVolume);
-  }, [settings.masterVolume, settings.musicVolume]);
+    phrasePlayerRef.current?.setVolume(accompanimentVolume);
+  }, [accompanimentVolume]);
 
   const showLobbyControls = gameState === 'idle' || gameState === 'stageClear' || gameState === 'gameOver';
   const activeScoreIndex = showLobbyControls ? 0 : phraseIndex;
@@ -1914,7 +1937,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       Math.max(0, Math.min(32, stage.count_in_beats)),
     );
     const player = ensurePhrasePlayer();
-    player.setVolume(settings.musicVolume * settings.masterVolume);
+    player.setVolume(accompanimentVolume);
     player.setPitchShiftSemitones(
       practiceTransposeEnabled && practiceModeRef.current
         ? practiceTransposeOffsetRef.current
@@ -1989,7 +2012,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
           try {
             const drum = ensureSelfPacedDrumLoop();
             await drum.prepare(CHORD_VOICING_SELF_PACED_DRUM_LOOP_URL, phraseCtx);
-            drum.setVolume(settings.musicVolume * settings.masterVolume);
+            drum.setVolume(accompanimentVolume);
           } catch {
             // ドラム取得失敗時はフレーズ時計のみ
           }
@@ -2080,7 +2103,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
               const loop = tutorialDrumLoopRef.current ?? new EarTrainingChordVoicingDrumLoop();
               tutorialDrumLoopRef.current = loop;
               await loop.prepare(drumUrl, ctx);
-              loop.setVolume(settings.musicVolume * settings.masterVolume * 0.35);
+              loop.setVolume(accompanimentVolume * 0.35);
               if (phraseRunIdRef.current !== runId) {
                 return;
               }
@@ -2112,7 +2135,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         onPlaybackError,
         countInBeats: beats,
         bpm: resolveEffectivePracticeBpm(),
-        beatGain: settings.masterVolume * settings.musicVolume,
+        beatGain: accompanimentVolume,
         inputWindowLeadSec: resolveEffectiveTimingWindowSec(CHORD_OSMD_JUDGMENT_WINDOW_EARLY_SEC),
         onPhraseStarted,
         onEnded,
@@ -2135,8 +2158,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     phrases,
     practiceTransposeEnabled,
     resetPhraseRuntime,
-    settings.masterVolume,
-    settings.musicVolume,
+    accompanimentVolume,
     resolveEffectivePracticeBpm,
     resolveEffectiveTimingWindowSec,
     stage.beats_per_measure,
@@ -2744,6 +2766,13 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     },
     inputMethod: playSession?.inputMethod,
     midiDeviceIdOverride: playSession ? playSession.midiDeviceId : undefined,
+    expectedPitchClassMask: monophonicVoice ? voiceExpectedPitchCandidates.pitchClassMask : 0,
+    voiceSensitivityOverride: playSession ? voiceSensitivity : undefined,
+    instrumentFamily: judgmentInputMethod === 'voice' ? voiceInstrumentFamily : 'piano',
+    voiceRecognitionModeOverride: playSession?.voiceRecognitionMode,
+    voiceLowRegisterOverride: playSession
+      ? (playSession.voiceLowRegister ?? isLowRegisterNotationInstrument(playSession.notationInstrumentId))
+      : undefined,
   });
   const playSessionInputReady = !playSession
     || playSession.inputMethod === 'touch'
@@ -3120,6 +3149,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         osmdTimingAdjustment={osmdTimingAdjustmentConfig}
         onLaunchTimingAdjustment={timingCalibrationMode ? undefined : handleLaunchTimingAdjustment}
         showRecordingLightweightOption={!tutorial}
+        showVoiceOutputRoute
       />
     </div>
   );

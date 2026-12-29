@@ -369,4 +369,20 @@ describe('PolyPitchVoiceInput', () => {
     }));
     await input.disconnect();
   });
+
+  it('setInstrumentFamily を Worker へ送る', async () => {
+    const input = new PolyPitchVoiceInput();
+    const pending = input.connect(callbacks());
+    await vi.waitFor(() => {
+      expect(pendingMics.length).toBeGreaterThan(0);
+    });
+    pendingMics[0]?.(createStream().stream);
+    await expect(pending).resolves.toBe(true);
+    input.setInstrumentFamily('sustained');
+    expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({
+      type: 'setInstrumentFamily',
+      family: 'sustained',
+    }));
+    await input.disconnect();
+  });
 });

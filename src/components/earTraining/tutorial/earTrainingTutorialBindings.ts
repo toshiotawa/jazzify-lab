@@ -1,6 +1,8 @@
 import type { AppLocale } from '@/i18n/locales';
 import type { InputMethod } from '@/types';
 import type { NotationInstrumentId } from '@/utils/notationInstrument';
+import type { VoiceOutputRoute } from '@/utils/voiceOutputRoute';
+import type { VoiceRecognitionMode } from '@/utils/pitchInput/voiceRecognitionMode';
 import type {
   EarTrainingTutorialOsmdSceneResult,
   EarTrainingTutorialUiOverrides,
@@ -37,6 +39,10 @@ export interface EarTrainingPlaySession {
   inputMethod: Extract<InputMethod, 'midi' | 'voice' | 'touch'>;
   midiDeviceId: string | null;
   hideSettingsButton: boolean;
+  voiceSensitivity?: number;
+  voiceOutputRoute?: VoiceOutputRoute;
+  voiceRecognitionMode?: VoiceRecognitionMode;
+  voiceLowRegister?: boolean;
 }
 
 export const clampTutorialPlayerHp = (

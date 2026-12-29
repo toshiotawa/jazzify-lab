@@ -8,6 +8,7 @@ import {
   scalePolyOnsetForSensitivity,
   stepPolyOnsetTracker,
 } from '../polyPitchActiveSet';
+import { applyPolyOnsetInstrumentFamily } from '../polyOnsetInstrumentFamily';
 
 const PITCH_PLEASE_THR = { on: 0.7, off: 0.42 };
 
@@ -1089,5 +1090,67 @@ describe('sustained note carry-over guard', () => {
       riseMaskLo: bitMask([60]).lo,
     });
     expect(on.mock.calls.filter((c) => c[0] === 60)).toHaveLength(1);
+  });
+});
+
+describe('sustained instrument repeats', () => {
+  it('does not retrigger a held flute-like tone on a shallow dip, but accepts a clear reattack', () => {
+    const { thresholds, config: pianoConfig } = scalePolyOnsetForSensitivity(3);
+    const config = applyPolyOnsetInstrumentFamily(pianoConfig, 'sustained');
+    const tracker = createPolyOnsetTracker();
+    const on = vi.fn();
+    const off = vi.fn();
+    const push = (
+      level: number,
+      attackMidi = -1,
+      clearAttackMidi = -1,
+    ): void => {
+      stepPolyOnsetTracker(
+        tracker,
+        stubLevels([[72, level]]),
+        thresholds,
+        config,
+        on,
+        off,
+        0,
+        { dominantMidi: 72, attackMidi, clearAttackMidi, peakDb: -40, riseDb: attackMidi === 72 ? 10 : 0 },
+      );
+    };
+
+    push(0.96, 72, 72);
+    for (let i = 0; i < 12; i += 1) push(0.94);
+    push(0.55);
+    push(0.95, 72, 72);
+    expect(on).toHaveBeenCalledTimes(1);
+    expect(off).not.toHaveBeenCalled();
+
+    for (let i = 0; i < 12; i += 1) push(0.94);
+    push(0.2);
+    push(0.96, 72, 72);
+    expect(off).toHaveBeenCalledWith(72);
+    expect(on).toHaveBeenCalledTimes(2);
+  });
+
+  it('still allows a piano repeat after a moderate dip and matching attack', () => {
+    const { thresholds, config } = scalePolyOnsetForSensitivity(3);
+    const tracker = createPolyOnsetTracker();
+    const events: number[] = [];
+    const push = (level: number, attackMidi = -1): void => {
+      stepPolyOnsetTracker(
+        tracker,
+        stubLevels([[60, level]]),
+        thresholds,
+        config,
+        (note) => { events.push(note); },
+        (note) => { events.push(-note); },
+        0,
+        { dominantMidi: 60, attackMidi, peakDb: -40, riseDb: attackMidi === 60 ? 10 : 0 },
+      );
+    };
+    push(0.98, 60);
+    for (let i = 0; i < 8; i += 1) push(0.95);
+    push(0.4);
+    push(0.99, 60);
+    expect(events).toEqual([60, -60, 60]);
   });
 });

@@ -244,7 +244,8 @@ import SurvivalLevelUp from './SurvivalLevelUp';
 import SurvivalGameOver from './SurvivalGameOver';
 import { MIDIController, playNote, stopNote, initializeAudioSystem, updateGlobalVolume } from '@/utils/MidiController';
 import type { SurvivalMidiBindings } from '@/hooks/useSurvivalMidiSession';
-import type { PolyPitchVoiceInput } from '@/utils/pitchInput/polyPitchVoiceInput';
+import type { GameVoiceInput } from '@/utils/pitchInput/gameVoiceInput';
+import { normalizeVoiceRecognitionMode } from '@/utils/pitchInput/voiceRecognitionMode';
 import { isVoiceMicrophoneSupported } from '@/utils/pitchInput/voiceMicrophoneSupport';
 import { PIXINotesRenderer, PIXINotesRendererInstance } from '@/components/piano/PIXINotesRenderer';
 import SurvivalSettingsModal, { loadSurvivalDisplaySettings, SurvivalDisplaySettings } from './SurvivalSettingsModal';
@@ -1195,7 +1196,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
   
   // MIDI/ピアノ関連
   const midiControllerRef = useRef<MIDIController | null>(null);
-  const voiceControllerRef = useRef<PolyPitchVoiceInput | null>(null);
+  const voiceControllerRef = useRef<GameVoiceInput | null>(null);
   const pixiRendererRef = useRef<PIXINotesRendererInstance | null>(null);
   const gameAreaRef = useRef<HTMLDivElement>(null);
   const [pianoWidth, setPianoWidth] = useState<number>(() => (
@@ -1630,14 +1631,15 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
     }
     let cancelled = false;
     const initVoiceInput = async () => {
-      const { PolyPitchVoiceInput } = await import('@/utils/pitchInput/polyPitchVoiceInput');
+      const { GameVoiceInput } = await import('@/utils/pitchInput/gameVoiceInput');
       if (cancelled) return;
-      const poly = voiceControllerRef.current ?? new PolyPitchVoiceInput();
+      const poly = voiceControllerRef.current ?? new GameVoiceInput();
       voiceControllerRef.current = poly;
       const latest = useGameStore.getState().settings;
       const deviceId = latest.selectedAudioDevice && latest.selectedAudioDevice !== 'default'
         ? latest.selectedAudioDevice
         : undefined;
+      poly.setLowRegister(Boolean(latest.voiceLowRegister));
       await poly.connect({
         onNoteOn: (note) => {
           handleNoteInputRef.current?.(note, false);
@@ -1646,13 +1648,13 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
         onNoteOff: (note) => {
           pixiRendererRef.current?.highlightKey(note, false);
         },
-      }, deviceId, latest.voiceEchoCancellation ?? true, latest.voiceInputChannel ?? 1, latest.voiceSensitivity ?? 3);
+      }, deviceId, latest.voiceEchoCancellation ?? true, latest.voiceInputChannel ?? 1, latest.voiceSensitivity ?? 3, normalizeVoiceRecognitionMode(latest.voiceRecognitionMode));
     };
     void initVoiceInput();
     return () => {
       cancelled = true;
     };
-  }, [settings.inputMethod, settings.selectedAudioDevice, settings.voiceEchoCancellation, settings.voiceInputChannel, survivalMidi]);
+  }, [settings.inputMethod, settings.selectedAudioDevice, settings.voiceEchoCancellation, settings.voiceInputChannel, settings.voiceRecognitionMode, settings.voiceLowRegister, survivalMidi]);
 
   useEffect(() => {
     if (survivalMidi || settings.inputMethod !== 'voice') return;

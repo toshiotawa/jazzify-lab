@@ -16,11 +16,17 @@ import {
 } from '@/utils/pitchInput/polyInputLevelMeter';
 import { parsePolyPitchWorkerMessage } from '@/utils/pitchInput/polyPitchWorkerMessages';
 import {
+  extractVoiceConstraintName,
+  isVoiceDeviceNotFoundConstraintError,
   normalizeVoiceInputChannel,
   resolveEffectiveVoiceEchoCancellation,
   voiceMicrophoneConstraints,
 } from '@/utils/pitchInput/voiceMicrophoneSupport';
 import { updateVoiceInputRuntimeStatus } from '@/utils/pitchInput/voiceInputRuntimeStatus';
+import {
+  normalizePolyOnsetInstrumentFamily,
+  type PolyOnsetInstrumentFamily,
+} from '@/utils/pitchInput/polyOnsetInstrumentFamily';
 
 export interface PolyPitchVoiceCallbacks {
   onNoteOn: (note: number, domTimeStampMs?: number) => void;
@@ -40,36 +46,11 @@ const POLY_CAPTURE_CHUNK_SIZE = 480;
 const POLY_CAPTURE_QUEUE_LIMIT_MS = 120;
 const POLY_CAPTURE_MAX_IN_FLIGHT = 4;
 
-const extractConstraintName = (error: unknown): string | null => {
-  if (typeof error !== 'object' || error === null) return null;
-  if ('constraint' in error && typeof error.constraint === 'string') {
-    return error.constraint;
-  }
-  return null;
-};
-
-const isDeviceNotFoundConstraintError = (error: unknown): boolean => {
-  if (error instanceof DOMException) {
-    if (error.name === 'NotFoundError') return true;
-    if (error.name === 'OverconstrainedError') {
-      const constraint = extractConstraintName(error);
-      return constraint === 'deviceId';
-    }
-  }
-  if (typeof error === 'object' && error !== null && 'name' in error) {
-    if (error.name === 'NotFoundError') return true;
-    if (error.name === 'OverconstrainedError' && extractConstraintName(error) === 'deviceId') {
-      return true;
-    }
-  }
-  return false;
-};
-
 const resolveGetUserMediaError = (error: unknown, inputChannel: number): string => {
   const isOverconstrained = (error instanceof DOMException && error.name === 'OverconstrainedError')
     || (typeof error === 'object' && error !== null && 'name' in error && error.name === 'OverconstrainedError');
   if (inputChannel > 1 && isOverconstrained) {
-    const constraint = extractConstraintName(error);
+    const constraint = extractVoiceConstraintName(error);
     if (constraint === null || constraint === 'channelCount') {
       return voiceInputChannelUnavailableMessage(inputChannel);
     }
@@ -208,7 +189,7 @@ const acquireMicrophoneStream = async (
   } catch (error) {
     // 保存済みデバイス ID（取り外したオーディオ I/F やローテーション後の古い ID）が
     // 見つからない場合はシステム既定デバイスへフォールバックする。
-    if (deviceId && isDeviceNotFoundConstraintError(error)) {
+    if (deviceId && isVoiceDeviceNotFoundConstraintError(error)) {
       return navigator.mediaDevices.getUserMedia({
         audio: voiceMicrophoneConstraints(undefined, echoCancellation, inputChannel),
         video: false,
@@ -239,6 +220,7 @@ export class PolyPitchVoiceInput {
   private inputChannel = 1;
   private echoCancellation = true;
   private voiceSensitivity = 3;
+  private instrumentFamily: PolyOnsetInstrumentFamily = 'piano';
   private expectedPitchClassMask = 0;
   private diagConnectRecorded = false;
   private operation: Promise<void> = Promise.resolve();
@@ -263,6 +245,14 @@ export class PolyPitchVoiceInput {
     const clamped = Math.max(1, Math.min(5, Math.round(safe)));
     this.voiceSensitivity = clamped;
     this.worker?.postMessage({ type: 'setSensitivity', level: clamped });
+  }
+
+  setInstrumentFamily(family: unknown): void {
+    this.instrumentFamily = normalizePolyOnsetInstrumentFamily(family);
+    this.worker?.postMessage({
+      type: 'setInstrumentFamily',
+      family: this.instrumentFamily,
+    });
   }
 
   async connect(
@@ -566,6 +556,7 @@ export class PolyPitchVoiceInput {
         diagnosticsEnabled,
         expectedPitchClassMask: this.expectedPitchClassMask,
         voiceSensitivity: this.voiceSensitivity,
+        instrumentFamily: this.instrumentFamily,
       });
       try {
         await readyWait;

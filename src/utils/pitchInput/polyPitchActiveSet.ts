@@ -23,6 +23,14 @@ export interface PolyOnsetTrackerConfig {
   readonly expectedOnLevel: number;
   /** 期待音の再打鍵: このフレーム数以上 ON 後に dip を認める */
   readonly retriggerMinFrames: number;
+  /** 同音再発音までの最小 ON フレーム。ピアノ既定は 6。 */
+  readonly repeatMinFrames: number;
+  /** このレベル未満を再発音用の dip とみなす。ピアノ既定は 0.65。 */
+  readonly repeatDipLevel: number;
+  /** 倍音の再上昇だけで再発音してよいか。ピアノ既定は true。 */
+  readonly allowPartialRepeat: boolean;
+  /** 再発音に clearAttack を要求するか。ピアノ既定は false。 */
+  readonly requireClearRepeat: boolean;
 }
 
 export const DEFAULT_POLY_ONSET_CONFIG: PolyOnsetTrackerConfig = Object.freeze({
@@ -33,6 +41,10 @@ export const DEFAULT_POLY_ONSET_CONFIG: PolyOnsetTrackerConfig = Object.freeze({
   neighborYoungFrames: 2,
   expectedOnLevel: 0.45,
   retriggerMinFrames: 3,
+  repeatMinFrames: 6,
+  repeatDipLevel: 0.65,
+  allowPartialRepeat: true,
+  requireClearRepeat: false,
 });
 
 const clampThreshold = (value: number, min: number, max: number): number => (
@@ -556,11 +568,13 @@ export const stepPolyOnsetTracker = (
     }
     // At 160 BPM a sixteenth lasts ~8 hops. A dip alone can be vibrato or
     // model jitter. Require a matching acoustic attack for unprompted repeats.
-    if (level < 0.65) tracker.recentDip[midi] = 5;
+    if (level < config.repeatDipLevel) tracker.recentDip[midi] = 5;
     else if (tracker.recentDip[midi] > 0) tracker.recentDip[midi] -= 1;
     // With a ringing fundamental, a fresh upper partial can replace the
     // dip only for a single, unambiguous note.
-    const renewedPartial = evidence?.repeatMidi === midi && strongKeys <= 1;
+    const renewedPartial = config.allowPartialRepeat
+      && evidence?.repeatMidi === midi
+      && strongKeys <= 1;
     const clearRepeat = evidence?.clearAttackMidi === midi && strongKeys <= 1
       && tracker.recentDip[midi] > 0;
     // A quiet repeat needs its own clear spectral attack and no other candidate.
@@ -569,14 +583,17 @@ export const stepPolyOnsetTracker = (
       && (midi + 12 > MIDI_PIANO_MAX || levels[midi + 12] < POLY_SENSITIVITY_PERMISSIVE_OFF)
       && (midi + 19 > MIDI_PIANO_MAX || levels[midi + 19] < POLY_SENSITIVITY_PERMISSIVE_OFF);
     const repeatAttack = (renewedPartial || (attacked && tracker.recentDip[midi] > 0))
-      && tracker.framesSinceOn[midi] >= 6 && level >= Math.max(isolatedClearRepeat ? 0.7 : clearRepeat ? 0.75 : 0.85, thresholds.on)
-      && !competingHarmonic(midi, level, levels);
+      && tracker.framesSinceOn[midi] >= config.repeatMinFrames
+      && level >= Math.max(isolatedClearRepeat ? 0.7 : clearRepeat ? 0.75 : 0.85, thresholds.on)
+      && !competingHarmonic(midi, level, levels)
+      && (!config.requireClearRepeat || clearRepeat || isolatedClearRepeat);
     const expectedRepeat = expected && tracker.dipped[midi] === 1 && level >= config.strongLevel
-      && attacked && tracker.framesSinceOn[midi] >= 6;
+      && attacked && tracker.framesSinceOn[midi] >= config.repeatMinFrames
+      && (!config.requireClearRepeat || evidence?.clearAttackMidi === midi);
     const chordRepeat = supported
       && (up || attacked)
       && tracker.recentDip[midi] > 0
-      && tracker.framesSinceOn[midi] >= 6
+      && tracker.framesSinceOn[midi] >= config.repeatMinFrames
       && level >= 0.72
       && riseDb !== undefined
       && ((evidence?.chordAttack && riseDb >= 6) || (chord && !tracker.chordFromWide && riseDb >= 9));

@@ -6,13 +6,18 @@ import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 export const VoiceRecognitionSensitivityControl = ({
   isEnglishCopy,
   locale,
+  value,
+  onChange,
 }: {
   isEnglishCopy: boolean;
   locale?: AppLocale;
+  value?: number;
+  onChange?: (level: number) => void;
 }) => {
   const { t } = useTranslation(resolveFallbackAppLocale(isEnglishCopy, locale), 'common');
-  const sensitivity = useGameStore((state) => state.settings.voiceSensitivity ?? 3);
+  const storeSensitivity = useGameStore((state) => state.settings.voiceSensitivity ?? 3);
   const updateSettings = useGameStore((state) => state.updateSettings);
+  const sensitivity = value ?? storeSensitivity;
 
   return (
     <div className="space-y-1">
@@ -30,6 +35,10 @@ export const VoiceRecognitionSensitivityControl = ({
           value={sensitivity}
           onChange={(event) => {
             const level = Math.round(Number(event.target.value));
+            if (onChange) {
+              onChange(level);
+              return;
+            }
             updateSettings({ voiceSensitivity: level });
           }}
         />

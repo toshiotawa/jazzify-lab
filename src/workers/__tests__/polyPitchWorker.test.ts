@@ -185,6 +185,11 @@ describe('polyPitchWorker', () => {
     await control({ type: 'setSensitivity', level: 5 });
     expect(workerEngineMocks.setSensitivity).toHaveBeenCalledWith(5);
   });
+
+  it('setInstrumentFamily でも感度スケールを再適用する', async () => {
+    await control({ type: 'setInstrumentFamily', family: 'sustained' });
+    expect(workerEngineMocks.setSensitivity).toHaveBeenCalledWith(3);
+  });
 });
 
 describe('polyPitchWorker init voiceSensitivity', () => {

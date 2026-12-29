@@ -33,6 +33,7 @@ final class PitchPleaseVoiceEngine: NSObject {
     private var webDelegate: VoiceWebDelegate?
     private var keepKernelWarm = false
     private var configuredMicSensitivity = NoteInputPreferences.micSensitivity
+    private var soundingNotes = Set<UInt8>()
     private var readyWaiters: [UUID: CheckedContinuation<Bool, Never>] = [:]
     private var readyTimeoutTasks: [UUID: Task<Void, Never>] = [:]
     private var memoryWarningObserver: NSObjectProtocol?
@@ -154,6 +155,12 @@ final class PitchPleaseVoiceEngine: NSObject {
         }
     }
 
+    /// 停止と離音が終わるまで待つ。次の方式を起動する前に呼ぶ。
+    func stopAndWait(immediateSessionRelease: Bool = false) async {
+        stop(immediateSessionRelease: immediateSessionRelease)
+        await sessionOperation?.value
+    }
+
     /// マイクと録音セッションだけ解放し、PitchPlease カーネル（WebView）を温存する。
     func stopCaptureOnly() {
         sessionOperation?.cancel()
@@ -167,6 +174,11 @@ final class PitchPleaseVoiceEngine: NSObject {
             self.detectedNoteName = nil
             self.resumeAllReadyWaiters(result: false)
         }
+    }
+
+    func stopCaptureOnlyAndWait() async {
+        stopCaptureOnly()
+        await sessionOperation?.value
     }
 
     /// ネイティブ録音セッションとカーネルの準備完了を待つ。タイムアウト時は false。
@@ -401,7 +413,10 @@ final class PitchPleaseVoiceEngine: NSObject {
     }
 
     private func stopNativeCaptureOnly(immediateSessionRelease: Bool = false) {
-        PitchInputEngine.shared.stop(immediateSessionRelease: immediateSessionRelease)
+        PitchInputEngine.shared.stopCapture(
+            ownedBy: .pitchPlease,
+            immediateSessionRelease: immediateSessionRelease
+        )
         isNativeCaptureReady = false
     }
 
@@ -492,7 +507,7 @@ final class PitchPleaseVoiceEngine: NSObject {
                 socket.send(samples: samples, count: count)
             }
             guard captureGen == captureGeneration, sessionGen == sessionGeneration else {
-                PitchInputEngine.shared.stop()
+                PitchInputEngine.shared.stopCapture(ownedBy: .pitchPlease)
                 return
             }
             guard PitchInputEngine.shared.isActive else {
@@ -589,10 +604,16 @@ final class PitchPleaseVoiceEngine: NSObject {
                 clearAttack: body["clearAttack"] as? Bool ?? false
             ) else { return }
             detectedNoteName = body["name"] as? String
+            soundingNotes.insert(UInt8(midi))
             notify(status: 0x90, note: UInt8(midi), velocity: 64)
         case "off":
             guard let midi = (body["midi"] as? NSNumber)?.intValue, midi >= 0, midi <= 127 else { return }
-            notify(status: 0x80, note: UInt8(midi), velocity: 0)
+            let note = UInt8(midi)
+            guard soundingNotes.remove(note) != nil else { return }
+            if soundingNotes.isEmpty {
+                detectedNoteName = nil
+            }
+            notify(status: 0x80, note: note, velocity: 0)
         default:
             break
         }
@@ -655,7 +676,11 @@ final class PitchPleaseVoiceEngine: NSObject {
     }
 
     private func releaseSoundingNotes() {
-        // WebView 側の離鍵は stop で届かないため、購読側の伸びを残さない。
+        let notes = soundingNotes
+        soundingNotes.removeAll()
+        for note in notes {
+            notify(status: 0x80, note: note, velocity: 0)
+        }
     }
 
     nonisolated fileprivate func removeSubscriber(id: UUID, isHostTime: Bool) {

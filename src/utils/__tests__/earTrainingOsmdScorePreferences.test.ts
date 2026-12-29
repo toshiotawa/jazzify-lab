@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   clampEarTrainingOsmdUserZoom,
   EAR_TRAINING_OSMD_USER_ZOOM_DEFAULT,
+  EAR_TRAINING_OSMD_USER_ZOOM_MOBILE_DEFAULT,
   EAR_TRAINING_OSMD_USER_ZOOM_STORAGE_KEY,
   loadEarTrainingOsmdUserZoom,
   saveEarTrainingOsmdUserZoom,
@@ -27,6 +28,13 @@ describe('earTrainingOsmdScorePreferences', () => {
 
   it('returns default when nothing is stored', () => {
     expect(loadEarTrainingOsmdUserZoom()).toBe(EAR_TRAINING_OSMD_USER_ZOOM_DEFAULT);
+  });
+
+  it('uses the mobile default only when nothing is stored', () => {
+    expect(loadEarTrainingOsmdUserZoom({ mobileDefault: true }))
+      .toBe(EAR_TRAINING_OSMD_USER_ZOOM_MOBILE_DEFAULT);
+    saveEarTrainingOsmdUserZoom(1.4);
+    expect(loadEarTrainingOsmdUserZoom({ mobileDefault: true })).toBe(1.4);
   });
 
   it('clamps out-of-range values', () => {

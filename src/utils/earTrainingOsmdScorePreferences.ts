@@ -4,6 +4,11 @@ export const EAR_TRAINING_OSMD_USER_ZOOM_MIN = 0.5;
 export const EAR_TRAINING_OSMD_USER_ZOOM_MAX = 2;
 export const EAR_TRAINING_OSMD_USER_ZOOM_STEP = 0.1;
 export const EAR_TRAINING_OSMD_USER_ZOOM_DEFAULT = 1.9;
+export const EAR_TRAINING_OSMD_USER_ZOOM_MOBILE_DEFAULT = 1;
+
+export interface LoadEarTrainingOsmdUserZoomOptions {
+  readonly mobileDefault?: boolean;
+}
 
 export const clampEarTrainingOsmdUserZoom = (value: number): number =>
   Math.min(
@@ -11,22 +16,33 @@ export const clampEarTrainingOsmdUserZoom = (value: number): number =>
     Math.max(EAR_TRAINING_OSMD_USER_ZOOM_MIN, Math.round(value * 10) / 10),
   );
 
-export const loadEarTrainingOsmdUserZoom = (): number => {
+const resolveDefaultEarTrainingOsmdUserZoom = (
+  options?: LoadEarTrainingOsmdUserZoomOptions,
+): number => (
+  options?.mobileDefault === true
+    ? EAR_TRAINING_OSMD_USER_ZOOM_MOBILE_DEFAULT
+    : EAR_TRAINING_OSMD_USER_ZOOM_DEFAULT
+);
+
+export const loadEarTrainingOsmdUserZoom = (
+  options?: LoadEarTrainingOsmdUserZoomOptions,
+): number => {
+  const fallback = resolveDefaultEarTrainingOsmdUserZoom(options);
   if (typeof window === 'undefined') {
-    return EAR_TRAINING_OSMD_USER_ZOOM_DEFAULT;
+    return fallback;
   }
   try {
     const raw = window.localStorage.getItem(EAR_TRAINING_OSMD_USER_ZOOM_STORAGE_KEY);
     if (raw === null) {
-      return EAR_TRAINING_OSMD_USER_ZOOM_DEFAULT;
+      return fallback;
     }
     const parsed = Number.parseFloat(raw);
     if (!Number.isFinite(parsed)) {
-      return EAR_TRAINING_OSMD_USER_ZOOM_DEFAULT;
+      return fallback;
     }
     return clampEarTrainingOsmdUserZoom(parsed);
   } catch {
-    return EAR_TRAINING_OSMD_USER_ZOOM_DEFAULT;
+    return fallback;
   }
 };
 

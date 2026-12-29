@@ -209,8 +209,7 @@ struct DefenseTutorialInputPanelView: View {
                 .onChange(of: micSensitivity) { newValue in
                     let level = Int(newValue.rounded())
                     NoteInputPreferences.micSensitivity = level
-                    PitchInputEngine.shared.setSensitivity(level)
-                    PitchPleaseVoiceEngine.shared.setMicSensitivity(level)
+                    NoteInputManager.shared.setMicSensitivity(level)
                 }
             Text(L10n.t("defenseTut.micSensitivityHint", locale: locale, namespace: "game"))
                 .font(.caption2)
@@ -221,20 +220,20 @@ struct DefenseTutorialInputPanelView: View {
     @MainActor
     private func startVoicePreviewIfNeeded() async {
         guard !NoteInputManager.shared.hasActiveSubscribers else { return }
-        guard !PitchInputEngine.shared.isActive else { return }
         await PitchInputEngine.ensureMicrophonePermission()
         permission = PitchInputEngine.microphonePermission
-        try? await PitchInputEngine.shared.start()
-        PitchInputEngine.shared.setSensitivity(NoteInputPreferences.micSensitivity)
-        PitchInputEngine.shared.setPitchStableFrames(NoteInputPreferences.pitchStableFrames)
-        PitchInputEngine.shared.setLowRegister(NoteInputPreferences.voiceLowRegister)
+        guard !NoteInputManager.shared.voiceEngineActive else {
+            refreshMonitor()
+            return
+        }
+        NoteInputManager.shared.startVoicePreview(inputChannel: NoteInputPreferences.voiceInputChannel)
         refreshMonitor()
     }
 
     @MainActor
     private func stopVoicePreviewIfNeeded() {
         guard !NoteInputManager.shared.hasActiveSubscribers else { return }
-        PitchInputEngine.shared.stop()
+        NoteInputManager.shared.stopVoicePreview()
     }
 
     private func startMonitorTimer() {
@@ -253,9 +252,6 @@ struct DefenseTutorialInputPanelView: View {
 
     @MainActor
     private func refreshMonitor() {
-        let snapshot = PitchInputEngine.shared.monitorSnapshot(
-            isActive: PitchInputEngine.shared.isActive
-        )
-        monitorNoteName = snapshot.detectedNoteName
+        monitorNoteName = NoteInputManager.shared.voiceDetectedNoteName
     }
 }

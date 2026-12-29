@@ -1,6 +1,7 @@
 import { instruments } from '@/game/balloonLongTone/rules';
 import { NOTATION_INSTRUMENT_PRESETS } from '@/utils/notationInstrument';
 import {
+  formatDoSolDetectedNoteNames,
   isDoSolTransposingInstrument,
   resolveDoSolWrittenNotes,
   writtenCircleLabel,
@@ -59,6 +60,19 @@ describe('isDoSolTransposingInstrument', () => {
     expect(isDoSolTransposingInstrument('alto_sax')).toBe(true);
     expect(isDoSolTransposingInstrument('piano')).toBe(false);
     expect(isDoSolTransposingInstrument('guitar')).toBe(false);
+  });
+});
+
+describe('formatDoSolDetectedNoteNames', () => {
+  it('shows concert pitch alone for piano and written pitch for trumpet', () => {
+    expect(formatDoSolDetectedNoteNames(60, 'piano', 0)).toEqual({
+      concert: 'C4',
+      written: null,
+    });
+    expect(formatDoSolDetectedNoteNames(60, 'trumpet_bb', 0)).toEqual({
+      concert: 'C4',
+      written: 'D4',
+    });
   });
 });
 

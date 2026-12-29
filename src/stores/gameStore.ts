@@ -8,6 +8,11 @@ import { immer } from 'zustand/middleware/immer';
 import { normalizeWebKeyboardDisplayMode } from '@/utils/webKeyboardDisplayRange';
 import { normalizeVoiceInputChannel } from '@/utils/pitchInput/voiceMicrophoneSupport';
 import {
+  DEFAULT_VOICE_RECOGNITION_MODE,
+  normalizeVoiceRecognitionMode,
+} from '@/utils/pitchInput/voiceRecognitionMode';
+import { normalizeVoiceOutputRoute } from '@/utils/voiceOutputRoute';
+import {
   DEFAULT_NOTATION_INSTRUMENT_ID,
   NOTATION_OCTAVE_SHIFT_MAX,
   NOTATION_OCTAVE_SHIFT_MIN,
@@ -50,8 +55,9 @@ const defaultSettings: GameSettings = {
   practiceGuide: 'key',
   performanceMode: 'standard',
   voiceSensitivity: 3,
-  voicePitchEngine: 'pesto',
+  voiceRecognitionMode: DEFAULT_VOICE_RECOGNITION_MODE,
   voiceEchoCancellation: true,
+  voiceOutputRoute: 'speaker',
   voiceInputChannel: 1,
   voiceLowRegister: false,
   notationClefOverride: null,
@@ -129,9 +135,11 @@ const validateSettings = (
 
   normalized.webKeyboardDisplayMode = normalizeWebKeyboardDisplayMode(normalized.webKeyboardDisplayMode);
   normalized.voiceInputChannel = normalizeVoiceInputChannel(normalized.voiceInputChannel);
+  normalized.voiceOutputRoute = normalizeVoiceOutputRoute(normalized.voiceOutputRoute);
   normalized.voiceSensitivity = Number.isFinite(normalized.voiceSensitivity)
     ? Math.max(1, Math.min(5, Math.round(normalized.voiceSensitivity)))
     : 3;
+  normalized.voiceRecognitionMode = normalizeVoiceRecognitionMode(normalized.voiceRecognitionMode);
   normalized.performanceMode = normalizePerformanceMode(normalized.performanceMode);
   return {
     valid: errors.length === 0,
@@ -225,6 +233,7 @@ if (typeof window !== 'undefined') {
       const parsed = JSON.parse(saved) as Partial<GameSettings> & {
         noteOctaveShift?: number;
         transposingInstrument?: string;
+        voicePitchEngine?: unknown;
       };
       if (typeof parsed.noteOctaveShift === 'number' && parsed.notationOctaveShift === undefined) {
         parsed.notationOctaveShift = parsed.noteOctaveShift;
@@ -237,6 +246,8 @@ if (typeof window !== 'undefined') {
       delete parsed.playbackSpeed;
       delete parsed.showSheetMusic;
       delete parsed.sheetMusicChordsOnly;
+      delete parsed.voicePitchEngine;
+      parsed.voiceRecognitionMode = normalizeVoiceRecognitionMode(parsed.voiceRecognitionMode);
       useGameStore.getState().updateSettings(parsed);
     }
     if (!migratedScale) {

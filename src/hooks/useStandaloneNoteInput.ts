@@ -1,6 +1,6 @@
 /**
  * 画面内で MIDIController を直接持つ耳コピ等向けの入力セッション。
- * 音声は PitchPlease piano の多声検出をそのまま note on/off にする。
+ * 音声は設定の単音（PESTO）または和音（PitchPlease）で note on/off にする。
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -11,7 +11,12 @@ import { ensureBattlePianoAudio } from '@/utils/ensureBattlePianoAudio';
 import { isIOSWebView } from '@/utils/iosbridge';
 import { midiToNoteName } from '@/utils/musicXmlOrnamentExpander';
 import { isVoiceMicrophoneSupported } from '@/utils/pitchInput/voiceMicrophoneSupport';
-import type { PolyPitchVoiceInput } from '@/utils/pitchInput/polyPitchVoiceInput';
+import type { GameVoiceInput } from '@/utils/pitchInput/gameVoiceInput';
+import type { PolyOnsetInstrumentFamily } from '@/utils/pitchInput/polyOnsetInstrumentFamily';
+import {
+  normalizeVoiceRecognitionMode,
+  type VoiceRecognitionMode,
+} from '@/utils/pitchInput/voiceRecognitionMode';
 
 export type StandaloneInputConnectionStatus =
   | 'idle'
@@ -35,6 +40,14 @@ interface UseStandaloneNoteInputOptions {
   expectedPitchClassMask?: number;
   /** true のときだけ検出音名ラベルを React state に反映する（チュートリアル入力設定など）。 */
   trackDetectedNoteLabel?: boolean;
+  /** 指定時は gameStore の感度を使わない。 */
+  voiceSensitivityOverride?: number;
+  /** 指定時はピアノ既定の再発音判定を楽器ファミリー向けに切り替える。 */
+  instrumentFamily?: PolyOnsetInstrumentFamily;
+  /** 指定時は gameStore の単音/和音設定を使わない。 */
+  voiceRecognitionModeOverride?: VoiceRecognitionMode;
+  /** 指定時は gameStore の低音読み取りを使わない。 */
+  voiceLowRegisterOverride?: boolean;
 }
 
 interface UseStandaloneNoteInputResult {
@@ -54,6 +67,10 @@ export const useStandaloneNoteInput = ({
   midiDeviceIdOverride,
   expectedPitchClassMask = 0,
   trackDetectedNoteLabel = false,
+  voiceSensitivityOverride,
+  instrumentFamily = 'piano',
+  voiceRecognitionModeOverride,
+  voiceLowRegisterOverride,
 }: UseStandaloneNoteInputOptions): UseStandaloneNoteInputResult => {
   const settings = useGameStore((state) => state.settings);
   const effectiveMethod = inputMethodOverride ?? settings.inputMethod;
@@ -64,7 +81,7 @@ export const useStandaloneNoteInput = ({
   const [connectionStatus, setConnectionStatus] = useState<StandaloneInputConnectionStatus>('idle');
   const [detectedNoteLabel, setDetectedNoteLabel] = useState<string | null>(null);
   const midiRef = useRef<MIDIController | null>(null);
-  const polyRef = useRef<PolyPitchVoiceInput | null>(null);
+  const polyRef = useRef<GameVoiceInput | null>(null);
   const polyActiveCountRef = useRef(0);
   const onNoteOnRef = useRef(onNoteOn);
   const onNoteOffRef = useRef(onNoteOff);
@@ -72,8 +89,16 @@ export const useStandaloneNoteInput = ({
   const connectGenerationRef = useRef(0);
   const expectedPitchClassMaskRef = useRef(expectedPitchClassMask);
   const masterVolumeRef = useRef(masterVolume);
+  const voiceSensitivityOverrideRef = useRef(voiceSensitivityOverride);
+  const instrumentFamilyRef = useRef(instrumentFamily);
+  const voiceRecognitionModeOverrideRef = useRef(voiceRecognitionModeOverride);
+  const voiceLowRegisterOverrideRef = useRef(voiceLowRegisterOverride);
   masterVolumeRef.current = masterVolume;
   expectedPitchClassMaskRef.current = expectedPitchClassMask;
+  voiceSensitivityOverrideRef.current = voiceSensitivityOverride;
+  instrumentFamilyRef.current = instrumentFamily;
+  voiceRecognitionModeOverrideRef.current = voiceRecognitionModeOverride;
+  voiceLowRegisterOverrideRef.current = voiceLowRegisterOverride;
 
   useEffect(() => {
     onNoteOnRef.current = onNoteOn;
@@ -151,9 +176,9 @@ export const useStandaloneNoteInput = ({
 
     if (effectiveMethod === 'voice') {
       midi.disconnect();
-      const { PolyPitchVoiceInput } = await import('@/utils/pitchInput/polyPitchVoiceInput');
+      const { GameVoiceInput } = await import('@/utils/pitchInput/gameVoiceInput');
       if (connectGenerationRef.current !== generation) return;
-      const poly = polyRef.current ?? new PolyPitchVoiceInput();
+      const poly = polyRef.current ?? new GameVoiceInput();
       polyRef.current = poly;
       polyActiveCountRef.current = 0;
       if (!isVoiceMicrophoneSupported()) {
@@ -166,6 +191,7 @@ export const useStandaloneNoteInput = ({
       const deviceId = latest.selectedAudioDevice && latest.selectedAudioDevice !== 'default'
         ? latest.selectedAudioDevice
         : undefined;
+      poly.setLowRegister(voiceLowRegisterOverrideRef.current ?? Boolean(latest.voiceLowRegister));
       const ok = await poly.connect({
         onNoteOn: (note, domTimeStampMs) => {
           polyActiveCountRef.current += 1;
@@ -200,9 +226,11 @@ export const useStandaloneNoteInput = ({
           setIsConnected(false);
           setConnectionStatus('error');
         },
-      }, deviceId, latest.voiceEchoCancellation ?? true, latest.voiceInputChannel ?? 1, latest.voiceSensitivity ?? 3);
+      }, deviceId, latest.voiceEchoCancellation ?? true, latest.voiceInputChannel ?? 1, voiceSensitivityOverrideRef.current ?? latest.voiceSensitivity ?? 3, voiceRecognitionModeOverrideRef.current ?? normalizeVoiceRecognitionMode(latest.voiceRecognitionMode));
       if (connectGenerationRef.current !== generation) return;
       poly.setExpectedPitchClassMask(expectedPitchClassMaskRef.current);
+      poly.setInstrumentFamily(instrumentFamilyRef.current);
+      poly.setLowRegister(voiceLowRegisterOverrideRef.current ?? Boolean(latest.voiceLowRegister));
       setIsConnected(ok);
       setConnectionStatus(ok ? 'ready' : 'error');
       return;
@@ -227,8 +255,12 @@ export const useStandaloneNoteInput = ({
     settings.selectedAudioDevice,
     settings.voiceEchoCancellation,
     settings.voiceInputChannel,
+    settings.voiceRecognitionMode,
+    settings.voiceLowRegister,
     inputMethodOverride,
     trackDetectedNoteLabel,
+    voiceRecognitionModeOverride,
+    voiceLowRegisterOverride,
   ]);
 
   useEffect(() => {
@@ -241,9 +273,23 @@ export const useStandaloneNoteInput = ({
 
   useEffect(() => {
     if (effectiveMethod !== 'voice') return;
-    const sensitivity = useGameStore.getState().settings.voiceSensitivity ?? 3;
+    const sensitivity = voiceSensitivityOverride
+      ?? useGameStore.getState().settings.voiceSensitivity
+      ?? 3;
     polyRef.current?.setSensitivity(sensitivity);
-  }, [effectiveMethod, settings.voiceSensitivity]);
+  }, [effectiveMethod, settings.voiceSensitivity, voiceSensitivityOverride]);
+
+  useEffect(() => {
+    if (effectiveMethod !== 'voice') return;
+    polyRef.current?.setInstrumentFamily(instrumentFamily);
+  }, [effectiveMethod, instrumentFamily]);
+
+  useEffect(() => {
+    if (effectiveMethod !== 'voice') return;
+    polyRef.current?.setLowRegister(
+      voiceLowRegisterOverride ?? Boolean(useGameStore.getState().settings.voiceLowRegister),
+    );
+  }, [effectiveMethod, settings.voiceLowRegister, voiceLowRegisterOverride]);
 
   return {
     isConnected,

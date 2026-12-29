@@ -15,6 +15,11 @@ import {
   type PolyOnsetTrackerConfig,
 } from '@/utils/pitchInput/polyPitchActiveSet';
 import {
+  applyPolyOnsetInstrumentFamily,
+  normalizePolyOnsetInstrumentFamily,
+  type PolyOnsetInstrumentFamily,
+} from '@/utils/pitchInput/polyOnsetInstrumentFamily';
+import {
   initPolyPitchWorkerEngine,
   type PolyPitchFrame,
   type PolyPitchWorkerEngine,
@@ -47,11 +52,17 @@ interface WorkerInitMessage {
   diagnosticsEnabled?: boolean;
   expectedPitchClassMask?: number;
   voiceSensitivity?: number;
+  instrumentFamily?: string;
 }
 
 interface WorkerSetSensitivityMessage {
   type: 'setSensitivity';
   level: number;
+}
+
+interface WorkerSetInstrumentFamilyMessage {
+  type: 'setInstrumentFamily';
+  family: string;
 }
 
 interface WorkerSetMaskMessage {
@@ -73,6 +84,7 @@ type WorkerInbound =
   | WorkerSetMaskMessage
   | WorkerSetDiagnosticsMessage
   | WorkerSetSensitivityMessage
+  | WorkerSetInstrumentFamilyMessage
   | WorkerConnectPortMessage;
 
 interface NoteEventMessage {
@@ -125,6 +137,7 @@ const chunkQueue = new PitchChunkQueue(POLY_PITCH_QUEUE_LIMIT_MS);
 let polyThresholds: PolyOnsetThresholds = PITCH_PLEASE_PIANO_THRESHOLDS;
 let polyOnsetConfig: PolyOnsetTrackerConfig = DEFAULT_POLY_ONSET_CONFIG;
 let currentVoiceSensitivity = 3;
+let currentInstrumentFamily: PolyOnsetInstrumentFamily = 'piano';
 
 const normalizeVoiceSensitivity = (level: number): number => {
   if (!Number.isFinite(level)) return 3;
@@ -135,8 +148,13 @@ const applyVoiceSensitivity = (level: number): void => {
   currentVoiceSensitivity = normalizeVoiceSensitivity(level);
   const scaled = scalePolyOnsetForSensitivity(currentVoiceSensitivity);
   polyThresholds = scaled.thresholds;
-  polyOnsetConfig = scaled.config;
+  polyOnsetConfig = applyPolyOnsetInstrumentFamily(scaled.config, currentInstrumentFamily);
   engine?.detector.setSensitivity?.(currentVoiceSensitivity);
+};
+
+const applyInstrumentFamily = (family: unknown): void => {
+  currentInstrumentFamily = normalizePolyOnsetInstrumentFamily(family);
+  applyVoiceSensitivity(currentVoiceSensitivity);
 };
 
 const post = (message: WorkerOutbound): void => {
@@ -346,14 +364,20 @@ self.onmessage = async (event: MessageEvent<WorkerInbound>) => {
       return;
     }
 
+    if (data.type === 'setInstrumentFamily') {
+      applyInstrumentFamily(data.family);
+      return;
+    }
+
     if (data.type === 'init') {
       generationId = data.generationId;
       expectedPitchClassMask = data.expectedPitchClassMask ?? 0;
       diagnosticsEnabled = data.diagnosticsEnabled ?? false;
       currentVoiceSensitivity = normalizeVoiceSensitivity(data.voiceSensitivity ?? 3);
+      currentInstrumentFamily = normalizePolyOnsetInstrumentFamily(data.instrumentFamily);
       const scaled = scalePolyOnsetForSensitivity(currentVoiceSensitivity);
       polyThresholds = scaled.thresholds;
-      polyOnsetConfig = scaled.config;
+      polyOnsetConfig = applyPolyOnsetInstrumentFamily(scaled.config, currentInstrumentFamily);
       resetPolyOnsetTracker(tracker);
       levels.fill(0);
       lastSourceEndSample = 0;

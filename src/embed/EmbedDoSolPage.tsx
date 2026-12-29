@@ -1,6 +1,8 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { MidiDeviceSelector } from '@/components/ui/MidiDeviceManager';
+import { VoiceOutputRouteControl } from '@/components/ui/VoiceOutputRouteControl';
+import { VoiceRecognitionSensitivityControl } from '@/components/ui/VoiceRecognitionSensitivityControl';
 import { NotationInstrumentSelect } from '@/components/settings/NotationInstrumentSelect';
 import {
   OSMD_TIMING_MQ_TUTORIAL_CONTENT_REF,
@@ -17,6 +19,7 @@ import { doSolCopy, formatDoSolShareText } from '@/embed/doSolCopy';
 import { buildDoSolSharePageUrl, buildDoSolShareUrl, resolveDoSolCtaTarget } from '@/embed/doSolCta';
 import { DO_SOL_DEMO_EVENTS, trackDoSolDemoEvent } from '@/embed/doSolAnalytics';
 import {
+  formatDoSolDetectedNoteNames,
   isDoSolTransposingInstrument,
   resolveDoSolWrittenNotes,
 } from '@/embed/doSolOctaveFit';
@@ -32,13 +35,18 @@ import { installDvhViewport } from '@/utils/dvhViewport';
 import { resolveEarTrainingBattleEnemy } from '@/utils/earTrainingBattleAvatar';
 import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
 import { MIDIController, markAudioUserInteraction } from '@/utils/MidiController';
-import { useGameStore } from '@/stores/gameStore';
 import {
   DEFAULT_NOTATION_INSTRUMENT_ID,
+  isLowRegisterNotationInstrument,
   type NotationInstrumentId,
 } from '@/utils/notationInstrument';
 import { isVoiceMicrophoneSupported } from '@/utils/pitchInput/voiceMicrophoneSupport';
-import type { PolyPitchVoiceInput } from '@/utils/pitchInput/polyPitchVoiceInput';
+import type { GameVoiceInput } from '@/utils/pitchInput/gameVoiceInput';
+import { resolvePolyOnsetInstrumentFamily } from '@/utils/pitchInput/polyOnsetInstrumentFamily';
+import {
+  DEFAULT_VOICE_OUTPUT_ROUTE,
+  type VoiceOutputRoute,
+} from '@/utils/voiceOutputRoute';
 import { DEFAULT_AVATAR_URL } from '@/utils/constants';
 
 const LazyOsmdScreen = React.lazy(
@@ -77,6 +85,7 @@ const EmbedDoSolPage: React.FC = () => {
   const locale = resolveAudienceLocale();
   const isEnglishCopy = shouldUseEnglishCopy();
   useTranslation(locale, 'game');
+  const { t: tCommon } = useTranslation(locale, 'common');
   const copy = doSolCopy(locale);
   const midiSupported = isDoSolWebMidiSupported();
 
@@ -90,14 +99,28 @@ const EmbedDoSolPage: React.FC = () => {
   const [midiStatus, setMidiStatus] = useState<string | null>(null);
   const [micReady, setMicReady] = useState(false);
   const [micStatus, setMicStatus] = useState<string | null>(null);
+  const [voiceSensitivity, setVoiceSensitivity] = useState(3);
+  const [voiceOutputRoute, setVoiceOutputRoute] = useState<VoiceOutputRoute>(
+    DEFAULT_VOICE_OUTPUT_ROUTE,
+  );
+  const [detectedConcertMidi, setDetectedConcertMidi] = useState<number | null>(null);
   const [scorePercent, setScorePercent] = useState(0);
   const [talkIndex, setTalkIndex] = useState(0);
   const [playKey, setPlayKey] = useState(0);
-  const polyRef = useRef<PolyPitchVoiceInput | null>(null);
+  const polyRef = useRef<GameVoiceInput | null>(null);
   const midiCheckRef = useRef<MIDIController | null>(null);
   const greatTimerRef = useRef<number | null>(null);
 
   const writtenNotes = useMemo(() => resolveDoSolWrittenNotes(instrumentId), [instrumentId]);
+  const detectedNoteNames = useMemo(() => (
+    detectedConcertMidi == null
+      ? null
+      : formatDoSolDetectedNoteNames(
+        detectedConcertMidi,
+        instrumentId,
+        writtenNotes.octaveShift,
+      )
+  ), [detectedConcertMidi, instrumentId, writtenNotes.octaveShift]);
   const transposing = isDoSolTransposingInstrument(instrumentId);
   const cta = useMemo(
     () => resolveDoSolCtaTarget(searchParams.get('cta'), window.location.origin),
@@ -150,6 +173,7 @@ const EmbedDoSolPage: React.FC = () => {
   const stopMicCheck = useCallback(async () => {
     const poly = polyRef.current;
     polyRef.current = null;
+    setDetectedConcertMidi(null);
     if (poly) {
       await poly.disconnect();
     }
@@ -172,24 +196,40 @@ const EmbedDoSolPage: React.FC = () => {
       return;
     }
     await stopMicCheck();
-    const { PolyPitchVoiceInput } = await import('@/utils/pitchInput/polyPitchVoiceInput');
-    const poly = new PolyPitchVoiceInput();
+    const { GameVoiceInput } = await import('@/utils/pitchInput/gameVoiceInput');
+    const poly = new GameVoiceInput();
     polyRef.current = poly;
-    const latest = useGameStore.getState().settings;
-    const deviceId = latest.selectedAudioDevice && latest.selectedAudioDevice !== 'default'
-      ? latest.selectedAudioDevice
-      : undefined;
+    poly.setLowRegister(isLowRegisterNotationInstrument(instrumentId));
     const ok = await poly.connect({
-      onNoteOn: () => {
+      onNoteOn: (note) => {
+        setDetectedConcertMidi(note);
         setMicReady(true);
         setMicStatus(copy.micHeard);
       },
       onNoteOff: () => undefined,
-    }, deviceId, latest.voiceEchoCancellation ?? true, latest.voiceInputChannel ?? 1, latest.voiceSensitivity ?? 3);
-    if (!ok) {
+    }, undefined, true, 1, voiceSensitivity, 'single');
+    if (ok) {
+      poly.setInstrumentFamily(resolvePolyOnsetInstrumentFamily(instrumentId));
+    } else {
       setMicStatus(copy.micFailed);
     }
-  }, [copy.micFailed, copy.micHeard, copy.micPrompt, stopMicCheck]);
+  }, [
+    copy.micFailed,
+    copy.micHeard,
+    copy.micPrompt,
+    instrumentId,
+    stopMicCheck,
+    voiceSensitivity,
+  ]);
+
+  useEffect(() => {
+    polyRef.current?.setSensitivity(voiceSensitivity);
+  }, [voiceSensitivity]);
+
+  useEffect(() => {
+    polyRef.current?.setInstrumentFamily(resolvePolyOnsetInstrumentFamily(instrumentId));
+    polyRef.current?.setLowRegister(isLowRegisterNotationInstrument(instrumentId));
+  }, [instrumentId]);
 
   useEffect(() => {
     if (phase !== 'setup' || inputMethod !== 'midi' || !midiDeviceId || !midiSupported) {
@@ -310,6 +350,10 @@ const EmbedDoSolPage: React.FC = () => {
         inputMethod,
         midiDeviceId,
         hideSettingsButton: true,
+        voiceSensitivity,
+        voiceOutputRoute,
+        voiceRecognitionMode: 'single',
+        voiceLowRegister: isLowRegisterNotationInstrument(instrumentId),
       },
     }),
     [
@@ -320,6 +364,8 @@ const EmbedDoSolPage: React.FC = () => {
       locale,
       midiDeviceId,
       returnToSetup,
+      voiceOutputRoute,
+      voiceSensitivity,
       writtenNotes.octaveShift,
     ],
   );
@@ -486,6 +532,18 @@ const EmbedDoSolPage: React.FC = () => {
               <p>{copy.micHelp1}</p>
               <p>{copy.micHelp2}</p>
             </div>
+            <VoiceRecognitionSensitivityControl
+              isEnglishCopy={isEnglishCopy}
+              locale={locale}
+              value={voiceSensitivity}
+              onChange={setVoiceSensitivity}
+            />
+            <VoiceOutputRouteControl
+              isEnglishCopy={isEnglishCopy}
+              locale={locale}
+              value={voiceOutputRoute}
+              onChange={setVoiceOutputRoute}
+            />
             <button
               type="button"
               onClick={() => {
@@ -496,6 +554,15 @@ const EmbedDoSolPage: React.FC = () => {
               {copy.micCheck}
             </button>
             {micStatus ? <p className="text-center text-sm text-slate-200">{micStatus}</p> : null}
+            {detectedNoteNames ? (
+              <p className="text-center text-sm text-slate-100">
+                {tCommon('voice.detectedNote')}
+                {': '}
+                {detectedNoteNames.written
+                  ? `${tCommon('voice.detectedConcert', { note: detectedNoteNames.concert })} / ${tCommon('voice.detectedWritten', { note: detectedNoteNames.written })}`
+                  : detectedNoteNames.concert}
+              </p>
+            ) : null}
           </div>
         ) : null}
         <label className="block text-sm" htmlFor="do-sol-instrument">

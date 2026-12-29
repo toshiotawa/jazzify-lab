@@ -6,12 +6,31 @@ enum NoteInputMethod: String {
     case touch
 }
 
+enum VoiceRecognitionEngine: String, Sendable, CaseIterable {
+    case pesto
+    case pitchPlease
+
+    static func parseStored(_ raw: String?) -> VoiceRecognitionEngine {
+        raw == VoiceRecognitionEngine.pesto.rawValue ? .pesto : .pitchPlease
+    }
+
+    func label(isEnglishCopy: Bool) -> String {
+        switch self {
+        case .pesto:
+            return isEnglishCopy ? "Single notes" : "単音"
+        case .pitchPlease:
+            return isEnglishCopy ? "Chords" : "和音"
+        }
+    }
+}
+
 enum NoteInputPreferences {
     private static let methodKey = "jazzify.input.method"
     private static let legacyMicSensitivityKey = "jazzify.input.micSensitivity"
     private static let micSensitivityKey = "jazzify.input.micSensitivityV2"
     private static let voiceLowRegisterKey = "jazzify.input.voiceLowRegister"
     private static let voiceInputChannelKey = "jazzify.input.voiceInputChannel"
+    private static let voiceRecognitionEngineKey = "jazzify.input.voiceRecognitionEngine"
 
     private static func migrateLegacyMicSensitivity(_ legacy: Int) -> Int {
         if legacy <= 2 { return 1 }
@@ -75,6 +94,17 @@ enum NoteInputPreferences {
 
     static var pitchStableFrames: Int {
         4
+    }
+
+    static var voiceRecognitionEngine: VoiceRecognitionEngine {
+        get {
+            VoiceRecognitionEngine.parseStored(
+                UserDefaults.standard.string(forKey: voiceRecognitionEngineKey)
+            )
+        }
+        set {
+            UserDefaults.standard.set(newValue.rawValue, forKey: voiceRecognitionEngineKey)
+        }
     }
 
     static var midiVolume: Float {

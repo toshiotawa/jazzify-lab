@@ -230,11 +230,14 @@ export interface GameSettings {
   /** 音声認識の感度 (1-5, デフォルト3) */
   voiceSensitivity: number;
 
-  /** Webピッチ推定方式。未指定はPESTO。多声はフレーズディフェンスとOSMDだけがON/OFFに使う。 */
-  voicePitchEngine?: import('@/utils/pitchInput/voicePitchEngine').VoicePitchEngine;
+  /** マイク認識。single は PESTO、chord は PitchPlease。未指定は chord。 */
+  voiceRecognitionMode?: import('@/utils/pitchInput/voiceRecognitionMode').VoiceRecognitionMode;
 
   /** Webマイクのエコーキャンセル。falseで演奏音の抑制を切り分ける。未指定はtrue。 */
   voiceEchoCancellation?: boolean;
+
+  /** OSMD マイク時の再生経路。speaker は伴奏を一段下げ、headphones は通常音量。未指定は speaker。 */
+  voiceOutputRoute?: import('@/utils/voiceOutputRoute').VoiceOutputRoute;
 
   /** Webマイクの取得チャンネル（1始まり。2以上はマルチチャンネル取得・AEC自動OFF）。 */
   voiceInputChannel?: number;

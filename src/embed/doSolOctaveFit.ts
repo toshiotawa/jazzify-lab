@@ -7,6 +7,7 @@ import {
   transposeWrittenNoteName,
   type NotationInstrumentId,
 } from '@/utils/notationInstrument';
+import { midiToNoteName } from '@/utils/musicXmlOrnamentExpander';
 
 const DO_SOL_CONCERT_C_MIDI = 60;
 const DO_SOL_CONCERT_G_MIDI = 67;
@@ -98,6 +99,27 @@ export const resolveDoSolWrittenNotes = (
 export const isDoSolTransposingInstrument = (instrumentId: NotationInstrumentId): boolean => {
   const preset = getNotationInstrumentPreset(instrumentId);
   return getWrittenSemitoneOffset(preset, 0) % 12 !== 0;
+};
+
+export interface DoSolDetectedNoteNames {
+  readonly concert: string;
+  readonly written: string | null;
+}
+
+export const formatDoSolDetectedNoteNames = (
+  concertMidi: number,
+  instrumentId: NotationInstrumentId,
+  octaveShift: number,
+): DoSolDetectedNoteNames => {
+  const concert = midiToNoteName(concertMidi);
+  const offset = getWrittenSemitoneOffset(
+    getNotationInstrumentPreset(instrumentId),
+    octaveShift,
+  );
+  if (offset === 0) {
+    return { concert, written: null };
+  }
+  return { concert, written: midiToNoteName(concertMidi + offset) };
 };
 
 export const writtenCircleLabel = (spelling: string, semitones: number): string => {

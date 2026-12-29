@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PIXINotesRendererInstance } from '@/components/piano/PIXINotesRenderer';
 import { useGameStore } from '@/stores/gameStore';
 import { MIDIController, updateGlobalVolume } from '@/utils/MidiController';
-import type { PolyPitchVoiceInput } from '@/utils/pitchInput/polyPitchVoiceInput';
+import type { GameVoiceInput } from '@/utils/pitchInput/gameVoiceInput';
 import { isVoiceMicrophoneSupported } from '@/utils/pitchInput/voiceMicrophoneSupport';
+import { normalizeVoiceRecognitionMode } from '@/utils/pitchInput/voiceRecognitionMode';
 import { ensureBattlePianoAudio } from '@/utils/ensureBattlePianoAudio';
 import { ensureSurvivalBattleAudio } from '@/utils/ensureSurvivalBattleAudio';
 import { isIOSWebView } from '@/utils/iosbridge';
@@ -49,7 +50,7 @@ export const useNoteInputSession = (
   const [isInputConnected, setIsInputConnected] = useState(false);
   const [isInputInitialized, setIsInputInitialized] = useState(false);
   const midiControllerRef = useRef<MIDIController | null>(null);
-  const polyRef = useRef<PolyPitchVoiceInput | null>(null);
+  const polyRef = useRef<GameVoiceInput | null>(null);
   const activeVoiceKeyRef = useRef<string | null>(null);
   const initPromiseRef = useRef<Promise<void> | null>(null);
   const noteHandlerRef = useRef<(note: number, domTimeStampMs?: number) => void>(() => undefined);
@@ -164,15 +165,18 @@ export const useNoteInputSession = (
           : undefined;
         const echoCancellation = latest.voiceEchoCancellation ?? true;
         const inputChannel = latest.voiceInputChannel ?? 1;
-        const voiceKey = `${deviceId ?? ''}|${echoCancellation ? 1 : 0}|${inputChannel}`;
+        const recognitionMode = normalizeVoiceRecognitionMode(latest.voiceRecognitionMode);
+        const lowRegister = Boolean(latest.voiceLowRegister);
+        const voiceKey = `${deviceId ?? ''}|${echoCancellation ? 1 : 0}|${inputChannel}|${recognitionMode}|${lowRegister ? 1 : 0}`;
         if (activeVoiceKeyRef.current === voiceKey && polyRef.current) {
           return;
         }
-        const { PolyPitchVoiceInput } = await import('@/utils/pitchInput/polyPitchVoiceInput');
+        const { GameVoiceInput } = await import('@/utils/pitchInput/gameVoiceInput');
         if (cancelled) return;
-        const poly = polyRef.current ?? new PolyPitchVoiceInput();
+        const poly = polyRef.current ?? new GameVoiceInput();
         polyRef.current = poly;
         activeVoiceKeyRef.current = voiceKey;
+        poly.setLowRegister(lowRegister);
         const ok = await poly.connect({
           onNoteOn: (note, domTimeStampMs) => {
             noteHandlerRef.current(note, domTimeStampMs);
@@ -187,7 +191,7 @@ export const useNoteInputSession = (
               setIsInputConnected(connected);
             }
           },
-        }, deviceId, echoCancellation, inputChannel, latest.voiceSensitivity ?? 3);
+        }, deviceId, echoCancellation, inputChannel, latest.voiceSensitivity ?? 3, recognitionMode);
         if (!ok && activeVoiceKeyRef.current === voiceKey) {
           activeVoiceKeyRef.current = null;
         }
@@ -214,6 +218,8 @@ export const useNoteInputSession = (
     settings.selectedAudioDevice,
     settings.voiceEchoCancellation,
     settings.voiceInputChannel,
+    settings.voiceRecognitionMode,
+    settings.voiceLowRegister,
     settings.inputMethod,
     isInputInitialized,
   ]);

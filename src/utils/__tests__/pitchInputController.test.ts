@@ -59,9 +59,10 @@ describe('PitchInputController microphone setup', () => {
     vi.stubGlobal('AudioContext', class extends EventTarget {
       state = 'running';
       baseLatency = 0;
+      sampleRate = 48000;
       audioWorklet = { addModule: async () => undefined };
       createGain() { return { gain: { value: 0 }, connect: () => undefined, disconnect: () => undefined }; }
-      createMediaStreamSource() { return { connect: () => undefined }; }
+      createMediaStreamSource() { return { connect: () => undefined, disconnect: () => undefined }; }
       async close() {}
     });
     controller = new PitchInputController({ onNoteOn: vi.fn(), onNoteOff: vi.fn() });
@@ -105,9 +106,10 @@ describe('PitchInputController microphone setup', () => {
     expect(getUserMedia).toHaveBeenCalledTimes(1);
     expect(applyConstraints).toHaveBeenCalledWith(constraints);
     await controller.disconnect();
+    expect(stop).toHaveBeenCalled();
     expect(await controller.connect('external-mic')).toBe(true);
     expect(getUserMedia).toHaveBeenLastCalledWith({ audio: constraints, video: false });
-    expect(getUserMedia).toHaveBeenCalledTimes(1);
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
   });
 
   it('releases a cached microphone when applying its constraints fails', async () => {
@@ -123,7 +125,7 @@ describe('PitchInputController microphone setup', () => {
     await PitchInputController.requestMicrophonePermission('external-mic');
     PitchInputController.setDiagnosticRecording(true);
     expect(await controller.connect('external-mic', false, 2)).toBe(true);
-    expect(applyConstraints).toHaveBeenLastCalledWith({ ...constraints, echoCancellation: false, channelCount: { exact: 2 } });
+    expect(applyConstraints).toHaveBeenLastCalledWith({ ...constraints, echoCancellation: false, channelCount: { min: 2 } });
     expect(createWorklet).toHaveBeenLastCalledWith(expect.anything(), 'pesto-capture-processor', {
       channelCountMode: 'max', channelInterpretation: 'discrete', processorOptions: { inputChannel: 1 },
     });
@@ -134,16 +136,28 @@ describe('PitchInputController microphone setup', () => {
     expect(PitchInputController.getLatencyStats()).toMatchObject({ inputChannel: 2, captureChannelCount: 2 });
     expect(await controller.connect('external-mic', false, 2)).toBe(true);
     expect(getUserMedia).toHaveBeenCalledTimes(1);
-    expect(applyConstraints).toHaveBeenLastCalledWith({ ...constraints, echoCancellation: false, channelCount: { exact: 2 } });
+    expect(applyConstraints).toHaveBeenLastCalledWith({ ...constraints, echoCancellation: false, channelCount: { min: 2 } });
   });
 
-  it.each([1, undefined])('rejects Input 2 when actual channel count is %s and releases the microphone', async (channelCount) => {
-    getSettings.mockReturnValue({ deviceId: 'external-mic', channelCount });
+  it('rejects Input 2 when actual channel count is 1 and releases the microphone', async () => {
+    getSettings.mockReturnValue({ deviceId: 'external-mic', channelCount: 1 });
     expect(await controller.connect('external-mic', false, 2)).toBe(false);
     expect(controller.isConnected()).toBe(false);
     expect(stop).toHaveBeenCalled();
     expect(createWorklet).not.toHaveBeenCalled();
     expect(PitchInputController.getLatencyStats().inputError).toContain('入力2を選択できません');
+  });
+
+  it('connects Input 3 when the browser reports enough channels', async () => {
+    getSettings.mockReturnValue({ deviceId: 'external-mic', channelCount: 4 });
+    expect(await controller.connect('external-mic', false, 3)).toBe(true);
+    expect(getUserMedia).toHaveBeenLastCalledWith({
+      audio: { ...constraints, echoCancellation: false, channelCount: { min: 3 } },
+      video: false,
+    });
+    expect(createWorklet).toHaveBeenLastCalledWith(expect.anything(), 'pesto-capture-processor', {
+      channelCountMode: 'max', channelInterpretation: 'discrete', processorOptions: { inputChannel: 2 },
+    });
   });
 
   it('reports unsupported stereo capture separately from microphone permission errors', async () => {

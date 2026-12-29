@@ -3,6 +3,7 @@ import type { AppLocale } from '@/i18n/locales';
 import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import { useTranslation } from '@/i18n/useTranslation';
 import { InputMethodSelector } from '@/components/ui/InputMethodSelector';
+import { VoiceOutputRouteControl } from '@/components/ui/VoiceOutputRouteControl';
 import { useGameStore } from '@/stores/gameStore';
 import { getEarTrainingSettingsModalCopy } from '@/utils/earTrainingUiCopy';
 import {
@@ -69,6 +70,7 @@ interface EarTrainingSettingsModalProps {
     onChange: (enabled: boolean) => void;
   };
   showRecordingLightweightOption?: boolean;
+  showVoiceOutputRoute?: boolean;
 }
 
 const SliderRow: React.FC<{
@@ -110,6 +112,7 @@ const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
   onLaunchTimingAdjustment,
   precisionAutoPlay,
   showRecordingLightweightOption = false,
+  showVoiceOutputRoute = false,
 }) => {
   const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
   const { t } = useTranslation(resolvedLocale, 'game');
@@ -246,6 +249,11 @@ const EarTrainingSettingsModal: React.FC<EarTrainingSettingsModalProps> = ({
               onMidiDeviceChange={onMidiDeviceChange}
               isMidiConnected={isMidiConnected}
             />
+            {showVoiceOutputRoute && settings.inputMethod === 'voice' ? (
+              <div className="mt-3">
+                <VoiceOutputRouteControl isEnglishCopy={isEnglishCopy} locale={resolvedLocale} />
+              </div>
+            ) : null}
           </section>
 
           <section className="space-y-4 rounded-xl border border-slate-700 bg-slate-800/60 p-4">

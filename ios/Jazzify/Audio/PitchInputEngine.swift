@@ -14,6 +14,11 @@ import UIKit
 ///
 /// 可変状態はすべて上記いずれかのスレッドに閉じ込めるか NSLock で保護しているため
 /// `@unchecked Sendable` として扱う。
+enum PitchCaptureOwner: Equatable {
+    case pesto
+    case pitchPlease
+}
+
 enum PitchCaptureExternalChannelError: LocalizedError {
     case channelUnavailable(requested: Int, available: Int)
 
@@ -136,6 +141,7 @@ final class PitchInputEngine: @unchecked Sendable {
 
     private let captureConsumerLock = NSLock()
     nonisolated(unsafe) private var captureOutputMode: CaptureOutputMode = .pesto
+    nonisolated(unsafe) private var captureOwner: PitchCaptureOwner?
     fileprivate var captureInputChannelIndex: Int = 0
     nonisolated(unsafe) private var externalChunkConsumer: ((UnsafePointer<Float>, Int) -> Void)?
 
@@ -447,9 +453,16 @@ final class PitchInputEngine: @unchecked Sendable {
     // MARK: - ライフサイクル
 
     @MainActor
-    func start() async throws {
+    func start(inputChannel: Int = 1) async throws {
+        let desiredIndex = max(0, min(31, inputChannel - 1))
+        let needsChannelReconfigure = isRunning && activeTapChannelIndex != desiredIndex
+        if needsChannelReconfigure {
+            tearDownEngine(releaseRecordingSession: false)
+        }
         captureConsumerLock.lock()
         captureOutputMode = .pesto
+        captureOwner = .pesto
+        captureInputChannelIndex = desiredIndex
         externalChunkConsumer = nil
         captureConsumerLock.unlock()
         try await startCaptureCore(loadOnnxModel: true)
@@ -468,6 +481,7 @@ final class PitchInputEngine: @unchecked Sendable {
         }
         captureConsumerLock.lock()
         captureOutputMode = .pitchPleaseForward
+        captureOwner = .pitchPlease
         captureInputChannelIndex = desiredIndex
         externalChunkConsumer = onChunk
         captureConsumerLock.unlock()
@@ -534,9 +548,27 @@ final class PitchInputEngine: @unchecked Sendable {
     private func clearExternalCaptureMode() {
         captureConsumerLock.lock()
         captureOutputMode = .pesto
+        captureOwner = nil
         externalChunkConsumer = nil
         captureInputChannelIndex = 0
         captureConsumerLock.unlock()
+    }
+
+    /// 自分が録音を使っているときだけ止める。別方式の起動後に遅れて止まらないようにする。
+    @MainActor
+    func stopCapture(ownedBy owner: PitchCaptureOwner, immediateSessionRelease: Bool = false) {
+        captureConsumerLock.lock()
+        let current = captureOwner
+        captureConsumerLock.unlock()
+        guard current == owner else { return }
+        stop(immediateSessionRelease: immediateSessionRelease)
+    }
+
+    @MainActor
+    func isCaptureOwned(by owner: PitchCaptureOwner) -> Bool {
+        captureConsumerLock.lock()
+        defer { captureConsumerLock.unlock() }
+        return captureOwner == owner
     }
 
     @MainActor

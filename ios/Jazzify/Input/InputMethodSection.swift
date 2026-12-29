@@ -25,6 +25,7 @@ struct InputMethodSection: View {
     @State private var voiceInputChannel = NoteInputPreferences.voiceInputChannel
     @State private var availableInputChannels = AppAudioSession.shared.availableInputChannelCount
     @State private var isScreenCaptured = UIScreen.main.isCaptured
+    @State private var recognitionEngine = NoteInputPreferences.voiceRecognitionEngine
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -64,6 +65,7 @@ struct InputMethodSection: View {
             } else {
                 AudioInputGuideSummary(isEnglishCopy: isEnglishCopy)
                 MicrophoneRouteControl(isEnglishCopy: isEnglishCopy)
+                recognitionEnginePicker
                 voiceSettings
                 let maxSelectableChannels = max(2, availableInputChannels, voiceInputChannel)
                 Picker(isEnglishCopy ? "Input channel" : "入力チャンネル", selection: $voiceInputChannel) {
@@ -78,7 +80,7 @@ struct InputMethodSection: View {
                         if NoteInputManager.shared.hasActiveSubscribers {
                             await NoteInputManager.shared.refreshActiveInput()
                         } else {
-                            PitchPleaseVoiceEngine.shared.start(inputChannel: newChannel)
+                            NoteInputManager.shared.startVoicePreview(inputChannel: newChannel)
                         }
                         refreshMonitor()
                     }
@@ -100,6 +102,7 @@ struct InputMethodSection: View {
             midiVolume = Double(NoteInputPreferences.midiVolume)
             micSensitivity = Double(NoteInputPreferences.micSensitivity)
             voiceInputChannel = NoteInputPreferences.voiceInputChannel
+            recognitionEngine = NoteInputPreferences.voiceRecognitionEngine
             permission = PitchInputEngine.microphonePermission
             isScreenCaptured = UIScreen.main.isCaptured
             refreshHeadphoneState()
@@ -125,6 +128,32 @@ struct InputMethodSection: View {
         ) { _ in
             isScreenCaptured = UIScreen.main.isCaptured
         }
+    }
+
+    @ViewBuilder
+    private var recognitionEnginePicker: some View {
+        Picker(isEnglishCopy ? "Recognition" : "認識", selection: $recognitionEngine) {
+            ForEach(VoiceRecognitionEngine.allCases, id: \.self) { engine in
+                Text(engine.label(isEnglishCopy: isEnglishCopy)).tag(engine)
+            }
+        }
+        .pickerStyle(.segmented)
+        .font(.caption)
+        .onChange(of: recognitionEngine) { newValue in
+            NoteInputPreferences.voiceRecognitionEngine = newValue
+            Task { await applyRecognitionEngineChange() }
+        }
+    }
+
+    @MainActor
+    private func applyRecognitionEngineChange() async {
+        if NoteInputManager.shared.hasActiveSubscribers {
+            await NoteInputManager.shared.refreshActiveInput()
+        } else if inputMethod == .voice {
+            NoteInputManager.shared.stopVoicePreview()
+            await startVoicePreviewIfNeeded()
+        }
+        refreshMonitor()
     }
 
     @ViewBuilder
@@ -174,14 +203,6 @@ struct InputMethodSection: View {
             .font(.caption)
             .foregroundStyle(.red)
         }
-
-        Text(
-            isEnglishCopy
-                ? "Monophonic only. Chord modes detect one note at a time."
-                : "単音入力専用です。和音モードでは1音ずつしか判定されません。"
-        )
-        .font(.caption)
-        .foregroundStyle(.secondary)
 
         if !hasHeadphones {
             Label(
@@ -271,8 +292,7 @@ struct InputMethodSection: View {
                 .onChange(of: micSensitivity) { newValue in
                     let level = Int(newValue.rounded())
                     NoteInputPreferences.micSensitivity = level
-                    PitchPleaseVoiceEngine.shared.setMicSensitivity(level)
-                    PitchInputEngine.shared.setSensitivity(level)
+                    NoteInputManager.shared.setMicSensitivity(level)
                 }
             Text(
                 isEnglishCopy
@@ -293,18 +313,18 @@ struct InputMethodSection: View {
     private func startVoicePreviewIfNeeded() async {
         guard inputMethod == .voice else { return }
         guard !NoteInputManager.shared.hasActiveSubscribers else { return }
-        guard !PitchPleaseVoiceEngine.shared.isActive else {
+        guard !NoteInputManager.shared.voiceEngineActive else {
             refreshMonitor()
             return
         }
-        PitchPleaseVoiceEngine.shared.start(inputChannel: NoteInputPreferences.voiceInputChannel)
+        NoteInputManager.shared.startVoicePreview(inputChannel: NoteInputPreferences.voiceInputChannel)
         refreshMonitor()
     }
 
     @MainActor
     private func stopVoicePreviewIfNeeded() {
         guard !NoteInputManager.shared.hasActiveSubscribers else { return }
-        PitchPleaseVoiceEngine.shared.stop()
+        NoteInputManager.shared.stopVoicePreview()
         engineActive = false
         monitorVolume = 0
         monitorNoteName = nil
@@ -329,14 +349,14 @@ struct InputMethodSection: View {
     @MainActor
     private func refreshMonitor() {
         let pitchEngine = PitchInputEngine.shared
-        let voiceEngine = PitchPleaseVoiceEngine.shared
-        engineActive = voiceEngine.isActive
-        monitorNoteName = voiceEngine.detectedNoteName
-        monitorError = voiceEngine.lastError
+        let manager = NoteInputManager.shared
+        engineActive = manager.voiceEngineActive
+        monitorNoteName = manager.voiceDetectedNoteName
+        monitorError = manager.voiceLastError
         let snapshot = pitchEngine.monitorSnapshot(isActive: pitchEngine.isActive)
         monitorVolume = snapshot.volume
         monitorCaptureMs = snapshot.captureIntervalMs
-        monitorInferenceMs = snapshot.inferenceMs
+        monitorInferenceMs = manager.voiceInferenceMs ?? snapshot.inferenceMs
     }
 
     private func formattedLatencyMs(_ value: Double?) -> String {
