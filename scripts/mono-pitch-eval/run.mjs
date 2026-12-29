@@ -98,6 +98,7 @@ if (!options['web-only']) {
   const bin = join(directory, 'swift-replay');
   const flags = historical ? ['-D', 'BASELINE']
     : !options.before && sensitivity?.inputScale === 'mono10' ? ['-D', 'MONO10'] : [];
+  if (options.before) flags.push('-D', 'BEFORE');
   execFileSync('swiftc', ['-O', '-module-cache-path', resolve(root, '.build-derived/mono/ModuleCache'), ...files, join(root, 'scripts/mono-pitch-eval/main.swift'),
     ...flags, '-o', bin], { stdio: 'inherit' });
   const args = sensitivity ? ['--level', String(sensitivity.input), ...inputs] : inputs;

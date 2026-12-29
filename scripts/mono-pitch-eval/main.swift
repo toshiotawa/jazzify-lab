@@ -85,6 +85,10 @@ func replay(_ path: String) throws -> [Event] {
     config.releaseLevelDb -= 3.4
     config.minConfidence -= 0.04
     #endif
+    #if !BEFORE
+    config.pitchStableFrames = 2
+    config.fastResponse = true
+    #endif
     config.repeatRetriggerGuardMs = 80
     config.legatoReturnGuardMs = 100
     let tracker = PitchOnsetTracker(config: config)

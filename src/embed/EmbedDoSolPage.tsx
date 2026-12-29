@@ -110,6 +110,7 @@ const EmbedDoSolPage: React.FC = () => {
   const midiCheckRef = useRef<MIDIController | null>(null);
   const greatTimerRef = useRef<number | null>(null);
   const micGenerationRef = useRef(0);
+  const retainVoiceStreamRef = useRef(false);
   const micTestPhaseRef = useRef<MicTestPhase>('idle');
   const previousAudioDeviceRef = useRef(audioDeviceId);
   const startMicCheckRef = useRef<() => Promise<void>>(async () => undefined);
@@ -163,6 +164,7 @@ const EmbedDoSolPage: React.FC = () => {
 
   const returnToSetup = useCallback(() => {
     clearGreatTimer();
+    retainVoiceStreamRef.current = false;
     PitchInputController.releaseCachedStream();
     setPhase('setup');
   }, [clearGreatTimer]);
@@ -369,6 +371,8 @@ const EmbedDoSolPage: React.FC = () => {
     setPhase('great');
     greatTimerRef.current = window.setTimeout(() => {
       greatTimerRef.current = null;
+      // 「もう一度」で getUserMedia をやり直すと、Safari で再生直後の伴奏が途切れる。
+      retainVoiceStreamRef.current = true;
       setTalkIndex(0);
       setPhase('talk');
     }, 1000);
@@ -386,6 +390,7 @@ const EmbedDoSolPage: React.FC = () => {
   }, [embedFrom, scorePercent, talkIndex]);
 
   const handleRetry = useCallback(() => {
+    retainVoiceStreamRef.current = false;
     setPlayKey((current) => current + 1);
     setTalkIndex(0);
     setPhase('play');
@@ -430,6 +435,7 @@ const EmbedDoSolPage: React.FC = () => {
         voiceInputChannel: 1,
         voiceRecognitionMode: 'single',
         voiceLowRegister: isLowRegisterNotationInstrument(instrumentId),
+        shouldRetainVoiceStream: () => retainVoiceStreamRef.current,
       },
     }),
     [

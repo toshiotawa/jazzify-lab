@@ -152,7 +152,7 @@ try {
         sensitivity: 3,
         sensitivityScale: 'ui5',
         shiftSemitones: 0,
-        config: { pitchStableFrames: 4, fastResponse: false },
+        config: { pitchStableFrames: 2, fastResponse: true },
         diagnostics: {
           deviceLabel: 'gameplay benchmark',
           sampleRate: 48000,

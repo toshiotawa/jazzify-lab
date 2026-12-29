@@ -89,7 +89,7 @@ try {
       };
       try {
         worker.postMessage({ type: 'init', pitchEngine: 'pesto', generationId: 1, sensitivity: 5, shiftSemitones: 0,
-          inferenceIntervalMs: intervalMs, config: { pitchStableFrames: 4, fastResponse: false },
+          inferenceIntervalMs: intervalMs, config: { pitchStableFrames: 2, fastResponse: true },
           diagnostics: { deviceLabel: 'two sampled piano banks', sampleRate: 48000, requestedEchoCancellation: false, actualEchoCancellation: false } });
         await waitFor(() => messages.some((message) => message.type === 'ready' || message.type === 'error'));
         if (messages.some((message) => message.type === 'error')) throw new Error('Worker initialization failed');

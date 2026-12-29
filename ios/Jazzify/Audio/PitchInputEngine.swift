@@ -93,7 +93,7 @@ final class PitchInputEngine: @unchecked Sendable {
     private var inferenceFrameSec = PitchInputEngine.baseFrameSec
     private var configuredSensitivity = 3
     private var sensitivityScale: PitchOnsetSensitivity.Scale = .ui5
-    private var configuredPitchStableFrames = 4
+    private var configuredPitchStableFrames = 2
     private var configuredInstrumentFamily: PitchOnsetTrackerConfig.InstrumentFamily = .piano
     private var shiftSemitones = 0
     private var generationId = 0

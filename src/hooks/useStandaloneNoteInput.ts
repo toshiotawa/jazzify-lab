@@ -57,6 +57,8 @@ interface UseStandaloneNoteInputOptions {
   audioDeviceIdOverride?: string | null;
   /** 指定時は gameStore の入力チャンネルを使わない。 */
   voiceInputChannelOverride?: number;
+  /** アンマウント時に true を返すと、マイクを止めずに次の接続へ引き継ぐ。解放は呼び出し側が行う。 */
+  shouldRetainVoiceStream?: () => boolean;
 }
 
 interface UseStandaloneNoteInputResult {
@@ -83,6 +85,7 @@ export const useStandaloneNoteInput = ({
   voiceLowRegisterOverride,
   audioDeviceIdOverride,
   voiceInputChannelOverride,
+  shouldRetainVoiceStream,
 }: UseStandaloneNoteInputOptions): UseStandaloneNoteInputResult => {
   const settings = useGameStore((state) => state.settings);
   const effectiveMethod = inputMethodOverride ?? settings.inputMethod;
@@ -105,6 +108,7 @@ export const useStandaloneNoteInput = ({
   const instrumentFamilyRef = useRef(instrumentFamily);
   const voiceRecognitionModeOverrideRef = useRef(voiceRecognitionModeOverride);
   const voiceLowRegisterOverrideRef = useRef(voiceLowRegisterOverride);
+  const shouldRetainVoiceStreamRef = useRef(shouldRetainVoiceStream);
   const effectiveRecognitionMode = voiceRecognitionModeOverride
     ?? normalizeVoiceRecognitionMode(settings.voiceRecognitionMode);
   masterVolumeRef.current = masterVolume;
@@ -112,6 +116,7 @@ export const useStandaloneNoteInput = ({
   instrumentFamilyRef.current = instrumentFamily;
   voiceRecognitionModeOverrideRef.current = voiceRecognitionModeOverride;
   voiceLowRegisterOverrideRef.current = voiceLowRegisterOverride;
+  shouldRetainVoiceStreamRef.current = shouldRetainVoiceStream;
 
   useEffect(() => {
     onNoteOnRef.current = onNoteOn;
@@ -148,7 +153,9 @@ export const useStandaloneNoteInput = ({
     return () => {
       connectGenerationRef.current += 1;
       void midi.destroy();
-      void polyRef.current?.disconnect();
+      void polyRef.current?.disconnect({
+        retainStream: shouldRetainVoiceStreamRef.current?.() ?? false,
+      });
       midiRef.current = null;
       polyRef.current = null;
     };

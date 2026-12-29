@@ -119,6 +119,28 @@ describe('useStandaloneNoteInput imperative expectedPitchCandidates', () => {
     expect(voiceMocks.setExpectedPitchCandidates).toHaveBeenCalledWith(next);
   });
 
+  it('decides at unmount whether the microphone stream is handed over', async () => {
+    let retain = false;
+    const mount = async (): Promise<() => void> => {
+      const { unmount } = renderHook(() => useStandaloneNoteInput({
+        onNoteOn: vi.fn(),
+        inputMethod: 'voice',
+        shouldRetainVoiceStream: () => retain,
+      }));
+      await waitFor(() => expect(voiceMocks.connect).toHaveBeenCalled());
+      voiceMocks.connect.mockClear();
+      return unmount;
+    };
+
+    (await mount())();
+    expect(voiceMocks.disconnect).toHaveBeenLastCalledWith({ retainStream: false });
+
+    const unmount = await mount();
+    retain = true;
+    unmount();
+    expect(voiceMocks.disconnect).toHaveBeenLastCalledWith({ retainStream: true });
+  });
+
   it('skips ensureBattlePianoAudio in voice mode and runs it in midi mode with playMidiSound', async () => {
     const { rerender } = renderHook(
       ({ inputMethod, playMidiSound }: { inputMethod: 'voice' | 'midi' | 'touch'; playMidiSound: boolean }) => (

@@ -1,10 +1,19 @@
 import { useEffect, useRef } from 'react';
 import { FantasySoundManager } from '@/utils/FantasySoundManager';
 
+const playDefaultClearJingle = (): void => {
+  FantasySoundManager.playQuestCompleteJingle();
+};
+
+const playDefaultGameOverJingle = (): void => {
+  FantasySoundManager.playGameOverJingle();
+};
+
 /** ゲームクリア（stageClear）遷移時にクエスト完了ジングルを 1 回だけ再生 */
 export function useQuestCompleteJingleOnStageClear(
   gameState: string,
   stageClearValue = 'stageClear',
+  playJingle: () => void = playDefaultClearJingle,
 ): void {
   const playedRef = useRef(false);
 
@@ -13,7 +22,7 @@ export function useQuestCompleteJingleOnStageClear(
       if (!playedRef.current) {
         playedRef.current = true;
         try {
-          FantasySoundManager.playQuestCompleteJingle();
+          playJingle();
         } catch {
           /* noop */
         }
@@ -21,7 +30,7 @@ export function useQuestCompleteJingleOnStageClear(
     } else {
       playedRef.current = false;
     }
-  }, [gameState, stageClearValue]);
+  }, [gameState, playJingle, stageClearValue]);
 }
 
 /** Tutorial 完了 CTA 表示時にクエスト完了ジングルを 1 回だけ再生 */
@@ -49,6 +58,7 @@ export function useQuestCompleteJingleWhenVisible(visible: boolean): void {
 export function useGameOverJingleOnGameOver(
   gameState: string,
   gameOverValue = 'gameOver',
+  playJingle: () => void = playDefaultGameOverJingle,
 ): void {
   const playedRef = useRef(false);
 
@@ -57,7 +67,7 @@ export function useGameOverJingleOnGameOver(
       if (!playedRef.current) {
         playedRef.current = true;
         try {
-          FantasySoundManager.playGameOverJingle();
+          playJingle();
         } catch {
           /* noop */
         }
@@ -65,5 +75,5 @@ export function useGameOverJingleOnGameOver(
     } else {
       playedRef.current = false;
     }
-  }, [gameState, gameOverValue]);
+  }, [gameOverValue, gameState, playJingle]);
 }

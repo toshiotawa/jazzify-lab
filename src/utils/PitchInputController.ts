@@ -298,8 +298,8 @@ export class PitchInputController {
         generationId: 0,
         shiftSemitones: 0,
         config: {
-          pitchStableFrames: 4,
-          fastResponse: false,
+          pitchStableFrames: 2,
+          fastResponse: true,
         },
       });
     }).catch((error: unknown) => {
@@ -344,7 +344,7 @@ export class PitchInputController {
   private captureChannelCount: number | null = null;
   private sensitivityLevel = 3;
   private sensitivityScale: PitchSensitivityScale = 'ui5';
-  private pitchStableFrames = 4;
+  private pitchStableFrames = 2;
   private expectedPitchMask = 0;
   private expectedPitchMidis: number[] = [];
   private repeatPitchClassMask = 0;

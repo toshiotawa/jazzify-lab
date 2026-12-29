@@ -10,6 +10,9 @@ import { sha } from './score.mjs';
 const root = new URL('../../', import.meta.url);
 const chunk = 240;
 const warmup = 4;
+// Matches production. Pinned baselines keep the settings they shipped with.
+const onsetConfig = { pitchStableFrames: 2, fastResponse: true };
+const baselineOnsetConfig = { pitchStableFrames: 4, fastResponse: false };
 
 function candidatesAtSample(expected, sample) {
   const empty = { expectedPitchMask: 0, expectedPitchMidis: [], repeatPitchClassMask: 0 };
@@ -81,7 +84,7 @@ export async function createReplay(directory, gitFile) {
       const initial = candidatesAtSample(expected, 0);
       await control({
         type: 'init', generationId, pitchEngine: 'pesto', sensitivity, sensitivityScale, shiftSemitones: 0,
-        config: { pitchStableFrames: 4, fastResponse: false },
+        config: gitFile ? baselineOnsetConfig : onsetConfig,
         expectedPitchMask: initial.expectedPitchMask,
         expectedPitchMidis: initial.expectedPitchMidis,
         repeatPitchClassMask: initial.repeatPitchClassMask,

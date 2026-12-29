@@ -33,6 +33,11 @@ import { collectMidisFromMusicXmlText, computeEarTrainingStageMidiMidis } from '
 import { cn } from '@/utils/cn';
 import { useStandaloneNoteInput } from '@/hooks/useStandaloneNoteInput';
 import {
+  playEarTrainingClearJingle,
+  playEarTrainingGameOverJingle,
+  preloadEarTrainingResultJingles,
+} from '@/utils/earTrainingResultJingle';
+import {
   markAudioUserInteraction,
   playNote,
   stopNote,
@@ -444,8 +449,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     };
   }, [osmdHpPasses, stage, usesOsmdAutoCombat]);
 
-  useQuestCompleteJingleOnStageClear(gameState);
-  useGameOverJingleOnGameOver(gameState);
+  useQuestCompleteJingleOnStageClear(gameState, 'stageClear', playEarTrainingClearJingle);
+  useGameOverJingleOnGameOver(gameState, 'gameOver', playEarTrainingGameOverJingle);
   const [activeMeasureNumber, setActiveMeasureNumber] = useState(1);
   const [scoreTimelineArmed, setScoreTimelineArmed] = useState(false);
   const osmdScoreRef = useRef<EarTrainingChordOSMDScoreHandle | null>(null);
@@ -667,6 +672,13 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     }
     prefetchEarTrainingLobbyAssetsFromStage(stage);
   }, [judgmentInputMethod, stage]);
+
+  const usesResultJingles = !tutorial;
+  useEffect(() => {
+    if (usesResultJingles) {
+      preloadEarTrainingResultJingles();
+    }
+  }, [usesResultJingles]);
 
   useEffect(() => {
     if (!practiceMode && !showKeyboardHintsInBattle) {
@@ -2224,9 +2236,12 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   ]);
 
   const handleMidiNoteOn = useCallback((note: number, domTimeStampMs?: number) => {
-    ensureBattlePianoAudioLazy();
+    // 音声入力は発音しない。演奏中にピアノ用 AudioContext を作ると Safari で伴奏が途切れる。
+    if (judgmentInputMethod !== 'voice') {
+      ensureBattlePianoAudioLazy();
+    }
     handleNoteInputRef.current(note, domTimeStampMs);
-  }, [ensureBattlePianoAudioLazy]);
+  }, [ensureBattlePianoAudioLazy, judgmentInputMethod]);
 
   const ensureBattleAudioReady = useCallback(async (): Promise<void> => {
     ensureBattlePianoAudioLazy();
@@ -2822,6 +2837,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       : undefined,
     audioDeviceIdOverride: playSession ? (playSession.voiceAudioDeviceId ?? 'default') : undefined,
     voiceInputChannelOverride: playSession ? (playSession.voiceInputChannel ?? 1) : undefined,
+    shouldRetainVoiceStream: playSession?.shouldRetainVoiceStream,
   });
   setStandaloneExpectedPitchCandidatesRef.current = setStandaloneExpectedPitchCandidates;
   useEffect(() => {
