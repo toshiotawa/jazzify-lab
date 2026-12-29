@@ -16,10 +16,10 @@ const baseCampaign: ActiveBillingCampaign = {
   allow_with_trial: true,
   badge_text_ja: 'キャンペーン',
   badge_text_en: 'Campaign',
-  copy_ja: '最初の2ヶ月は月額¥2,027。',
-  copy_en: 'First 2 months are $13/mo.',
-  discounted_price_label_ja: '¥2,027/月 (最初の2ヶ月)',
-  discounted_price_label_en: '$13/mo (first 2 months)',
+  copy_ja: '初月は月額¥500。',
+  copy_en: 'The first month is $4.99.',
+  discounted_price_label_ja: '¥500/月 (初月)',
+  discounted_price_label_en: '$4.99 (first month)',
 };
 
 describe('buildBundleCampaignCardDisplay', () => {
@@ -27,13 +27,13 @@ describe('buildBundleCampaignCardDisplay', () => {
     const display = buildBundleCampaignCardDisplay(
       baseCampaign,
       false,
-      '月額¥9,960',
+      '月額¥5,980',
       '2027/01/31(日) 23:59までのお申し込み',
     );
     expect(display).not.toBeNull();
     expect(display?.limitedBadge).toBe('期間限定');
-    expect(display?.discountedPriceLabel).toBe('¥2,027/月 (最初の2ヶ月)');
-    expect(display?.afterPromoNote).toBe('その後は月額¥9,960');
+    expect(display?.discountedPriceLabel).toBe('¥500/月 (初月)');
+    expect(display?.afterPromoNote).toBe('その後は月額¥5,980');
     expect(display?.deadlineNote).toBe('2027/01/31(日) 23:59までのお申し込み');
   });
 
@@ -45,12 +45,12 @@ describe('buildBundleCampaignCardDisplay', () => {
     const display = buildBundleCampaignCardDisplay(
       usdCampaign,
       true,
-      '$59.99/month',
+      '$39.99/month',
       'Sign up by Jan 31, 2027, 11:59 PM PT',
     );
     expect(display?.limitedBadge).toBe('Limited-time');
-    expect(display?.discountedPriceLabel).toBe('$13/mo (first 2 months)');
-    expect(display?.afterPromoNote).toBe('Then $59.99/month');
+    expect(display?.discountedPriceLabel).toBe('$4.99 (first month)');
+    expect(display?.afterPromoNote).toBe('Then $39.99/month');
     expect(display?.deadlineNote).toBe('Sign up by Jan 31, 2027, 11:59 PM PT');
   });
 
@@ -60,7 +60,7 @@ describe('buildBundleCampaignCardDisplay', () => {
       discounted_price_label_ja: '   ',
       discounted_price_label_en: '',
     };
-    expect(buildBundleCampaignCardDisplay(empty, false, '月額¥9,960')).toBeNull();
+    expect(buildBundleCampaignCardDisplay(empty, false, '月額¥5,980')).toBeNull();
   });
 
   it('omits deadline note when ends_at is null and no override is provided', () => {
@@ -71,7 +71,7 @@ describe('buildBundleCampaignCardDisplay', () => {
     const display = buildBundleCampaignCardDisplay(
       openEnded,
       false,
-      '月額¥9,960',
+      '月額¥5,980',
     );
     expect(display?.deadlineNote).toBeNull();
   });

@@ -17,17 +17,17 @@ export type MarketingCampaignAudience = 'domestic' | 'overseas';
 export const MARKETING_CAMPAIGN = {
   id: 'coaching_plan_jan2027',
   trialDays: 7,
-  discountedMonths: 2,
-  /** Domestic first 2 paid months after trial (regular ¥9,960). */
-  priceJpy: 2027,
-  /** Overseas first 2 paid months after trial (regular $59.99). */
-  priceUsd: 13,
-  /** amount_off on Stripe coupons: 9960-2027=7933 JPY; 5999-1300=4699 USD cents */
-  stripeAmountOffJpy: 7933,
-  stripeAmountOffUsdCents: 4699,
+  discountedMonths: 1,
+  /** Domestic first paid month after trial (regular ¥5,980). */
+  priceJpy: 500,
+  /** Overseas first paid month after trial (regular $39.99). */
+  priceUsd: 4.99,
+  /** amount_off on Stripe coupons: 5980-500=5480 JPY; 3999-499=3500 USD cents */
+  stripeAmountOffJpy: 5480,
+  stripeAmountOffUsdCents: 3500,
   /** Live Stripe coupons with redeem_by = regional 2027-01-31 23:59:59. */
-  stripeCouponIdJpy: 'jazzify_2027_coaching_first2_jpy_20270131',
-  stripeCouponIdUsd: 'jazzify_2027_coaching_first2_usd_20270131',
+  stripeCouponIdJpy: 'jazzify_2027_coaching_first1_500_jpy_20270131',
+  stripeCouponIdUsd: 'jazzify_2027_coaching_first1_499_usd_20270131',
   promotionCodeJpy: 'COACHING2027JP',
   promotionCodeUsd: 'COACHING2027US',
   /** Domestic: 2027-01-31 23:59:59 JST */
@@ -41,29 +41,31 @@ export const MARKETING_CAMPAIGN = {
     jpy: 'jazzify_coaching_plan_monthly_jpy',
     usd: 'jazzify_coaching_plan_monthly_usd',
   } as const,
-  regularPriceJpy: 9960,
-  regularPriceUsd: 59.99,
+  regularPriceJpy: 5980,
+  regularPriceUsd: 39.99,
   /**
    * Exact `billing_campaigns` rows to insert later (admin / SQL) — NOT applied by this PR.
-   * Coupons already exist in Stripe test mode (same IDs planned for live).
+   * Coupons are created in Stripe live separately (same IDs planned for live).
    *
    * Trial interaction:
    * - First-time Coaching plan from Free: checkout sets trial_period_days=7 AND applies coupon
    *   when allow_with_trial=true (required).
+   * - Coupon duration may be `once` or `repeating` / 1 month. Checkout re-attaches the coupon
+   *   after a $0 trial invoice if Stripe consumed it before the first paid invoice.
    * - Users who already used a trial: willApplyTrial=false, so the campaign still matches
-   *   (!willApplyTrial || allow_with_trial). They get the first-2-months discount without a
+   *   (!willApplyTrial || allow_with_trial). They get the first-month discount without a
    *   second trial.
    * - Stripe Checkout for Coaching plan trial collects a payment method (do not claim
    *   “no credit card required” on paid-trial CTAs).
    *
-   * EN blog CTA assets: campaign PNGs bake in $13; evergreen PNGs live beside them in
+   * EN blog CTA assets: campaign PNGs bake in $4.99; evergreen PNGs live beside them in
    * `en-blog/cta-assets/`. After `endsAtOverseasIso`, run
    * `node en-blog/scripts/select-cta-variant.mjs --evergreen` and upload evergreen CDN keys.
    */
   plannedBillingRows: [
     {
-      name: 'Coaching plan first-2-months JPY Jan 2027',
-      stripe_coupon_id: 'jazzify_2027_coaching_first2_jpy_20270131',
+      name: 'Coaching plan first-month JPY Jan 2027',
+      stripe_coupon_id: 'jazzify_2027_coaching_first1_500_jpy_20270131',
       billing_currency: 'JPY',
       target_plans: ['bundle_monthly'],
       allow_with_trial: true,
@@ -74,16 +76,16 @@ export const MARKETING_CAMPAIGN = {
       badge_text_ja: '期間限定キャンペーン',
       badge_text_en: 'Limited-time campaign',
       copy_ja:
-        '期間限定。7日間無料のあと、最初の2ヶ月は月額¥2,027。コーチングプラン（月額）の新規申し込み向け。プレミアム単体は対象外。',
+        '期間限定。7日間無料のあと、初月は¥500。コーチングプラン（月額）の新規申し込み向け。プレミアム単体は対象外。',
       copy_en:
-        'Limited-time. 7-day free trial, then ¥2,027/mo for your first 2 months. For new Coaching plan monthly signups. Standalone Premium is not eligible.',
-      discounted_price_label_ja: '¥2,027/月（最初の2ヶ月）',
-      discounted_price_label_en: '¥2,027/mo for first 2 months',
+        'Limited-time. 7-day free trial, then ¥500 for your first month. For new Coaching plan monthly signups. Standalone Premium is not eligible.',
+      discounted_price_label_ja: '¥500（初月）',
+      discounted_price_label_en: '¥500 for the first month',
       promotion_code_note: 'COACHING2027JP',
     },
     {
-      name: 'Coaching plan first-2-months USD Jan 2027',
-      stripe_coupon_id: 'jazzify_2027_coaching_first2_usd_20270131',
+      name: 'Coaching plan first-month USD Jan 2027',
+      stripe_coupon_id: 'jazzify_2027_coaching_first1_499_usd_20270131',
       billing_currency: 'USD',
       target_plans: ['bundle_monthly'],
       allow_with_trial: true,
@@ -94,11 +96,11 @@ export const MARKETING_CAMPAIGN = {
       badge_text_ja: '期間限定キャンペーン',
       badge_text_en: 'Limited-time campaign',
       copy_ja:
-        '期間限定。7日間無料のあと、最初の2ヶ月は月額$13。コーチングプラン（月額）の新規申し込み向け。プレミアム単体は対象外。',
+        '期間限定。7日間無料のあと、初月は$4.99。コーチングプラン（月額）の新規申し込み向け。プレミアム単体は対象外。',
       copy_en:
-        'Limited-time. 7-day free trial, then $13/mo for your first 2 months. For new Coaching plan monthly signups. Standalone Premium is not eligible.',
-      discounted_price_label_ja: '$13/月（最初の2ヶ月）',
-      discounted_price_label_en: '$13/mo for first 2 months',
+        'Limited-time. 7-day free trial, then $4.99 for your first month. For new Coaching plan monthly signups. Standalone Premium is not eligible.',
+      discounted_price_label_ja: '$4.99（初月）',
+      discounted_price_label_en: '$4.99 for the first month',
       promotion_code_note: 'COACHING2027US',
     },
   ],
@@ -140,7 +142,7 @@ export const formatMarketingCampaignPriceLabel = (
     const resolvedLocale = resolveFallbackAppLocale(english, locale);
     return `¥${MARKETING_CAMPAIGN.priceJpy.toLocaleString(getIntlLocale(resolvedLocale))}`;
   }
-  return `$${MARKETING_CAMPAIGN.priceUsd}`;
+  return `$${MARKETING_CAMPAIGN.priceUsd.toFixed(2)}`;
 };
 
 interface MarketingCampaignDisplayCopy {
@@ -196,10 +198,10 @@ interface LocalizedCampaignTemplates {
 
 /**
  * Campaign copy for all 8 LP locales.
- * Placeholders: {price} campaign monthly price, {deadline} regional deadline,
- * {trialDays}, {months} discounted months.
+ * Placeholders: {price} campaign first-month price, {deadline} regional deadline,
+ * {trialDays}.
  * Rules kept identical across locales: Coaching plan (Premium + Coaching) monthly only,
- * 7-day free trial for first-time signups from Free, first 2 months discounted,
+ * 7-day free trial for first-time signups from Free, first paid month discounted,
  * prior trial users still get the discount, standalone Premium excluded,
  * Web checkout only (not iOS App Store in-app purchases), ends Jan 31, 2027.
  */
@@ -212,17 +214,17 @@ const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
     signupDomestic: '2027/01/31(日) 23:59までのお申し込み',
     signupOverseas: '2027/01/31(日) 23:59（米国太平洋時間）までのお申し込み',
     bannerEyebrow: '期間限定キャンペーン',
-    bannerTitle: 'コーチングプラン：{trialDays}日間無料のあと、最初の{months}ヶ月は月額{price}{dailyYenNote}',
+    bannerTitle: 'コーチングプラン：{trialDays}日間無料のあと、初月は{price}',
     bannerBody:
       '対象はコーチングプラン（プレミアム＋コーチング）月額の新規申し込みのみ。期間限定・期限は{deadline}まで。Webからの決済のみ対象（iOSアプリ内課金／App Store経由は対象外）。',
     heroTitle: '2027年ジャズ始めようキャンペーン',
     pricingBadge: '期間限定キャンペーン',
     pricingDeadlineHighlight: '期限：{deadline}',
-    pricingHighlight: '{trialDays}日間無料 → 最初の{months}ヶ月は月額{price}',
+    pricingHighlight: '{trialDays}日間無料 → 初月は{price}',
     pricingLeadAddon: '期間限定：コーチングプランのキャンペーン価格は{deadline}まで。',
     bannerCta: 'キャンペーン料金を見る',
     startCta: 'キャンペーンで始める',
-    campaignPriceSuffix: '/月（最初の2ヶ月・税込）',
+    campaignPriceSuffix: '（初月・税込）',
     thenRegular: 'その後は通常のコーチングプラン（{regular}）',
   },
   en: {
@@ -231,17 +233,17 @@ const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
     signupDomestic: 'Sign up by Jan 31, 2027, 11:59 PM JST',
     signupOverseas: 'Sign up by Jan 31, 2027, 11:59 PM PT',
     bannerEyebrow: 'Limited-time campaign',
-    bannerTitle: 'Coaching plan: {trialDays}-day free trial, then {price}/mo for your first {months} months',
+    bannerTitle: 'Coaching plan: {trialDays}-day free trial, then {price} for your first month',
     bannerBody:
       'For new Coaching plan (Premium + Coaching) monthly signups only. Limited-time offer ends {deadline}. Available via Web checkout only (not applicable to iOS App Store in-app purchases).',
     heroTitle: '2027 Start Jazz Campaign',
     pricingBadge: 'Limited-time campaign',
     pricingDeadlineHighlight: 'Ends {deadline}',
-    pricingHighlight: '{trialDays}-day free trial → first {months} months at {price}/mo',
+    pricingHighlight: '{trialDays}-day free trial → first month at {price}',
     pricingLeadAddon: 'Limited-time Coaching plan campaign pricing available through {deadline}.',
     bannerCta: 'See campaign pricing',
     startCta: 'Start campaign offer',
-    campaignPriceSuffix: '/mo for first 2 months',
+    campaignPriceSuffix: ' for the first month',
     thenRegular: 'Then regular Coaching plan ({regular})',
   },
   de: {
@@ -251,18 +253,18 @@ const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
     signupOverseas: 'Anmeldung bis 31.01.2027, 23:59 Uhr US-Pazifikzeit',
     bannerEyebrow: 'Zeitlich begrenzte Aktion',
     bannerTitle:
-      'Coaching-Tarif: {trialDays} Tage kostenlos testen, danach {price}/Monat für die ersten {months} Monate',
+      'Coaching-Tarif: {trialDays} Tage kostenlos testen, danach {price} im ersten Monat',
     bannerBody:
       'Nur für neue Monatsabonnements des Coaching-Tarifs (Premium + Coaching). Das zeitlich begrenzte Angebot endet am {deadline}. Nur über den Web-Checkout verfügbar (gilt nicht für In-App-Käufe im iOS App Store).',
     heroTitle: 'Jazz-Start-Aktion 2027',
     pricingBadge: 'Zeitlich begrenzte Aktion',
     pricingDeadlineHighlight: 'Endet am {deadline}',
-    pricingHighlight: '{trialDays} Tage kostenlos → erste {months} Monate für {price}/Monat',
+    pricingHighlight: '{trialDays} Tage kostenlos → erster Monat für {price}',
     pricingLeadAddon:
       'Zeitlich begrenzt: Die Aktionspreise für den Coaching-Tarif gelten bis {deadline}.',
     bannerCta: 'Aktionspreise ansehen',
     startCta: 'Mit der Aktion starten',
-    campaignPriceSuffix: '/Monat für die ersten 2 Monate',
+    campaignPriceSuffix: ' im ersten Monat',
     thenRegular: 'Danach gilt der reguläre Coaching-Tarif ({regular})',
   },
   fr: {
@@ -272,18 +274,18 @@ const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
     signupOverseas: 'Inscription jusqu’au 31/01/2027 à 23:59, heure du Pacifique (États-Unis)',
     bannerEyebrow: 'Offre à durée limitée',
     bannerTitle:
-      'Formule Coaching : {trialDays} jours d’essai gratuit, puis {price}/mois pendant les {months} premiers mois',
+      'Formule Coaching : {trialDays} jours d’essai gratuit, puis {price} le premier mois',
     bannerBody:
       'Réservée aux nouvelles souscriptions mensuelles à la formule Coaching (Premium + Coaching). Offre à durée limitée jusqu’au {deadline}. Disponible uniquement via le paiement sur le Web (non applicable aux achats intégrés de l’App Store iOS).',
     heroTitle: 'Offre « Commencez le jazz en 2027 »',
     pricingBadge: 'Offre à durée limitée',
     pricingDeadlineHighlight: 'Jusqu’au {deadline}',
-    pricingHighlight: '{trialDays} jours d’essai gratuit → {months} premiers mois à {price}/mois',
+    pricingHighlight: '{trialDays} jours d’essai gratuit → premier mois à {price}',
     pricingLeadAddon:
       'Durée limitée : les tarifs promotionnels de la formule Coaching sont valables jusqu’au {deadline}.',
     bannerCta: 'Voir les tarifs de l’offre',
     startCta: 'Profiter de l’offre',
-    campaignPriceSuffix: '/mois pendant les 2 premiers mois',
+    campaignPriceSuffix: ' le premier mois',
     thenRegular: 'Ensuite, tarif normal de la formule Coaching ({regular})',
   },
   ko: {
@@ -292,17 +294,17 @@ const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
     signupDomestic: '2027/01/31(일) 23:59 JST까지 신청',
     signupOverseas: '2027/01/31(일) 23:59(미국 태평양 시간)까지 신청',
     bannerEyebrow: '기간 한정 캠페인',
-    bannerTitle: '코칭 플랜: {trialDays}일 무료 체험 후, 처음 {months}개월은 월 {price}',
+    bannerTitle: '코칭 플랜: {trialDays}일 무료 체험 후, 첫 달은 {price}',
     bannerBody:
       '코칭 플랜(프리미엄 + 코칭) 월간 신규 가입에만 적용됩니다. 기간 한정 혜택은 {deadline}까지입니다. 웹 결제에만 적용되며, iOS App Store 인앱 결제에는 적용되지 않습니다.',
     heroTitle: '2027 재즈 시작 캠페인',
     pricingBadge: '기간 한정 캠페인',
     pricingDeadlineHighlight: '기한: {deadline}',
-    pricingHighlight: '{trialDays}일 무료 체험 → 처음 {months}개월은 월 {price}',
+    pricingHighlight: '{trialDays}일 무료 체험 → 첫 달 {price}',
     pricingLeadAddon: '기간 한정: 코칭 플랜 캠페인 가격은 {deadline}까지 적용됩니다.',
     bannerCta: '캠페인 요금 보기',
     startCta: '캠페인으로 시작하기',
-    campaignPriceSuffix: '/월(처음 2개월)',
+    campaignPriceSuffix: '(첫 달)',
     thenRegular: '이후에는 일반 코칭 플랜({regular})',
   },
   'zh-Hant': {
@@ -311,17 +313,17 @@ const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
     signupDomestic: '請於 2027/01/31（日）23:59 JST 前申請',
     signupOverseas: '請於 2027/01/31（日）23:59（美國太平洋時間）前申請',
     bannerEyebrow: '期間限定優惠',
-    bannerTitle: 'Coaching 方案：{trialDays} 天免費試用，之後前 {months} 個月每月 {price}',
+    bannerTitle: 'Coaching 方案：{trialDays} 天免費試用，之後首月 {price}',
     bannerBody:
       '僅限 Coaching 方案（Premium + Coaching）月繳的新訂閱。期間限定優惠至{deadline}為止。僅適用於網頁版結帳（不適用於 iOS App Store 應用程式內購買）。',
     heroTitle: '2027 開始學爵士優惠活動',
     pricingBadge: '期間限定優惠',
     pricingDeadlineHighlight: '截止：{deadline}',
-    pricingHighlight: '{trialDays} 天免費試用 → 前 {months} 個月每月 {price}',
+    pricingHighlight: '{trialDays} 天免費試用 → 首月 {price}',
     pricingLeadAddon: '期間限定：Coaching 方案優惠價格適用至 {deadline}。',
     bannerCta: '查看優惠價格',
     startCta: '以優惠方案開始',
-    campaignPriceSuffix: '/月（前 2 個月）',
+    campaignPriceSuffix: '（首月）',
     thenRegular: '之後恢復一般 Coaching 方案（{regular}）',
   },
   it: {
@@ -331,18 +333,18 @@ const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
     signupOverseas: 'Iscrizione entro il 31/01/2027, 23:59 ora del Pacifico (USA)',
     bannerEyebrow: 'Promozione a tempo limitato',
     bannerTitle:
-      'Piano Coaching: {trialDays} giorni di prova gratuita, poi {price}/mese per i primi {months} mesi',
+      'Piano Coaching: {trialDays} giorni di prova gratuita, poi {price} il primo mese',
     bannerBody:
       'Solo per i nuovi abbonamenti mensili al piano Coaching (Premium + Coaching). L’offerta a tempo limitato termina il {deadline}. Disponibile solo con il pagamento via Web (non si applica agli acquisti in-app dell’App Store iOS).',
     heroTitle: 'Promozione «Inizia il jazz nel 2027»',
     pricingBadge: 'Promozione a tempo limitato',
     pricingDeadlineHighlight: 'Termina il {deadline}',
-    pricingHighlight: '{trialDays} giorni di prova gratuita → primi {months} mesi a {price}/mese',
+    pricingHighlight: '{trialDays} giorni di prova gratuita → primo mese a {price}',
     pricingLeadAddon:
       'A tempo limitato: i prezzi promozionali del piano Coaching sono disponibili fino al {deadline}.',
     bannerCta: 'Vedi i prezzi della promozione',
     startCta: 'Inizia con la promozione',
-    campaignPriceSuffix: '/mese per i primi 2 mesi',
+    campaignPriceSuffix: ' il primo mese',
     thenRegular: 'Poi il piano Coaching al prezzo normale ({regular})',
   },
   es: {
@@ -352,18 +354,18 @@ const LOCALIZED_CAMPAIGN_TEMPLATES: Readonly<
     signupOverseas: 'Suscríbete antes del 31/01/2027, 23:59 hora del Pacífico (EE. UU.)',
     bannerEyebrow: 'Campaña por tiempo limitado',
     bannerTitle:
-      'Plan Coaching: {trialDays} días de prueba gratis, luego {price}/mes durante los primeros {months} meses',
+      'Plan Coaching: {trialDays} días de prueba gratis, luego {price} el primer mes',
     bannerBody:
       'Solo para nuevas suscripciones mensuales al plan Coaching (Premium + Coaching). La oferta por tiempo limitado termina el {deadline}. Disponible solo mediante el pago por Web (no se aplica a las compras dentro de la app de iOS en App Store).',
     heroTitle: 'Campaña «Empieza el jazz en 2027»',
     pricingBadge: 'Campaña por tiempo limitado',
     pricingDeadlineHighlight: 'Termina el {deadline}',
-    pricingHighlight: '{trialDays} días de prueba gratis → primeros {months} meses a {price}/mes',
+    pricingHighlight: '{trialDays} días de prueba gratis → primer mes a {price}',
     pricingLeadAddon:
       'Por tiempo limitado: los precios de campaña del plan Coaching están disponibles hasta el {deadline}.',
     bannerCta: 'Ver precios de la campaña',
     startCta: 'Empezar con la campaña',
-    campaignPriceSuffix: '/mes durante los primeros 2 meses',
+    campaignPriceSuffix: ' el primer mes',
     thenRegular: 'Después, el plan Coaching a precio normal ({regular})',
   },
 };
@@ -394,12 +396,7 @@ export const getMarketingCampaignDisplayCopy = (
     template
       .replace(/\{price\}/g, price)
       .replace(/\{deadline\}/g, deadline)
-      .replace(/\{trialDays\}/g, String(MARKETING_CAMPAIGN.trialDays))
-      .replace(/\{months\}/g, String(MARKETING_CAMPAIGN.discountedMonths))
-      .replace(
-        /\{dailyYenNote\}/g,
-        domestic ? `（1日約${Math.round(MARKETING_CAMPAIGN.priceJpy / 30)}円・月30日換算）` : '',
-      );
+      .replace(/\{trialDays\}/g, String(MARKETING_CAMPAIGN.trialDays));
   return {
     bannerEyebrow: fill(t.bannerEyebrow),
     bannerTitle: fill(t.bannerTitle),

@@ -136,7 +136,7 @@
       },
       {
         "name": "Premium + Coaching",
-        "price": "$59.99",
+        "price": "$39.99",
         "suffix": "/tháng",
         "badge": "Dùng thử 7 ngày (Web)",
         "highlight": true,
@@ -150,7 +150,7 @@
         "cta": "Bắt đầu trên Web"
       }
     ],
-    "premiumNote": "Premium Hàng tháng: $24.99/tháng"
+    "premiumNote": "Premium Hàng tháng: $19.99/tháng"
   },
   "blogSection": {
     "pageTitle": "Blog Jazzify (Tiếng Việt) — Piano jazz, lý thuyết và hướng dẫn nghe nhạc",

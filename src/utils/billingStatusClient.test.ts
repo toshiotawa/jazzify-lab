@@ -25,7 +25,7 @@ describe('normalizeBillingStatusPayload', () => {
 
     expect(payload.can_cancel_pending_plan_change).toBe(false);
 
-    expect(payload.next_billing_amount_jpy).toBe(3980);
+    expect(payload.next_billing_amount_jpy).toBe(2980);
 
     expect(payload.can_manage_payment).toBe(true);
 
@@ -166,7 +166,7 @@ describe('normalizeBillingStatusPayload', () => {
 
     expect(payload.next_billing_amount_jpy).toBeNull();
 
-    expect(payload.next_billing_amount_usd).toBe(24.99);
+    expect(payload.next_billing_amount_usd).toBe(19.99);
 
     expect(payload.billing_currency).toBe('USD');
   });
@@ -290,7 +290,7 @@ describe('normalizeBillingStatusPayload', () => {
 
     expect(optimistic?.can_change_plan).toBe(false);
 
-    expect(optimistic?.next_billing_amount_jpy).toBe(3980);
+    expect(optimistic?.next_billing_amount_jpy).toBe(2980);
   });
 
   it('optimistically restores active billing after Lemon resume', () => {
@@ -372,7 +372,7 @@ describe('nextBillingAmountFromPayload', () => {
       entitlement_state: 'active',
       plan_code: 'core_monthly',
       billing_currency: 'JPY',
-      next_billing_amount_jpy: 9960,
+      next_billing_amount_jpy: 8960,
       coaching_subscription: {
         provider: 'stripe',
         status: 'active',
@@ -385,10 +385,10 @@ describe('nextBillingAmountFromPayload', () => {
       },
     });
     const jpyAmount = nextBillingAmountFromPayload(jpyBundled);
-    expect(jpyAmount).toBe(9960);
+    expect(jpyAmount).toBe(8960);
     expect(
       jpyAmount !== null ? formatBillingAmountValue(jpyAmount, jpyBundled.plan_code, 'ja', 'JPY') : null,
-    ).toBe('¥9,960/月');
+    ).toBe('¥8,960/月');
     expect(jpyBundled.coaching_subscription?.is_bundled_with_premium).toBe(true);
 
     const usdBundled = normalizeBillingStatusPayload({
@@ -397,7 +397,7 @@ describe('nextBillingAmountFromPayload', () => {
       entitlement_state: 'active',
       plan_code: 'core_monthly',
       billing_currency: 'USD',
-      next_billing_amount_usd: 63.99,
+      next_billing_amount_usd: 58.99,
       coaching_subscription: {
         provider: 'stripe',
         status: 'active',
@@ -411,10 +411,10 @@ describe('nextBillingAmountFromPayload', () => {
       },
     });
     const usdAmount = nextBillingAmountFromPayload(usdBundled);
-    expect(usdAmount).toBe(63.99);
+    expect(usdAmount).toBe(58.99);
     expect(
       usdAmount !== null ? formatBillingAmountValue(usdAmount, usdBundled.plan_code, 'en', 'USD') : null,
-    ).toBe('$63.99/month');
+    ).toBe('$58.99/month');
   });
 
   it('returns null when payload is null', () => {

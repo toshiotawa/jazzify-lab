@@ -29,5 +29,5 @@ node seo-locales/scripts/verify-seo-locales.mjs
 1. `<html lang="...">` with `dir="rtl"` for `ar` and `he`, `canonical`, and `hreflang` (`x-default` → `https://en.jazzify.jp/...`).
 2. App UI language disclosure near CTAs (English + 8 core languages).
 3. Web-billing locales show Web + App Store CTAs with Web-only campaign discount notice.
-4. IAP-guided locales (`pt-BR`, `zh-CN`) route primary CTA to App Store (`id6761457001`), never advertise the $13 Web campaign, and note that Web campaign discounts do not apply to App Store IAP.
+4. IAP-guided locales (`pt-BR`, `zh-CN`) route primary CTA to App Store (`id6761457001`), never advertise the $4.99 Web campaign, and note that Web campaign discounts do not apply to App Store IAP.
 5. Discord community is explicitly marked as paid-plans only and strictly separated from the Japanese community.

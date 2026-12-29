@@ -136,7 +136,7 @@
       },
       {
         "name": "Premium + Coaching",
-        "price": "$59.99",
+        "price": "$39.99",
         "suffix": "/माह",
         "badge": "7 दिन मुफ़्त (Web)",
         "highlight": true,
@@ -150,7 +150,7 @@
         "cta": "वेब पर शुरू करें"
       }
     ],
-    "premiumNote": "Premium मासिक: $24.99/माह"
+    "premiumNote": "Premium मासिक: $19.99/माह"
   },
   "blogSection": {
     "pageTitle": "Jazzify ब्लॉग (हिन्दी) — जैज़ पियानो, थ्योरी और लिसनिंग गाइड",

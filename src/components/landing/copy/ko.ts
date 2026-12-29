@@ -332,7 +332,7 @@ export const COPY_KO: LandingCopy = {
     },
     coachingBundle: {
       name: '프리미엄 + 코칭',
-      price: '$59.99',
+      price: '$39.99',
       jpyAmount: null,
       priceSuffix: '/월',
       badge: '7일 무료 · Free 신규 가입',
@@ -346,7 +346,7 @@ export const COPY_KO: LandingCopy = {
       ],
       cta: '7일 무료 체험 시작하기',
     },
-    premiumNote: 'Premium 단독은 월 $24.99입니다.',
+    premiumNote: 'Premium 단독은 월 $19.99입니다.',
     notes: [
       '청구는 미국 달러(USD)로 이루어집니다.',
     ],

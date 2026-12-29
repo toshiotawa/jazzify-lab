@@ -15,17 +15,17 @@ describe('marketingCampaign', () => {
     vi.useRealTimers();
   });
 
-  it('pins Coaching plan overseas price at $13 and documents Stripe coupon ids', () => {
-    expect(MARKETING_CAMPAIGN.priceUsd).toBe(13);
-    expect(MARKETING_CAMPAIGN.priceJpy).toBe(2027);
+  it('pins Coaching plan overseas price at $4.99 and documents Stripe coupon ids', () => {
+    expect(MARKETING_CAMPAIGN.priceUsd).toBe(4.99);
+    expect(MARKETING_CAMPAIGN.priceJpy).toBe(500);
     expect(MARKETING_CAMPAIGN.stripeCouponIdJpy).toBe(
-      'jazzify_2027_coaching_first2_jpy_20270131',
+      'jazzify_2027_coaching_first1_500_jpy_20270131',
     );
     expect(MARKETING_CAMPAIGN.stripeCouponIdUsd).toBe(
-      'jazzify_2027_coaching_first2_usd_20270131',
+      'jazzify_2027_coaching_first1_499_usd_20270131',
     );
-    expect(MARKETING_CAMPAIGN.stripeAmountOffJpy).toBe(7933);
-    expect(MARKETING_CAMPAIGN.stripeAmountOffUsdCents).toBe(4699);
+    expect(MARKETING_CAMPAIGN.stripeAmountOffJpy).toBe(5480);
+    expect(MARKETING_CAMPAIGN.stripeAmountOffUsdCents).toBe(3500);
     expect(MARKETING_CAMPAIGN.promotionCodeJpy).toBe('COACHING2027JP');
     expect(MARKETING_CAMPAIGN.promotionCodeUsd).toBe('COACHING2027US');
     expect(MARKETING_CAMPAIGN.targetPlan).toBe('bundle_monthly');
@@ -36,13 +36,13 @@ describe('marketingCampaign', () => {
   it('describes exact billing_campaigns rows for later insert without applying them', () => {
     expect(MARKETING_CAMPAIGN.plannedBillingRows).toHaveLength(2);
     expect(MARKETING_CAMPAIGN.plannedBillingRows[0]?.stripe_coupon_id).toBe(
-      'jazzify_2027_coaching_first2_jpy_20270131',
+      'jazzify_2027_coaching_first1_500_jpy_20270131',
     );
     expect(MARKETING_CAMPAIGN.plannedBillingRows[0]?.target_plans).toEqual(['bundle_monthly']);
     expect(MARKETING_CAMPAIGN.plannedBillingRows[0]?.allow_with_trial).toBe(true);
     expect(MARKETING_CAMPAIGN.plannedBillingRows[0]?.ends_at).toBe('2027-01-31T23:59:59+09:00');
     expect(MARKETING_CAMPAIGN.plannedBillingRows[1]?.stripe_coupon_id).toBe(
-      'jazzify_2027_coaching_first2_usd_20270131',
+      'jazzify_2027_coaching_first1_499_usd_20270131',
     );
     expect(MARKETING_CAMPAIGN.plannedBillingRows[1]?.ends_at).toBe('2027-01-31T23:59:59-08:00');
   });
@@ -63,14 +63,14 @@ describe('marketingCampaign', () => {
   });
 
   it('formats regional campaign prices from the shared constant', () => {
-    expect(formatMarketingCampaignPriceLabel('domestic', false)).toBe('¥2,027');
-    expect(formatMarketingCampaignPriceLabel('overseas', true)).toBe('$13');
+    expect(formatMarketingCampaignPriceLabel('domestic', false)).toBe('¥500');
+    expect(formatMarketingCampaignPriceLabel('overseas', true)).toBe('$4.99');
   });
 
-  it('builds Coaching-plan-only display copy at $13 / ¥2,027', () => {
+  it('builds Coaching-plan-only display copy at $4.99 / ¥500', () => {
     const ja = getMarketingCampaignDisplayCopy('domestic', false);
     expect(ja.bannerTitle).toContain('コーチングプラン');
-    expect(ja.bannerTitle).toContain('¥2,027');
+    expect(ja.bannerTitle).toContain('¥500');
     expect(ja.pricingBadge).toBe('期間限定キャンペーン');
     expect(ja.heroTitle).toBe('2027年ジャズ始めようキャンペーン');
     expect(ja.signupDeadlineLabel).toBe('2027/01/31(日) 23:59までのお申し込み');
@@ -79,7 +79,7 @@ describe('marketingCampaign', () => {
 
     const en = getMarketingCampaignDisplayCopy('overseas', true);
     expect(en.bannerTitle).toContain('Coaching plan');
-    expect(en.bannerTitle).toContain('$13');
+    expect(en.bannerTitle).toContain('$4.99');
     expect(en.pricingBadge).toBe('Limited-time campaign');
     expect(en.heroTitle).toBe('2027 Start Jazz Campaign');
     expect(en.signupDeadlineLabel).toBe('Sign up by Jan 31, 2027, 11:59 PM PT');
@@ -128,11 +128,11 @@ describe('marketingCampaign', () => {
     ];
 
     const withTrial = selectBestBillingCampaignRow(rows, 'bundle_monthly', 'JPY', true);
-    expect(withTrial?.stripe_coupon_id).toBe('jazzify_2027_coaching_first2_jpy_20270131');
+    expect(withTrial?.stripe_coupon_id).toBe('jazzify_2027_coaching_first1_500_jpy_20270131');
 
     const trialAlreadyUsed = selectBestBillingCampaignRow(rows, 'bundle_monthly', 'JPY', false);
     expect(trialAlreadyUsed?.stripe_coupon_id).toBe(
-      'jazzify_2027_coaching_first2_jpy_20270131',
+      'jazzify_2027_coaching_first1_500_jpy_20270131',
     );
 
     const premiumPlan = selectBestBillingCampaignRow(rows, 'premium_monthly', 'JPY', false);

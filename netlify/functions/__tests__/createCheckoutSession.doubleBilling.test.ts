@@ -50,6 +50,7 @@ const mockState = vi.hoisted(() => ({
   sessionsCreate: vi.fn(),
   sessionsRetrieve: vi.fn(),
   pricesList: vi.fn(),
+  pricesRetrieve: vi.fn(),
 }));
 
 const createMockSupabase = () => ({
@@ -94,7 +95,7 @@ vi.mock('../lib/stripeBilling', async (importOriginal) => {
           retrieve: mockState.sessionsRetrieve,
         },
       },
-      prices: { list: mockState.pricesList },
+      prices: { list: mockState.pricesList, retrieve: mockState.pricesRetrieve },
     })),
   };
 });

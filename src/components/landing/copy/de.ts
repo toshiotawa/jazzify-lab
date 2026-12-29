@@ -332,7 +332,7 @@ export const COPY_DE: LandingCopy = {
     },
     coachingBundle: {
       name: 'Premium + Coaching',
-      price: '$59.99',
+      price: '$39.99',
       jpyAmount: null,
       priceSuffix: '/Monat',
       badge: '7 Tage gratis · Neu ab Free',
@@ -346,7 +346,7 @@ export const COPY_DE: LandingCopy = {
       ],
       cta: '7 Tage kostenlos testen',
     },
-    premiumNote: 'Nur Premium kostet $24.99/Monat.',
+    premiumNote: 'Nur Premium kostet $19.99/Monat.',
     notes: [
       'Die Abrechnung erfolgt in US-Dollar (USD).',
     ],

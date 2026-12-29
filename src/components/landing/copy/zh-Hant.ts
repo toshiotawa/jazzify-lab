@@ -332,7 +332,7 @@ export const COPY_ZH_HANT: LandingCopy = {
     },
     coachingBundle: {
       name: 'Premium + Coaching',
-      price: '$59.99',
+      price: '$39.99',
       jpyAmount: null,
       priceSuffix: '/月',
       badge: '7 天免費 · Free 首次訂閱',
@@ -346,7 +346,7 @@ export const COPY_ZH_HANT: LandingCopy = {
       ],
       cta: '開始 7 天免費試用',
     },
-    premiumNote: '僅 Premium 為每月 $24.99。',
+    premiumNote: '僅 Premium 為每月 $19.99。',
     notes: [
       '結帳幣別為美元（USD）。',
     ],

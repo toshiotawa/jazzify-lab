@@ -360,7 +360,7 @@ export const handler: Handler = async (event, _context) => {
       profile.lemon_trial_used === true ||
       profile.stripe_trial_start != null;
     // 7-day trial: Coaching plan only (not standalone Premium). Campaign discount for
-    // first 2 months comes from billing_campaigns (target_plans: bundle_monthly).
+    // the first paid month comes from billing_campaigns (target_plans: bundle_monthly).
     const willApplyTrial = isCoachingPlanCheckout && !trialAlreadyUsed;
 
     const campaignTargetPlan = resolveCampaignTargetPlan(productKind, planTarget);

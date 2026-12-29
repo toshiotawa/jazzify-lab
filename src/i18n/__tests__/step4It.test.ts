@@ -18,7 +18,7 @@ describe('Step 4 it locale integration', () => {
   it('returns Italian landing copy when locale=it', () => {
     const itLocale = getLandingCopy(true, { locale: 'it', inJapan: false });
     expect(itLocale.header.signup).toBe('Registrati');
-    expect(itLocale.pricing.premiumNote).toContain('$24.99');
+    expect(itLocale.pricing.premiumNote).toContain('$19.99');
     expect(itLocale.seo.title).toContain('Jazzify');
 
     expect(getLandingCopy(true, { locale: 'en', inJapan: false }).header.signup).toBe('Sign up');
@@ -53,6 +53,6 @@ describe('Step 4 it locale integration', () => {
     const paywallIt = resolveWebPaywallCopy('chapter_complete', true, false, 'USD', 'bundle_monthly', null, 'it');
     expect(paywallIt.headline).toBe('Premium + Coaching personale');
     expect(paywallIt.ctaLabel).toBe('Prova 7 giorni gratis');
-    expect(paywallIt.ctaFootnote).toContain('$59.99/mese');
+    expect(paywallIt.ctaFootnote).toContain('$39.99/mese');
   });
 });

@@ -136,7 +136,7 @@
       },
       {
         "name": "Premium + Coaching",
-        "price": "$59.99",
+        "price": "$39.99",
         "suffix": "/månad",
         "badge": "7 dagars gratis provperiod (Web)",
         "highlight": true,
@@ -150,7 +150,7 @@
         "cta": "Starta på webben"
       }
     ],
-    "premiumNote": "Premium Månadsvis: $24.99/månad"
+    "premiumNote": "Premium Månadsvis: $19.99/månad"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blogg (Svenska) — Jazzpiano, teori och lyssningsguider",

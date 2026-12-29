@@ -7,14 +7,14 @@ import type { AppLocale } from '@/i18n/locales';
 import type { BillingCurrency } from '@/utils/billingCurrency';
 
 export const PREMIUM_PRICING_JPY = {
-  monthly: 3980,
+  monthly: 2980,
   yearly: 34800,
   yearlyPerMonth: 2900,
   yearlySavings: 12960,
 } as const;
 
 export const PREMIUM_PRICING_USD = {
-  monthly: 24.99,
+  monthly: 19.99,
   yearly: 199,
   yearlyPerMonth: 16.58,
   yearlySavings: 100.88,
@@ -29,11 +29,11 @@ export const COACHING_PRICING_USD = {
 } as const;
 
 export const COACHING_PLAN_PRICING_JPY = {
-  monthly: 9960,
+  monthly: 5980,
 } as const;
 
 export const COACHING_PLAN_PRICING_USD = {
-  monthly: 59.99,
+  monthly: 39.99,
 } as const;
 
 export const BUNDLE_PRICING_JPY = {

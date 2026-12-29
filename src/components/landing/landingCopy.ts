@@ -717,8 +717,8 @@ const COPY_JA: LandingCopy = {
     },
     coachingBundle: {
       name: 'プレミアム＋コーチング',
-      price: '¥9,960',
-      jpyAmount: 9960,
+      price: '¥5,980',
+      jpyAmount: 5980,
       priceSuffix: '/月（税込）',
       badge: 'Free初回限定・7日間無料',
       highlights: [
@@ -733,7 +733,7 @@ const COPY_JA: LandingCopy = {
       ],
       cta: '初回7日間無料で始める',
     },
-    premiumNote: 'プレミアム単体は月額¥3,980（税込）です。',
+    premiumNote: 'プレミアム単体は月額¥2,980（税込）です。',
     notes: [],
   },
   fit: {
@@ -1156,7 +1156,7 @@ const COPY_EN: LandingCopy = {
     },
     coachingBundle: {
       name: 'Premium + Coaching',
-      price: '$59.99',
+      price: '$39.99',
       jpyAmount: null,
       priceSuffix: '/month',
       badge: '7-day trial · New from Free',
@@ -1172,7 +1172,7 @@ const COPY_EN: LandingCopy = {
       ],
       cta: 'Start 7-day free trial',
     },
-    premiumNote: 'Premium only is $24.99/month.',
+    premiumNote: 'Premium only is $19.99/month.',
     notes: [
       'Prices are charged in US dollars (USD).',
     ],

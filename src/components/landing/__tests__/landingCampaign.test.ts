@@ -9,18 +9,18 @@ describe('landing marketing campaign copy', () => {
 
     expect(ja.campaign).not.toBeNull();
     expect(ja.campaign?.title).toContain('コーチングプラン');
-    expect(ja.campaign?.title).toContain('¥2,027');
-    expect(ja.campaign?.title).toContain('1日約68円・月30日換算');
+    expect(ja.campaign?.title).toContain('¥500');
+    expect(ja.campaign?.title).toContain('初月は¥500');
     expect(en.campaign?.title).not.toContain('68円');
     expect(ja.campaign?.body).toContain('Webからの決済のみ');
     expect(ja.pricing.notes).toEqual([]);
-    expect(ja.pricing.coachingBundle.price).toBe('¥2,027');
+    expect(ja.pricing.coachingBundle.price).toBe('¥500');
     expect(ja.pricing.coachingBundle.badge).toBe('期間限定キャンペーン');
     expect(ja.pricing.coachingBundle.highlights[0]?.text).toBe(
       '期限：2027年1月31日（日）23:59 JST',
     );
     expect(ja.pricing.lead).toContain('期間限定');
-    expect(ja.pricing.premiumNote).toContain('¥3,980');
+    expect(ja.pricing.premiumNote).toContain('¥2,980');
     expect(ja.community.communities).toEqual([]);
     expect(ja.community.body.join(' ')).not.toContain('Jazzify Global');
     expect(ja.community.cta).toContain('有料プラン');
@@ -31,15 +31,15 @@ describe('landing marketing campaign copy', () => {
 
     expect(en.campaign).not.toBeNull();
     expect(en.campaign?.title).toContain('Coaching plan');
-    expect(en.campaign?.title).toContain('$13');
+    expect(en.campaign?.title).toContain('$4.99');
     expect(en.campaign?.body).toContain('Web checkout only');
     expect(en.pricing.notes).toEqual(['Prices are charged in US dollars (USD).']);
-    expect(en.pricing.coachingBundle.price).toBe('$13');
+    expect(en.pricing.coachingBundle.price).toBe('$4.99');
     expect(en.pricing.coachingBundle.badge).toBe('Limited-time campaign');
     expect(en.pricing.coachingBundle.highlights[0]?.text).toBe(
       'Ends Jan 31, 2027 23:59 US Pacific',
     );
-    expect(en.pricing.premiumNote).toContain('$24.99');
+    expect(en.pricing.premiumNote).toContain('$19.99');
     expect(en.pricing.lead).toContain('Limited-time');
     expect(en.pricing.lead).toContain('Jan 31, 2027 23:59 US Pacific');
     expect(en.community.heading.toLowerCase()).toContain('practice');
@@ -59,8 +59,8 @@ describe('landing marketing campaign copy', () => {
     const en = getLandingCopy(true, { nowMs: afterOverseas, campaignAudience: 'overseas' });
     expect(ja.campaign).toBeNull();
     expect(en.campaign).toBeNull();
-    expect(ja.pricing.coachingBundle.price).toBe('¥9,960');
-    expect(en.pricing.coachingBundle.price).toBe('$59.99');
+    expect(ja.pricing.coachingBundle.price).toBe('¥5,980');
+    expect(en.pricing.coachingBundle.price).toBe('$39.99');
   });
 
   it('localizes the campaign banner and pricing block for the 6 additional locales', () => {
@@ -79,7 +79,7 @@ describe('landing marketing campaign copy', () => {
       'See campaign pricing',
       'Start campaign offer',
       'Web checkout only',
-      'first 2 months',
+      'first month',
       'Then regular',
       'Ends Jan',
     ];
@@ -91,10 +91,10 @@ describe('landing marketing campaign copy', () => {
       });
       expect(copy.campaign?.eyebrow).toBe(want.eyebrow);
       expect(copy.campaign?.cta).toBe(want.cta);
-      expect(copy.campaign?.title).toContain('$13');
+      expect(copy.campaign?.title).toContain('$4.99');
       expect(copy.pricing.coachingBundle.badge).toBe(want.eyebrow);
       expect(copy.pricing.coachingBundle.cta).toBe(want.start);
-      expect(copy.pricing.coachingBundle.price).toBe('$13');
+      expect(copy.pricing.coachingBundle.price).toBe('$4.99');
       const all = [
         copy.campaign?.eyebrow,
         copy.campaign?.title,

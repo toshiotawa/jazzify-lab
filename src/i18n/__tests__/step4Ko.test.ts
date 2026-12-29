@@ -18,7 +18,7 @@ describe('Step 4 ko locale integration', () => {
   it('returns Korean landing copy when locale=ko while preserving English fallback for untranslated locales', () => {
     const ko = getLandingCopy(true, { locale: 'ko', inJapan: false });
     expect(ko.header.signup).toBe('가입하기');
-    expect(ko.pricing.premiumNote).toContain('$24.99');
+    expect(ko.pricing.premiumNote).toContain('$19.99');
     expect(ko.seo.title).toContain('Jazzify');
 
     const itLocale = getLandingCopy(true, { locale: 'it', inJapan: false });
@@ -54,6 +54,6 @@ describe('Step 4 ko locale integration', () => {
     const paywallKo = resolveWebPaywallCopy('chapter_complete', true, false, 'USD', 'bundle_monthly', null, 'ko');
     expect(paywallKo.headline).toBe('Premium + 개인 코칭');
     expect(paywallKo.ctaLabel).toBe('7일 무료 체험 시작');
-    expect(paywallKo.ctaFootnote).toContain('$59.99/월');
+    expect(paywallKo.ctaFootnote).toContain('$39.99/월');
   });
 });

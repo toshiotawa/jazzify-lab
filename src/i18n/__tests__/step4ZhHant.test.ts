@@ -18,7 +18,7 @@ describe('Step 4 zh-Hant locale integration', () => {
   it('returns Traditional Chinese landing copy when locale=zh-Hant while preserving English fallback for untranslated locales', () => {
     const zhHant = getLandingCopy(true, { locale: 'zh-Hant', inJapan: false });
     expect(zhHant.header.signup).toBe('免費註冊');
-    expect(zhHant.pricing.premiumNote).toContain('$24.99');
+    expect(zhHant.pricing.premiumNote).toContain('$19.99');
     expect(zhHant.seo.title).toContain('Jazzify');
 
     const enLocale = getLandingCopy(true, { locale: 'en', inJapan: false });
@@ -62,6 +62,6 @@ describe('Step 4 zh-Hant locale integration', () => {
     );
     expect(paywallZhHant.headline).toBe('Premium + 個人教練');
     expect(paywallZhHant.ctaLabel).toBe('開始 7 天免費試用');
-    expect(paywallZhHant.ctaFootnote).toContain('$59.99/月');
+    expect(paywallZhHant.ctaFootnote).toContain('$39.99/月');
   });
 });

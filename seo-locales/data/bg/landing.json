@@ -136,7 +136,7 @@
       },
       {
         "name": "Premium + Coaching",
-        "price": "$59.99",
+        "price": "$39.99",
         "suffix": "/мес.",
         "badge": "7 дни безплатно (Web)",
         "highlight": true,
@@ -150,7 +150,7 @@
         "cta": "Започнете в Web"
       }
     ],
-    "premiumNote": "Premium Месечен: $24.99/мес."
+    "premiumNote": "Premium Месечен: $19.99/мес."
   },
   "blogSection": {
     "pageTitle": "Блог на Jazzify (Български) — Джаз пиано, теория и гидове за слушане",

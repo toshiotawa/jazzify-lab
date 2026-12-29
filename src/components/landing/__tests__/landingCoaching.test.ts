@@ -17,8 +17,8 @@ describe('landing coaching copy', () => {
     expect(en.hero.videoAlt).toContain('Battle');
     expect(ja.modes.chordRunVideo?.heading).toContain('コードラン');
     expect(ja.courses.sixNoteScaleVideo?.heading).toContain('6音');
-    expect(ja.pricing.coachingBundle.price).toBe('¥9,960');
-    expect(en.pricing.coachingBundle.price).toBe('$59.99');
+    expect(ja.pricing.coachingBundle.price).toBe('¥5,980');
+    expect(en.pricing.coachingBundle.price).toBe('$39.99');
     expect(ja.pricing.notes).toEqual([]);
     expect(en.pricing.notes).toEqual(['Prices are charged in US dollars (USD).']);
     expect(ja.solution.highlights[2]?.paragraphs.join(' ')).toContain('サックス');

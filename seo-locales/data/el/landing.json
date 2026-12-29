@@ -136,7 +136,7 @@
       },
       {
         "name": "Premium + Coaching",
-        "price": "$59.99",
+        "price": "$39.99",
         "suffix": "/μήνα",
         "badge": "7 ημέρες δωρεάν (Web)",
         "highlight": true,
@@ -150,7 +150,7 @@
         "cta": "Έναρξη στο Web"
       }
     ],
-    "premiumNote": "Premium Μηνιαίο: $24.99/μήνα"
+    "premiumNote": "Premium Μηνιαίο: $19.99/μήνα"
   },
   "blogSection": {
     "pageTitle": "Ιστολόγιο Jazzify (Ελληνικά) — Τζαζ πιάνο, θεωρία και οδηγοί ακρόασης",
