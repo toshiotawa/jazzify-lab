@@ -48,6 +48,32 @@ final class CoachingTrialTests: XCTestCase {
         )
     }
 
+    func testWebIntroSeenDoesNotHideTheAppIntro() {
+        let progress = CoachingTrial.mergeProgress(
+            CoachingTrialProgress(
+                introSeenAt: "2026-12-28T00:00:00Z",
+                completedAt: nil,
+                iosIntroSeenAt: nil
+            ),
+            pendingIntroSeen: false,
+            pendingCompleted: false
+        )
+        XCTAssertTrue(
+            CoachingTrial.shouldShowIntroSlides(
+                eligible: true,
+                isPremium: false,
+                introSeenAt: progress.iosIntroSeenAt
+            )
+        )
+        XCTAssertFalse(
+            CoachingTrial.shouldShowIntroSlides(
+                eligible: true,
+                isPremium: false,
+                introSeenAt: progress.introSeenAt
+            )
+        )
+    }
+
     func testAutoOpenInputBeforeClear() {
         XCTAssertTrue(
             CoachingTrial.shouldAutoOpenInput(

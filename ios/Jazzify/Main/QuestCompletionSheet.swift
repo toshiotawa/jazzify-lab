@@ -133,7 +133,7 @@ struct QuestCompletionSheet: View {
             .tracking(1.5)
 
         Text("🎉")
-            .font(.system(size: 44))
+            .font(.jazzifySystem(size: 44))
 
         Text(heading)
             .font(.title3.bold())
@@ -191,7 +191,7 @@ struct QuestCompletionSheet: View {
     @ViewBuilder
     private var standardContent: some View {
         Text("🎉")
-            .font(.system(size: 44))
+            .font(.jazzifySystem(size: 44))
         Text(heading)
             .font(.title3.bold())
             .foregroundStyle(.white)

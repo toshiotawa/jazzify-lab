@@ -259,11 +259,11 @@ struct SurvivalDescentBlockHeaderPlate: View {
 
         VStack(spacing: 2) {
             Text(depthLabel)
-                .font(.system(size: max(8, 10 * scale), weight: .semibold))
+                .font(.jazzifySystem(size: max(8, 10 * scale), weight: .semibold))
                 .kerning(2)
                 .foregroundStyle(theme.plateText.opacity(0.8))
             Text(label)
-                .font(.system(size: max(14, 20 * scale), weight: .bold))
+                .font(.jazzifySystem(size: max(14, 20 * scale), weight: .bold))
                 .foregroundStyle(theme.plateText)
                 .shadow(color: .black.opacity(0.55), radius: 1, x: 0, y: 1)
                 .lineLimit(1)
@@ -891,7 +891,7 @@ struct SurvivalDescentDoorView: View {
 
             if !opened && !dim {
                 Image(systemName: "lock.fill")
-                    .font(.system(size: max(18, 26 * scale), weight: .bold))
+                    .font(.jazzifySystem(size: max(18, 26 * scale), weight: .bold))
                     .foregroundStyle(Color.black.opacity(0.65))
                     .shadow(color: .white.opacity(0.2), radius: 1)
             }
@@ -1025,16 +1025,16 @@ struct SurvivalDescentStageNode: View {
                     VStack(spacing: 0) {
                         if displayIcon == .info {
                             Image(systemName: "info.circle.fill")
-                                .font(.system(size: max(14, 20 * scale), weight: .heavy))
+                                .font(.jazzifySystem(size: max(14, 20 * scale), weight: .heavy))
                                 .foregroundStyle(textColor)
                         } else {
                             Text(displayLabel ?? "\(stageNumber)")
-                                .font(.system(size: max(12, 18 * scale), weight: .heavy))
+                                .font(.jazzifySystem(size: max(12, 18 * scale), weight: .heavy))
                                 .foregroundStyle(textColor)
                         }
                         if isMixed, displayLabel == nil, displayIcon == nil {
                             Text("MIX")
-                                .font(.system(size: max(7, 9 * scale), weight: .bold))
+                                .font(.jazzifySystem(size: max(7, 9 * scale), weight: .bold))
                                 .foregroundStyle(Color.yellow)
                         }
                     }
@@ -1055,7 +1055,7 @@ struct SurvivalDescentStageNode: View {
 
             if isCleared, let starRankLabel, !starRankLabel.isEmpty {
                 Text(starRankLabel)
-                    .font(.system(size: max(10, 12 * scale), weight: .bold))
+                    .font(.jazzifySystem(size: max(10, 12 * scale), weight: .bold))
                     .tracking(1.5)
                     .foregroundStyle(Color(hex: "fde68a"))
                     .shadow(color: .black.opacity(0.85), radius: 2, x: 0, y: 1)
@@ -1122,7 +1122,7 @@ struct SurvivalDescentStageNode: View {
                 .frame(width: size, height: size)
                 .overlay(
                     Image(systemName: "checkmark")
-                        .font(.system(size: size * 0.65, weight: .heavy))
+                        .font(.jazzifySystem(size: size * 0.65, weight: .heavy))
                         .foregroundStyle(Color(hex: "1c1407"))
                 )
                 .offset(x: 16 * scale, y: -16 * scale)
@@ -1133,13 +1133,13 @@ struct SurvivalDescentStageNode: View {
                 .frame(width: size, height: size)
                 .overlay(
                     Image(systemName: "crown.fill")
-                        .font(.system(size: size * 0.55, weight: .bold))
+                        .font(.jazzifySystem(size: size * 0.55, weight: .bold))
                         .foregroundStyle(Color(hex: "1c1407"))
                 )
                 .offset(x: 16 * scale, y: -16 * scale)
         } else if !isUnlocked {
             Image(systemName: "lock.fill")
-                .font(.system(size: max(10, 14 * scale), weight: .bold))
+                .font(.jazzifySystem(size: max(10, 14 * scale), weight: .bold))
                 .foregroundStyle(Color.gray.opacity(0.75))
         }
     }

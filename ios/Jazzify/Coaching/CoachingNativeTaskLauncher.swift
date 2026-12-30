@@ -160,42 +160,11 @@ struct CoachingNativeTaskLaunchModifier: ViewModifier {
             .task(id: trigger?.id) {
                 await prepareLaunch()
             }
-            .confirmationDialog(
-                L10n.t("launcher.defense", locale: locale, namespace: "coaching"),
-                isPresented: Binding(
-                    get: { defensePrep != nil },
-                    set: {
-                        if !$0 {
-                            defensePrep = nil
-                            if defenseLaunch == nil { trigger = nil }
-                        }
-                    }
-                ),
-                titleVisibility: .visible,
-                presenting: defensePrep
-            ) { prep in
-                Button(L10n.t("launcher.practiceNotRecorded", locale: locale, namespace: "coaching")) {
-                    let selected = prep
-                    defensePrep = nil
-                    Task { @MainActor in
-                        await Task.yield()
-                        PlayLaunchTiming.begin("DefensePlay")
-                        defenseLaunch = CoachingDefenseLaunch(prep: selected, practiceMode: true)
-                    }
-                }
-                Button(L10n.t("launcher.performance", locale: locale, namespace: "coaching")) {
-                    let selected = prep
-                    defensePrep = nil
-                    Task { @MainActor in
-                        await Task.yield()
-                        PlayLaunchTiming.begin("DefensePlay")
-                        defenseLaunch = CoachingDefenseLaunch(prep: selected, practiceMode: false)
-                    }
-                }
-                Button(L10n.t("common.cancel", locale: locale, namespace: "coaching"), role: .cancel) {
-                    defensePrep = nil
-                    trigger = nil
-                }
+            .onChange(of: defensePrep?.id) { _ in
+                guard let selected = defensePrep else { return }
+                defensePrep = nil
+                PlayLaunchTiming.begin("DefensePlay")
+                defenseLaunch = CoachingDefenseLaunch(prep: selected, practiceMode: false)
             }
             .confirmationDialog(
                 L10n.t("launcher.training", locale: locale, namespace: "coaching"),

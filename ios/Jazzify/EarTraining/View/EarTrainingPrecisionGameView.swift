@@ -27,6 +27,11 @@ struct EarTrainingPrecisionGameView: View {
                     audio: audio,
                     locale: locale
                 )
+                .onChange(of: controller.gameState) { state in
+                    if state != .idle {
+                        recordAssignmentStartIfNeeded()
+                    }
+                }
             } else if loadError != nil {
                 errorView
             } else {
@@ -44,10 +49,10 @@ struct EarTrainingPrecisionGameView: View {
             }
         }
         .background(Color(hex: "020617"))
-        .onAppear { OrientationManager.shared.lock(.portrait) }
+        .onAppear { OrientationManager.shared.lockDefault() }
         .task { await bootstrap() }
         .onDisappear {
-            OrientationManager.shared.lock(.portrait)
+            OrientationManager.shared.lockDefault()
             midiSubscriptionHolder.cancel()
             controller?.tearDown()
             EarTrainingOSMDScoreWebView.prewarmScoreWebView(scrollLayout: .precision)
@@ -152,11 +157,12 @@ struct EarTrainingPrecisionGameView: View {
         bootstrapProgress = 1
         isBootstrapComplete = true
         createdController.isMidiConnected = MIDIManager.shared.selectedDeviceID != nil
-        recordAssignmentStartIfNeeded()
     }
 
     private func recordAssignmentStartIfNeeded() {
         guard !assignmentStartRecorded,
+              let controller,
+              !controller.practiceMode,
               let lessonContext,
               lessonContext.target.isLesson,
               let userId = appState.profile?.id else {
@@ -167,7 +173,7 @@ struct EarTrainingPrecisionGameView: View {
             userId: userId,
             lessonId: lessonContext.lessonId,
             lessonSongId: lessonContext.lessonSongId,
-            isPractice: initialPracticeMode
+            isPractice: false
         )
     }
 }
@@ -197,17 +203,23 @@ private struct EarTrainingPrecisionGameContent: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let portraitSize = proxy.size
-            let landscapeSize = CGSize(
-                width: max(1, portraitSize.height),
-                height: max(1, portraitSize.width)
-            )
-            landscapeContent(size: landscapeSize)
-                .frame(width: landscapeSize.width, height: landscapeSize.height)
-                .clipped()
-                .rotationEffect(.degrees(90))
-                .frame(width: portraitSize.width, height: portraitSize.height)
-                .position(x: portraitSize.width / 2, y: portraitSize.height / 2)
+            if JazzifyDeviceLayout.isPhone {
+                let portraitSize = proxy.size
+                let landscapeSize = CGSize(
+                    width: max(1, portraitSize.height),
+                    height: max(1, portraitSize.width)
+                )
+                landscapeContent(size: landscapeSize)
+                    .frame(width: landscapeSize.width, height: landscapeSize.height)
+                    .clipped()
+                    .rotationEffect(.degrees(90))
+                    .frame(width: portraitSize.width, height: portraitSize.height)
+                    .position(x: portraitSize.width / 2, y: portraitSize.height / 2)
+            } else {
+                landscapeContent(size: proxy.size)
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .clipped()
+            }
         }
         .ignoresSafeArea()
         .onAppear {
@@ -330,7 +342,7 @@ private struct EarTrainingPrecisionGameContent: View {
                         VStack {
                             Spacer()
                             Text(controller.activeLyricText)
-                                .font(.system(size: 16))
+                                .font(.jazzifySystem(size: 16))
                                 .foregroundStyle(.white)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, 16)
@@ -414,7 +426,7 @@ private struct EarTrainingPrecisionGameContent: View {
     ) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.jazzifySystem(size: 11, weight: .semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -430,10 +442,10 @@ private struct EarTrainingPrecisionGameContent: View {
     private var titleOverlay: some View {
         VStack(spacing: 2) {
             Text(controller.stage.localizedTitle(locale))
-                .font(.system(size: 13, weight: .bold))
+                .font(.jazzifySystem(size: 13, weight: .bold))
                 .foregroundStyle(.white)
             Text(controller.stage.battleClearConditionText(isEnglish: locale != .ja))
-                .font(.system(size: 10))
+                .font(.jazzifySystem(size: 10))
                 .foregroundStyle(.white.opacity(0.55))
         }
         .padding(.top, 6)
@@ -556,7 +568,7 @@ private struct EarTrainingPrecisionGameContent: View {
     private func scoreBandHeightDragHandle(screenHeight: CGFloat) -> some View {
         Image(systemName: "line.3.horizontal")
             .symbolRenderingMode(.monochrome)
-            .font(.system(size: 12, weight: .semibold))
+            .font(.jazzifySystem(size: 12, weight: .semibold))
             .foregroundStyle(.white.opacity(0.85))
             .frame(width: Self.scoreBandGripWidth, height: Self.scoreBandGripHeight)
             .background(Color.white.opacity(0.18))
@@ -654,7 +666,7 @@ private struct EarTrainingPrecisionGameContent: View {
                 controller.togglePause()
             } icon: {
                 Image(systemName: controller.gameState == .paused ? "play.fill" : "pause.fill")
-                    .font(.system(size: 14))
+                    .font(.jazzifySystem(size: 14))
             }
             .disabled(controller.gameState != .playingPhrase
                 && controller.gameState != .countIn
@@ -734,7 +746,7 @@ private struct EarTrainingPrecisionGameContent: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                 Image(systemName: "chevron.down")
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(.jazzifySystem(size: 9, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.55))
             }
             .padding(.horizontal, 6)

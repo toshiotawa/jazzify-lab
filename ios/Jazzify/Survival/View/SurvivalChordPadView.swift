@@ -224,7 +224,7 @@ private struct PianoKeyButton: View {
                 )
             if !label.isEmpty {
                 Text(label)
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(.jazzifySystem(size: 9, weight: .semibold))
                     .foregroundStyle(PianoKeyboardTheme.noteNameLabel)
                     .padding(.bottom, 3)
             }

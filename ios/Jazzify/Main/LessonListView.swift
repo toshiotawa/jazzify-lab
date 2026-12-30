@@ -54,7 +54,7 @@ struct MainQuestCourseView: View {
             } else if mainQuestState == nil {
                 VStack(spacing: 12) {
                     Image(systemName: "book.closed")
-                        .font(.system(size: 48))
+                        .font(.jazzifySystem(size: 48))
                         .foregroundStyle(.gray)
                     Text(L10n.t("quest.noQuests", locale: locale, namespace: "learning"))
                         .foregroundStyle(.gray)
@@ -732,7 +732,7 @@ struct MainQuestCourseView: View {
                             .zIndex(2)
                         if isCompleted {
                             Image(systemName: "checkmark")
-                                .font(.system(size: 8, weight: .black))
+                                .font(.jazzifySystem(size: 8, weight: .black))
                                 .foregroundStyle(Color(hex: "064e3b"))
                                 .frame(width: 13, height: 13)
                                 .background(
@@ -1147,7 +1147,7 @@ struct QuestStageArtwork: View {
             endPoint: .bottomTrailing
         )
         Image(systemName: rectangular ? "door.left.hand.open" : "sparkles")
-            .font(.system(size: rectangular ? 42 : 20, weight: .bold))
+            .font(.jazzifySystem(size: rectangular ? 42 : 20, weight: .bold))
             .foregroundStyle(Color(hex: "c4b5fd").opacity(0.65))
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: rectangular ? .trailing : .center)
             .padding(rectangular ? 20 : 0)
@@ -1874,40 +1874,12 @@ struct LessonDetailView: View {
                     }
                 )
             }
-            .confirmationDialog(
-                L10n.t("quest.defenseLabel", locale: locale, namespace: "learning"),
-                isPresented: Binding(
-                    get: { defensePrep != nil },
-                    set: { if !$0 { defensePrep = nil } }
-                ),
-                titleVisibility: .visible,
-                presenting: defensePrep
-            ) { prep in
-                Button(L10n.t("quest.practiceNoRecord", locale: locale, namespace: "learning")) {
-                    let selected = prep
-                    defensePrep = nil
-                    isLaunchingGame = true
-                    Task { @MainActor in
-                        await Task.yield()
-                        PlayLaunchTiming.begin("DefensePlay")
-                        defenseLessonLaunch = DefenseLessonLaunch(prep: selected, practiceMode: true)
-                    }
-                }
-                Button(L10n.t("quest.performanceMode", locale: locale, namespace: "learning")) {
-                    let selected = prep
-                    defensePrep = nil
-                    isLaunchingGame = true
-                    Task { @MainActor in
-                        await Task.yield()
-                        PlayLaunchTiming.begin("DefensePlay")
-                        defenseLessonLaunch = DefenseLessonLaunch(prep: selected, practiceMode: false)
-                    }
-                }
-                Button(L10n.t("quest.cancel", locale: locale, namespace: "learning"), role: .cancel) {
-                    defensePrep = nil
-                }
-            } message: { prep in
-                Text(defensePrepDialogMessage(for: prep))
+            .onChange(of: defensePrep?.id) { _ in
+                guard let selected = defensePrep else { return }
+                defensePrep = nil
+                isLaunchingGame = true
+                PlayLaunchTiming.begin("DefensePlay")
+                defenseLessonLaunch = DefenseLessonLaunch(prep: selected, practiceMode: false)
             }
             .fullScreenCover(item: $inputTutorialLaunch) { launch in
                 DefenseTutorialView(
@@ -2057,7 +2029,7 @@ struct LessonDetailView: View {
             } else {
                 VStack(spacing: 12) {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 42))
+                        .font(.jazzifySystem(size: 42))
                         .foregroundStyle(.orange)
                     Text(L10n.t("quest.loadDetailFailed", locale: locale, namespace: "learning"))
                         .foregroundStyle(.white)
@@ -3343,27 +3315,6 @@ struct LessonDetailView: View {
         DefenseCallResponseTier.clampTierLevel(level ?? 1)
     }
 
-    private func defensePrepDialogMessage(for prep: DefensePrepContext) -> String {
-        let tier = defenseDisplayTierLevel(prep.stage.difficultyLevel)
-        var lines: [String] = [
-            locale == .ja ? "Lv.\(tier)" : "Lv.\(tier)",
-            L10n.t("quest.clearDefenseQuota", locale: locale, namespace: "learning"),
-        ]
-        if courseMeta?.coachingOnly != true,
-           let stageUUID = UUID(uuidString: prep.stage.id),
-           let row = defenseStageClears[stageUUID] {
-            if let star = row.bestStarRank {
-                let label = L10n.t("quest.bestStar", locale: locale, namespace: "learning", params: ["star": DefenseCallResponseTier.formatStarRank(star)])
-                lines.append(label)
-            }
-            if let endlessBest = row.bestEndlessEnemiesDefeated, endlessBest > 0 {
-                let label = L10n.t("quest.bestEndless", locale: locale, namespace: "learning", params: ["count": String(endlessBest)])
-                lines.append(label)
-            }
-        }
-        return lines.joined(separator: "\n")
-    }
-
     @ViewBuilder
     private func defenseRequirementInfoView(
         stage: DefenseStageSummary,
@@ -4619,7 +4570,7 @@ private struct FullScreenAVPlayerView: UIViewControllerRepresentable {
         ) {
             Task { @MainActor in
                 coordinator.animate(alongsideTransition: nil) { _ in
-                    OrientationManager.shared.lock(.portrait)
+                    OrientationManager.shared.lockDefault()
                 }
             }
         }
@@ -4686,7 +4637,7 @@ private struct LessonVideoWebView: UIViewRepresentable {
                 if isFullscreen {
                     OrientationManager.shared.lock(.allButUpsideDown)
                 } else {
-                    OrientationManager.shared.lock(.portrait)
+                    OrientationManager.shared.lockDefault()
                 }
             }
         }

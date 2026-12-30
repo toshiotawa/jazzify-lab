@@ -386,12 +386,12 @@ struct LessonJourneyBandView: View {
                 )
             VStack(spacing: 2) {
                 Text(label)
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.jazzifySystem(size: 14, weight: .bold))
                     .tracking(0.8)
                     .foregroundStyle(Color.white.opacity(0.95))
                 if let sublabel, !sublabel.isEmpty {
                     Text(sublabel)
-                        .font(.system(size: 10, weight: .medium))
+                        .font(.jazzifySystem(size: 10, weight: .medium))
                         .tracking(1.4)
                         .foregroundStyle(Color.white.opacity(0.6))
                 }
@@ -428,15 +428,15 @@ struct LessonJourneyNodeView: View {
 
                 if accessState.isCompleted {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 16 * scale, weight: .bold))
+                        .font(.jazzifySystem(size: 16 * scale, weight: .bold))
                         .foregroundStyle(.white)
                 } else if !accessState.isUnlocked {
                     Image(systemName: "lock.fill")
-                        .font(.system(size: 14 * scale, weight: .bold))
+                        .font(.jazzifySystem(size: 14 * scale, weight: .bold))
                         .foregroundStyle(Color(hex: "94a3b8"))
                 } else {
                     Text("\(node.number)")
-                        .font(.system(size: 16 * scale, weight: .bold))
+                        .font(.jazzifySystem(size: 16 * scale, weight: .bold))
                         .foregroundStyle(titleColor)
                 }
             }
@@ -579,12 +579,12 @@ struct LessonJourneyGoalView: View {
                     .frame(width: size * 0.64, height: size * 0.64)
 
                 Image(systemName: "crown.fill")
-                    .font(.system(size: 26 * scale, weight: .bold))
+                    .font(.jazzifySystem(size: 26 * scale, weight: .bold))
                     .foregroundStyle(cleared ? Color(hex: "78350f") : Color(hex: "4b2a0f").opacity(0.6))
             }
 
             Text(label)
-                .font(.system(size: 12, weight: .bold))
+                .font(.jazzifySystem(size: 12, weight: .bold))
                 .tracking(1.2)
                 .foregroundStyle(cleared ? Color(hex: "ffecb3") : Color.white.opacity(0.55))
                 .shadow(color: .black.opacity(cleared ? 0.6 : 0.3), radius: cleared ? 6 : 2)
@@ -758,7 +758,7 @@ struct LessonJourneyListPanel: View {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(groupedBlocks(), id: \.blockNumber) { group in
                         Text(blockName(group))
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.jazzifySystem(size: 10, weight: .bold))
                             .tracking(1.8)
                             .foregroundStyle(Color(hex: "c4b5fd").opacity(0.85))
                             .padding(.horizontal, 10)

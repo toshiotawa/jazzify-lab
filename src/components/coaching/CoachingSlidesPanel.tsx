@@ -995,16 +995,16 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                       <div
                         key={entry.course.id}
                         className={cn(
-                          'rounded-xl border bg-slate-800/80 transition-colors flex flex-col',
+                          'rounded-xl border-2 bg-slate-800/80 transition-colors flex flex-col',
                           isCourseCompleted
-                            ? 'border-emerald-500/45 hover:border-emerald-400/80'
-                            : 'border-slate-700 hover:border-emerald-400/70 hover:bg-slate-800',
+                            ? 'border-emerald-400/70 hover:border-emerald-300'
+                            : 'border-slate-500 hover:border-emerald-300 hover:bg-slate-800',
                         )}
                       >
                         <button
                           type="button"
                           onClick={() => openCourse(entry.course.id)}
-                          className="w-full flex-1 text-left p-4 flex flex-col justify-between gap-3"
+                          className="w-full flex-1 text-left p-4 flex flex-col justify-between gap-3 cursor-pointer active:scale-[0.99]"
                         >
                           <div className="space-y-2">
                             <div className="flex items-start justify-between gap-2.5">
@@ -1025,10 +1025,9 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                                   {display.shortTitle}
                                 </h3>
                               </div>
-                              <FaChevronRight
-                                className="text-xs text-gray-400 shrink-0 mt-1.5"
-                                aria-hidden
-                              />
+                              <span className="shrink-0 rounded-md border border-emerald-300/70 bg-emerald-600/80 px-2.5 py-1 text-[11px] font-bold text-white">
+                                {t('slides.open')}
+                              </span>
                             </div>
                             {(() => {
                               const courseDescription = resolveSlideObjectField(
@@ -1153,10 +1152,10 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                       disabled={locked}
                       onClick={() => void openSlideById(selectedCourseEntry.course.id, slide.id)}
                       className={cn(
-                        'w-full text-left rounded-xl border p-3.5 transition-colors flex items-center gap-3',
+                        'w-full text-left rounded-xl border-2 p-3.5 transition-colors flex items-center gap-3',
                         locked
-                          ? 'border-slate-700/60 bg-slate-900/40 opacity-50 cursor-not-allowed'
-                          : 'border-slate-600 bg-slate-900/60 hover:border-emerald-400/80 hover:bg-slate-900',
+                          ? 'border-slate-700/70 bg-slate-900/40 opacity-50 cursor-not-allowed'
+                          : 'border-slate-400/80 bg-slate-900/60 hover:border-emerald-300 hover:bg-slate-900 cursor-pointer active:scale-[0.99]',
                       )}
                     >
                       <span
@@ -1197,9 +1196,14 @@ const CoachingSlidesPanel: React.FC<CoachingSlidesPanelProps> = ({
                           △
                         </span>
                       ) : locked ? (
-                        <FaLock className="text-gray-500 shrink-0 text-xs" aria-hidden />
+                        <span className="inline-flex items-center gap-1 shrink-0 text-slate-400 text-xs font-semibold">
+                          <FaLock aria-hidden />
+                          {t('readOnly.locked')}
+                        </span>
                       ) : (
-                        <FaChevronRight className="text-gray-400 shrink-0 text-xs" aria-hidden />
+                        <span className="shrink-0 rounded-md border border-emerald-300/70 bg-emerald-600/80 px-2.5 py-1 text-[11px] font-bold text-white">
+                          {t('slides.open')}
+                        </span>
                       )}
                     </button>
                   </li>

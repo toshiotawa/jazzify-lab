@@ -64,7 +64,7 @@ struct MidiConnectionGuideView: View {
                     .fill(Color.purple.opacity(0.18))
                     .frame(width: 44, height: 44)
                 Image(systemName: deviceProfile.deviceFamily == .ipad ? "ipad" : "iphone")
-                    .font(.system(size: 22, weight: .semibold))
+                    .font(.jazzifySystem(size: 22, weight: .semibold))
                     .foregroundStyle(.purple)
             }
 
@@ -142,7 +142,7 @@ struct MidiConnectionGuideView: View {
                         .fill(Color.purple.opacity(0.18))
                         .frame(width: 38, height: 38)
                     Image(systemName: "pianokeys")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.jazzifySystem(size: 17, weight: .semibold))
                         .foregroundStyle(.purple)
                 }
 

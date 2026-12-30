@@ -23,7 +23,7 @@ private struct DefenseTutorialClearModalView: View {
             Spacer(minLength: 0)
             VStack(spacing: 16) {
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 44))
+                    .font(.jazzifySystem(size: 44))
                     .foregroundStyle(.green)
                 Text(L10n.t("defense.clear", locale: locale, namespace: "game"))
                     .font(.title.bold())

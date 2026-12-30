@@ -158,10 +158,10 @@ struct EarTrainingHUDView: View {
         }
         return HStack(spacing: 4) {
             Image(systemName: timeBadgeSymbol)
-                .font(.system(size: 9, weight: .bold))
+                .font(.jazzifySystem(size: 9, weight: .bold))
                 .foregroundColor(textColor.opacity(0.85))
             Text(hud.timeLabel)
-                .font(.system(size: 12, weight: .heavy, design: .monospaced))
+                .font(.jazzifySystem(size: 12, weight: .heavy, design: .monospaced))
                 .foregroundColor(textColor)
         }
         .padding(.horizontal, 7)
@@ -176,7 +176,7 @@ struct EarTrainingHUDView: View {
     private func iconButton(systemName: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: rightControlIconPointSize, weight: .bold))
+                .font(.jazzifySystem(size: rightControlIconPointSize, weight: .bold))
                 .frame(width: rightControlCapsuleSize, height: rightControlCapsuleSize)
                 .foregroundColor(.white)
                 .background(Color.black.opacity(0.55))
@@ -240,7 +240,7 @@ struct EarTrainingHUDView: View {
                     HStack(spacing: 0) {
                         ForEach(visibleChips) { chip in
                             Text(chip.name)
-                                .font(.system(size: 10, weight: .heavy))
+                                .font(.jazzifySystem(size: 10, weight: .heavy))
                                 .foregroundColor(chip.active ? Color(hex: "0f172a") : Color.white.opacity(0.92))
                                 .frame(width: chordChipWidth - 5, height: 22)
                                 .background(chip.active ? Color(hex: "facc15") : Color.black.opacity(0.58))
@@ -289,7 +289,7 @@ struct EarTrainingHUDView: View {
             HStack(spacing: phraseSlotGap) {
                 if firstVisibleIndex > 0 {
                     Text("‹")
-                        .font(.system(size: 20, weight: .heavy))
+                        .font(.jazzifySystem(size: 20, weight: .heavy))
                         .foregroundColor(Color(hex: "94a3b8"))
                         .frame(width: 8)
                 }
@@ -298,7 +298,7 @@ struct EarTrainingHUDView: View {
                     let isActive = index == currentIndex && hud.gameState == .playingPhrase
                     let displayText = revealedNote ?? "_"
                     Text(displayText)
-                        .font(.system(size: max(11, slotSize * 0.44), weight: .heavy, design: .monospaced))
+                        .font(.jazzifySystem(size: max(11, slotSize * 0.44), weight: .heavy, design: .monospaced))
                         .foregroundColor(isActive ? Color(hex: "ecfeff") : (revealedNote != nil ? Color(hex: "d1fae5") : Color(hex: "64748b")))
                         .frame(width: slotSize, height: slotSize)
                         .background(
@@ -315,7 +315,7 @@ struct EarTrainingHUDView: View {
                 }
                 if firstVisibleIndex + visibleCount < slotList.count {
                     Text("›")
-                        .font(.system(size: 20, weight: .heavy))
+                        .font(.jazzifySystem(size: 20, weight: .heavy))
                         .foregroundColor(Color(hex: "94a3b8"))
                         .frame(width: 8)
                 }
@@ -345,7 +345,7 @@ struct EarTrainingHUDView: View {
                             .frame(width: slotSize - 4, height: slotSize - 4)
                         if done {
                             Image(systemName: "checkmark")
-                                .font(.system(size: slotSize * 0.38, weight: .bold))
+                                .font(.jazzifySystem(size: slotSize * 0.38, weight: .bold))
                                 .foregroundStyle(.green)
                         }
                     }
@@ -364,7 +364,7 @@ struct EarTrainingHUDView: View {
         let labelColor = percent >= 0.92 ? Color(hex: "fecaca") : Color(hex: "fda4af")
         return HStack(alignment: .center, spacing: 8) {
             Text("ATTACK")
-                .font(.system(size: 10, weight: .heavy))
+                .font(.jazzifySystem(size: 10, weight: .heavy))
                 .foregroundColor(labelColor)
                 .frame(width: 52, alignment: .leading)
             GeometryReader { proxy in

@@ -789,7 +789,7 @@ private struct LessonJourneyMapContent: View {
                                 let gapPx: CGFloat = 8
                                 let titleCenterX = node.x * scale + nodeRadiusPx + gapPx + titleMaxPx / 2
                                 Text(lesson.localizedTitle(locale))
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.jazzifySystem(size: 12, weight: .semibold))
                                     .foregroundStyle(Color.white.opacity(dimBlock ? 0.38 : 0.92))
                                     .lineLimit(2)
                                     .multilineTextAlignment(.leading)

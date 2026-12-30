@@ -354,18 +354,6 @@ const DefenseDescentMap: React.FC<DefenseDescentMapProps> = ({
     onSelectNode(selectedNode, false);
   }, [closeMobileDetail, onSelectNode, onSelectQuestNode, selectedNode, selectedNodeUnlocked]);
 
-  const handleStartPractice = useCallback(() => {
-    if (!selectedNode || !selectedNodeUnlocked || selectedNode.nodeKind !== 'stage') return;
-    closeMobileDetail();
-    onSelectNode(selectedNode, true);
-  }, [closeMobileDetail, onSelectNode, selectedNode, selectedNodeUnlocked]);
-
-  const handleStartPerformance = useCallback(() => {
-    if (!selectedNode || !selectedNodeUnlocked || selectedNode.nodeKind !== 'stage') return;
-    closeMobileDetail();
-    onSelectNode(selectedNode, false);
-  }, [closeMobileDetail, onSelectNode, selectedNode, selectedNodeUnlocked]);
-
   const descentStageNodes = useMemo(
     () => extractDescentStageNodes(layout),
     [layout],
@@ -562,8 +550,6 @@ const DefenseDescentMap: React.FC<DefenseDescentMapProps> = ({
             bestEndlessEnemiesDefeated={selectedClear?.bestEndlessEnemiesDefeated ?? null}
             onOpenEndlessRanking={handleOpenEndlessRanking}
             onStart={handleStart}
-            onStartPractice={handleStartPractice}
-            onStartPerformance={handleStartPerformance}
             onRequestUpgrade={() => setShowPaywall(true)}
             startLocked={startLocked}
           />
@@ -605,8 +591,6 @@ const DefenseDescentMap: React.FC<DefenseDescentMapProps> = ({
                 bestEndlessEnemiesDefeated={selectedClear?.bestEndlessEnemiesDefeated ?? null}
                 onOpenEndlessRanking={handleOpenEndlessRanking}
                 onStart={handleStart}
-                onStartPractice={handleStartPractice}
-                onStartPerformance={handleStartPerformance}
                 onRequestUpgrade={() => setShowPaywall(true)}
                 startLocked={startLocked}
               />

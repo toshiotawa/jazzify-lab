@@ -52,13 +52,13 @@ struct TrainingHabitSectionView: View {
                     } label: {
                         VStack(spacing: 4) {
                             Text(weekdayLabels[cell.weekdayIndex])
-                                .font(.system(size: 10))
+                                .font(.jazzifySystem(size: 10))
                                 .foregroundStyle(.secondary)
                             Text("\(cell.dayOfMonth)")
                                 .font(.subheadline.weight(.semibold))
                                 .monospacedDigit()
                             Image(systemName: active ? "circle.fill" : "circle")
-                                .font(.system(size: 8))
+                                .font(.jazzifySystem(size: 8))
                                 .foregroundStyle(active ? Color.green : Color.secondary.opacity(0.4))
                         }
                         .frame(maxWidth: .infinity)

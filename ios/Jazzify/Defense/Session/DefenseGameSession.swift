@@ -48,7 +48,7 @@ final class DefenseGameSession: ObservableObject {
     @Published private(set) var judgeState: DefensePhraseJudgeState
     @Published private(set) var hud: DefenseHudState
     @Published private(set) var callResponsePresentation: DefenseCallResponsePresentation?
-    @Published private(set) var phase: DefenseGamePhase = .loading
+    @Published private(set) var phase: DefenseGamePhase = .ready
     @Published private(set) var countdownSec = DefenseStartCountdown.displaySec(
         remaining: DefenseStartCountdown.durationSec
     )
@@ -192,6 +192,9 @@ final class DefenseGameSession: ObservableObject {
         self.activePhrases = initialActivePhrases
         self.judgeState = DefensePhraseJudge.createInitialState(phrases: initialActivePhrases)
         self.hud = Self.makeInitialHud(runtime: runtime, practiceMode: practiceMode)
+        if tutorialOptions != nil {
+            phase = .loading
+        }
         resetVoicingDrill()
         resetQuestions()
         syncEffectiveProgressionChords(phraseIndex: judgeState.phraseIndex)
@@ -250,6 +253,18 @@ final class DefenseGameSession: ObservableObject {
             )
         )
         progressionPhraseIndex = phraseIndex
+    }
+
+    func updateReadyPracticeMode(_ nextPracticeMode: Bool) {
+        guard phase == .ready, tutorialOptions == nil else { return }
+        practiceMode = nextPracticeMode
+        runtime = Self.makeRuntime(
+            stage: stage,
+            difficulty: effectiveDifficulty,
+            practiceMode: nextPracticeMode,
+            tutorialOptions: tutorialOptions
+        )
+        hud = Self.makeInitialHud(runtime: runtime, practiceMode: nextPracticeMode)
     }
 
     func start() async {

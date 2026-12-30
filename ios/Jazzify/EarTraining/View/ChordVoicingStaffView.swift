@@ -604,7 +604,7 @@ struct ChordVoicingStaffView: View {
             let canvasHeight = max(CGFloat(1), proxy.size.height - labelHeight - 4)
             VStack(spacing: 4) {
                 Text(chordName)
-                    .font(.system(size: 18, weight: .black, design: .rounded))
+                    .font(.jazzifySystem(size: 18, weight: .black, design: .rounded))
                     .foregroundStyle(Self.notationColor)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -1465,7 +1465,7 @@ struct ChordVoicingStaffGroupsView: View {
     ) -> CGFloat {
         let resolved = context.resolve(
             Text(chordName)
-                .font(.system(size: fontSize, weight: .heavy, design: .rounded))
+                .font(.jazzifySystem(size: fontSize, weight: .heavy, design: .rounded))
                 .foregroundColor(color)
         )
         let measured = resolved.measure(in: CGSize(width: CGFloat.greatestFiniteMagnitude, height: 80))
@@ -1619,7 +1619,7 @@ struct ChordVoicingStaffGroupsView: View {
         for label in labels {
             let resolved = context.resolve(
                 Text(label.text)
-                    .font(.system(size: label.fontSize, weight: .heavy, design: .rounded))
+                    .font(.jazzifySystem(size: label.fontSize, weight: .heavy, design: .rounded))
                     .foregroundColor(label.color)
             )
             if neonStyle {

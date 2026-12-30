@@ -77,7 +77,7 @@ final class WebViewCoordinator: NSObject, ObservableObject, WKScriptMessageHandl
             if isFullscreen {
                 OrientationManager.shared.lock(.allButUpsideDown)
             } else {
-                OrientationManager.shared.lock(.portrait)
+                OrientationManager.shared.lockDefault()
             }
         }
     }

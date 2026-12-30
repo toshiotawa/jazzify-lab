@@ -90,7 +90,7 @@ struct TrainingGameView<ResultContent: View>: View {
         .preferredColorScheme(.dark)
         .syncPianoKeyboardDisplayMode($keyboardDisplayMode)
         .onAppear {
-            OrientationManager.shared.lock(.portrait)
+            OrientationManager.shared.lockDefault()
             scene.session = session
             #if DEBUG
             if QAHarness.isActive {
@@ -103,7 +103,7 @@ struct TrainingGameView<ResultContent: View>: View {
             await session.start()
         }
         .onDisappear {
-            OrientationManager.shared.lock(.portrait)
+            OrientationManager.shared.lockDefault()
             session.stop()
             #if DEBUG
             if QAHarness.isActive {
@@ -161,7 +161,7 @@ struct TrainingGameView<ResultContent: View>: View {
             if session.hud.phase == .countdown {
                 Color.black.opacity(0.35).ignoresSafeArea()
                 Text("\(session.hud.countdownSec)")
-                    .font(.system(size: 72, weight: .bold, design: .rounded))
+                    .font(.jazzifySystem(size: 72, weight: .bold, design: .rounded))
             }
 
             VStack(spacing: 0) {
@@ -248,7 +248,7 @@ struct TrainingGameView<ResultContent: View>: View {
 
     private func trainingPromptLabel(_ label: String) -> some View {
         Text(label)
-            .font(.system(size: Self.isPhone ? 26 : 28, weight: .heavy, design: .rounded))
+            .font(.jazzifySystem(size: Self.isPhone ? 26 : 28, weight: .heavy, design: .rounded))
             .foregroundStyle(Color(red: 1.0, green: 0.88, blue: 0.30))
             .multilineTextAlignment(.center)
             .lineLimit(2)
@@ -285,13 +285,13 @@ struct TrainingGameView<ResultContent: View>: View {
 
         return HStack {
             Text(leftLabel)
-                .font(.system(size: 18, weight: .black, design: .rounded))
+                .font(.jazzifySystem(size: 18, weight: .black, design: .rounded))
                 .foregroundStyle(.yellow)
 
             Spacer()
 
             Text(timeLabel)
-                .font(.system(size: 30, weight: .black, design: .rounded))
+                .font(.jazzifySystem(size: 30, weight: .black, design: .rounded))
                 .foregroundStyle(.white)
 
             Spacer()

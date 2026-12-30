@@ -124,11 +124,11 @@ struct TrainingResultView: View {
 
                     HStack(alignment: .firstTextBaseline, spacing: 16) {
                         Text(savedRank.rawValue)
-                            .font(.system(size: rankFontSize, weight: .black, design: .rounded))
+                            .font(.jazzifySystem(size: rankFontSize, weight: .black, design: .rounded))
                             .foregroundStyle(.yellow)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(score)")
-                                .font(.system(size: scoreFontSize, weight: .bold, design: .rounded))
+                                .font(.jazzifySystem(size: scoreFontSize, weight: .bold, design: .rounded))
                             if isHighScore, !practiceMode {
                                 Text("High Score!!")
                                     .font(.headline.weight(.black))
@@ -193,10 +193,10 @@ struct TrainingResultView: View {
                     .foregroundStyle(.yellow)
             }
             Text(savedRank.rawValue)
-                .font(.system(size: 88, weight: .black, design: .rounded))
+                .font(.jazzifySystem(size: 88, weight: .black, design: .rounded))
                 .foregroundStyle(.yellow)
             Text("\(score)")
-                .font(.system(size: 56, weight: .bold, design: .rounded))
+                .font(.jazzifySystem(size: 56, weight: .bold, design: .rounded))
             if let rankPosition, !practiceMode {
                 Text(L10n.t("training.yourRank", locale: locale, namespace: "game", params: ["rank": String(rankPosition)]))
                     .font(.subheadline)
@@ -496,8 +496,8 @@ struct TrainingResultView: View {
                     .font(.title.weight(.black))
                     .foregroundStyle(.yellow)
             }
-            Text(savedRank.rawValue).font(.system(size: 120, weight: .black, design: .rounded))
-            Text("\(score)").font(.system(size: 72, weight: .bold, design: .rounded))
+            Text(savedRank.rawValue).font(.jazzifySystem(size: 120, weight: .black, design: .rounded))
+            Text("\(score)").font(.jazzifySystem(size: 72, weight: .bold, design: .rounded))
             if let rankPosition, !practiceMode {
                 Text(L10n.t("training.yourRank", locale: locale, namespace: "game", params: ["rank": String(rankPosition)]))
                     .font(.title3.bold())

@@ -267,6 +267,14 @@ export const COPY_KO: LandingCopy = {
         '재즈를 배우는 게임이 오직 패링에만 기반한다면 어떨까요? 상대가 프레이즈를 연주합니다 → 여러분은 정확히 동일한 음을 리듬에 맞춰 다시 연주합니다 → 방어 성공.',
     },
   },
+  appPromo: {
+    iosHeading: 'iPhone / iPad 앱으로도 이용할 수 있어요',
+    iosBody: '같은 계정으로 코스와 진행 상황을 이어갈 수 있어요. 마이크나 MIDI 키보드로 연주할 수 있어요.',
+    macHeading: 'Mac 앱으로도 이용할 수 있어요',
+    macBody: 'Apple M1 이상, macOS 13 이상인 Mac이라면 같은 App Store에서 앱을 설치할 수 있어요. 같은 계정으로 진행 상황이 이어집니다.',
+    appStoreCta: 'App Store에서 다운로드',
+    appStoreAria: 'App Store에서 Jazzify 다운로드',
+  },
   platforms: {
     heading: '시작하는 데 필요한 것',
     body: ['동일한 계정으로 컴퓨터에서 또는 iPhone/iPad 앱을 통해 Jazzify를 사용하세요.'],

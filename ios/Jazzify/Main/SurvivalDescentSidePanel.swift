@@ -49,7 +49,7 @@ struct SurvivalDescentSidePanel: View {
                 }
                 stageCard
                 Text(L10n.t("survival.tapStageHint", locale: locale, namespace: "game"))
-                    .font(.system(size: 10))
+                    .font(.jazzifySystem(size: 10))
                     .tracking(1)
                     .foregroundStyle(.gray)
                     .frame(maxWidth: .infinity, alignment: .center)
@@ -80,12 +80,12 @@ struct SurvivalDescentSidePanel: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text(L10n.t("survival.totalProgress", locale: locale, namespace: "game"))
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.jazzifySystem(size: 11, weight: .semibold))
                     .tracking(1.5)
                     .foregroundStyle(.gray)
                 Spacer()
                 Text("\(totalProgressPct)%")
-                    .font(.system(size: 14, design: .monospaced).bold())
+                    .font(.jazzifySystem(size: 14, design: .monospaced).bold())
                     .foregroundStyle(Color(hex: "fde68a"))
             }
             ProgressBar(
@@ -108,16 +108,16 @@ struct SurvivalDescentSidePanel: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text(L10n.t("survival.currentBlock", locale: locale, namespace: "game"))
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.jazzifySystem(size: 11, weight: .semibold))
                     .tracking(1.5)
                     .foregroundStyle(.gray)
                 Spacer()
                 Text("\(blockClearedCount) / \(block.stageNumbers.count)")
-                    .font(.system(size: 12, design: .monospaced))
+                    .font(.jazzifySystem(size: 12, design: .monospaced))
                     .foregroundStyle(.gray)
             }
             Text(block.localizedLabel(locale))
-                .font(.system(size: 20, weight: .bold))
+                .font(.jazzifySystem(size: 20, weight: .bold))
                 .foregroundStyle(.white)
             ProgressBar(
                 value: Double(blockProgressPct) / 100.0,
@@ -141,7 +141,7 @@ struct SurvivalDescentSidePanel: View {
             if let stage = selectedStage {
                 HStack(alignment: .firstTextBaseline) {
                     Text(L10n.t("survival.stageNum", locale: locale, namespace: "game", params: ["num": String(stage.stageNumber)]))
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.jazzifySystem(size: 11, weight: .semibold))
                         .tracking(1.8)
                         .foregroundStyle(Color(hex: "fde68a").opacity(0.85))
                     Spacer()
@@ -149,7 +149,7 @@ struct SurvivalDescentSidePanel: View {
                 }
 
                 Text(stage.localizedName(locale))
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.jazzifySystem(size: 18, weight: .bold))
                     .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 2)
@@ -165,7 +165,7 @@ struct SurvivalDescentSidePanel: View {
                     Text(
                         L10n.t("survival.phrasesLabel", locale: locale, namespace: "game") + ": " + srcLabel
                     )
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.jazzifySystem(size: 12, weight: .semibold))
                     .foregroundStyle(Color(hex: "a7f3d0"))
                     .padding(.bottom, 4)
                 }
@@ -212,9 +212,9 @@ struct SurvivalDescentSidePanel: View {
                 if !selectedStageIsUnlocked && !playLocked {
                     HStack(spacing: 6) {
                         Image(systemName: "lock.fill")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.jazzifySystem(size: 11, weight: .bold))
                         Text(L10n.t("survival.clearPrevStage", locale: locale, namespace: "game", params: ["num": String(stage.stageNumber - 1)]))
-                            .font(.system(size: 11))
+                            .font(.jazzifySystem(size: 11))
                     }
                     .foregroundStyle(Color(hex: "fca5a5"))
                     .padding(8)
@@ -230,7 +230,7 @@ struct SurvivalDescentSidePanel: View {
                 startButton
             } else {
                 Text(L10n.t("survival.selectStageHint", locale: locale, namespace: "game"))
-                    .font(.system(size: 13))
+                    .font(.jazzifySystem(size: 13))
                     .foregroundStyle(.gray)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -251,14 +251,14 @@ struct SurvivalDescentSidePanel: View {
     private var compositePhraseHintNotice: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(L10n.t("survival.practiceMode", locale: locale, namespace: "game"))
-                .font(.system(size: 12, weight: .bold))
+                .font(.jazzifySystem(size: 12, weight: .bold))
                 .foregroundStyle(Color(hex: "fde68a"))
             Text(
                 isEnglishCopy
                     ? "HINT practice is not available on this stage. Only performance mode applies."
                     : L10n.t("survival.practiceUnavailableBoss", locale: locale, namespace: "game")
             )
-            .font(.system(size: 10))
+            .font(.jazzifySystem(size: 10))
             .foregroundStyle(.gray)
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -284,9 +284,9 @@ struct SurvivalDescentSidePanel: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "speaker.wave.2.fill")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.jazzifySystem(size: 13, weight: .semibold))
                     Text(phrasePreviewButtonTitle)
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.jazzifySystem(size: 12, weight: .bold))
                 }
                 .foregroundStyle(Color(hex: "bae6fd"))
                 .frame(maxWidth: .infinity)
@@ -303,7 +303,7 @@ struct SurvivalDescentSidePanel: View {
 
             if let err = phrasePreview.errorMessage {
                 Text(err)
-                    .font(.system(size: 10))
+                    .font(.jazzifySystem(size: 10))
                     .foregroundStyle(Color(hex: "fca5a5"))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -351,10 +351,10 @@ struct SurvivalDescentSidePanel: View {
         HStack(spacing: 3) {
             if let icon {
                 Image(systemName: icon)
-                    .font(.system(size: 9, weight: .bold))
+                    .font(.jazzifySystem(size: 9, weight: .bold))
             }
             Text(text)
-                .font(.system(size: 10, weight: .semibold))
+                .font(.jazzifySystem(size: 10, weight: .semibold))
         }
         .foregroundStyle(fg)
         .padding(.horizontal, 8)
@@ -366,10 +366,10 @@ struct SurvivalDescentSidePanel: View {
     private func infoTile(label: String, value: String, valueColor: Color) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(label)
-                .font(.system(size: 10))
+                .font(.jazzifySystem(size: 10))
                 .foregroundStyle(.gray)
             Text(value)
-                .font(.system(size: 13, weight: .bold))
+                .font(.jazzifySystem(size: 13, weight: .bold))
                 .foregroundStyle(valueColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -387,16 +387,16 @@ struct SurvivalDescentSidePanel: View {
         } label: {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: hintMode ? "checkmark.square.fill" : "square")
-                    .font(.system(size: 16, weight: .bold))
+                    .font(.jazzifySystem(size: 16, weight: .bold))
                     .foregroundStyle(hintMode ? Color(hex: "fbbf24") : Color.gray)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.t("survival.hintModeHeader", locale: locale, namespace: "game"))
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.jazzifySystem(size: 12, weight: .bold))
                         .foregroundStyle(Color(hex: "fde68a"))
                     Text(isEnglishCopy
                          ? "Shows keyboard hints. Clears not recorded."
                          : L10n.t("survival.hintModeDesc", locale: locale, namespace: "game"))
-                        .font(.system(size: 10))
+                        .font(.jazzifySystem(size: 10))
                         .foregroundStyle(.gray)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -418,7 +418,7 @@ struct SurvivalDescentSidePanel: View {
     private func autoRunToggle(disabled: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L10n.t("survival.charControl", locale: locale, namespace: "game"))
-                .font(.system(size: 12, weight: .bold))
+                .font(.jazzifySystem(size: 12, weight: .bold))
                 .foregroundStyle(Color(hex: "67e8f9"))
             HStack(spacing: 8) {
                 controlModeButton(
@@ -457,7 +457,7 @@ struct SurvivalDescentSidePanel: View {
             if !disabled { action() }
         }) {
             Text(title)
-                .font(.system(size: 11, weight: .bold))
+                .font(.jazzifySystem(size: 11, weight: .bold))
                 .foregroundStyle(selected ? Color.black : Color(hex: "cffafe"))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
@@ -477,9 +477,9 @@ struct SurvivalDescentSidePanel: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: isUpgrade ? "lock.fill" : "play.fill")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.jazzifySystem(size: 14, weight: .bold))
                 Text(startButtonLabel)
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.jazzifySystem(size: 14, weight: .bold))
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)

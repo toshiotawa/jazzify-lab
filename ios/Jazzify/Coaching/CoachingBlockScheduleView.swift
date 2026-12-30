@@ -175,16 +175,16 @@ struct CoachingBlockScheduleView: View {
                     )
                 if isFullCleared {
                     Text("○")
-                        .font(.system(size: 10, weight: .heavy))
+                        .font(.jazzifySystem(size: 10, weight: .heavy))
                         .foregroundStyle(Color(hex: "34d399"))
                 } else if isPartialCleared {
                     Text("△")
-                        .font(.system(size: 10, weight: .heavy))
+                        .font(.jazzifySystem(size: 10, weight: .heavy))
                         .foregroundStyle(Color(hex: "fcd34d"))
                 }
                 if isCurrentLesson {
                     Text(L10n.t("schedule.now", locale: locale, namespace: "coaching"))
-                        .font(.system(size: 8, weight: .semibold))
+                        .font(.jazzifySystem(size: 8, weight: .semibold))
                         .foregroundStyle(isSelected ? Color(hex: "ddd6fe") : Color(hex: "c4b5fd"))
                 }
             }

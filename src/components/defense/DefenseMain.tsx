@@ -6,7 +6,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from '@/i18n/useTranslation';
 
 import { DefenseGameScreen } from '@/components/defense/DefenseGameScreen';
-import { DefenseRunPrepPanel } from '@/components/defense/DefenseRunPrepPanel';
 import GameHeader from '@/components/ui/GameHeader';
 import LoadingScreen from '@/components/ui/LoadingScreen';
 import { resolveDefenseCallResponseGuardedDifficulty } from '@/game/defense/defenseCallResponseCombat';
@@ -25,7 +24,7 @@ import { useGeoStore } from '@/stores/geoStore';
 import type { ClearConditions, LessonContext } from '@/types';
 import { recordAssignmentStartFireAndForget } from '@/utils/analytics/assignmentStarts';
 import { getAppRouteSearchParams } from '@/utils/appPaths';
-import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { buildReturnFromAssignmentHash } from '@/utils/lessonNavigation';
 import {
   exitGameplayToCoachingOr,
@@ -64,11 +63,6 @@ interface ActiveSession {
 const DefenseMain: React.FC = () => {
   const profile = useAuthStore((state) => state.profile);
   const geoCountry = useGeoStore((state) => state.country);
-  const isEnglishCopy = shouldUseEnglishCopy({
-    rank: profile?.rank,
-    country: profile?.country ?? geoCountry,
-    preferredLocale: profile?.preferred_locale,
-  });
   const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
@@ -140,7 +134,7 @@ const DefenseMain: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [stageId, isEnglishCopy]);
+  }, [stageId]);
 
   const handleBackToLesson = useCallback(() => {
     exitGameplayToCoachingOr(() => {
@@ -157,7 +151,10 @@ const DefenseMain: React.FC = () => {
     markAudioUserInteraction();
     unlockDefensePlaybackAudio();
     setSession({ practiceMode });
-    if (!practiceMode && lessonContext && profile?.id) {
+  }, []);
+
+  const handlePerformanceStart = useCallback(() => {
+    if (lessonContext && profile?.id) {
       recordAssignmentStartFireAndForget(profile.id, {
         lessonId: lessonContext.lessonId,
         lessonSongId: lessonContext.lessonSongId,
@@ -230,6 +227,11 @@ const DefenseMain: React.FC = () => {
     [],
   );
 
+  useEffect(() => {
+    if (!loaded || session) return;
+    startSession(false);
+  }, [loaded, session, startSession]);
+
   if (session && loaded) {
     return (
       <DefenseGameScreen
@@ -239,6 +241,7 @@ const DefenseMain: React.FC = () => {
         onExit={handleExitGame}
         onRetry={handleRetry}
         onApplyPracticeModeAndRestart={startSession}
+        onPerformanceStart={handlePerformanceStart}
         onClear={handleLessonClear}
         onGameOver={handleLessonGameOver}
         onResultBack={handleBackToLesson}
@@ -257,20 +260,6 @@ const DefenseMain: React.FC = () => {
         {loading && <LoadingScreen compact />}
         {error && (
           <p className="mt-4 rounded bg-red-900/40 px-3 py-2 text-sm text-red-200">{error}</p>
-        )}
-
-        {loaded && (
-          <div className="mt-6">
-            <DefenseRunPrepPanel
-              stage={loaded.stage}
-              isEnglishCopy={isEnglishCopy}
-              audienceLocale={audienceLocale}
-              bestStarRank={loaded.clearSummary?.bestStarRank ?? null}
-              bestEndlessEnemiesDefeated={loaded.clearSummary?.bestEndlessEnemiesDefeated ?? null}
-              onStartPractice={() => startSession(true)}
-              onStartPerformance={() => startSession(false)}
-            />
-          </div>
         )}
 
         <button

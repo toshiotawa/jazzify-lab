@@ -31,6 +31,7 @@ import { resolveOsuCircleColorIndex } from '@/game/earTraining/canvas/earTrainin
 import { useResolvedWebKeyboardRange } from '@/hooks/useResolvedWebKeyboardRange';
 import { collectMidisFromMusicXmlText, computeEarTrainingStageMidiMidis } from '@/utils/webKeyboardDisplayRange';
 import { cn } from '@/utils/cn';
+import { GameStartPanel } from '@/components/ui/GameStartPanel';
 import { useStandaloneNoteInput } from '@/hooks/useStandaloneNoteInput';
 import {
   playEarTrainingClearJingle,
@@ -224,6 +225,7 @@ interface EarTrainingChordOSMDScreenProps {
   onLessonStageFail?: (payload: EarTrainingStageFailurePayload) => void;
   onBack: () => void;
   onPracticeModeRestartFromSettings?: (nextPracticeMode: boolean) => void;
+  onPerformanceStart?: () => void;
   /** タイミング調整から戻ったときなど、ロビーを出さずにバトルを開始する */
   autoStartBattle?: boolean;
   tutorial?: EarTrainingTutorialOsmdConfig & {
@@ -281,6 +283,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   onLessonStageFail,
   onBack,
   onPracticeModeRestartFromSettings,
+  onPerformanceStart,
   autoStartBattle = false,
   tutorial,
 }) => {
@@ -2277,6 +2280,9 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       if (windowFailed) retryWindow();
       return;
     }
+    if (!practiceMode) {
+      onPerformanceStart?.();
+    }
     if (phrases.length === 0) {
       finishGameOver(copy.noPhrases);
       return;
@@ -2328,6 +2334,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     stage.player_hp,
     startPhrase,
     usesOsmdAutoCombat,
+    practiceMode,
+    onPerformanceStart,
   ]);
 
   const applyPracticePlaybackAndRestart = useCallback((params: {
@@ -3138,6 +3146,31 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
           />
         );
       })}
+      {gameState === 'idle' && tutorial?.bindings.ui.hideLobby !== true ? (
+        <GameStartPanel
+          title={stage.title}
+          detail={clearConditionLine}
+          practiceMode={practiceMode}
+          canChangePracticeMode={canChangePracticeMode}
+          onPracticeModeChange={setPracticeMode}
+          startLabel={startButtonLabel}
+          startDisabled={
+            startButtonDisabled
+            || (settings.inputMethod === 'voice' && standaloneInputStatus !== 'ready')
+          }
+          onStart={startBattle}
+          onBack={onBack}
+          backLabel={t('controls.back')}
+          midiDeviceId={settings.selectedMidiDevice}
+          onMidiDeviceChange={(deviceId) => {
+            updateSettings({ selectedMidiDevice: deviceId });
+          }}
+          isMidiConnected={isMidiConnected}
+          isEnglishCopy={isEnglishCopy}
+          locale={audienceLocale}
+        />
+      ) : null}
+
       {windowFailed && showLobbyControls && tutorial?.bindings.ui.hideLobby && (
         <button type="button" onClick={retryWindow} className="absolute inset-0 z-40 bg-slate-950/90">
           {stageStatusText} · {startButtonLabel}

@@ -45,7 +45,7 @@ struct TaskClearNextStepSheet: View {
         VStack(spacing: 20) {
             if mode == .afterClear {
                 Text("🎉")
-                    .font(.system(size: 44))
+                    .font(.jazzifySystem(size: 44))
             }
             Text(heading)
                 .font(.title3.bold())

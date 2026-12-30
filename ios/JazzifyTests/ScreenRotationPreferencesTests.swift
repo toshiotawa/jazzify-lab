@@ -24,4 +24,15 @@ final class ScreenRotationPreferencesTests: XCTestCase {
         ScreenRotationPreferences.save(false)
         XCTAssertFalse(ScreenRotationPreferences.load())
     }
+
+    @MainActor
+    func testDefaultOrientationMaskMatchesDevice() {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            XCTAssertEqual(OrientationManager.defaultMask, .landscape)
+            XCTAssertEqual(JazzifyDeviceLayout.fixedFontScale, 1.2)
+        } else {
+            XCTAssertEqual(OrientationManager.defaultMask, .portrait)
+            XCTAssertEqual(JazzifyDeviceLayout.fixedFontScale, 1)
+        }
+    }
 }

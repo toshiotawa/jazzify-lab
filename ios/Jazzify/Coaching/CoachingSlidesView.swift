@@ -356,12 +356,21 @@ struct CoachingSlidesView: View {
                                             .foregroundStyle(.mint)
                                             .cornerRadius(4)
                                     }
-                                    Image(systemName: "chevron.right")
-                                        .font(.caption)
-                                        .foregroundStyle(Color(hex: "cbd5e1"))
+                                    Text(L10n.t("slides.open", locale: locale, namespace: "coaching"))
+                                        .font(.caption.bold())
+                                        .foregroundStyle(.white)
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 5)
+                                        .background(Color.mint.opacity(0.85), in: Capsule())
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, 8)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 10)
+                                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(Color.mint.opacity(0.55), lineWidth: 1.5)
+                                )
                             }
                             .buttonStyle(.plain)
                         }
@@ -502,14 +511,25 @@ struct CoachingSlidesView: View {
                                     Text("△")
                                         .font(.headline.bold())
                                         .foregroundStyle(Color(hex: "fcd34d"))
-                                } else {
-                                    Image(systemName: locked ? "lock.fill" : "chevron.right")
+                                } else if locked {
+                                    Image(systemName: "lock.fill")
                                         .foregroundStyle(.secondary)
+                                } else {
+                                    Text(L10n.t("slides.open", locale: locale, namespace: "coaching"))
+                                        .font(.caption.bold())
+                                        .foregroundStyle(.white)
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 5)
+                                        .background(Color.mint.opacity(0.85), in: Capsule())
                                 }
                             }
                             .padding(12)
                             .background(Color.white.opacity(0.06))
                             .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(locked ? Color.white.opacity(0.12) : Color.mint.opacity(0.55), lineWidth: 1.5)
+                            )
                             .opacity(locked ? 0.45 : 1)
                         }
                         .buttonStyle(.plain)

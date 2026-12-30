@@ -7,6 +7,7 @@ struct DefenseGameView: View {
     @State private var scene: DefenseScene
     @State private var keyboardDisplayMode = PianoKeyboardDisplayPreferences.load()
     @State private var isSettingsOpen = false
+    @State private var voicePreparing = false
     @State private var notationOctaveShift = NotationInstrumentPreferences.loadOctaveShift()
     let locale: AppLocale
     let onClose: () -> Void
@@ -120,7 +121,7 @@ struct DefenseGameView: View {
         .preferredColorScheme(.dark)
         .syncPianoKeyboardDisplayMode($keyboardDisplayMode)
         .onAppear {
-            OrientationManager.shared.lock(.portrait)
+            OrientationManager.shared.lockDefault()
             scene.session = session
             NoteInputManager.shared.setExpectedPitchCandidates(expectedPitchCandidates)
             #if DEBUG
@@ -131,10 +132,18 @@ struct DefenseGameView: View {
             #endif
         }
         .task {
-            await session.start()
+            #if DEBUG
+            if QAHarness.isActive {
+                await session.start()
+                return
+            }
+            #endif
+            if isTutorialSession {
+                await session.start()
+            }
         }
         .onDisappear {
-            OrientationManager.shared.lock(.portrait)
+            OrientationManager.shared.lockDefault()
             session.stop()
             NoteInputManager.shared.setExpectedPitchCandidates(.empty)
             #if DEBUG
@@ -314,7 +323,7 @@ struct DefenseGameView: View {
                 Group {
                     if session.stage.questionDrill?.mode == .tension {
                         Text(phrase.title)
-                            .font(.system(size: 34, weight: .bold))
+                            .font(.jazzifySystem(size: 34, weight: .bold))
                             .foregroundStyle(.white)
                             .accessibilityIdentifier("defenseTensionPrompt")
                     } else {
@@ -378,6 +387,10 @@ struct DefenseGameView: View {
             .allowsHitTesting(!blockBackgroundInput)
             .accessibilityHidden(isShowingFinishOverlay)
 
+            if session.phase == .ready {
+                defenseReadyOverlay
+            }
+
             if session.phase == .loading {
                 GameLaunchLoadingOverlay(
                     locale: locale,
@@ -406,7 +419,7 @@ struct DefenseGameView: View {
             if session.phase == .countdown {
                 Color.black.opacity(0.35).ignoresSafeArea()
                 Text("\(session.countdownSec)")
-                    .font(.system(size: 72, weight: .bold, design: .rounded))
+                    .font(.jazzifySystem(size: 72, weight: .bold, design: .rounded))
             }
 
             if session.hud.awaitingEndlessChoice, !session.practiceMode {
@@ -416,6 +429,50 @@ struct DefenseGameView: View {
             finishOverlay
                 .zIndex(50)
         }
+    }
+
+    private var defenseReadyOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.72).ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(stageTitle)
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                    Picker(L10n.t("earTraining.modeWord", locale: locale, namespace: "game"), selection: readyPracticeBinding) {
+                        Text(L10n.t("controls.performance", locale: locale, namespace: "game")).tag(false)
+                        Text(L10n.t("controls.practice", locale: locale, namespace: "game")).tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    GameStartInputSection(
+                        isEnglishCopy: locale != .ja,
+                        onVoicePreparingChange: { voicePreparing = $0 }
+                    )
+                    Button("START") {
+                        Task { await session.start() }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.green)
+                    .disabled(voicePreparing)
+                    .frame(maxWidth: .infinity)
+                    Button(backButtonLabel ?? L10n.t("controls.back", locale: locale, namespace: "game")) {
+                        onClose()
+                    }
+                    .foregroundStyle(.white.opacity(0.85))
+                    .frame(maxWidth: .infinity)
+                }
+                .padding(20)
+            }
+            .frame(maxWidth: 420)
+        }
+    }
+
+    private var readyPracticeBinding: Binding<Bool> {
+        Binding(
+            get: { session.practiceMode },
+            set: { session.updateReadyPracticeMode($0) }
+        )
     }
 
     private var defenseEndlessContinueOverlay: some View {
@@ -487,9 +544,9 @@ struct DefenseGameView: View {
 
             HStack(spacing: 6) {
                 Image(systemName: isListen ? "headphones" : "play.fill")
-                    .font(.system(size: isCompact ? 15 : 17, weight: .black))
+                    .font(.jazzifySystem(size: isCompact ? 15 : 17, weight: .black))
                 Text(isListen ? "Listen!" : "Play!")
-                    .font(.system(size: isCompact ? 18 : 20, weight: .black, design: .rounded))
+                    .font(.jazzifySystem(size: isCompact ? 18 : 20, weight: .black, design: .rounded))
                     .tracking(0.4)
             }
             .foregroundStyle(pillTextColor)
@@ -502,7 +559,7 @@ struct DefenseGameView: View {
             ZStack {
                 if let beat = cue.listenBeat {
                     Text(String(beat))
-                        .font(.system(size: isCompact ? 24 : 27, weight: .black, design: .monospaced))
+                        .font(.jazzifySystem(size: isCompact ? 24 : 27, weight: .black, design: .monospaced))
                         .monospacedDigit()
                         .foregroundStyle(countText)
                         .frame(width: badgeSize, height: badgeSize)
@@ -614,14 +671,14 @@ struct DefenseGameView: View {
                 NotationInstrumentPreferences.saveOctaveShift(next)
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.jazzifySystem(size: 11, weight: .bold))
                     .frame(width: 26, height: 26)
             }
             .disabled(!canDecrease)
             .opacity(canDecrease ? 1 : 0.35)
 
             Text(label)
-                .font(.system(size: 11, weight: .heavy, design: .rounded))
+                .font(.jazzifySystem(size: 11, weight: .heavy, design: .rounded))
                 .frame(minWidth: 72)
                 .multilineTextAlignment(.center)
 
@@ -632,7 +689,7 @@ struct DefenseGameView: View {
                 NotationInstrumentPreferences.saveOctaveShift(next)
             } label: {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.jazzifySystem(size: 11, weight: .bold))
                     .frame(width: 26, height: 26)
             }
             .disabled(!canIncrease)
@@ -658,7 +715,7 @@ struct DefenseGameView: View {
                 session.stepSpeed(-1)
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.jazzifySystem(size: 11, weight: .bold))
                     .frame(width: 26, height: 26)
             }
             .disabled(!canDecrease)
@@ -666,7 +723,7 @@ struct DefenseGameView: View {
             .accessibilityLabel(Text(L10n.t("defense.decreaseSpeedAria", locale: locale, namespace: "game")))
 
             Text("\(session.practiceSpeedPercent)%")
-                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                .font(.jazzifySystem(size: 12, weight: .heavy, design: .rounded))
                 .frame(minWidth: 40)
                 .multilineTextAlignment(.center)
 
@@ -674,7 +731,7 @@ struct DefenseGameView: View {
                 session.stepSpeed(1)
             } label: {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.jazzifySystem(size: 11, weight: .bold))
                     .frame(width: 26, height: 26)
             }
             .disabled(!canIncrease)
@@ -702,20 +759,20 @@ struct DefenseGameView: View {
         HStack(spacing: 6) {
             Button(action: onDecrease) {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.jazzifySystem(size: 12, weight: .bold))
                     .frame(width: 28, height: 28)
             }
             .disabled(!canDecrease)
             .opacity(canDecrease ? 1 : 0.35)
 
             Text(label)
-                .font(.system(size: 13, weight: .heavy, design: .rounded))
+                .font(.jazzifySystem(size: 13, weight: .heavy, design: .rounded))
                 .frame(minWidth: 88)
                 .multilineTextAlignment(.center)
 
             Button(action: onIncrease) {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.jazzifySystem(size: 12, weight: .bold))
                     .frame(width: 28, height: 28)
             }
             .disabled(!canIncrease)

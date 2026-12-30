@@ -29,6 +29,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { cn } from '@/utils/cn';
 import LoadProgressBar from '@/components/ui/LoadProgressBar';
+import { GameStartPanel } from '@/components/ui/GameStartPanel';
 import {
   markAudioUserInteraction,
   playNote,
@@ -183,6 +184,7 @@ interface EarTrainingPrecisionScreenProps {
   onBack: () => void;
   onPracticeModeRestartFromSettings?: (nextPracticeMode: boolean) => void;
   onRunModeRestartFromSettings?: (nextRunMode: PrecisionRunMode) => void;
+  onPerformanceStart?: () => void;
   earMidi: GameMidiBindings;
 }
 
@@ -223,6 +225,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
   onBack,
   onPracticeModeRestartFromSettings,
   onRunModeRestartFromSettings,
+  onPerformanceStart,
   earMidi,
 }) => {
   const navigateAppHash = useNavigateAppHash();
@@ -1194,6 +1197,9 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
     if (!phrase) {
       return;
     }
+    if (!practiceMode) {
+      onPerformanceStart?.();
+    }
     markAudioUserInteraction();
     void ensureBattlePianoAudio({
       midiVolume: settings.midiVolume,
@@ -1417,6 +1423,8 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
     stage.count_in_beats,
     stage.is_swing,
     stage.loop_measures,
+    practiceMode,
+    onPerformanceStart,
   ]);
 
   useEffect(() => {
@@ -2068,62 +2076,28 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
         </div>
         </div>
 
-        {showLobby ? (
-          <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-slate-950/75 px-6 text-center">
-            <div className="text-lg font-bold">
-              {t('earTraining.precisionMode')}
-            </div>
-            <div className="text-sm text-slate-300">
-              {practiceMode
-                ? t('earTraining.precisionPracticeDesc')
-                : t('earTraining.precisionPerfDesc')}
-            </div>
-            <div className="text-xs text-slate-400">{originalKeyName}</div>
-            <div className="flex items-center gap-2 text-xs">
-              <span
-                className={cn(
-                  'inline-block h-2 w-2 rounded-full',
-                  earMidi.isMidiConnected ? 'bg-emerald-400' : 'bg-slate-500',
-                )}
-                aria-hidden
-              />
-              <span className="text-slate-400">
-                {earMidi.isMidiConnected
-                  ? t('earTraining.midiConnected')
-                  : t('earTraining.midiNotConnected')}
-              </span>
-            </div>
-            <button
-              type="button"
-              className="rounded-xl bg-emerald-500 px-8 py-3 text-lg font-bold text-slate-950"
-              onClick={startBattle}
-            >
-              {gameState === 'idle' ? 'START' : 'RETRY'}
-            </button>
-            {canChangePracticeMode ? (
-              <div className="flex flex-col items-center gap-2 text-sm">
-                <div className="flex flex-wrap justify-center gap-2">
-                  {([
-                    ['performance', t('controls.performance')],
-                    ['practice', t('controls.practice')],
-                  ] as const).map(([mode, label]) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      disabled={!canChangePracticeMode}
-                      className={cn(
-                        'rounded-lg px-3 py-1.5',
-                        runMode === mode ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-white',
-                      )}
-                      onClick={() => handleRunModeSelection(mode)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-          </div>
+        {gameState === 'idle' ? (
+          <GameStartPanel
+            title={stage.title}
+            detail={clearConditionLine}
+            practiceMode={practiceMode}
+            canChangePracticeMode={canChangePracticeMode}
+            onPracticeModeChange={(nextPractice) => {
+              handleRunModeSelection(nextPractice ? 'practice' : 'performance');
+            }}
+            startLabel={gameState === 'idle' ? 'START' : 'RETRY'}
+            startDisabled={settings.inputMethod === 'voice' && !earMidi.isInputInitialized}
+            onStart={startBattle}
+            onBack={onBack}
+            backLabel={t('controls.back')}
+            midiDeviceId={settings.selectedMidiDevice}
+            onMidiDeviceChange={(deviceId) => {
+              updateSettings({ selectedMidiDevice: deviceId });
+            }}
+            isMidiConnected={earMidi.isMidiConnected}
+            isEnglishCopy={isEnglishCopy}
+            locale={audienceLocale}
+          />
         ) : null}
 
         {loopPreloadProgress ? (

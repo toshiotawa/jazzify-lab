@@ -334,7 +334,7 @@ extension SupabaseService {
     func fetchCoachingTrialProgress(userId: UUID) async throws -> CoachingTrialProgress {
         let rows: [CoachingTrialProgress] = try await client
             .from("coaching_trial_progress")
-            .select("intro_seen_at, completed_at")
+            .select("intro_seen_at, completed_at, ios_intro_seen_at")
             .eq("user_id", value: userId.uuidString)
             .limit(1)
             .execute()

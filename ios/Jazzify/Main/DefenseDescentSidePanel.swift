@@ -16,15 +16,9 @@ struct DefenseDescentSidePanel: View {
     let onOpenEndlessRanking: (() -> Void)?
     let startLocked: Bool
     let onStart: () -> Void
-    let onStartPractice: () -> Void
-    let onStartPerformance: () -> Void
     let onRequestUpgrade: () -> Void
 
     private var isEnglishCopy: Bool { locale != .ja }
-
-    private var showStageLaunchButtons: Bool {
-        selectedNode?.nodeKind == .stage
-    }
 
     private var totalProgressPct: Int {
         Int((Double(totalClearedCount) / Double(max(1, totalStageNodes)) * 100).rounded())
@@ -62,7 +56,7 @@ struct DefenseDescentSidePanel: View {
     private var totalProgressCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L10n.t("descent.defenseTitle", locale: locale, namespace: "game"))
-                .font(.system(size: 10, weight: .bold))
+                .font(.jazzifySystem(size: 10, weight: .bold))
                 .tracking(2)
                 .foregroundStyle(Color.yellow.opacity(0.7))
             Text(L10n.t("descent.castleDescent", locale: locale, namespace: "game"))
@@ -120,7 +114,7 @@ struct DefenseDescentSidePanel: View {
                 if selectedNode.nodeKind == .stage {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(L10n.t("descent.starRankHeader", locale: locale, namespace: "game"))
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.jazzifySystem(size: 10, weight: .bold))
                             .foregroundStyle(.gray)
                         Text(isEnglishCopy
                              ? "★★★ MAX HP · ★★☆ 50–99% · ★☆☆ 1–49%"
@@ -128,7 +122,7 @@ struct DefenseDescentSidePanel: View {
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                         Text(L10n.t("descent.endlessHeader", locale: locale, namespace: "game"))
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.jazzifySystem(size: 10, weight: .bold))
                             .foregroundStyle(.gray)
                             .padding(.top, 4)
                         Text(bestEndlessText(bestEndlessEnemiesDefeated))
@@ -203,28 +197,6 @@ struct DefenseDescentSidePanel: View {
             }
             .buttonStyle(.borderedProminent)
             .tint(.orange)
-        } else if showStageLaunchButtons {
-            HStack(spacing: 8) {
-                Button {
-                    onStartPractice()
-                } label: {
-                    Text(L10n.t("controls.practice", locale: locale, namespace: "game"))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.green)
-                .disabled(!selectedNodeUnlocked)
-
-                Button {
-                    onStartPerformance()
-                } label: {
-                    Text(L10n.t("controls.performance", locale: locale, namespace: "game"))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.indigo)
-                .disabled(!selectedNodeUnlocked)
-            }
         } else {
             Button(L10n.t("play.start", locale: locale, namespace: "game")) {
                 onStart()

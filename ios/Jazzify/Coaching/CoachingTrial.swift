@@ -104,11 +104,13 @@ enum CoachingTrial {
     static func mergeProgress(
         _ progress: CoachingTrialProgress,
         pendingIntroSeen: Bool,
-        pendingCompleted: Bool
+        pendingCompleted: Bool,
+        pendingIosIntroSeen: Bool = false
     ) -> CoachingTrialProgress {
         CoachingTrialProgress(
             introSeenAt: progress.introSeenAt ?? ((pendingIntroSeen || pendingCompleted) ? pendingStamp : nil),
-            completedAt: progress.completedAt ?? (pendingCompleted ? pendingStamp : nil)
+            completedAt: progress.completedAt ?? (pendingCompleted ? pendingStamp : nil),
+            iosIntroSeenAt: progress.iosIntroSeenAt ?? (pendingIosIntroSeen ? pendingStamp : nil)
         )
     }
 
@@ -138,13 +140,23 @@ enum CoachingTrial {
                 /* keep the local pending stamp */
             }
         }
+        let afterWebPending = CoachingTrialPendingStore.pending(userId: userId)
+        if afterWebPending.iosIntroSeen && progress.iosIntroSeenAt == nil {
+            do {
+                progress = try await persistEvent(userId: userId, event: .iosIntroSeen)
+                loaded = true
+            } catch {
+                /* keep the local pending stamp */
+            }
+        }
 
         let remaining = CoachingTrialPendingStore.pending(userId: userId)
         return (
             mergeProgress(
                 progress,
                 pendingIntroSeen: remaining.introSeen,
-                pendingCompleted: remaining.completed
+                pendingCompleted: remaining.completed,
+                pendingIosIntroSeen: remaining.iosIntroSeen
             ),
             loaded
         )
@@ -181,10 +193,11 @@ enum CoachingTrialPendingStore {
         UserDefaults.standard.removeObject(forKey: key(userId: userId, event: event))
     }
 
-    static func pending(userId: UUID) -> (introSeen: Bool, completed: Bool) {
+    static func pending(userId: UUID) -> (introSeen: Bool, completed: Bool, iosIntroSeen: Bool) {
         (
             UserDefaults.standard.bool(forKey: key(userId: userId, event: .introSeen)),
-            UserDefaults.standard.bool(forKey: key(userId: userId, event: .completed))
+            UserDefaults.standard.bool(forKey: key(userId: userId, event: .completed)),
+            UserDefaults.standard.bool(forKey: key(userId: userId, event: .iosIntroSeen))
         )
     }
 }
@@ -192,18 +205,34 @@ enum CoachingTrialPendingStore {
 struct CoachingTrialProgress: Codable, Equatable, Sendable {
     let introSeenAt: String?
     let completedAt: String?
+    let iosIntroSeenAt: String?
 
     enum CodingKeys: String, CodingKey {
         case introSeenAt = "intro_seen_at"
         case completedAt = "completed_at"
+        case iosIntroSeenAt = "ios_intro_seen_at"
     }
 
-    static let empty = CoachingTrialProgress(introSeenAt: nil, completedAt: nil)
+    static let empty = CoachingTrialProgress(introSeenAt: nil, completedAt: nil, iosIntroSeenAt: nil)
+
+    init(introSeenAt: String?, completedAt: String?, iosIntroSeenAt: String? = nil) {
+        self.introSeenAt = introSeenAt
+        self.completedAt = completedAt
+        self.iosIntroSeenAt = iosIntroSeenAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        introSeenAt = try container.decodeIfPresent(String.self, forKey: .introSeenAt)
+        completedAt = try container.decodeIfPresent(String.self, forKey: .completedAt)
+        iosIntroSeenAt = try container.decodeIfPresent(String.self, forKey: .iosIntroSeenAt)
+    }
 }
 
 enum CoachingTrialEvent: String, Sendable {
     case introSeen = "intro_seen"
     case completed
+    case iosIntroSeen = "ios_intro_seen"
 }
 
 enum CoachingPaywallSelection {

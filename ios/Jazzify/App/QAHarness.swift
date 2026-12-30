@@ -320,6 +320,7 @@ final class QAHarness: @unchecked Sendable {
         if let session = defenseSession {
             let phaseStr: String
             switch session.phase {
+            case .ready: phaseStr = "ready"
             case .loading: phaseStr = "loading"
             case .loadError: phaseStr = "loadError"
             case .countdown: phaseStr = "countdown"

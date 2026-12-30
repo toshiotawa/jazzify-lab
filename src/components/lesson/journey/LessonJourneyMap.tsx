@@ -2,8 +2,8 @@
  * レッスンモード「学びの旅マップ」
  * - コース詳細画面の本体。ブロック毎のレッスン数が可変でも破綻しないパラメトリック配置
  * - サバイバルの降下マップと対の「上昇型」: 下=スタート / 上=コースゴール
- * - PC/iPad >= 768px: 左リストパネル + 右マップ 二分割
- * - モバイル (<768px): マップ全面、ノードタップで下からシート
+ * - PC/iPad: 左リストパネル + 右マップ 二分割
+ * - スマホ（幅767px以下、または高さ500px以下）: マップ全面、ノードタップで下からシート
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -17,6 +17,7 @@ import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { LessonAccessGraph } from '@/utils/lessonAccess';
 import { LessonRequirementProgress } from '@/platform/supabaseLessonRequirements';
 import { getWindow } from '@/platform';
+import { useQuestPhoneLayout } from '@/utils/questPhoneLayout';
 import {
   buildJourneyLayout,
   computeFrontierLessonId,
@@ -64,9 +65,7 @@ const LessonJourneyMap: React.FC<LessonJourneyMapProps> = ({
   const { t } = useTranslation(audienceLocale, 'learning');
   const viewportRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ width: JOURNEY_LOGICAL_WIDTH, height: VIEWPORT_FALLBACK_HEIGHT });
-  const [isMobileLayout, setIsMobileLayout] = useState<boolean>(() => {
-    return !getWindow().matchMedia('(min-width: 768px)').matches;
-  });
+  const isMobileLayout = useQuestPhoneLayout();
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
   const [isMobileDetailOpen, setIsMobileDetailOpen] = useState(false);
   const [didInitialFocus, setDidInitialFocus] = useState(false);
@@ -95,19 +94,6 @@ const LessonJourneyMap: React.FC<LessonJourneyMapProps> = ({
   const worldWidthPx = Math.max(mapWidthPx, viewport.width);
 
   // --- viewport 計測 -----------------------------------------------------
-  useEffect(() => {
-    const mq = getWindow().matchMedia('(min-width: 768px)');
-    const update = (): void => setIsMobileLayout(!mq.matches);
-    update();
-    try {
-      mq.addEventListener('change', update);
-      return () => mq.removeEventListener('change', update);
-    } catch {
-      mq.addListener(update);
-      return () => mq.removeListener(update);
-    }
-  }, []);
-
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
@@ -378,7 +364,7 @@ const LessonJourneyMap: React.FC<LessonJourneyMapProps> = ({
   const goalLabel = t('courses.goalLabel');
 
   return (
-    <div className="relative w-full">
+    <div className={isMobileLayout ? 'relative h-full min-h-0 w-full' : 'relative w-full'}>
       <style>{`
         @keyframes journey-breath {
           0%, 100% { transform: translateY(0); }
@@ -406,13 +392,19 @@ const LessonJourneyMap: React.FC<LessonJourneyMapProps> = ({
         }
       `}</style>
 
-      <div className="mx-auto grid w-full max-w-[1700px] grid-cols-1 gap-3 md:grid-cols-[minmax(0,6fr)_minmax(0,4fr)]">
+      <div
+        className={
+          isMobileLayout
+            ? 'mx-auto grid h-full min-h-0 w-full max-w-[1700px] grid-cols-1'
+            : 'mx-auto grid w-full max-w-[1700px] grid-cols-[minmax(0,6fr)_minmax(0,4fr)] gap-3'
+        }
+      >
         <div
           ref={viewportRef}
           className="relative overflow-hidden touch-none select-none rounded-2xl border border-violet-400/20"
           style={{
             width: '100%',
-            height: isMobileLayout ? 'min(82vh, 100%)' : 'min(86vh, 960px)',
+            height: isMobileLayout ? '100%' : 'min(86vh, 960px)',
             boxShadow: 'inset 0 0 40px 2px rgba(0,0,0,0.32), 0 20px 60px rgba(0,0,0,0.35)',
             cursor: 'grab',
           }}
@@ -537,7 +529,8 @@ const LessonJourneyMap: React.FC<LessonJourneyMapProps> = ({
           )}
         </div>
 
-        <div className="hidden md:block md:h-[min(86vh,960px)]">
+        {!isMobileLayout && (
+        <div className="h-[min(86vh,960px)]">
           <LessonListPanel
             isEnglishCopy={isEnglishCopy}
             lessons={lessons}
@@ -550,11 +543,12 @@ const LessonJourneyMap: React.FC<LessonJourneyMapProps> = ({
             onSelect={handleSelectLesson}
           />
         </div>
+        )}
       </div>
 
       {/* モバイル詳細シート */}
       {isMobileLayout && isMobileDetailOpen && selectedLesson && selectedLessonState && (
-        <div className="fixed inset-0 z-40 flex items-end md:hidden" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-40 flex items-end" role="dialog" aria-modal="true">
           <button
             type="button"
             aria-label={t('quests.closeDetail')}

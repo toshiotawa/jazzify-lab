@@ -527,3 +527,97 @@ private struct AudioInputGuideSummary: View {
         .padding(.vertical, 4)
     }
 }
+
+/// 開始画面向けの入力選択。音量モニター用タイマーは持たない。
+struct GameStartInputSection: View {
+    let isEnglishCopy: Bool
+    var onVoicePreparingChange: ((Bool) -> Void)? = nil
+
+    @ObservedObject private var midiManager = MIDIManager.shared
+    @ObservedObject private var noteInput = NoteInputManager.shared
+    @State private var inputMethod: NoteInputMethod = NoteInputPreferences.inputMethod
+    @State private var recognitionEngine = NoteInputPreferences.voiceRecognitionEngine
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(isEnglishCopy ? "Note input" : "入力方式")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.85))
+
+            Picker(isEnglishCopy ? "Note input" : "入力方式", selection: $inputMethod) {
+                Text("MIDI").tag(NoteInputMethod.midi)
+                Text(isEnglishCopy ? "Microphone" : "マイク").tag(NoteInputMethod.voice)
+                Text(isEnglishCopy ? "Touch" : "画面").tag(NoteInputMethod.touch)
+            }
+            .pickerStyle(.segmented)
+            .onChange(of: inputMethod) { newValue in
+                NoteInputManager.shared.inputMethod = newValue
+                if newValue == .voice {
+                    onVoicePreparingChange?(true)
+                    Task {
+                        await PitchInputEngine.ensureMicrophonePermission()
+                        _ = await NoteInputManager.shared.waitUntilVoiceInputReady()
+                        onVoicePreparingChange?(false)
+                    }
+                } else {
+                    onVoicePreparingChange?(false)
+                }
+            }
+
+            if inputMethod == .midi {
+                if midiManager.availableDevices.isEmpty {
+                    Text(isEnglishCopy ? "No MIDI device found" : "MIDIデバイスが見つかりません")
+                        .font(.caption2)
+                        .foregroundStyle(.white.opacity(0.7))
+                } else {
+                    ForEach(midiManager.availableDevices) { device in
+                        Button {
+                            midiManager.selectDevice(uniqueID: device.uniqueID)
+                        } label: {
+                            HStack {
+                                Text(device.displayName)
+                                    .font(.caption)
+                                    .foregroundStyle(.white)
+                                Spacer()
+                                if midiManager.selectedDeviceID == device.uniqueID {
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(.white)
+                                }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            } else if inputMethod == .voice {
+                MicrophoneRouteControl(isEnglishCopy: isEnglishCopy)
+                Picker(isEnglishCopy ? "Recognition" : "認識", selection: $recognitionEngine) {
+                    ForEach(VoiceRecognitionEngine.allCases, id: \.self) { engine in
+                        Text(engine.label(isEnglishCopy: isEnglishCopy)).tag(engine)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: recognitionEngine) { newValue in
+                    NoteInputPreferences.voiceRecognitionEngine = newValue
+                    onVoicePreparingChange?(true)
+                    Task {
+                        if NoteInputManager.shared.hasActiveSubscribers {
+                            await NoteInputManager.shared.refreshActiveInput()
+                        }
+                        _ = await NoteInputManager.shared.waitUntilVoiceInputReady()
+                        onVoicePreparingChange?(false)
+                    }
+                }
+                if noteInput.voicePreparing {
+                    Text(isEnglishCopy ? "Preparing microphone…" : "マイクを準備しています…")
+                        .font(.caption2)
+                        .foregroundStyle(.white.opacity(0.7))
+                }
+            }
+        }
+        .onAppear {
+            inputMethod = NoteInputPreferences.inputMethod
+            recognitionEngine = NoteInputPreferences.voiceRecognitionEngine
+            onVoicePreparingChange?(inputMethod == .voice && noteInput.voicePreparing)
+        }
+    }
+}

@@ -200,7 +200,7 @@ struct SurvivalGameView: View {
     private var errorView: some View {
         VStack(spacing: 12) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 40))
+                .font(.jazzifySystem(size: 40))
                 .foregroundStyle(.yellow)
             Text(loadError ?? (L10n.t("survival.loadFailed", locale: locale, namespace: "game")))
                 .foregroundStyle(.white)
@@ -1391,7 +1391,7 @@ private struct SurvivalCodeRunGameContent: View {
             if autoRun {
                 inputX = 1
             }
-            OrientationManager.shared.lock(.portrait)
+            OrientationManager.shared.lockDefault()
             startAudioAndMidi(lifecycleID: id)
             onContentAppeared?()
             #if DEBUG
@@ -1420,7 +1420,7 @@ private struct SurvivalCodeRunGameContent: View {
             audioStartupTask = nil
             mapLoadTask?.cancel()
             mapLoadTask = nil
-            OrientationManager.shared.lock(.portrait)
+            OrientationManager.shared.lockDefault()
             midiSubscriptionHolder.cancel()
             audio.stop()
         }
@@ -1588,7 +1588,7 @@ private struct SurvivalCodeRunGameContent: View {
             HStack(spacing: 2) {
                 ForEach(0..<SurvivalCodeRunNativeRules.maxHP, id: \.self) { index in
                     Text(verbatim: "♥")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.jazzifySystem(size: 14, weight: .bold))
                         .foregroundStyle(index < player.hp ? Color(red: 0.98, green: 0.35, blue: 0.48) : Color.white.opacity(0.25))
                 }
             }
@@ -1632,12 +1632,12 @@ private struct SurvivalCodeRunGameContent: View {
         return VStack(spacing: 2) {
             if !title.isEmpty {
                 Text(title)
-                    .font(.system(size: titleFontSize, weight: .heavy, design: .rounded))
+                    .font(.jazzifySystem(size: titleFontSize, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white.opacity(0.68))
                     .shadow(color: .black.opacity(0.75), radius: 2, x: 0, y: 1)
             }
             Text(value)
-                .font(.system(size: valueFontSize, weight: .heavy, design: .rounded))
+                .font(.jazzifySystem(size: valueFontSize, weight: .heavy, design: .rounded))
                 .foregroundStyle(primary ? Color(red: 1.0, green: 0.88, blue: 0.30) : .white.opacity(0.88))
                 .lineLimit(1)
                 .minimumScaleFactor(0.65)
@@ -1815,7 +1815,7 @@ private struct SurvivalCodeRunGameContent: View {
             let position = CGPoint(x: playerCenterX, y: headY + offsetY)
             context.draw(
                 Text(text.text)
-                    .font(.system(size: 26, weight: .bold))
+                    .font(.jazzifySystem(size: 26, weight: .bold))
                     .foregroundColor(Color(red: 0.85, green: 0.95, blue: 1.00).opacity(Double(alpha))),
                 at: position
             )
@@ -1866,7 +1866,7 @@ private struct SurvivalCodeRunGameContent: View {
             )
             context.draw(
                 Text(particle.symbol)
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.jazzifySystem(size: 13, weight: .bold))
                     .foregroundColor(particle.color.opacity(Double(0.56 * fade))),
                 at: position
             )

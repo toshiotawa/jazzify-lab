@@ -20,6 +20,7 @@ struct CodeRunDescentMapView: View {
     @State private var scrollTargetY: CGFloat?
     @State private var scrollAnimated = false
     @State private var showMobileSheet = false
+    @State private var layoutWidth: CGFloat = 0
 
     private var isEnglishCopy: Bool { locale != .ja }
 
@@ -114,6 +115,7 @@ struct CodeRunDescentMapView: View {
 
     var body: some View {
         GeometryReader { proxy in
+            let mapWidth = proxy.size.width - (showSidePanelInline ? 320 : 0)
             HStack(spacing: 0) {
                 VStack(spacing: 0) {
                     PlayMapTierBarView(
@@ -123,7 +125,7 @@ struct CodeRunDescentMapView: View {
                         tierProgress: tierProgress,
                         onTierChange: { tier = $0 }
                     )
-                    mapViewport(width: proxy.size.width - (showSidePanelInline ? 320 : 0))
+                    mapViewport(width: mapWidth)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -135,6 +137,8 @@ struct CodeRunDescentMapView: View {
                         .padding(.vertical, 8)
                 }
             }
+            .onAppear { layoutWidth = mapWidth }
+            .onChange(of: mapWidth) { layoutWidth = $0 }
         }
         .background(Color(hex: "120c18"))
         .sheet(isPresented: Binding(
@@ -159,7 +163,7 @@ struct CodeRunDescentMapView: View {
             selectedNodeId = nil
             showMobileSheet = false
             scrollAnimated = false
-            refreshScroll(scale: currentScale(for: UIScreen.main.bounds.width), animated: false)
+            refreshScroll(scale: currentScale(for: layoutWidth > 0 ? layoutWidth : 1), animated: false)
         }
     }
 
@@ -295,7 +299,7 @@ struct CodeRunDescentMapView: View {
         }
         if let pos = layout.position(for: nodeId) {
             scrollAnimated = true
-            scrollTargetY = ceil(pos.y * currentScale(for: UIScreen.main.bounds.width))
+            scrollTargetY = ceil(pos.y * currentScale(for: layoutWidth > 0 ? layoutWidth : 1))
         }
     }
 

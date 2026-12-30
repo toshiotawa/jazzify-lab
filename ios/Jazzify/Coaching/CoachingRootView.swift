@@ -117,6 +117,7 @@ struct CoachingRootView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .jazzifyPadReadableWidth(860)
         .background(coachingBackground.ignoresSafeArea())
         .task(id: "\(appState.profile?.id.uuidString ?? "")-\(locale)-\(retry)") {
             await bootstrapCoachingRoot()

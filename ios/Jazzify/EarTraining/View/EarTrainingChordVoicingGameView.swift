@@ -54,10 +54,10 @@ struct EarTrainingChordVoicingGameView: View {
             }
         }
         .background(Color.black)
-        .onAppear { OrientationManager.shared.lock(.portrait) }
+        .onAppear { OrientationManager.shared.lockDefault() }
         .task { await bootstrap() }
         .onDisappear {
-            OrientationManager.shared.lock(.portrait)
+            OrientationManager.shared.lockDefault()
             midiSubscriptionHolder.cancel()
             controller?.tearDown()
         }
@@ -67,7 +67,7 @@ struct EarTrainingChordVoicingGameView: View {
     private var errorView: some View {
         VStack(spacing: 12) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 40))
+                .font(.jazzifySystem(size: 40))
                 .foregroundStyle(.yellow)
             Text(loadError ?? L10n.t("survival.loadFailed", locale: locale, namespace: "game"))
                 .foregroundStyle(.white)
@@ -232,17 +232,23 @@ private struct EarTrainingChordVoicingContent: View {
                     .clipped()
             } else {
                 GeometryReader { proxy in
-                    let portraitSize = proxy.size
-                    let landscapeSize = CGSize(
-                        width: max(1, portraitSize.height),
-                        height: max(1, portraitSize.width)
-                    )
-                    landscapeContent(size: landscapeSize)
-                        .frame(width: landscapeSize.width, height: landscapeSize.height)
-                        .clipped()
-                        .rotationEffect(.degrees(90))
-                        .frame(width: portraitSize.width, height: portraitSize.height)
-                        .position(x: portraitSize.width / 2, y: portraitSize.height / 2)
+                    if JazzifyDeviceLayout.isPhone {
+                        let portraitSize = proxy.size
+                        let landscapeSize = CGSize(
+                            width: max(1, portraitSize.height),
+                            height: max(1, portraitSize.width)
+                        )
+                        landscapeContent(size: landscapeSize)
+                            .frame(width: landscapeSize.width, height: landscapeSize.height)
+                            .clipped()
+                            .rotationEffect(.degrees(90))
+                            .frame(width: portraitSize.width, height: portraitSize.height)
+                            .position(x: portraitSize.width / 2, y: portraitSize.height / 2)
+                    } else {
+                        landscapeContent(size: proxy.size)
+                            .frame(width: proxy.size.width, height: proxy.size.height)
+                            .clipped()
+                    }
                 }
                 .ignoresSafeArea()
             }
@@ -517,7 +523,7 @@ private struct ChordVoicingBottomSlotsView: View {
                             .frame(width: slotSize * 0.68, height: slotSize * 0.68)
                         if done {
                             Image(systemName: "checkmark")
-                                .font(.system(size: slotSize * 0.34, weight: .bold))
+                                .font(.jazzifySystem(size: slotSize * 0.34, weight: .bold))
                                 .foregroundStyle(Color(hex: "bbf7d0"))
                         }
                     }

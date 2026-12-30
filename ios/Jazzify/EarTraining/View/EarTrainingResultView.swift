@@ -3,6 +3,7 @@ import SwiftUI
 /// ロビー / 結果モーダル。Web `drawLobbyOverlay` と等価のレイアウトで表示する。
 struct EarTrainingResultView<Host: EarTrainingLobbyPresentable>: View {
     @ObservedObject var host: Host
+    @State private var voicePreparing = false
 
     var body: some View {
         if host.showLobbyControls {
@@ -53,6 +54,12 @@ struct EarTrainingResultView<Host: EarTrainingLobbyPresentable>: View {
                 VStack(spacing: 10) {
                     practiceToggle
                     practiceDescriptionView
+                    if host.gameState == .idle {
+                        GameStartInputSection(
+                            isEnglishCopy: host.isEnglishCopy,
+                            onVoicePreparingChange: { voicePreparing = $0 }
+                        )
+                    }
                     startButton
                     backButton
                     lessonProgressView
@@ -84,12 +91,18 @@ struct EarTrainingResultView<Host: EarTrainingLobbyPresentable>: View {
             gameOverStatusView
             practiceToggle
             practiceDescriptionView
+            if host.gameState == .idle {
+                GameStartInputSection(
+                    isEnglishCopy: host.isEnglishCopy,
+                    onVoicePreparingChange: { voicePreparing = $0 }
+                )
+            }
             startButton
             backButton
             lessonProgressView
         }
         .padding(24)
-        .frame(maxWidth: 320)
+        .frame(maxWidth: 360)
         .background(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .fill(Color(hex: "0f172a").opacity(0.88))
@@ -104,7 +117,7 @@ struct EarTrainingResultView<Host: EarTrainingLobbyPresentable>: View {
     private var rulesView: some View {
         if let rules = host.quizRulesLine?.trimmingCharacters(in: .whitespacesAndNewlines), !rules.isEmpty {
             Text(rules)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.jazzifySystem(size: 15, weight: .semibold))
                 .foregroundColor(.white.opacity(0.88))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -115,7 +128,7 @@ struct EarTrainingResultView<Host: EarTrainingLobbyPresentable>: View {
     private var rankLineView: some View {
         if let rankLine = host.resultRankLine {
             Text(rankLine)
-                .font(.system(size: 16, weight: .heavy))
+                .font(.jazzifySystem(size: 16, weight: .heavy))
                 .foregroundColor(rankColor)
         }
     }
@@ -124,7 +137,7 @@ struct EarTrainingResultView<Host: EarTrainingLobbyPresentable>: View {
     private var gameOverStatusView: some View {
         if host.gameState == .gameOver {
             Text(host.statusText)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.jazzifySystem(size: 14, weight: .semibold))
                 .foregroundColor(.white.opacity(0.86))
                 .multilineTextAlignment(.center)
         }
@@ -134,7 +147,7 @@ struct EarTrainingResultView<Host: EarTrainingLobbyPresentable>: View {
     private var practiceDescriptionView: some View {
         if host.practiceMode, let description = host.lobbyPracticeModeDescription {
             Text(description)
-                .font(.system(size: 13, weight: .medium))
+                .font(.jazzifySystem(size: 13, weight: .medium))
                 .foregroundColor(.white.opacity(0.75))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -144,21 +157,21 @@ struct EarTrainingResultView<Host: EarTrainingLobbyPresentable>: View {
     private var startButton: some View {
         Button(action: { host.startBattle() }) {
             Text(host.startButtonLabel)
-                .font(.system(size: 17, weight: .heavy))
+                .font(.jazzifySystem(size: 17, weight: .heavy))
                 .foregroundColor(Color(hex: "0f172a"))
                 .padding(.horizontal, 28)
                 .padding(.vertical, 12)
                 .background(Color(hex: "facc15"))
                 .clipShape(Capsule())
         }
-        .disabled(host.startButtonDisabled)
-        .opacity(host.startButtonDisabled ? 0.55 : 1)
+        .disabled(host.startButtonDisabled || voicePreparing)
+        .opacity(host.startButtonDisabled || voicePreparing ? 0.55 : 1)
     }
 
     private var backButton: some View {
         Button(action: { host.handleBack() }) {
             Text(host.hudLabels.lobbyBack)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.jazzifySystem(size: 13, weight: .semibold))
                 .foregroundColor(.white.opacity(0.85))
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
@@ -179,7 +192,7 @@ struct EarTrainingResultView<Host: EarTrainingLobbyPresentable>: View {
                         .tint(.white)
                 }
                 Text(progressText)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.jazzifySystem(size: 11, weight: .semibold))
                     .foregroundColor(.white.opacity(0.85))
             }
         }
@@ -194,7 +207,7 @@ struct EarTrainingResultView<Host: EarTrainingLobbyPresentable>: View {
         case nil: text = host.stageTitleForLobby
         }
         return Text(text)
-            .font(.system(size: 22, weight: .heavy))
+            .font(.jazzifySystem(size: 22, weight: .heavy))
             .foregroundColor(.white)
     }
 

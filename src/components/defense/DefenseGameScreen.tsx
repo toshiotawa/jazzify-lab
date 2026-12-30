@@ -33,6 +33,7 @@ import type { ChordVoicingStaffGroup } from '@/components/earTraining/ChordVoici
 import { DefenseResult } from '@/components/defense/DefenseResult';
 import { WeakReviewCompleteOverlay } from '@/components/common/WeakReviewCompleteOverlay';
 import EarTrainingSettingsModal from '@/components/earTraining/EarTrainingSettingsModal';
+import { GameStartPanel } from '@/components/ui/GameStartPanel';
 import DeferredEarTrainingPianoOverlay, {
   type EarTrainingPianoOverlayHandle,
 } from '@/components/earTraining/DeferredEarTrainingPianoOverlay';
@@ -249,6 +250,7 @@ interface DefenseGameScreenProps {
   readonly onExit: () => void;
   readonly onRetry: () => void;
   readonly onApplyPracticeModeAndRestart: (nextPracticeMode: boolean) => void;
+  readonly onPerformanceStart?: () => void;
   /** リザルト画面の「マップに戻る」。未指定時は onExit にフォールバック */
   readonly onResultBack?: () => void;
   /** 本番モードでクリアしたときに1回だけ呼ばれる（レッスン進捗の記録用） */
@@ -292,7 +294,7 @@ const LISTEN_NOTE_INDICES: ReadonlySet<number> = new Set();
 const HINT_FADE_TRACK_LIMIT_SEC = 16;
 const DEFAULT_TUTORIAL_CONCERT_MIDIS: readonly [number, number, number] = [60, 62, 64];
 
-type DefenseGamePhase = 'loading' | 'loadError' | 'audioBlocked' | 'countdown' | 'playing';
+type DefenseGamePhase = 'ready' | 'loading' | 'loadError' | 'audioBlocked' | 'countdown' | 'playing';
 
 export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   stage: suppliedStage,
@@ -301,6 +303,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   onExit,
   onRetry,
   onApplyPracticeModeAndRestart,
+  onPerformanceStart,
   onResultBack,
   onClear,
   onGameOver,
@@ -363,7 +366,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   const sharedProgressionRequestRevisionRef = useRef(0);
   const separateTracksRequestRevisionRef = useRef(0);
   const practiceSpeedPercentRef = useRef(100);
-  const phaseRef = useRef<DefenseGamePhase>('loading');
+  const phaseRef = useRef<DefenseGamePhase>('ready');
   const pendingPlaybackRef = useRef<DefensePhraseBackingPlayback | null>(null);
   const rafRef = useRef<number | null>(null);
   const lastFrameRef = useRef<number | null>(null);
@@ -469,7 +472,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   ]);
   const [practiceSpeedPercent, setPracticeSpeedPercent] = useState(100);
   const [elapsedInt, setElapsedInt] = useState(0);
-  const [phase, setPhase] = useState<DefenseGamePhase>('loading');
+  const [phase, setPhase] = useState<DefenseGamePhase>('ready');
   const [callResponseDisplay, setCallResponseDisplay] = useState<DefenseListenDisplay | null>(null);
   const callResponseDisplayRef = useRef<DefenseListenDisplay | null>(null);
   const updateCallResponseDisplay = useCallback((
@@ -1815,7 +1818,10 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     updateSettings({ selectedMidiDevice: deviceId });
   }, [updateSettings]);
 
-  const { setExpectedPitchCandidates: setStandaloneExpectedPitchCandidates } = useStandaloneNoteInput({
+  const {
+    connectionStatus: standaloneInputStatus,
+    setExpectedPitchCandidates: setStandaloneExpectedPitchCandidates,
+  } = useStandaloneNoteInput({
     enabled: !isTutorialSession
       || effectiveInputMethod === 'midi'
       || effectiveInputMethod === 'voice',
@@ -1840,6 +1846,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     },
     playMidiSound: effectiveInputMethod !== 'touch',
   });
+  const startInputReady = effectiveInputMethod !== 'voice' || standaloneInputStatus === 'ready';
 
   useEffect(() => {
     setStandaloneExpectedPitchCandidates(voiceExpectedPitchCandidates);
@@ -2043,7 +2050,12 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   ]);
 
   useEffect(() => {
-    prepareAndStartCountdown();
+    if (isTutorialSession || qaHookRef) {
+      prepareAndStartCountdown();
+    } else {
+      phaseRef.current = 'ready';
+      setPhase('ready');
+    }
     return () => {
       audioLoadGenRef.current += 1;
       runGenerationRef.current += 1;
@@ -2057,7 +2069,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
         defenseSeparateTracksDeck.stop();
       }
     };
-  }, [prepareAndStartCountdown, isSharedProgressionStage, isSeparateTracksStage, tutorialConcertMidis]);
+  }, [prepareAndStartCountdown, isSharedProgressionStage, isSeparateTracksStage, tutorialConcertMidis, isTutorialSession, qaHookRef]);
 
   const restartInPlace = useCallback((requestedPracticeMode?: boolean): void => {
     if (isTutorialSession) {
@@ -2331,7 +2343,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
 
   useEffect(() => {
     if (isSettingsOpen) return undefined;
-    if (phase === 'loading' || phase === 'loadError' || phase === 'audioBlocked') return undefined;
+    if (phase === 'ready' || phase === 'loading' || phase === 'loadError' || phase === 'audioBlocked') return undefined;
     if (phase === 'countdown') {
       lastFrameRef.current = null;
     }
@@ -3050,6 +3062,32 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
             </div>
           )}
         </div>
+      ) : null}
+
+      {phase === 'ready' && !isTutorialSession ? (
+        <GameStartPanel
+          title={localizedStageTitle}
+          practiceMode={practiceMode}
+          canChangePracticeMode
+          onPracticeModeChange={onApplyPracticeModeAndRestart}
+          startLabel="START"
+          startDisabled={!startInputReady}
+          onStart={() => {
+            if (!practiceMode) {
+              onPerformanceStart?.();
+            }
+            prepareAndStartCountdown();
+          }}
+          onBack={onExit}
+          backLabel={t('controls.back')}
+          midiDeviceId={settings.selectedMidiDevice}
+          onMidiDeviceChange={(deviceId) => {
+            updateSettings({ selectedMidiDevice: deviceId });
+          }}
+          isMidiConnected={false}
+          isEnglishCopy={isEnglishCopy}
+          locale={audienceLocale}
+        />
       ) : null}
 
       {phase === 'loading' && (

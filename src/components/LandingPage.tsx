@@ -5,6 +5,7 @@ import { LpHeader } from '@/components/landing/sections/LpHeader';
 import { LpHero } from '@/components/landing/sections/LpHero';
 import { LpCampaignBanner } from '@/components/landing/sections/LpCampaignBanner';
 import { LpTryPlay } from '@/components/landing/sections/LpTryPlay';
+import { LpAppPromo } from '@/components/landing/sections/LpAppPromo';
 import { LpPromoVideo } from '@/components/landing/sections/LpPromoVideo';
 import { LpPain } from '@/components/landing/sections/LpPain';
 import { LpSolution } from '@/components/landing/sections/LpSolution';
@@ -75,6 +76,7 @@ const LandingPage: React.FC = () => {
         <LpHero />
         <LpCampaignBanner />
         <LpTryPlay />
+        <LpAppPromo />
         <LpPromoVideo />
         <LpPain />
         <LpSolution />

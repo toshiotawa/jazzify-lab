@@ -156,6 +156,21 @@ const EarTrainingMain: React.FC = () => {
   );
   const earMidi = useGameMidiSession('battle', { enabled: usesParentEarMidi });
 
+  const handlePerformanceStart = useCallback(() => {
+    if (!lessonContext || !profile?.id || isCoachingContext) {
+      return;
+    }
+    if (assignmentStartRecordedForNonceRef.current === earSessionNonce) {
+      return;
+    }
+    assignmentStartRecordedForNonceRef.current = earSessionNonce;
+    recordAssignmentStartFireAndForget(profile.id, {
+      lessonId: lessonContext.lessonId,
+      lessonSongId: lessonContext.lessonSongId,
+      isPractice: false,
+    });
+  }, [earSessionNonce, isCoachingContext, lessonContext, profile?.id]);
+
   const handlePracticeModeRestartFromSettings = useCallback((nextPracticeMode: boolean) => {
     setConfirmedPracticeMode(nextPracticeMode);
     setConfirmedRunMode(nextPracticeMode ? 'practice' : 'performance');
@@ -220,6 +235,9 @@ const EarTrainingMain: React.FC = () => {
     if (loading || error || !stage || !lessonContext || !profile?.id || isCoachingContext) {
       return;
     }
+    if (stage.mode === 'chord_osmd' || stage.mode === 'chord_precision') {
+      return;
+    }
     if (!params.get('stageId') && stages.length > 1 && !stagePicked) {
       return;
     }
@@ -243,6 +261,7 @@ const EarTrainingMain: React.FC = () => {
     params,
     stages.length,
     stagePicked,
+    stage?.mode,
   ]);
 
   const enemy = useMemo<EarTrainingBattleEnemy | null>(
@@ -420,6 +439,7 @@ const EarTrainingMain: React.FC = () => {
           onLessonStageClear={handleLessonStageClear}
           onLessonStageFail={handleLessonStageFail}
           onBack={handleBack}
+          onPerformanceStart={handlePerformanceStart}
           {...lessonRestartProps}
         />
       </React.Suspense>
@@ -455,6 +475,7 @@ const EarTrainingMain: React.FC = () => {
           onLessonStageFail={handleLessonStageFail}
           onBack={handleBack}
           earMidi={earMidi}
+          onPerformanceStart={handlePerformanceStart}
           onRunModeRestartFromSettings={
             lessonContext ? handleRunModeRestartFromSettings : undefined
           }

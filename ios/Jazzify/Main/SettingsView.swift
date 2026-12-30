@@ -59,6 +59,7 @@ struct SettingsView: View {
                 }
                 .scrollContentBackground(.hidden)
                 .listStyle(.insetGrouped)
+                .jazzifyPadReadableWidth()
             }
             .navigationTitle(L10n.t("account.settingsTitle", locale: locale, namespace: "account"))
             .navigationBarTitleDisplayMode(.large)

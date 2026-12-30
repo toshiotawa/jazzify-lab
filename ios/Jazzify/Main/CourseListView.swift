@@ -29,7 +29,7 @@ struct CourseListView: View {
                 } else if courses.isEmpty {
                     VStack(spacing: 12) {
                         Image(systemName: "square.grid.2x2")
-                            .font(.system(size: 48))
+                            .font(.jazzifySystem(size: 48))
                             .foregroundStyle(.gray)
                         Text(L10n.t("course.noCourses", locale: locale, namespace: "learning"))
                             .foregroundStyle(.gray)
@@ -57,6 +57,7 @@ struct CourseListView: View {
                             }
                         }
                         .padding()
+                        .jazzifyPadReadableWidth()
                     }
                 }
             }
@@ -157,8 +158,12 @@ struct CourseListView: View {
                         Image(systemName: "lock.fill")
                             .foregroundStyle(.purple)
                     } else {
-                        Image(systemName: "chevron.right")
-                            .foregroundStyle(.gray)
+                        Text(L10n.t("quest.open", locale: locale, namespace: "learning"))
+                            .font(.caption.bold())
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(Color.purple.opacity(0.85), in: Capsule())
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -174,6 +179,10 @@ struct CourseListView: View {
         }
         .padding(16)
         .background(Color(hex: "1e293b"), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color.purple.opacity(0.55), lineWidth: 1.5)
+        )
     }
 
     private func handleCourseTap(_ course: Course) {

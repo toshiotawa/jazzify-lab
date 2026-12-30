@@ -25,7 +25,7 @@ struct FantasyStageView: View {
                 } else if stages.isEmpty {
                     VStack(spacing: 12) {
                         Image(systemName: "gamecontroller")
-                            .font(.system(size: 48))
+                            .font(.jazzifySystem(size: 48))
                             .foregroundStyle(.gray)
                         Text(L10n.t("fantasy.noStages", locale: locale, namespace: "game"))
                             .foregroundStyle(.gray)

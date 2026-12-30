@@ -104,10 +104,12 @@ struct EarTrainingTutorialView: View {
     private func tutorialContent(script: EarTrainingTutorialScriptPayload) -> some View {
         GeometryReader { portraitProxy in
             let portraitSize = portraitProxy.size
-            let landscapeSize = CGSize(
-                width: max(1, portraitSize.height),
-                height: max(1, portraitSize.width)
-            )
+            let landscapeSize = JazzifyDeviceLayout.isPhone
+                ? CGSize(
+                    width: max(1, portraitSize.height),
+                    height: max(1, portraitSize.width)
+                )
+                : portraitSize
             let scenes = script.scenes
             ZStack {
                 ZStack {
@@ -132,7 +134,7 @@ struct EarTrainingTutorialView: View {
                         Color.black.opacity(0.35)
                             .allowsHitTesting(false)
                         Text(greatInterstitialLabel)
-                            .font(.system(size: 44, weight: .heavy))
+                            .font(.jazzifySystem(size: 44, weight: .heavy))
                             .foregroundStyle(Color(red: 0.99, green: 0.92, blue: 0.55))
                             .shadow(color: .black.opacity(0.85), radius: 2, x: 0, y: 4)
                     }
@@ -152,9 +154,10 @@ struct EarTrainingTutorialView: View {
                 }
                 .frame(width: landscapeSize.width, height: landscapeSize.height)
                 .clipped()
-                .rotationEffect(.degrees(90))
-                .frame(width: portraitSize.width, height: portraitSize.height)
-                .position(x: portraitSize.width / 2, y: portraitSize.height / 2)
+                .modifier(PhoneLandscapeRotationModifier(
+                    enabled: JazzifyDeviceLayout.isPhone,
+                    portraitSize: portraitSize
+                ))
                 .id(sceneIndex)
             }
         }
@@ -571,7 +574,7 @@ private struct EarTrainingLandscapeFinishCtaOverlay: View {
             .frame(width: landscapeSize.width, height: landscapeSize.height)
             .overlay {
                 Button(L10n.t("tutorial.complete", locale: isJapanese ? .ja : L10n.resolveFallbackLocale(isEnglishCopy: !isJapanese), namespace: "game"), action: onComplete)
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.jazzifySystem(size: 18, weight: .bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 32)
                     .padding(.vertical, 16)

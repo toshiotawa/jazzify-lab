@@ -267,6 +267,14 @@ export const COPY_DE: LandingCopy = {
         'Was wäre, wenn ein Jazz-Lernspiel nur über Parieren funktioniert? Der Gegner spielt eine Phrase → du spielst exakt dieselben Töne im Takt zurück → Parade gelungen.',
     },
   },
+  appPromo: {
+    iosHeading: 'Auch als iPhone- und iPad-App',
+    iosBody: 'Mit demselben Konto bleiben Kurse und Fortschritt erhalten. Spiele mit Mikrofon oder MIDI-Keyboard.',
+    macHeading: 'Auch als Mac-App',
+    macBody: 'Auf einem Mac mit Apple M1 oder neuer und macOS 13 oder neuer kannst du die App über dieselbe App-Store-Seite installieren. Dein Fortschritt bleibt im selben Konto.',
+    appStoreCta: 'Im App Store laden',
+    appStoreAria: 'Jazzify im App Store laden',
+  },
   platforms: {
     heading: 'Was du zum Start brauchst',
     body: ['Nutze Jazzify im Desktop-Browser oder in der iPhone/iPad-App mit demselben Konto.'],

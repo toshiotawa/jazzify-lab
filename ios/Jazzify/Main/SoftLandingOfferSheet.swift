@@ -11,7 +11,7 @@ struct SoftLandingOfferSheet: View {
     var body: some View {
         VStack(spacing: 20) {
             Image(systemName: "gift.fill")
-                .font(.system(size: 36))
+                .font(.jazzifySystem(size: 36))
                 .foregroundStyle(.green)
 
             Text(L10n.t("softLanding.title", locale: locale, namespace: "learning"))

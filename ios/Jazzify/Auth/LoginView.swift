@@ -182,7 +182,7 @@ struct LoginView: View {
                         .fill(Color.purple.opacity(0.18))
                         .frame(width: 38, height: 38)
                     Image(systemName: "cable.connector")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.jazzifySystem(size: 17, weight: .semibold))
                         .foregroundStyle(.purple)
                 }
 
@@ -226,7 +226,7 @@ struct LoginView: View {
                         .fill(Color.purple.opacity(0.18))
                         .frame(width: 38, height: 38)
                     Image(systemName: "pianokeys")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.jazzifySystem(size: 17, weight: .semibold))
                         .foregroundStyle(.purple)
                 }
 
@@ -270,7 +270,7 @@ struct LoginView: View {
                         .fill(Color.purple.opacity(0.18))
                         .frame(width: 38, height: 38)
                     Image(systemName: "mic.fill")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.jazzifySystem(size: 17, weight: .semibold))
                         .foregroundStyle(.purple)
                 }
 

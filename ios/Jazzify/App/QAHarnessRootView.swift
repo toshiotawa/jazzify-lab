@@ -266,7 +266,7 @@ private struct QADebugStrip: View {
                 VStack(alignment: .leading, spacing: 3) {
                     standardActionButtons
                     Text(stateText)
-                        .font(.system(size: 9, weight: .medium, design: .monospaced))
+                        .font(.jazzifySystem(size: 9, weight: .medium, design: .monospaced))
                         .foregroundStyle(.white)
                         .lineLimit(2)
                         .accessibilityIdentifier("qa.state")
@@ -351,7 +351,7 @@ private struct QADebugStrip: View {
 
     private var stealthStateLabel: some View {
         Text(stateText)
-            .font(.system(size: 1))
+            .font(.jazzifySystem(size: 1))
             .foregroundStyle(Color.white.opacity(0.015))
             .frame(width: 2, height: 2)
             .allowsHitTesting(false)

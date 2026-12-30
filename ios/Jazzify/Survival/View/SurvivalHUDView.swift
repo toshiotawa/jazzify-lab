@@ -180,7 +180,7 @@ private struct SurvivalHUDTopRow: View, Equatable {
             if showPauseButton {
                 Button(action: onTogglePause) {
                     Image(systemName: isPaused ? "play.fill" : "pause.fill")
-                        .font(.system(size: 22))
+                        .font(.jazzifySystem(size: 22))
                         .foregroundStyle(.white)
                         .frame(width: 40, height: 40)
                         .background(Color.white.opacity(0.12))

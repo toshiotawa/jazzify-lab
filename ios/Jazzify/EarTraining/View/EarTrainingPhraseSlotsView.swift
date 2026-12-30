@@ -35,7 +35,7 @@ struct EarTrainingDemoBubbleView: View {
                             .frame(width: bubbleWidth, height: 50)
                             .overlay(
                                     Text(L10n.t("earTraining.demoPhrase", locale: L10n.resolveFallbackLocale(isEnglishCopy: controller.isEnglishCopy), namespace: "game"))
-                                    .font(.system(size: 11, weight: .heavy))
+                                    .font(.jazzifySystem(size: 11, weight: .heavy))
                                     .foregroundColor(.black)
                             )
                     }

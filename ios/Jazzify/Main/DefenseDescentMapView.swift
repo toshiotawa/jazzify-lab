@@ -22,6 +22,7 @@ struct DefenseDescentMapView: View {
     @State private var pendingStageLaunch: (node: PlayMapNode, practiceMode: Bool)?
     @State private var pendingEndlessRankingNodeId: UUID?
     @State private var selectedNodePrefetchTask: Task<Void, Never>?
+    @State private var layoutWidth: CGFloat = 0
 
     private var isEnglishCopy: Bool { locale != .ja }
 
@@ -104,9 +105,10 @@ struct DefenseDescentMapView: View {
 
     var body: some View {
         GeometryReader { proxy in
+            let mapWidth = proxy.size.width - (showSidePanelInline ? 320 : 0)
             HStack(spacing: 0) {
                 VStack(spacing: 0) {
-                    mapViewport(width: proxy.size.width - (showSidePanelInline ? 320 : 0))
+                    mapViewport(width: mapWidth)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -118,6 +120,8 @@ struct DefenseDescentMapView: View {
                         .padding(.vertical, 8)
                 }
             }
+            .onAppear { layoutWidth = mapWidth }
+            .onChange(of: mapWidth) { layoutWidth = $0 }
         }
         .background(Color(hex: "09070f"))
         .sheet(isPresented: Binding(
@@ -174,8 +178,6 @@ struct DefenseDescentMapView: View {
             }(),
             startLocked: startLocked,
             onStart: handleStart,
-            onStartPractice: handleStartPractice,
-            onStartPerformance: handleStartPerformance,
             onRequestUpgrade: onRequestUpgrade
         )
     }
@@ -287,7 +289,7 @@ struct DefenseDescentMapView: View {
         }
         if let pos = layout.position(for: nodeId) {
             scrollAnimated = true
-            scrollTargetY = ceil(pos.y * currentScale(for: UIScreen.main.bounds.width))
+            scrollTargetY = ceil(pos.y * currentScale(for: layoutWidth > 0 ? layoutWidth : 1))
         }
     }
 
@@ -304,18 +306,8 @@ struct DefenseDescentMapView: View {
         case .tutorial:
             onSelectNode(selectedNode, false)
         case .stage:
-            break
+            launchStageNode(selectedNode, practiceMode: false)
         }
-    }
-
-    private func handleStartPractice() {
-        guard let selectedNode, selectedNodeUnlocked, selectedNode.nodeKind == .stage else { return }
-        launchStageNode(selectedNode, practiceMode: true)
-    }
-
-    private func handleStartPerformance() {
-        guard let selectedNode, selectedNodeUnlocked, selectedNode.nodeKind == .stage else { return }
-        launchStageNode(selectedNode, practiceMode: false)
     }
 
     private func launchStageNode(_ node: PlayMapNode, practiceMode: Bool) {

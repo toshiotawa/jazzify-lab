@@ -76,6 +76,15 @@ interface LandingTryPlayCopy {
   close: string;
 }
 
+interface LandingAppPromoCopy {
+  iosHeading: string;
+  iosBody: string;
+  macHeading: string;
+  macBody: string;
+  appStoreCta: string;
+  appStoreAria: string;
+}
+
 interface LandingPainCopy {
   heading: string[];
   cards: string[];
@@ -339,6 +348,7 @@ export interface LandingCopy {
   campaign: LandingCampaignCopy | null;
   promoVideo: LandingPromoVideoCopy;
   tryPlay: LandingTryPlayCopy;
+  appPromo: LandingAppPromoCopy;
   demo: LandingDemoCopy;
   pain: LandingPainCopy;
   solution: LandingSolutionCopy;
@@ -645,6 +655,14 @@ const COPY_JA: LandingCopy = {
       playLabel: '動画を再生する',
       iframeTitle: '苦行のコード練習が遊びに変わる？新感覚のジャズ習得法を試してみた',
     },
+  },
+  appPromo: {
+    iosHeading: 'iPhone / iPadアプリでも使えます',
+    iosBody: '同じアカウントで、コースと進行状況を続けられます。マイクやMIDIキーボードで演奏できます。',
+    macHeading: 'Macアプリでも使えます',
+    macBody: 'Apple M1以降でmacOS 13以降のMacなら、同じApp Storeからアプリを入れられます。同じアカウントで進行状況を続けられます。',
+    appStoreCta: 'App Storeでダウンロード',
+    appStoreAria: 'App StoreでJazzifyをダウンロード',
   },
   platforms: {
     heading: '始めるのに必要なもの',
@@ -1083,6 +1101,14 @@ const COPY_EN: LandingCopy = {
       translationText:
         'What if a jazz-learning game where the only way to attack is to parry? Enemy plays a phrase → you play the same notes back in time → parry success → the jazz enemy goes down. I\'m building this pretty nonsensical game.',
     },
+  },
+  appPromo: {
+    iosHeading: 'Also available on iPhone and iPad',
+    iosBody: 'Use the same account to keep your courses and progress. Play with a microphone or a MIDI keyboard.',
+    macHeading: 'Also available as a Mac app',
+    macBody: 'On a Mac with Apple M1 or later and macOS 13 or later, you can install the app from the same App Store page. Your progress stays on the same account.',
+    appStoreCta: 'Download on the App Store',
+    appStoreAria: 'Download Jazzify on the App Store',
   },
   platforms: {
     heading: 'What you need to get started',

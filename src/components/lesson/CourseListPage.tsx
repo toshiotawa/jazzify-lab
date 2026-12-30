@@ -22,10 +22,9 @@ import {
 import { useGeoStore } from '@/stores/geoStore';
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 import { shouldIncludeDeveloperLessonCoursesForUser } from '@/utils/environment';
-import { FaCheck, FaChevronRight, FaLock } from 'react-icons/fa';
+import { FaCheck, FaLock } from 'react-icons/fa';
 import GameHeader from '@/components/ui/GameHeader';
 import WebPaywallModal from '@/components/ui/WebPaywallModal';
-import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import { cn } from '@/utils/cn';
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
 import { useAppHashNavigate, useAppPathNavigate } from '@/hooks/useAppHashNavigate';
@@ -211,12 +210,12 @@ const CourseListPage: React.FC = () => {
         role="button"
         tabIndex={cardInteractive ? 0 : -1}
         className={cn(
-          'group relative text-left w-full border transition-all duration-200 rounded-xl p-5',
+          'group relative text-left w-full border-2 transition-all duration-200 rounded-xl p-5',
           isCompleted
-            ? 'border-emerald-500/40 bg-emerald-900/10 hover:bg-emerald-900/20'
+            ? 'border-emerald-400/70 bg-emerald-900/10 hover:bg-emerald-900/20 active:scale-[0.99] cursor-pointer'
             : cardInteractive
-              ? 'border-violet-400/20 bg-[rgba(12,8,30,0.78)] hover:bg-violet-950/40 hover:border-violet-300/45'
-              : 'border-slate-700/40 bg-slate-800/30 opacity-60 cursor-not-allowed',
+              ? 'border-violet-300/55 bg-[rgba(12,8,30,0.78)] hover:bg-violet-950/40 hover:border-violet-200/80 active:scale-[0.99] cursor-pointer'
+              : 'border-slate-600/50 bg-slate-800/30 opacity-60 cursor-not-allowed',
         )}
         onClick={openCard}
         onKeyDown={(event) => {
@@ -254,8 +253,12 @@ const CourseListPage: React.FC = () => {
             {isDenied && <FaLock className="text-xs text-gray-500" />}
             {isCompleted && <FaCheck className="text-sm text-emerald-400" />}
           </div>
-          {cardInteractive && (
-            <FaChevronRight className="text-gray-500 group-hover:text-violet-200 transition-colors shrink-0 mt-1" />
+          {cardInteractive ? (
+            <span className="shrink-0 rounded-md border border-violet-300/70 bg-violet-600/80 px-2.5 py-1 text-[11px] font-bold text-white group-hover:bg-violet-500">
+              {t('quest.open')}
+            </span>
+          ) : (
+            <FaLock className="text-sm text-slate-400 shrink-0 mt-0.5" aria-hidden />
           )}
         </div>
 
@@ -348,7 +351,6 @@ const CourseListPage: React.FC = () => {
           </div>
         </div>
       </div>
-      <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} />
       <WebPaywallModal open={showPaywall} onClose={() => setShowPaywall(false)} isEnglishCopy={isEnglishCopy} source="lesson_list" />
     </div>
   );

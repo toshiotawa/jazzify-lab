@@ -182,6 +182,7 @@ struct SubscriptionView: View {
                         legalSection
                     }
                     .padding()
+                    .jazzifyPadReadableWidth()
                 }
                 .safeAreaInset(edge: .bottom) {
                     if showsStickyPurchaseBar, let product = selectedProduct {
@@ -257,7 +258,7 @@ struct SubscriptionView: View {
     private var webSubscribedHeaderSection: some View {
         VStack(spacing: 12) {
             Image(systemName: "crown.fill")
-                .font(.system(size: 48))
+                .font(.jazzifySystem(size: 48))
                 .foregroundStyle(
                     LinearGradient(colors: [.purple, .pink], startPoint: .leading, endPoint: .trailing)
                 )
@@ -456,7 +457,7 @@ struct SubscriptionView: View {
 
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(product.displayPrice)
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.jazzifySystem(size: 22, weight: .bold))
                     .foregroundStyle(.white)
                 Text(pricePeriodSuffix(for: product))
                     .font(.subheadline)
@@ -647,7 +648,7 @@ struct SubscriptionView: View {
 
                             HStack(alignment: .firstTextBaseline, spacing: 4) {
                                 Text(product.displayPrice)
-                                    .font(.system(size: 24, weight: .bold))
+                                    .font(.jazzifySystem(size: 24, weight: .bold))
                                     .foregroundStyle(.white)
                                 Text(pricePeriodSuffix(for: product))
                                     .font(.subheadline)
@@ -1030,7 +1031,7 @@ struct SubscriptionView: View {
                     Spacer()
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
                         Text(product.displayPrice)
-                            .font(.system(size: 20, weight: .bold))
+                            .font(.jazzifySystem(size: 20, weight: .bold))
                             .foregroundStyle(.white)
                         Text(pricePeriodSuffix(for: product))
                             .font(.caption)

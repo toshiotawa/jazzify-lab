@@ -13,6 +13,7 @@ struct JazzifyApp: App {
             if let harnessMode = QAHarness.shared.activeMode {
                 QAHarnessRootView(mode: harnessMode)
                     .environmentObject(appState)
+                    .modifier(IPadDynamicTypeBoost())
             } else {
                 normalRootView
             }
@@ -25,6 +26,7 @@ struct JazzifyApp: App {
     private var normalRootView: some View {
         RootView()
             .environmentObject(appState)
+            .modifier(IPadDynamicTypeBoost())
             .task {
                 await appState.bootstrap()
             }
@@ -78,6 +80,7 @@ struct RootView: View {
         .onAppear {
             Self.applyOpaqueTabBarAppearance()
             UIDevice.current.beginGeneratingDeviceOrientationNotifications()
+            OrientationManager.shared.lockDefault()
             ScreenRotationApplier.shared.applyCurrentPreference()
         }
         .onChange(of: scenePhase) { phase in
@@ -146,7 +149,7 @@ struct FeatureInfoModal: View {
     var body: some View {
         VStack(spacing: 20) {
             Image(systemName: icon)
-                .font(.system(size: 44))
+                .font(.jazzifySystem(size: 44))
                 .foregroundStyle(iconColor)
 
             Text(title)
@@ -214,7 +217,7 @@ struct AppUpdateModal: View {
     var body: some View {
         VStack(spacing: 20) {
             Image(systemName: "arrow.down.circle.fill")
-                .font(.system(size: 48))
+                .font(.jazzifySystem(size: 48))
                 .foregroundStyle(Color(hex: "a78bfa"))
 
             VStack(spacing: 8) {

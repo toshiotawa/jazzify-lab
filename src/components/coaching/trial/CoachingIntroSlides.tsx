@@ -1,13 +1,14 @@
 import React, { useRef, useState } from 'react';
 import { useTranslation } from '@/i18n/useTranslation';
 import type { AppLocale } from '@/i18n/locales';
+import { LpAppStoreButton } from '@/components/landing/LpAppStoreButton';
 
 interface Props {
   locale: AppLocale;
   onStart: () => void;
 }
 
-const SLIDE_COUNT = 3;
+const SLIDE_COUNT = 5;
 
 const CoachingIntroSlides: React.FC<Props> = ({ locale, onStart }) => {
   const { t } = useTranslation(locale, 'coaching');
@@ -69,6 +70,30 @@ const CoachingIntroSlides: React.FC<Props> = ({ locale, onStart }) => {
             </p>
             <h2 className="text-2xl font-extrabold text-white">{t('trial.introTitle3')}</h2>
             <p className="text-sm leading-relaxed text-slate-200">{t('trial.introBody3')}</p>
+          </section>
+          <section className="w-full shrink-0 snap-center px-6 py-8 space-y-3">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-300">
+              {t('trial.introEyebrow')}
+            </p>
+            <h2 className="text-2xl font-extrabold text-white">{t('trial.introTitle4')}</h2>
+            <p className="text-sm leading-relaxed text-slate-200">{t('trial.introBody4')}</p>
+            <LpAppStoreButton
+              label={t('trial.introAppStore')}
+              ariaLabel={t('trial.introAppStoreAria')}
+              size="md"
+            />
+          </section>
+          <section className="w-full shrink-0 snap-center px-6 py-8 space-y-3">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-300">
+              {t('trial.introEyebrow')}
+            </p>
+            <h2 className="text-2xl font-extrabold text-white">{t('trial.introTitle5')}</h2>
+            <p className="text-sm leading-relaxed text-slate-200">{t('trial.introBody5')}</p>
+            <LpAppStoreButton
+              label={t('trial.introAppStore')}
+              ariaLabel={t('trial.introAppStoreAria')}
+              size="md"
+            />
           </section>
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-slate-700 px-5 py-4">

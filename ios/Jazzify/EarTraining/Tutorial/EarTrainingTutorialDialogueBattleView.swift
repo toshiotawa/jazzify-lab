@@ -39,24 +39,28 @@ struct EarTrainingTutorialDialogueBattleView: View {
                 tutorialSceneStack(landscapeSize: fixed)
             } else {
                 GeometryReader { proxy in
-                    let portraitSize = proxy.size
-                    let landscapeSize = CGSize(
-                        width: max(1, portraitSize.height),
-                        height: max(1, portraitSize.width)
-                    )
-                    tutorialSceneStack(landscapeSize: landscapeSize)
-                        .rotationEffect(.degrees(90))
-                        .frame(width: portraitSize.width, height: portraitSize.height)
-                        .position(x: portraitSize.width / 2, y: portraitSize.height / 2)
+                    if JazzifyDeviceLayout.isPhone {
+                        let portraitSize = proxy.size
+                        let landscapeSize = CGSize(
+                            width: max(1, portraitSize.height),
+                            height: max(1, portraitSize.width)
+                        )
+                        tutorialSceneStack(landscapeSize: landscapeSize)
+                            .rotationEffect(.degrees(90))
+                            .frame(width: portraitSize.width, height: portraitSize.height)
+                            .position(x: portraitSize.width / 2, y: portraitSize.height / 2)
+                    } else {
+                        tutorialSceneStack(landscapeSize: proxy.size)
+                    }
                 }
                 .ignoresSafeArea()
             }
         }
         .background(Color.black)
-        .onAppear { OrientationManager.shared.lock(.portrait) }
+        .onAppear { OrientationManager.shared.lockDefault() }
         .task { await runDialogue() }
         .onDisappear {
-            OrientationManager.shared.lock(.portrait)
+            OrientationManager.shared.lockDefault()
             audio?.stop()
             driver.detachScene()
         }

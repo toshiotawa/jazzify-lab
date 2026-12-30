@@ -20,7 +20,7 @@ struct TrainingDonutView: View {
                 .stroke(tint, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Text("\(percent)%")
-                .font(.system(size: size * 0.22, weight: .bold, design: .rounded))
+                .font(.jazzifySystem(size: size * 0.22, weight: .bold, design: .rounded))
                 .monospacedDigit()
         }
         .frame(width: size, height: size)

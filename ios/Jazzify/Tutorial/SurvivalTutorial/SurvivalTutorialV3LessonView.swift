@@ -137,7 +137,7 @@ struct SurvivalTutorialV3LessonView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
         .onAppear {
-            OrientationManager.shared.lock(.portrait)
+            OrientationManager.shared.lockDefault()
             sceneAdvanceIfFinish(from: script, index: sceneIndex)
             let drumUrl = script.audioTracks?.drum_loop?.url
             Task {
@@ -146,7 +146,7 @@ struct SurvivalTutorialV3LessonView: View {
             }
         }
         .onDisappear {
-            OrientationManager.shared.lock(.portrait)
+            OrientationManager.shared.lockDefault()
             tapHub.cancelWait()
             drumPlayer.stop()
         }

@@ -59,7 +59,7 @@ struct AudioInputGuideView: View {
                         .fill(Color.purple.opacity(0.18))
                         .frame(width: 44, height: 44)
                     Image(systemName: "mic.fill")
-                        .font(.system(size: 22, weight: .semibold))
+                        .font(.jazzifySystem(size: 22, weight: .semibold))
                         .foregroundStyle(.purple)
                 }
 

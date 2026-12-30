@@ -36,7 +36,7 @@ struct ProfileSetupView: View {
 
                         VStack(spacing: 12) {
                             Image(systemName: "person.crop.circle.badge.plus")
-                                .font(.system(size: 52))
+                                .font(.jazzifySystem(size: 52))
                                 .foregroundStyle(.purple)
 
                             Text(L10n.t("profile.completeTitle", locale: locale, namespace: "account"))

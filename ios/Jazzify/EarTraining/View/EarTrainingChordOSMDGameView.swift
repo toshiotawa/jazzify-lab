@@ -50,10 +50,10 @@ struct EarTrainingChordOSMDGameView: View {
             }
         }
         .background(Color.black)
-        .onAppear { OrientationManager.shared.lock(.portrait) }
+        .onAppear { OrientationManager.shared.lockDefault() }
         .task { await bootstrap() }
         .onDisappear {
-            OrientationManager.shared.lock(.portrait)
+            OrientationManager.shared.lockDefault()
             midiSubscriptionHolder.cancel()
             // タイミング調整は親バトル共有の SurvivalGameAudio を止めない（復帰後ピアノ無音の原因）。
             let keepSharedAudio = tutorialHooks?.timingCalibrationMode == true
@@ -66,7 +66,7 @@ struct EarTrainingChordOSMDGameView: View {
     private var errorView: some View {
         VStack(spacing: 12) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 40))
+                .font(.jazzifySystem(size: 40))
                 .foregroundStyle(.yellow)
             Text(loadError ?? L10n.t("survival.loadFailed", locale: locale, namespace: "game"))
                 .foregroundStyle(.white)
@@ -227,17 +227,23 @@ private struct EarTrainingChordOSMDContent: View {
                     .clipped()
             } else {
                 GeometryReader { proxy in
-                    let portraitSize = proxy.size
-                    let landscapeSize = CGSize(
-                        width: max(1, portraitSize.height),
-                        height: max(1, portraitSize.width)
-                    )
-                    landscapeContent(size: landscapeSize)
-                        .frame(width: landscapeSize.width, height: landscapeSize.height)
-                        .clipped()
-                        .rotationEffect(.degrees(90))
-                        .frame(width: portraitSize.width, height: portraitSize.height)
-                        .position(x: portraitSize.width / 2, y: portraitSize.height / 2)
+                    if JazzifyDeviceLayout.isPhone {
+                        let portraitSize = proxy.size
+                        let landscapeSize = CGSize(
+                            width: max(1, portraitSize.height),
+                            height: max(1, portraitSize.width)
+                        )
+                        landscapeContent(size: landscapeSize)
+                            .frame(width: landscapeSize.width, height: landscapeSize.height)
+                            .clipped()
+                            .rotationEffect(.degrees(90))
+                            .frame(width: portraitSize.width, height: portraitSize.height)
+                            .position(x: portraitSize.width / 2, y: portraitSize.height / 2)
+                    } else {
+                        landscapeContent(size: proxy.size)
+                            .frame(width: proxy.size.width, height: proxy.size.height)
+                            .clipped()
+                    }
                 }
                 .ignoresSafeArea()
             }
@@ -605,7 +611,7 @@ private struct EarTrainingChordOSMDContent: View {
         Button(action: action) {
             Image(systemName: systemName)
                 .symbolRenderingMode(.monochrome)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.jazzifySystem(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 36, height: 36)
                 .background(Color.white.opacity(0.14))

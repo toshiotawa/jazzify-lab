@@ -400,7 +400,7 @@ struct PianoRangeScrollBar: View {
     ) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 13, weight: .bold))
+                .font(.jazzifySystem(size: 13, weight: .bold))
                 .foregroundStyle(.white.opacity(isEnabled ? 0.9 : 0.35))
                 .frame(width: Self.buttonHitSize, height: Self.buttonHitSize)
                 .contentShape(Rectangle())

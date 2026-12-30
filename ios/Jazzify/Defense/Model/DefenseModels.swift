@@ -396,6 +396,7 @@ enum DefenseRunMode {
 }
 
 enum DefenseGamePhase: Equatable {
+    case ready
     case loading
     case loadError
     case countdown

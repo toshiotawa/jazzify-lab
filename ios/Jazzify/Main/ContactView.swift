@@ -76,7 +76,7 @@ struct ContactView: View {
     private var headerSection: some View {
         VStack(spacing: 8) {
             Image(systemName: "envelope.open.fill")
-                .font(.system(size: 40))
+                .font(.jazzifySystem(size: 40))
                 .foregroundStyle(
                     LinearGradient(colors: [.blue, .purple], startPoint: .leading, endPoint: .trailing)
                 )

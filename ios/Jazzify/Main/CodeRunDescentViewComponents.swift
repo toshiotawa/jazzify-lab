@@ -76,11 +76,11 @@ struct CodeRunWorldSignView: View {
 
         VStack(spacing: 2) {
             Text(worldLabel)
-                .font(.system(size: max(8, 10 * scale), weight: .semibold))
+                .font(.jazzifySystem(size: max(8, 10 * scale), weight: .semibold))
                 .kerning(2)
                 .foregroundStyle(theme.signDepthText)
             Text(blockLabel)
-                .font(.system(size: max(14, 20 * scale), weight: .bold))
+                .font(.jazzifySystem(size: max(14, 20 * scale), weight: .bold))
                 .foregroundStyle(theme.signText)
                 .shadow(color: .black.opacity(0.45), radius: 1, x: 0, y: 1)
                 .lineLimit(1)

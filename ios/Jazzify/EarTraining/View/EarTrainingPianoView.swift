@@ -203,7 +203,7 @@ private struct EarTrainingPianoKeyButton: View {
                 )
             if !label.isEmpty {
                 Text(label)
-                    .font(.system(size: 8, weight: .semibold))
+                    .font(.jazzifySystem(size: 8, weight: .semibold))
                     .foregroundStyle(PianoKeyboardTheme.noteNameLabel)
                     .padding(.bottom, 3)
             }

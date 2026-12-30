@@ -431,11 +431,11 @@ const DefenseMapMain: React.FC = () => {
     })();
   }, [backToMap, loadGuidance]);
 
-  const launchNextStage = useCallback((practiceMode: boolean) => {
+  const launchNextStage = useCallback(() => {
     const node = nextStageLaunchNode;
     setNextStageLaunchNode(null);
     if (node) {
-      void startFromNode(node, practiceMode);
+      void startFromNode(node, false);
     }
   }, [nextStageLaunchNode, startFromNode]);
 
@@ -537,7 +537,7 @@ const DefenseMapMain: React.FC = () => {
         isEnglishCopy={isEnglishCopy}
         locale={audienceLocale}
         isPremiumMember={isPremiumMember}
-        onSelectNode={(node, practiceMode) => { void startFromNode(node, practiceMode); }}
+        onSelectNode={(node) => { void startFromNode(node, false); }}
         onSelectQuestNode={(node) => { void startFromNode(node, false); }}
         onOpenEndlessRanking={openEndlessRanking}
         pendingSelectNodeId={pendingSelectNodeId}
@@ -561,8 +561,7 @@ const DefenseMapMain: React.FC = () => {
           )}
           isEnglishCopy={isEnglishCopy}
           locale={audienceLocale}
-          onStartPerformance={() => launchNextStage(false)}
-          onStartPractice={() => launchNextStage(true)}
+          onStart={launchNextStage}
           onClose={() => setNextStageLaunchNode(null)}
         />
       ) : null}

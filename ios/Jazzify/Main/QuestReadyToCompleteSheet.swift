@@ -43,7 +43,7 @@ struct QuestReadyToCompleteSheet: View {
     var body: some View {
         VStack(spacing: 20) {
             Text("🎉")
-                .font(.system(size: 44))
+                .font(.jazzifySystem(size: 44))
             Text(heading)
                 .font(.title3.bold())
                 .foregroundStyle(.white)

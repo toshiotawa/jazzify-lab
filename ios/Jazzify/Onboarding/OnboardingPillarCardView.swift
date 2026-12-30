@@ -18,7 +18,7 @@ struct OnboardingPillarCardView: View {
                     .cornerRadius(8)
             } else {
                 Image(systemName: systemImage)
-                    .font(.system(size: 44))
+                    .font(.jazzifySystem(size: 44))
                     .foregroundStyle(.purple)
             }
             Text(caption)

@@ -168,7 +168,7 @@ struct TrainingLineChartView: View {
                 grid.addLine(to: CGPoint(x: size.width, y: yPos))
                 context.stroke(grid, with: .color(.secondary.opacity(0.25)), lineWidth: 1)
                 context.draw(
-                    Text("\(score)").font(.system(size: 9)).foregroundColor(.secondary),
+                    Text("\(score)").font(.jazzifySystem(size: 9)).foregroundColor(.secondary),
                     at: CGPoint(x: Self.leftInset - 6, y: yPos),
                     anchor: .trailing
                 )
@@ -177,7 +177,7 @@ struct TrainingLineChartView: View {
             // X ラベル（1, 10, 20, 月末）
             for day in [1, 10, 20, daysInMonth] where day <= daysInMonth {
                 context.draw(
-                    Text("\(day)").font(.system(size: 9)).foregroundColor(.secondary),
+                    Text("\(day)").font(.jazzifySystem(size: 9)).foregroundColor(.secondary),
                     at: CGPoint(x: x(forDay: day), y: size.height - 4),
                     anchor: .bottom
                 )

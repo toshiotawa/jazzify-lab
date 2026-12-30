@@ -23,8 +23,6 @@ interface DefenseDescentSidePanelProps {
   bestEndlessEnemiesDefeated: number | null;
   onOpenEndlessRanking: () => void;
   onStart: () => void;
-  onStartPractice: () => void;
-  onStartPerformance: () => void;
   onRequestUpgrade: () => void;
   startLocked: boolean;
 }
@@ -43,8 +41,6 @@ export const DefenseDescentSidePanel: React.FC<DefenseDescentSidePanelProps> = (
   bestEndlessEnemiesDefeated,
   onOpenEndlessRanking,
   onStart,
-  onStartPractice,
-  onStartPerformance,
   onRequestUpgrade,
   startLocked,
 }) => {
@@ -66,8 +62,6 @@ export const DefenseDescentSidePanel: React.FC<DefenseDescentSidePanelProps> = (
   const blockProgressPct = blockStageCount > 0
     ? Math.round((blockClearedCount / blockStageCount) * 100)
     : 0;
-  const showStageLaunchButtons = selectedNode?.nodeKind === 'stage';
-
   return (
     <aside
       className="flex h-full w-full flex-col gap-4 overflow-y-auto border border-amber-500/15 bg-gradient-to-b from-[#140c1f]/90 to-[#060410]/95 p-5 text-white font-sans shadow-[inset_0_0_60px_rgba(0,0,0,0.6)] rounded-xl md:rounded-l-none md:rounded-r-xl md:border-l-0"
@@ -188,35 +182,6 @@ export const DefenseDescentSidePanel: React.FC<DefenseDescentSidePanelProps> = (
             >
               {t('play.upgradeToUnlock')}
             </button>
-          ) : showStageLaunchButtons ? (
-            <div className="mt-4 flex gap-2">
-              <button
-                type="button"
-                className={cn(
-                  'flex-1 rounded-lg py-2.5 text-sm font-bold text-white',
-                  selectedNodeUnlocked
-                    ? 'bg-emerald-700 hover:bg-emerald-600'
-                    : 'cursor-not-allowed bg-slate-700 text-slate-400',
-                )}
-                onClick={onStartPractice}
-                disabled={!selectedNodeUnlocked}
-              >
-                {t('controls.practice')}
-              </button>
-              <button
-                type="button"
-                className={cn(
-                  'flex-1 rounded-lg py-2.5 text-sm font-bold text-white',
-                  selectedNodeUnlocked
-                    ? 'bg-indigo-600 hover:bg-indigo-500'
-                    : 'cursor-not-allowed bg-slate-700 text-slate-400',
-                )}
-                onClick={onStartPerformance}
-                disabled={!selectedNodeUnlocked}
-              >
-                {t('controls.performance')}
-              </button>
-            </div>
           ) : (
             <button
               type="button"

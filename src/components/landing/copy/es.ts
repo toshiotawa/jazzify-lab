@@ -267,6 +267,14 @@ export const COPY_ES: LandingCopy = {
         '¿Y si un juego para aprender jazz se basara solo en la parada? El rival toca una frase → tú repites las mismas notas a tiempo → parada exitosa.',
     },
   },
+  appPromo: {
+    iosHeading: 'También disponible en iPhone y iPad',
+    iosBody: 'Con la misma cuenta conservas tus cursos y tu progreso. Toca con el micrófono o un teclado MIDI.',
+    macHeading: 'También disponible como app para Mac',
+    macBody: 'En un Mac con chip Apple M1 o posterior y macOS 13 o posterior puedes instalar la app desde la misma página de App Store. Tu progreso queda en la misma cuenta.',
+    appStoreCta: 'Descargar en App Store',
+    appStoreAria: 'Descargar Jazzify en App Store',
+  },
   platforms: {
     heading: 'Qué necesitas para empezar',
     body: ['Usa Jazzify en ordenador o en la app iPhone/iPad con la misma cuenta.'],

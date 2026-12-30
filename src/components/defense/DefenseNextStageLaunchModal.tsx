@@ -7,8 +7,7 @@ interface DefenseNextStageLaunchModalProps {
   readonly stageTitle: string;
   readonly isEnglishCopy: boolean;
   readonly locale?: AppLocale;
-  readonly onStartPerformance: () => void;
-  readonly onStartPractice: () => void;
+  readonly onStart: () => void;
   readonly onClose: () => void;
 }
 
@@ -16,8 +15,7 @@ export const DefenseNextStageLaunchModal: React.FC<DefenseNextStageLaunchModalPr
   stageTitle,
   isEnglishCopy,
   locale,
-  onStartPerformance,
-  onStartPractice,
+  onStart,
   onClose,
 }) => {
   const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
@@ -40,16 +38,9 @@ export const DefenseNextStageLaunchModal: React.FC<DefenseNextStageLaunchModalPr
         <button
           type="button"
           className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-bold text-white hover:bg-indigo-500"
-          onClick={onStartPerformance}
+          onClick={onStart}
         >
-          {t('controls.performance')}
-        </button>
-        <button
-          type="button"
-          className="w-full rounded-lg bg-emerald-700 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-600"
-          onClick={onStartPractice}
-        >
-          {t('controls.practice')}
+          {t('play.start')}
         </button>
         <button
           type="button"

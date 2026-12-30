@@ -11,6 +11,7 @@ struct TopView: View {
     @State private var coachingSubscribed = false
     @State private var todayCardKind: CoachingTodayCardKind?
     @State private var showIntroSlides = false
+    @State private var introStartsTrial = true
     @State private var showQuests = false
     @State private var showPlay = false
     @State private var showTraining = false
@@ -75,6 +76,7 @@ struct TopView: View {
                         )
                     }
                     .padding()
+                    .jazzifyPadReadableWidth()
                 }
             }
             .navigationTitle("Jazzify")
@@ -105,14 +107,16 @@ struct TopView: View {
             }
             .toolbar(showIntroSlides ? .hidden : .visible, for: .tabBar)
             .fullScreenCover(isPresented: $showIntroSlides) {
-                CoachingIntroSlidesView(locale: locale) {
+                CoachingIntroSlidesView(locale: locale, startTrial: introStartsTrial) {
                     if let userId = profile?.id {
                         Task {
-                            _ = try? await CoachingTrial.persistEvent(userId: userId, event: .introSeen)
+                            _ = try? await CoachingTrial.persistEvent(userId: userId, event: .iosIntroSeen)
                         }
                     }
                     showIntroSlides = false
-                    openCoaching(true)
+                    if introStartsTrial {
+                        openCoaching(true)
+                    }
                 }
                 .interactiveDismissDisabled(true)
             }
@@ -568,13 +572,14 @@ struct TopView: View {
             archive: archive,
             progressLoaded: progressLoad.loaded,
             completedAt: progressLoad.progress.completedAt,
-            introSeenAt: progressLoad.progress.introSeenAt,
+            introSeenAt: progressLoad.progress.iosIntroSeenAt,
             isAdmin: profile.isAdmin,
             rank: profile.rank,
             entitlementState: entitlement.entitlementState,
             isPremium: appState.isPremium
         )
         todayCardKind = presentation.kind
+        introStartsTrial = progressLoad.progress.completedAt == nil
         showIntroSlides = presentation.showIntro
     }
 

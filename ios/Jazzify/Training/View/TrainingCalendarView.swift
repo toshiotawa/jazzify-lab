@@ -124,7 +124,7 @@ struct TrainingCalendarView: View {
                         .font(.subheadline)
                         .monospacedDigit()
                     Image(systemName: "circle.fill")
-                        .font(.system(size: 6))
+                        .font(.jazzifySystem(size: 6))
                         .foregroundStyle(active ? Color.green : Color.clear)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)

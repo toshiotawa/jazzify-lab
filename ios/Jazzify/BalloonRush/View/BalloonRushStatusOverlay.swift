@@ -59,11 +59,11 @@ struct BalloonRushStatusOverlay: View, Equatable {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
                 Text(timeLabel)
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .font(.jazzifySystem(size: 28, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(timeIsLow ? Color.red : Color.yellow)
                 Text(countLabel)
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .font(.jazzifySystem(size: 18, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(countIsDone ? Color.green : Color.cyan)
             }

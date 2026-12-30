@@ -26,7 +26,7 @@ import { buildMainQuestSummary } from '@/utils/mainQuestSummary';
 import LessonJourneyMap from './journey/LessonJourneyMap';
 import MainQuestDashboard from './MainQuestDashboard';
 import WebPaywallModal from '@/components/ui/WebPaywallModal';
-import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
+import { useQuestPhoneLayout } from '@/utils/questPhoneLayout';
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
 import { useAppHashNavigate } from '@/hooks/useAppHashNavigate';
 
@@ -64,6 +64,7 @@ const CoursePage: React.FC = () => {
   });
   const { t } = useTranslation(audienceLocale, 'learning');
   const { effectiveRank, isPremiumMember } = useBillingAwareMembership(audienceLocale);
+  const phoneLayout = useQuestPhoneLayout();
 
   useEffect(() => {
     if (routeCourseId) {
@@ -300,6 +301,20 @@ const CoursePage: React.FC = () => {
   const totalLessons = lessons.length;
   const courseProgress = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
   const courseDesc = course ? courseDisplayDescription(course, isEnglishCopy, audienceLocale) : undefined;
+  const showPhoneMap = phoneLayout && course?.is_main_course !== true;
+  const courseTitle = course ? courseDisplayTitle(course, isEnglishCopy, audienceLocale) : '...';
+
+  const journeyMap = course ? (
+    <LessonJourneyMap
+      course={course}
+      lessons={lessons}
+      accessGraph={lessonAccessGraph}
+      requirementsProgress={lessonRequirementsProgress}
+      isEnglishCopy={isEnglishCopy}
+      focusLessonId={focusLessonId}
+      onStartLesson={handleStartLesson}
+    />
+  ) : null;
 
   return (
     <div
@@ -309,10 +324,11 @@ const CoursePage: React.FC = () => {
       }}
     >
       <GameHeader />
-      <div className="flex-1 overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
-        <div className="max-w-[1700px] mx-auto px-3 sm:px-5 py-4 space-y-4">
-          <nav className="flex items-center gap-2 text-sm text-violet-200/75">
+      {showPhoneMap ? (
+        <div className="flex min-h-0 flex-1 flex-col">
+          <nav className="flex shrink-0 items-center gap-2 px-3 py-2 text-sm text-violet-200/75">
             <button
+              type="button"
               className="hover:text-violet-100 transition-colors flex items-center gap-1.5"
               onClick={() => { goHash('#lessons'); }}
             >
@@ -320,13 +336,10 @@ const CoursePage: React.FC = () => {
               {t('quests.title')}
             </button>
             <span className="opacity-50">/</span>
-            <span className="text-violet-50 truncate">
-              {course ? courseDisplayTitle(course, isEnglishCopy, audienceLocale) : '...'}
-            </span>
+            <span className="min-w-0 truncate text-violet-50">{courseTitle}</span>
           </nav>
-
           {loading ? (
-            <div className="flex items-center justify-center py-20">
+            <div className="flex flex-1 items-center justify-center">
               <div className="flex flex-col items-center gap-3">
                 <div className="w-8 h-8 border-2 border-violet-400 border-t-transparent rounded-full animate-spin" />
                 <p className="text-sm text-violet-200/75">
@@ -334,80 +347,104 @@ const CoursePage: React.FC = () => {
                 </p>
               </div>
             </div>
-          ) : course ? (
-            course.is_main_course === true && mainQuestSummary ? (
-              <MainQuestDashboard
-                summary={mainQuestSummary}
-                isEnglishCopy={isEnglishCopy}
-                isPremiumMember={isPremiumMember}
-                onOpenLesson={handleOpenMainQuestLesson}
-                onShowPaywall={() => { setShowPaywall(true); }}
-              />
-            ) : (
-              <>
-                <div className="rounded-2xl border border-violet-400/20 bg-[rgba(15,8,42,0.6)] backdrop-blur-sm p-4 sm:p-5">
-                  <div className="flex items-start justify-between gap-4 mb-3">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 mb-1">
-                        {course.is_tutorial && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/30">
-                            {t('lesson.diffTutorial')}
-                          </span>
-                        )}
-                        {isSoftLandingCourse(course) ? (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 font-bold border border-emerald-400/30">
-                            {t('courses.block1Free')}
-                          </span>
-                        ) : course.premium_only ? (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 font-bold">
-                            {t('courses.premiumBadge')}
-                          </span>
-                        ) : null}
-                      </div>
-                      <h1 className="text-xl font-bold text-violet-50 truncate">
-                        {courseDisplayTitle(course, isEnglishCopy, audienceLocale)}
-                      </h1>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <span className="text-2xl font-bold text-amber-200">{courseProgress}%</span>
-                      <p className="text-xs text-violet-200/70">
-                        {t('courses.completedCount', { completed: completedLessons, total: totalLessons })}
-                      </p>
-                    </div>
-                  </div>
-                  {courseDesc && (
-                    <p className="text-sm text-violet-100/75 whitespace-pre-line">
-                      <LinkedText text={courseDesc} />
-                    </p>
-                  )}
-                  <div className="mt-3 h-1.5 bg-slate-900/60 rounded-full overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-500"
-                      style={{
-                        width: `${courseProgress}%`,
-                        background: courseProgress === 100
-                          ? 'linear-gradient(to right, #7de3a7, #3ecf9b)'
-                          : 'linear-gradient(to right, #c4b5fd, #8b5cf6)',
-                      }}
-                    />
-                  </div>
-                </div>
-
-                <LessonJourneyMap
-                  course={course}
-                  lessons={lessons}
-                  accessGraph={lessonAccessGraph}
-                  requirementsProgress={lessonRequirementsProgress}
-                  isEnglishCopy={isEnglishCopy}
-                  focusLessonId={focusLessonId}
-                  onStartLesson={handleStartLesson}
-                />
-              </>
-            )
-          ) : null}
+          ) : (
+            <div className="min-h-0 flex-1 px-2 pb-2">
+              {journeyMap}
+            </div>
+          )}
         </div>
-      </div>
-      <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} />
+      ) : (
+        <div className="flex-1 overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <div className="max-w-[1700px] mx-auto px-3 sm:px-5 py-4 space-y-4">
+            <nav className="flex items-center gap-2 text-sm text-violet-200/75">
+              <button
+                className="hover:text-violet-100 transition-colors flex items-center gap-1.5"
+                onClick={() => { goHash('#lessons'); }}
+              >
+                <FaArrowLeft className="text-xs" />
+                {t('quests.title')}
+              </button>
+              <span className="opacity-50">/</span>
+              <span className="text-violet-50 truncate">
+                {courseTitle}
+              </span>
+            </nav>
+
+            {loading ? (
+              <div className="flex items-center justify-center py-20">
+                <div className="flex flex-col items-center gap-3">
+                  <div className="w-8 h-8 border-2 border-violet-400 border-t-transparent rounded-full animate-spin" />
+                  <p className="text-sm text-violet-200/75">
+                    {t('courses.loading')}
+                  </p>
+                </div>
+              </div>
+            ) : course ? (
+              course.is_main_course === true && mainQuestSummary ? (
+                <MainQuestDashboard
+                  summary={mainQuestSummary}
+                  isEnglishCopy={isEnglishCopy}
+                  isPremiumMember={isPremiumMember}
+                  onOpenLesson={handleOpenMainQuestLesson}
+                  onShowPaywall={() => { setShowPaywall(true); }}
+                />
+              ) : (
+                <>
+                  <div className="rounded-2xl border border-violet-400/20 bg-[rgba(15,8,42,0.6)] backdrop-blur-sm p-4 sm:p-5">
+                    <div className="flex items-start justify-between gap-4 mb-3">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          {course.is_tutorial && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/30">
+                              {t('lesson.diffTutorial')}
+                            </span>
+                          )}
+                          {isSoftLandingCourse(course) ? (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 font-bold border border-emerald-400/30">
+                              {t('courses.block1Free')}
+                            </span>
+                          ) : course.premium_only ? (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 font-bold">
+                              {t('courses.premiumBadge')}
+                            </span>
+                          ) : null}
+                        </div>
+                        <h1 className="text-xl font-bold text-violet-50 truncate">
+                          {courseTitle}
+                        </h1>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="text-2xl font-bold text-amber-200">{courseProgress}%</span>
+                        <p className="text-xs text-violet-200/70">
+                          {t('courses.completedCount', { completed: completedLessons, total: totalLessons })}
+                        </p>
+                      </div>
+                    </div>
+                    {courseDesc && (
+                      <p className="text-sm text-violet-100/75 whitespace-pre-line">
+                        <LinkedText text={courseDesc} />
+                      </p>
+                    )}
+                    <div className="mt-3 h-1.5 bg-slate-900/60 rounded-full overflow-hidden">
+                      <div
+                        className="h-full rounded-full transition-all duration-500"
+                        style={{
+                          width: `${courseProgress}%`,
+                          background: courseProgress === 100
+                            ? 'linear-gradient(to right, #7de3a7, #3ecf9b)'
+                            : 'linear-gradient(to right, #c4b5fd, #8b5cf6)',
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {journeyMap}
+                </>
+              )
+            ) : null}
+          </div>
+        </div>
+      )}
       <WebPaywallModal
         open={showPaywall}
         onClose={() => { setShowPaywall(false); }}

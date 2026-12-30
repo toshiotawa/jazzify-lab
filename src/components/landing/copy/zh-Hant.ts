@@ -267,6 +267,14 @@ export const COPY_ZH_HANT: LandingCopy = {
         '如果有一款爵士學習遊戲只靠「格擋」來玩會怎樣？對手彈一段樂句 → 你照節奏彈出完全一樣的音 → 格擋成功。',
     },
   },
+  appPromo: {
+    iosHeading: '也能用 iPhone / iPad App',
+    iosBody: '同一個帳號可以接續課程與進度。可用麥克風或 MIDI 鍵盤演奏。',
+    macHeading: '也能用 Mac App',
+    macBody: '若 Mac 搭載 Apple M1 以後的晶片，且為 macOS 13 以後，可從同一個 App Store 頁面安裝。進度會留在同一個帳號。',
+    appStoreCta: '前往 App Store 下載',
+    appStoreAria: '前往 App Store 下載 Jazzify',
+  },
   platforms: {
     heading: '開始前需要準備什麼',
     body: ['同一組帳號可在電腦瀏覽器或 iPhone / iPad App 上無縫使用 Jazzify。'],

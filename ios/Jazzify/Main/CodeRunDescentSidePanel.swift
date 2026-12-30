@@ -54,7 +54,7 @@ struct CodeRunDescentSidePanel: View {
     private var totalProgressCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L10n.t("descent.codeRunTitle", locale: locale, namespace: "game"))
-                .font(.system(size: 10, weight: .bold))
+                .font(.jazzifySystem(size: 10, weight: .bold))
                 .tracking(2)
                 .foregroundStyle(Color(hex: "fde68a").opacity(0.7))
             Text(L10n.t("descent.worldMap", locale: locale, namespace: "game"))

@@ -26,7 +26,7 @@ struct OTPVerifyView: View {
 
                 VStack(spacing: 12) {
                     Image(systemName: "envelope.badge")
-                        .font(.system(size: 48))
+                        .font(.jazzifySystem(size: 48))
                         .foregroundStyle(.purple)
 
                     Text(L10n.t("auth.enterCodeTitle", locale: locale, namespace: "account"))
@@ -45,7 +45,7 @@ struct OTPVerifyView: View {
                         .textFieldStyle(.plain)
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.center)
-                        .font(.system(size: 32, weight: .bold, design: .monospaced))
+                        .font(.jazzifySystem(size: 32, weight: .bold, design: .monospaced))
                         .padding(16)
                         .background(Color(hex: "374151"))
                         .cornerRadius(12)

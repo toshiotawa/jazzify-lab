@@ -76,7 +76,7 @@ struct SurvivalGameResultView: View {
     private var header: some View {
         VStack(spacing: 6) {
             Image(systemName: isCleared ? "trophy.fill" : "xmark.octagon.fill")
-                .font(.system(size: 36))
+                .font(.jazzifySystem(size: 36))
                 .foregroundStyle(headerIconColor)
             Text(title)
                 .font(.title.bold())
