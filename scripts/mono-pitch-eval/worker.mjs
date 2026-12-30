@@ -135,7 +135,7 @@ export async function createReplay(directory, gitFile) {
         modelFrames[3 * i + 2] = 10 ** (trace.volumeDb[i] / 10);
       }
       assert.ok(modelFrames.every(Number.isFinite));
-      return { events, modelFrames, diagnostics: diagnostics.diagnostics, frameTrace: trace };
+      return { events, modelFrames, diagnostics: diagnostics.diagnostics };
     },
   };
 }
