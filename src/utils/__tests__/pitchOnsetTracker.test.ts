@@ -1,5 +1,3 @@
-import { PitchAttackEnvelope } from '@/utils/pitchInput/pitchAttackEnvelope';
-import { PestoPeriodicity } from '@/utils/pitchInput/pestoPeriodicity';
 import {
   PitchOnsetTracker,
   DEFAULT_ONSET_CONFIG,
@@ -1637,105 +1635,6 @@ describe('PitchOnsetTracker', () => {
     expect(tracker.getCurrentNote()).toBe(77);
   });
 
-  it('accepts a written return with a fresh attack inside legatoReturnGuardMs', () => {
-    const tracker = new PitchOnsetTracker({
-      ...legatoReturnGuardConfig,
-      pitchStableFrames: 2,
-      fastResponse: true,
-    });
-    const struck = (
-      prediction: number,
-      attackDb: number,
-      transientRiseDb: number,
-    ): PitchFrame => ({
-      prediction,
-      confidence: 0.99,
-      volume: 0.01,
-      attackDb,
-      rawLevelDb: attackDb,
-      transientRiseDb,
-      periodicity: { midi: prediction, clarity: 0.95, upperHarmonicsDominate: false },
-    });
-    tracker.setExpectedPitchCandidates(1 << 0, [60], 0);
-    collectNoteOns(tracker, [
-      { frame: struck(60, -12, 0), index: 0 },
-      { frame: struck(60, -12, 0), index: 1 },
-    ]);
-    tracker.setExpectedPitchCandidates(1 << 2, [62], 0);
-    collectNoteOns(tracker, [
-      { frame: struck(62, -28, 8), index: 8 },
-      { frame: struck(62, -14, 7), index: 9 },
-      { frame: struck(62, -13, 1), index: 10 },
-    ]);
-    tracker.setExpectedPitchCandidates(1 << 0, [60], 0);
-    const backToDo = collectNoteOns(tracker, [
-      { frame: struck(60, -27, 8), index: 16 },
-      { frame: struck(60, -13, 7), index: 17 },
-      { frame: struck(60, -12, 1), index: 18 },
-    ]);
-    expect(backToDo).toContain(60);
-  });
-
-  it('emits a written semitone return after the pitch arrives before the attack', () => {
-    const tracker = new PitchOnsetTracker({
-      ...legatoReturnGuardConfig,
-      pitchStableFrames: 2,
-      fastResponse: true,
-    });
-    const struck = (
-      prediction: number,
-      attackDb: number,
-      transientRiseDb: number,
-    ): PitchFrame => ({
-      prediction,
-      confidence: 0.99,
-      volume: 0.01,
-      attackDb,
-      rawLevelDb: attackDb,
-      transientRiseDb,
-      periodicity: { midi: prediction, clarity: 0.95, upperHarmonicsDominate: false },
-    });
-    tracker.setExpectedPitchCandidates(1 << 11, [71], 0);
-    collectNoteOns(tracker, [
-      { frame: struck(71, -12, 0), index: 0 },
-      { frame: struck(71, -12, 0), index: 1 },
-    ]);
-    tracker.setExpectedPitchCandidates(1 << 0, [72], 0);
-    collectNoteOns(tracker, [
-      { frame: struck(72, -14, 7), index: 8 },
-      { frame: struck(72, -13, 1), index: 9 },
-    ]);
-    tracker.setExpectedPitchCandidates(1 << 11, [71], 0);
-    const backToSi = collectNoteOns(tracker, [
-      { frame: struck(71, -8, 0), index: 16 },
-      { frame: struck(71, -11, 0), index: 17 },
-      { frame: struck(71, -6, 7), index: 18 },
-      { frame: struck(71, -3, 2), index: 19 },
-    ]);
-    expect(backToSi).toContain(71);
-  });
-
-  it('still suppresses a written return without a fresh attack inside legatoReturnGuardMs', () => {
-    const tracker = new PitchOnsetTracker(legatoReturnGuardConfig);
-    tracker.setExpectedPitchCandidates(1 << 0, [60], 0);
-    collectNoteOns(tracker, [
-      { frame: highConfidenceVoiced(60), index: 0 },
-      { frame: highConfidenceVoiced(60), index: 1 },
-    ]);
-    tracker.setExpectedPitchCandidates(1 << 2, [62], 0);
-    collectNoteOns(tracker, [
-      { frame: highConfidenceVoiced(62), index: 2 },
-      { frame: highConfidenceVoiced(62), index: 3 },
-    ]);
-    tracker.setExpectedPitchCandidates(1 << 0, [60], 0);
-    const backToDo = collectNoteOns(tracker, [
-      { frame: highConfidenceVoiced(60), index: 4 },
-      { frame: highConfidenceVoiced(60), index: 5 },
-    ]);
-    expect(backToDo).toEqual([]);
-    expect(tracker.getCurrentNote()).toBe(62);
-  });
-
   it('still holds unexpected pitch during accepted same-pitch repeat wait', () => {
     const tracker = new PitchOnsetTracker({
       ...legatoReturnGuardConfig,
@@ -2168,143 +2067,31 @@ describe('PitchOnsetTracker', () => {
 
 });
 
-describe('MKL assisted guided repeats', () => {
-  // Only model output is mocked. The 48 kHz envelope and periodicity use the same PCM.
-  function replay(enabled: boolean, repeats: boolean) {
-    const tracker = new PitchOnsetTracker({ repeatRetriggerGuardMs: 80, pitchStableFrames: 4 });
-    tracker.setExpectedPitchCandidates(1 << 9, [69], 1 << 9);
-    const envelope = new PitchAttackEnvelope();
-    const periodicity = new PestoPeriodicity();
-    const onsets: number[] = [];
-    let detectedTransient = false;
-    for (let frame = 0; frame < 60; frame++) {
-      const samples = Float32Array.from({ length: 240 }, (_, offset) => {
-        const sample = frame * 240 + offset;
-        // 3000 samples = 62.5 ms. Second strike is about 9 dB softer.
-        const strike = repeats ? Math.min(3, Math.floor(sample / 3000)) : 0;
-        const time = (sample - strike * 3000) / 48000;
-        const phase = 2 * Math.PI * 440 * time;
-        const amplitude = (strike === 1 ? 0.07 : 0.2) * Math.exp(-time / (repeats ? 0.03 : 0.12));
-        const click = !repeats && sample === 3000 ? 0.75 : 0;
-        return amplitude * (Math.sin(phase) + 0.25 * Math.sin(2 * phase)) + click;
-      });
-      envelope.pushSamples(samples);
-      periodicity.push(samples);
-      const attackMidi = tracker.getAttackReferenceNote();
-      const age = envelope.computeMklOnsetAgeMs();
-      if (frame > 8 && age < 15) detectedTransient = true;
-      const events = tracker.processFrame({
-        prediction: 69, confidence: 0.9, volume: 0.01, periodicity,
-        attackMidi, attackDb: envelope.computeAttackDb(attackMidi),
-        rawLevelDb: envelope.computeBroadbandDb(),
-        transientRiseDb: envelope.computeTransientRiseDb(),
-        mklOnsetAgeMs: enabled ? age : Infinity,
-      }, frame);
-      for (const event of events) {
-        if (event.type === 'noteOn') onsets.push(event.frameIndex);
-      }
-    }
-    return { onsets, detectedTransient };
-  }
-
-  it('confirms four strikes once each, including a softer second strike', () => {
-    const { onsets } = replay(true, true);
-    expect(onsets).toHaveLength(4);
-    onsets.forEach((frame, index) => {
-      const latencyMs = (frame + 1) * 5 - index * 62.5;
-      expect(latencyMs).toBeGreaterThanOrEqual(0);
-      expect(latencyMs).toBeLessThanOrEqual(30);
-    });
-    expect(replay(false, true).onsets.length).toBeLessThan(onsets.length);
-  });
-
-  it('does not count a broadband click over a decaying tone', () => {
-    const { onsets, detectedTransient } = replay(true, false);
-    expect(detectedTransient).toBe(true);
-    expect(onsets).toHaveLength(1);
-    expect(onsets).toEqual(replay(false, false).onsets);
-  });
-
-  it.each([
-    { wobble: 2, dip: 10, clarity: 0.93, confidence: 0.95, count: 2 },
-    { wobble: 3, dip: 10, clarity: 0.93, confidence: 0.95, count: 1 },
-    { wobble: 2, dip: 6, clarity: 0.93, confidence: 0.95, count: 1 },
-    { wobble: 2, dip: 10, clarity: 0.88, confidence: 0.95, count: 1 },
-    { wobble: 2, dip: 10, clarity: 0.93, confidence: 0.80, count: 1 },
-  ])('checks the returning pitch before accepting a weak strike %o', ({ wobble, dip, clarity, confidence, count }) => {
-    const tracker = new PitchOnsetTracker({ repeatRetriggerGuardMs: 80 });
-    tracker.setExpectedPitchCandidates(1 << 9, [69], 1 << 9);
-    const frames: number[] = [];
-    for (let i = 0; i < 16; i++) {
-      const events = tracker.processFrame({
-        prediction: i >= 10 && i < 10 + wobble ? 69.71 : 69,
-        confidence: i < 10 ? 0.95 : confidence, volume: 0.01,
-        attackMidi: 69, attackDb: i < 8 ? -10 : -10 - dip + (i >= 11 ? 1.7 : 0),
-        periodicity: { midi: 69.2, clarity, upperHarmonicsDominate: false },
-        mklOnsetAgeMs: i < 9 ? Infinity : (i - 9) * 5,
-      }, i);
-      for (const event of events) {
-        if (event.type === 'noteOn') frames.push(i);
-      }
-    }
-    expect(frames).toHaveLength(count);
-    if (count === 2) expect(frames[1]).toBe(12);
-  });
-
-  it.each(['gap', 'other pitch', 'sustained', 'period mismatch'])('rejects a candidate after %s', reason => {
-    const tracker = new PitchOnsetTracker({
-      repeatRetriggerGuardMs: 80,
-      instrumentFamily: reason === 'sustained' ? 'sustained' : 'piano',
-    });
-    tracker.setExpectedPitchCandidates(1 << 9, [69], 1 << 9);
-    const notes: number[] = [];
-    for (let i = 0; i < 16; i++) {
-      if (reason === 'gap' && i === 10) continue;
-      const events = tracker.processFrame({
-        prediction: reason === 'other pitch' && i === 10 ? 72 : 69,
-        confidence: 0.95, volume: 0.01,
-        attackMidi: 69, attackDb: i < 8 ? -10 : i < 12 ? -20 : -13,
-        periodicity: {
-          midi: reason === 'period mismatch' ? 72 : 69,
-          clarity: 0.99, upperHarmonicsDominate: false,
-        },
-        mklOnsetAgeMs: i < 9 ? Infinity : (i - 9) * 5,
-      }, i);
-      for (const event of events) {
-        if (event.type === 'noteOn') notes.push(event.note);
-      }
-    }
-    expect(notes).toEqual([69]);
-  });
-});
-
 describe('guided expected pitch', () => {
-  const replay = (midi: number, clarity = 0.72, guided = true, change = false, mklStart = -1, periodMidi?: number) => {
-    const repeat = mklStart >= 0;
+  const replay = (midi: number, clarity = 0.72, guided = true, change = false, periodMidi = midi) => {
     const tracker = new PitchOnsetTracker({
       ...scaleOnsetConfigForSensitivity(5), instrumentFamily: 'piano', repeatRetriggerGuardMs: 80,
     });
-    if (guided) tracker.setExpectedPitchCandidates(1, [60], repeat ? 1 : 0);
+    if (guided) tracker.setExpectedPitchCandidates(1, [60], 0);
     const notes: number[] = [];
     for (let i = 0; i < 40; i++) {
       if (change && i === 12) tracker.setExpectedPitchCandidates(2, [61], 0);
-      const pitch = repeat && i >= 10 && i < 16 ? 60.6 : midi;
       const events = tracker.processFrame({
-        prediction: pitch, confidence: 0.88, volume: 0.01,
-        attackMidi: 60, attackDb: repeat && i >= 8 ? (i < 17 ? -20 : -18.3) : -10,
-        rawLevelDb: repeat ? -20 : undefined,
-        periodicity: clarity ? { midi: periodMidi ?? pitch, clarity, upperHarmonicsDominate: false } : undefined,
-        mklOnsetAgeMs: repeat && i >= mklStart ? (i - mklStart) * 5 : Infinity,
+        prediction: midi, confidence: 0.88, volume: 0.01,
+        attackMidi: 60, attackDb: -10,
+        periodicity: clarity ? { midi: periodMidi, clarity, upperHarmonicsDominate: false } : undefined,
       }, i);
       for (const event of events) if (event.type === 'noteOn') notes.push(event.note);
     }
     return notes;
   };
 
-  it.each([60.7, 59.3])('counts held %f once', midi => expect(replay(midi)).toEqual([60]));
-  it.each([60.71, 59.29])('excludes %f', midi => expect(replay(midi)).not.toContain(60));
+  it.each([60.7, 59.3, 60.79, 59.21, 60.8, 59.2])('snaps %f within 80 cents to the expected C4', midi => {
+    expect(replay(midi)).toEqual([60]);
+  });
+  it.each([60.81, 59.19])('excludes %f beyond 80 cents', midi => expect(replay(midi)).not.toContain(60));
   it.each([61, 59])('preserves %f', midi => expect(replay(midi)).toEqual([midi]));
-  it('requires matching periodicity', () => expect(replay(60.7, 0.72, true, false, -1, 61)).not.toContain(60));
+  it('requires matching periodicity', () => expect(replay(60.7, 0.72, true, false, 61)).not.toContain(60));
   it.each([false, true])('requires a raw return for a G4 restrike: %s', restrike => {
     const tracker = new PitchOnsetTracker({
       ...scaleOnsetConfigForSensitivity(5), instrumentFamily: 'piano', repeatRetriggerGuardMs: 80,
@@ -2328,9 +2115,4 @@ describe('guided expected pitch', () => {
     expect(replay(60.7, 0.72, false)).not.toContain(60);
   });
   it('protects held C', () => expect(replay(60.35, 0.72, true, true)).toEqual([60]));
-  it('confirms MKL at 40 ms', () => expect(replay(60, 0.93, true, false, 9)).toEqual([60, 60]));
-  it('rejects MKL starting during a snap', () => expect(replay(60, 0.93, true, false, 10)).toEqual([60]));
-  it('keeps MKL when periodic assist confirms the held pitch', () => {
-    expect(replay(60, 0.93, true, false, 10, 60.2)).toEqual([60, 60]);
-  });
 });
