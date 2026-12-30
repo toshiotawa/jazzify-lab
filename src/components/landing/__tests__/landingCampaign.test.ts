@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SUPPORTED_LOCALES } from '@/i18n/locales';
 import { getLandingCopy } from '@/components/landing/landingCopy';
 
 describe('landing marketing campaign copy', () => {
@@ -112,5 +113,64 @@ describe('landing marketing campaign copy', () => {
       expect(all).not.toContain('{');
       expect(copy.campaign?.body).toContain('App Store');
     }
+  });
+});
+
+describe('landing pricing by access country', () => {
+  const nowMs = Date.parse('2027-01-10T12:00:00Z');
+
+  it('uses JPY and JST in English from Japan, including the regular renewal price', () => {
+    const { campaign, pricing } = getLandingCopy(true, { geoCountry: ' jp ', nowMs });
+    expect(campaign?.title).toContain('Coaching plan');
+    expect(campaign?.title).toContain('¥500');
+    expect(campaign?.body).toContain('JST');
+    expect(pricing.free.price).toBe('¥0');
+    expect(pricing.coachingBundle.price).toBe('¥500');
+    expect(pricing.coachingBundle.highlights[2]?.text).toContain('¥5,980/month');
+    expect(pricing.coachingBundle.highlights[2]?.jpyAmount).toBe(5980);
+    expect(pricing.premiumNote).toContain('¥2,980');
+    expect(pricing.notes).toEqual([]);
+  });
+
+  it('uses USD and Pacific time in Japanese from overseas without promising tax inclusion', () => {
+    const { campaign, pricing } = getLandingCopy(false, { geoCountry: 'US', nowMs });
+    expect(campaign?.title).toContain('初月は$4.99');
+    expect(campaign?.body).toContain('米国太平洋時間');
+    expect(pricing.free.price).toBe('$0');
+    expect(pricing.coachingBundle.price).toBe('$4.99');
+    expect(pricing.coachingBundle.highlights[2]?.text).toContain('$39.99/月');
+    expect(pricing.premiumNote).toContain('$19.99');
+    expect(pricing.notes.join('')).toContain('USD');
+    expect(JSON.stringify(pricing)).not.toMatch(/税込|¥/);
+  });
+
+  it('switches to regular prices at the local deadline, regardless of the UI language', () => {
+    const between = Date.parse('2027-01-31T17:00:00Z');
+    const jp = getLandingCopy(true, { geoCountry: 'JP', nowMs: between });
+    const us = getLandingCopy(false, { geoCountry: 'US', nowMs: between });
+    expect(jp.campaign).toBeNull();
+    expect(jp.pricing.coachingBundle.price).toBe('¥5,980');
+    expect(us.campaign?.title).toContain('$4.99');
+  });
+
+  it.each([null, undefined, '', 'invalid', 'ZZ', 'XX'])('avoids host-based price promises for %s', (geoCountry) => {
+    const { campaign, pricing } = getLandingCopy(false, { geoCountry, inJapan: true, nowMs });
+    expect(campaign).toBeNull();
+    expect(JSON.stringify(pricing)).not.toMatch(/¥|\$|USD|税込/);
+  });
+
+  it.each([...SUPPORTED_LOCALES])('keeps regional prices consistent for %s', (locale) => {
+    const { pricing, campaign } = getLandingCopy(locale !== 'ja', { locale, geoCountry: 'JP', nowMs });
+    expect(pricing.premiumNote).toContain('¥2,980');
+    expect(campaign?.body).toContain('JST');
+    expect(JSON.stringify(pricing)).not.toMatch(/\$|USD/);
+    const overseas = getLandingCopy(locale !== 'ja', { locale, geoCountry: 'US', nowMs });
+    expect(overseas.pricing.premiumNote).toContain('$19.99');
+    expect(JSON.stringify(overseas.pricing)).not.toContain('¥');
+  });
+
+  it('preserves explicit overrides even when geo is known', () => {
+    const copy = getLandingCopy(true, { geoCountry: 'US', campaignAudience: 'domestic', nowMs });
+    expect(copy.campaign?.title).toContain('¥500');
   });
 });

@@ -9,6 +9,8 @@ import {
   HELP_IOS_MIDI_PATH,
   HELP_MIDI_KEYBOARD_CHOICE_PATH,
 } from '@/components/landing/landingLinks';
+import { normalizeCountryCode } from '@/utils/signupMetadata';
+import { normalizeIsoCountryCode } from '@/utils/managedPaymentsCountries';
 import { isJapanResidentCountry } from '@/utils/coachingAccess';
 import {
   MARKETING_CAMPAIGN,
@@ -407,6 +409,8 @@ const COMMUNITY_EN: LandingCommunityCopy = {
   note: 'The Discord community is limited to Premium and Coaching plan members. It is not included in Free.',
 };
 
+const PREMIUM_MONTHLY_PRICE = { domestic: '¥2,980', overseas: '$19.99' };
+
 const COPY_JA: LandingCopy = {
   seo: {
     title: 'Jazzify | 毎日のジャズコーチング',
@@ -749,7 +753,7 @@ const COPY_JA: LandingCopy = {
       ],
       cta: '初回7日間無料で始める',
     },
-    premiumNote: 'プレミアム単体は月額¥2,980（税込）です。',
+    premiumNote: `プレミアム単体は月額${PREMIUM_MONTHLY_PRICE.domestic}（税込）です。`,
     notes: [],
   },
   fit: {
@@ -1195,7 +1199,7 @@ const COPY_EN: LandingCopy = {
       ],
       cta: 'Start 7-day free trial',
     },
-    premiumNote: 'Premium only is $19.99/month.',
+    premiumNote: `Premium only is ${PREMIUM_MONTHLY_PRICE.overseas}/month.`,
     notes: [
       'Prices are charged in US dollars (USD).',
     ],
@@ -1349,7 +1353,9 @@ export interface LandingCopyOptions {
   locale?: AppLocale;
   /** Override "now" for campaign auto-hide tests. */
   nowMs?: number;
-  /** Override campaign audience; defaults from language (EN → overseas, JA → domestic). */
+  /** A missing geo lookup must not inherit the coaching copy's hostname fallback. */
+  geoCountry?: string | null;
+  /** Explicit override for both promotional and regular prices. */
   campaignAudience?: MarketingCampaignAudience;
 }
 
@@ -1377,6 +1383,56 @@ const applyCoachingRegion = (copy: LandingCopy, lines: CoachingRegionLines): Lan
   },
 });
 
+const resolvePricingAudience = (options: LandingCopyOptions): MarketingCampaignAudience | null => {
+  if (options.campaignAudience) return options.campaignAudience;
+  if ('geoCountry' in options) {
+    const country = normalizeCountryCode(normalizeIsoCountryCode(options.geoCountry));
+    if (!country) return null;
+    return country === 'JP' ? 'domestic' : 'overseas';
+  }
+  if (options.inJapan === undefined) return null;
+  return options.inJapan ? 'domestic' : 'overseas';
+};
+
+const regionalPricing = (
+  pricing: LandingPricingCopy,
+  audience: MarketingCampaignAudience | null,
+  locale: AppLocale,
+): LandingPricingCopy => {
+  if (!audience) {
+    return {
+      ...pricing,
+      free: { ...pricing.free, price: '0' },
+      coachingBundle: { ...pricing.coachingBundle, price: '—', priceSuffix: '', jpyAmount: null },
+      premiumNote: '',
+      notes: [],
+    };
+  }
+
+  const domestic = audience === 'domestic';
+  if (domestic && locale === 'ja') return pricing;
+  // The translated packs embed a USD amount. Keep the localized sentence, but
+  // source the actual price from the same table for both markets.
+  const premiumPrice = PREMIUM_MONTHLY_PRICE[audience];
+  const premiumNote = locale === 'ja'
+    ? `プレミアム単体は月額${premiumPrice}です。`
+    : pricing.premiumNote.replace(/\$\d+(?:[.,]\d+)?/, () => premiumPrice);
+  if (!domestic && locale !== 'ja') return { ...pricing, premiumNote };
+  const regional = domestic ? COPY_JA.pricing : COPY_EN.pricing;
+  return {
+    ...pricing,
+    free: { ...pricing.free, price: regional.free.price },
+    coachingBundle: {
+      ...pricing.coachingBundle,
+      price: regional.coachingBundle.price,
+      jpyAmount: regional.coachingBundle.jpyAmount,
+      priceSuffix: domestic ? pricing.coachingBundle.priceSuffix : '/月',
+    },
+    premiumNote,
+    notes: domestic ? [] : ['米ドル（USD）で請求されます。'],
+  };
+};
+
 const applyMarketingCampaign = (
   copy: LandingCopy,
   english: boolean,
@@ -1390,7 +1446,7 @@ const applyMarketingCampaign = (
 
   // Locale-aware: de/fr/ko/zh-Hant/it/es get their own campaign copy; ja/en unchanged.
   const campaignTexts = getMarketingCampaignDisplayCopy(audience, english, locale);
-  const priceLabel = formatMarketingCampaignPriceLabel(audience, english);
+  const priceLabel = formatMarketingCampaignPriceLabel(audience, english, locale);
 
   return {
     ...copy,
@@ -1442,8 +1498,10 @@ export const getLandingCopy = (english: boolean, options?: LandingCopyOptions): 
     : isNonJa
       ? (options?.inJapan === true ? EN_JAPAN_COACHING : EN_OVERSEAS_COACHING)
       : (options?.inJapan === true ? JA_JAPAN_COACHING : JA_OVERSEAS_COACHING);
-  const withCoaching = applyCoachingRegion(base, lines);
-  const audience = options?.campaignAudience ?? (isNonJa ? 'overseas' : 'domestic');
+  const audience = resolvePricingAudience(options ?? {});
+  const pricing = regionalPricing(base.pricing, audience, effectiveLocale);
+  const withCoaching = applyCoachingRegion({ ...base, pricing }, lines);
+  if (!audience) return withCoaching;
   return applyMarketingCampaign(
     withCoaching,
     isNonJa,
