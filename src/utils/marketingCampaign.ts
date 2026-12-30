@@ -409,7 +409,7 @@ export const getMarketingCampaignDisplayCopy = (
     pricingLeadAddon: fill(t.pricingLeadAddon),
     bannerCta: t.bannerCta,
     startCta: t.startCta,
-    campaignPriceSuffix: t.campaignPriceSuffix,
+    campaignPriceSuffix: resolvedLocale === 'ja' && !domestic ? '（初月）' : t.campaignPriceSuffix,
     thenRegular: t.thenRegular,
   };
 };

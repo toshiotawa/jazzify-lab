@@ -33,7 +33,7 @@ export const useLandingCopy = (): {
   const isEnglish = shouldUseEnglishCopy();
   const inJapan = resolveLandingInJapan(geoCountry, readHostname());
   const isTaxUnsupportedRegion = isWebCheckoutBlockedByTaxRegion(geoCountry, null);
-  const options: LandingCopyOptions = { inJapan, locale };
+  const options: LandingCopyOptions = { inJapan, locale, geoCountry };
   return {
     copy: getLandingCopy(isEnglish, options),
     locale,
