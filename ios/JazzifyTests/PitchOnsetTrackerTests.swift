@@ -1355,31 +1355,25 @@ final class PitchOnsetTrackerTests: XCTestCase {
         XCTAssertEqual(notes, [67])
     }
 
-    /// Web の MKL assisted guided repeats と同じ PCM。PESTO の推論値のみ固定する。
     private func replayExpected(
         _ midi: Double, clarity: Double? = 0.72, guided: Bool = true,
-        change: Bool = false, mklStart: Int = -1, periodMidi: Double? = nil
+        change: Bool = false, periodMidi: Double? = nil
     ) -> [Int] {
-        let repeats = mklStart >= 0
         var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 5)
         config.instrumentFamily = .piano
         config.repeatRetriggerGuardMs = 80
         let tracker = PitchOnsetTracker(config: config)
         if guided {
-            tracker.setExpectedPitchCandidates(mask: 1, midis: [60], repeatPitchClassMask: repeats ? 1 : 0)
+            tracker.setExpectedPitchCandidates(mask: 1, midis: [60], repeatPitchClassMask: 0)
         }
         let period = clarity.map { PestoPeriodicity(midi: periodMidi ?? midi, clarity: $0) }
-        let wobble = PestoPeriodicity(midi: periodMidi ?? 60.6, clarity: 0.93)
         var notes: [Int] = []
         for i in 0..<40 {
             if change && i == 12 { tracker.setExpectedPitchCandidates(mask: 2, midis: [61]) }
-            let sample = repeats && i >= 10 && i < 16 ? wobble : period
             let frame = PitchFrame(
-                prediction: sample === wobble ? 60.6 : midi, confidence: 0.88, volume: 0.01,
-                attackDb: repeats && i >= 8 ? (i < 17 ? -20 : -18.3) : -10,
-                rawLevelDb: repeats ? -20 : nil,
-                mklOnsetAgeMs: repeats && i >= mklStart ? Double(i - mklStart) * 5 : .infinity,
-                attackMidi: 60, periodicity: sample, periodicityClarity: sample?.clarity ?? 0.72
+                prediction: midi, confidence: 0.88, volume: 0.01,
+                attackDb: -10,
+                attackMidi: 60, periodicity: period, periodicityClarity: period?.clarity ?? 0.72
             )
             for event in tracker.processFrame(frame, frameIndex: i) {
                 if case let .noteOn(note, _, _) = event { notes.append(note) }
@@ -1389,8 +1383,8 @@ final class PitchOnsetTrackerTests: XCTestCase {
     }
 
     func testExpectedPitchBoundariesAndHold() {
-        for midi in [60.7, 59.3] { XCTAssertEqual(replayExpected(midi), [60]) }
-        for midi in [60.71, 59.29] { XCTAssertFalse(replayExpected(midi).contains(60)) }
+        for midi in [60.7, 59.3, 60.79, 59.21, 60.8, 59.2] { XCTAssertEqual(replayExpected(midi), [60], "\(midi)") }
+        for midi in [60.81, 59.19] { XCTAssertFalse(replayExpected(midi).contains(60), "\(midi)") }
         for midi in [61, 59] { XCTAssertEqual(replayExpected(Double(midi)), [midi]) }
         XCTAssertFalse(replayExpected(60.7, periodMidi: 61).contains(60))
         XCTAssertFalse(replayExpected(60.7, clarity: 0.69).contains(60))
@@ -1423,91 +1417,5 @@ final class PitchOnsetTrackerTests: XCTestCase {
             }
             XCTAssertEqual(notes, restrike ? [67, 67] : [67])
         }
-    }
-
-    func testMklConfirmationAtFortyMilliseconds() {
-        XCTAssertEqual(replayExpected(60, clarity: 0.93, mklStart: 9), [60, 60])
-        XCTAssertEqual(replayExpected(60, clarity: 0.93, mklStart: 10), [60])
-        XCTAssertEqual(replayExpected(60, clarity: 0.93, mklStart: 10, periodMidi: 60.2), [60, 60])
-    }
-
-    private func replayMkl(enabled: Bool, repeats: Bool) -> [Int] {
-        var config = PitchOnsetTrackerConfig()
-        config.repeatRetriggerGuardMs = 80
-        let tracker = PitchOnsetTracker(config: config)
-        XCTAssertFalse(tracker.usesMkl)
-        tracker.setExpectedPitchCandidates(mask: 1 << 9, midis: [69], repeatPitchClassMask: 1 << 9)
-        XCTAssertTrue(tracker.usesMkl)
-        let envelope = PitchAttackEnvelope()
-        let period = PestoPeriodicity()
-        var frames: [Int] = []
-        for frame in 0..<60 {
-            let samples: [Float] = (0..<240).map { offset in
-                let sample = frame * 240 + offset
-                let strike = repeats ? min(3, sample / 3000) : 0
-                let time = Double(sample - strike * 3000) / 48000
-                let phase = 2 * Double.pi * 440 * time
-                let amplitude = (strike == 1 ? 0.07 : 0.2) * exp(-time / (repeats ? 0.03 : 0.12))
-                let click = !repeats && sample == 3000 ? 0.75 : 0.0
-                return Float(amplitude * (sin(phase) + 0.25 * sin(2 * phase)) + click)
-            }
-            envelope.pushSamples(samples, count: samples.count, useMkl: enabled)
-            period.push(samples, count: samples.count)
-            let events = tracker.processPestoFrame(
-                prediction: 69, confidence: 0.9, volume: 0.01,
-                envelope: envelope, periodicity: period, frameIndex: frame
-            )
-            for event in events {
-                if case let .noteOn(note, at, onset) = event {
-                    XCTAssertEqual(note, 69)
-                    XCTAssertLessThanOrEqual(onset, at)
-                    frames.append(at)
-                }
-            }
-        }
-        return frames
-    }
-
-    func testMklConfirmsFourStrikesIncludingSoftSecondStrike() {
-        let frames = replayMkl(enabled: true, repeats: true)
-        XCTAssertEqual(frames.count, 4)
-        for (index, frame) in frames.enumerated() {
-            let latency = Double(frame + 1) * 5 - Double(index) * 62.5
-            XCTAssertGreaterThanOrEqual(latency, 0)
-            XCTAssertLessThanOrEqual(latency, 30)
-        }
-        XCTAssertLessThan(replayMkl(enabled: false, repeats: true).count, frames.count)
-    }
-
-    func testMklRejectsClickOverDecayingTone() {
-        let frames = replayMkl(enabled: true, repeats: false)
-        XCTAssertEqual(frames.count, 1)
-        XCTAssertEqual(frames, replayMkl(enabled: false, repeats: false))
-    }
-
-    func testMklStreamingResetAndDisable() {
-        let samples: [Float] = (0..<2400).map { i in
-            if i < 989 { return 0 }
-            let phase = 2 * Double.pi * 440 * Double(i - 989) / 48000
-            return Float(0.2 * sin(phase))
-        }
-        let envelope = PitchAttackEnvelope()
-        envelope.pushSamples(samples, count: samples.count)
-        let age = envelope.computeMklOnsetAgeMs()
-        XCTAssertEqual(age, Double(samples.count - 989) / 48, accuracy: 4)
-        envelope.reset()
-        XCTAssertEqual(envelope.computeMklOnsetAgeMs(), .infinity)
-        let head = Array(samples.prefix(1213))
-        let tail = Array(samples.dropFirst(1213))
-        envelope.pushSamples(head, count: head.count)
-        envelope.clearMklOnset()
-        envelope.pushSamples(tail, count: tail.count)
-        XCTAssertEqual(envelope.computeMklOnsetAgeMs(), .infinity)
-        envelope.reset()
-        envelope.pushSamples(head, count: head.count)
-        envelope.pushSamples(tail, count: tail.count)
-        XCTAssertEqual(envelope.computeMklOnsetAgeMs(), age)
-        envelope.pushSamples(samples, count: samples.count, useMkl: false)
-        XCTAssertEqual(envelope.computeMklOnsetAgeMs(), .infinity)
     }
 }

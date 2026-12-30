@@ -62,158 +62,7 @@ const computeWindowRmsEnergy = (
   return sumSq / Math.max(1, sampleCount);
 };
 
-// Stefani & Turchet (DAFx 2021) の短窓 MKL を参考にした因果的な独自検出器。
-// aubio の peak picker とは尺度が異なるため threshold 1.18 は流用しない。
-const FFT_SIZE = 256;
-const FFT_HOP = 64;
-const FFT_HALF = FFT_SIZE / 2;
-const MKL_SILENCE_POWER = 10 ** (-51.7 / 10);
-const MKL_MIN_INTERVAL = 0.035 * PITCH_ATTACK_SAMPLE_RATE;
-const fftWindow = buildHannWindow(FFT_SIZE);
-const reverseIndex = new Uint8Array(FFT_SIZE);
-const cosTable = new Float64Array(FFT_HALF);
-const sinTable = new Float64Array(FFT_HALF);
-for (let i = 0; i < FFT_SIZE; i += 1) {
-  reverseIndex[i] = (reverseIndex[i >> 1] >> 1) | ((i & 1) * FFT_HALF);
-  if (i < FFT_HALF) {
-    const angle = -2 * Math.PI * i / FFT_SIZE;
-    cosTable[i] = Math.cos(angle);
-    sinTable[i] = Math.sin(angle);
-  }
-}
-
-class MklDetector {
-  private readonly pcm = new Float32Array(FFT_SIZE);
-  private readonly real = new Float64Array(FFT_SIZE);
-  private readonly imag = new Float64Array(FFT_SIZE);
-  private readonly previous = new Float64Array(FFT_HALF + 1);
-  private count = 0;
-  private onset = -Infinity;
-  private lastTrigger = -Infinity;
-  private mean = 0;
-  private previousPower = 0;
-  private prevHigh = 0;
-  private prev2High = 0;
-  private quietUntil = FFT_SIZE;
-  private pending = -Infinity;
-
-  reset(): void {
-    this.pcm.fill(0);
-    this.previous.fill(0);
-    this.count = 0;
-    this.onset = -Infinity;
-    this.pending = -Infinity;
-    this.lastTrigger = -Infinity;
-    this.mean = 0;
-    this.previousPower = 0;
-    this.prevHigh = 0;
-    this.prev2High = 0;
-    this.quietUntil = FFT_SIZE;
-  }
-
-  clear(): void {
-    // 履歴のスペクトル・不応期を残し、復元済みの発音だけを隠す。
-    this.onset = -Infinity;
-    this.pending = -Infinity;
-  }
-
-  prime(): void {
-    // 再開直前の持続音を基準スペクトルにし、その立ち上がりは発音にしない。
-    this.onset = -Infinity;
-    this.pending = -Infinity;
-    this.lastTrigger = -Infinity;
-  }
-
-  ageMs(): number {
-    return (this.count - this.onset) * 1000 / PITCH_ATTACK_SAMPLE_RATE;
-  }
-
-  push(samples: Float32Array): void {
-    for (let i = 0; i < samples.length; i += 1) {
-      this.pcm[this.count % FFT_SIZE] = samples[i];
-      this.count += 1;
-      if (this.count % FFT_HOP === 0) this.analyze();
-    }
-  }
-
-  private analyze(): void {
-    const { real, imag, previous } = this;
-    let power = 0;
-    let windowPower = 0;
-    for (let i = 0; i < FFT_SIZE; i += 1) {
-      const sample = this.pcm[(this.count + i) % FFT_SIZE];
-      const value = sample * fftWindow[i];
-      power += sample * sample;
-      windowPower += value * value;
-      real[reverseIndex[i]] = value;
-    }
-    imag.fill(0);
-    // 基数 2 の in-place FFT。並べ替えは窓掛けと同時に行う。
-    for (let half = 1; half < FFT_SIZE; half *= 2) {
-      const stride = FFT_HALF / half;
-      for (let start = 0; start < FFT_SIZE; start += half * 2) {
-        for (let j = 0; j < half; j += 1) {
-          const a = start + j;
-          const b = a + half;
-          const c = cosTable[j * stride];
-          const s = sinTable[j * stride];
-          const re = c * real[b] - s * imag[b];
-          const im = s * real[b] + c * imag[b];
-          real[b] = real[a] - re;
-          imag[b] = imag[a] - im;
-          real[a] += re;
-          imag[a] += im;
-        }
-      }
-    }
-    let score = 0;
-    let highScore = 0;
-    for (let k = 1; k <= FFT_HALF; k += 1) {
-      const magnitude = Math.sqrt(real[k] ** 2 + imag[k] ** 2) * 4 / FFT_SIZE;
-      const prior = previous[k];
-      // MKL の等振幅時の log(2) を引き、増加分だけを集計。微小成分には固定床。
-      if (magnitude > prior) {
-        const rise = Math.log1p((magnitude - prior) / (2 * (prior + 0.0001)));
-        score += rise;
-        if (k >= 8) highScore += rise;
-      }
-      previous[k] = magnitude;
-    }
-    const audible = power >= FFT_SIZE * MKL_SILENCE_POWER;
-    if (!audible) this.quietUntil = this.count + FFT_SIZE;
-    // 離鍵時の短いエッジを除くため、候補後の独立した 1 窓で音の継続を確認。
-    if (this.count - this.pending === FFT_SIZE) {
-      if (audible) {
-        this.lastTrigger = this.pending;
-        this.onset = Math.max(0, this.pending - FFT_HALF);
-      }
-      this.pending = -Infinity;
-    }
-    // 初窓は復帰時の持続音を基準とし、以後は無音明けか高域の立ち上がりを要求。
-    const powerAttack = windowPower > 1.05 * this.previousPower
-      && score > Math.max(2, 2.5 * this.mean)
-      && (highScore > 3 || this.count <= this.quietUntil);
-    // 高速連打で残響と新音が打ち消し合う場合、直近 3 hop 中 2 回の高域上昇で補う。
-    // 長い減衰音や低レベル雑音を拾わないよう、直前の発音から 150 ms 内、-40 dBFS 超に限定。
-    const highAttack = this.count - this.lastTrigger <= 0.150 * PITCH_ATTACK_SAMPLE_RATE
-      && power > FFT_SIZE * 1e-4
-      && highScore > Math.max(4, 1.8 * this.mean)
-      && Math.max(this.prevHigh, this.prev2High) > Math.max(3, 1.25 * this.mean);
-    if (this.count > FFT_SIZE && audible && this.pending === -Infinity
-      && (powerAttack || highAttack)
-      && this.count - this.lastTrigger >= MKL_MIN_INTERVAL) {
-      this.pending = this.count;
-    }
-    this.mean += (score - this.mean) / 16;
-    this.prev2High = this.prevHigh;
-    this.prevHigh = highScore;
-    this.previousPower = windowPower;
-  }
-}
-
 export class PitchAttackEnvelope {
-  private readonly mkl = new MklDetector();
-  private mklActive = false;
   private readonly ring: Float32Array;
   private readonly hannWindow: Float32Array;
   private readonly orderedScratch: Float32Array;
@@ -239,8 +88,6 @@ export class PitchAttackEnvelope {
   }
 
   reset(): void {
-    this.mkl.reset();
-    this.mklActive = false;
     this.ring.fill(0);
     this.writeIndex = 0;
     this.filled = 0;
@@ -255,20 +102,7 @@ export class PitchAttackEnvelope {
     this.hpFloorFilled = 0;
   }
 
-  pushSamples(samples: Float32Array, mklEnabled = true): void {
-    if (mklEnabled) {
-      if (!this.mklActive && this.filled > 0) {
-        this.mkl.reset();
-        const history = this.orderedWindow(this.filled);
-        const seedStart = Math.max(0, this.filled - FFT_SIZE);
-        this.mkl.push(history.subarray(seedStart));
-        this.mkl.prime();
-      }
-      this.mkl.push(samples);
-    } else if (this.mklActive) {
-      this.mkl.reset();
-    }
-    this.mklActive = mklEnabled;
+  pushSamples(samples: Float32Array): void {
     this.ordered = false;
     this.broadbandDb = undefined;
     // 復元履歴が窓より長い場合、最終窓に残らない先頭部分は処理しない。
@@ -294,15 +128,6 @@ export class PitchAttackEnvelope {
         this.hpSampleCount = 0;
       }
     }
-  }
-
-  /** 推定発音位置から最新 PCM 末尾まで。未検出時は Infinity。 */
-  computeMklOnsetAgeMs(): number {
-    return this.mkl.ageMs();
-  }
-
-  clearMklOnset(): void {
-    this.mkl.clear();
   }
 
   /** 直近 25ms 背景フロアに対する 5ms 1次ハイパス RMS の立ち上がり量 (dB)。 */

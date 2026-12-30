@@ -89,6 +89,8 @@ const BACKGROUND_CONTRAST_DB = 12;
 const REATTACK_RISE_DB = 4;
 /** 期待音の同音再発音。周期の乱れがあるときだけ、緩和した立ち上がり条件を使う。 */
 const GUIDED_REPEAT_RISE_DB = 3.8;
+/** ガイド中、期待音から 80 セント以内なら期待音として扱う（隣の半音の方が近い場合も含む）。 */
+const GUIDED_EXPECTED_SNAP_SEMITONES = 0.8;
 const GUIDED_REPEAT_PEAK_RECOVERY_MAX_DROP_DB = 12.0;
 const GUIDED_REPEAT_BREAK_MS = 55.0;
 const GUIDED_REPEAT_DIP_DB = 2.5;
@@ -184,8 +186,6 @@ export interface PitchFrame {
   rawLevelDb?: number;
   /** 48kHz 1次ハイパス 5ms RMS の背景フロアからの立ち上がり量 (dB)。 */
   transientRiseDb?: number;
-  /** 48 kHz 原音の直近 MKL 候補から窓末までの時間。候補なしは Infinity。 */
-  mklOnsetAgeMs?: number;
   /** Unshifted PESTO only. Borrowed until processFrame returns. */
   periodicity?: { readonly midi: number; readonly clarity: number; readonly upperHarmonicsDominate: boolean };
 }
@@ -209,7 +209,6 @@ export class PitchOnsetTracker {
   private currentNote = -1;
   private noteOnFrame = -1;
   private lastNoteOnFrame = -1;
-  private lastNoteOnsetFrame = -1;
   private pitchStableCount = 0;
   private pitchStableStartFrame = -1;
   private lastStableNote = -1;
@@ -283,8 +282,6 @@ export class PitchOnsetTracker {
   private guidedVoicingBreakFrame = -1;
   /** 期待音経路で直前に処理した frameIndex。PCM欠落ギャップ判定用。 */
   private guidedLastProcessedFrame = -1;
-  private mklBlockedFrame = -1;
-  private mklSnappedFrames = 0;
   private guidedPeriodicitySeen = false;
   private guidedPrevRawDb: number | null = null;
   private guidedRiseFrame = -1;
@@ -331,7 +328,6 @@ export class PitchOnsetTracker {
     this.currentNote = -1;
     this.noteOnFrame = -1;
     this.lastNoteOnFrame = -1;
-    this.lastNoteOnsetFrame = -1;
     this.releaseCount = 0;
     this.recentLevelDbRing.length = 0;
     this.pendingOff = false;
@@ -363,8 +359,6 @@ export class PitchOnsetTracker {
     this.guidedBreakFrame = -1;
     this.guidedVoicingBreakFrame = -1;
     this.guidedLastProcessedFrame = -1;
-    this.mklBlockedFrame = -1;
-    this.mklSnappedFrames = 0;
     this.guidedPeriodicitySeen = false;
     this.guidedPrevRawDb = null;
     this.guidedRiseFrame = -1;
@@ -448,19 +442,16 @@ export class PitchOnsetTracker {
       && frame.confidence >= this.config.expectedAssistConfidence
       && frame.periodicity && frame.periodicity.clarity >= 0.7) {
       const target = quantized + (frame.prediction > quantized ? 1 : -1);
-      if (frame.prediction >= target - 0.7 && frame.prediction <= target + 0.7
-        && frame.periodicity.midi >= target - 0.7 && frame.periodicity.midi <= target + 0.7
+      if (frame.prediction >= target - GUIDED_EXPECTED_SNAP_SEMITONES
+        && frame.prediction <= target + GUIDED_EXPECTED_SNAP_SEMITONES
+        && frame.periodicity.midi >= target - GUIDED_EXPECTED_SNAP_SEMITONES
+        && frame.periodicity.midi <= target + GUIDED_EXPECTED_SNAP_SEMITONES
         && (this.expectedPitchMidis.length > 0
           ? !this.expectedPitchMidis.includes(quantized) && this.expectedPitchMidis.includes(target)
           : !this.isExpectedPitchClass(quantized) && this.isExpectedPitchClass(target))) {
         quantized = target;
         snappedToHeld = target === this.currentNote;
       }
-    }
-    // 欠落前や、別音への遷移中に検出した候補は、同音へ戻っても使わない。
-    if (frameIndex !== this.guidedLastProcessedFrame + 1
-      || this.blocksMklCandidate(frame, quantized)) {
-      this.mklBlockedFrame = frameIndex;
     }
     this.guidedLastProcessedFrame = frameIndex;
     this.trackGuidedPeriodBreak(frame, frameIndex);
@@ -484,7 +475,6 @@ export class PitchOnsetTracker {
     const periodicExpectedNote = this.resolvePeriodicExpectedAssistNote(frame, frameIndex, levelDb);
     // 従来の周期補正でも保持音に戻る場合は再打鍵を許可する。
     const bonusOnly = snappedToHeld && periodicExpectedNote !== this.currentNote;
-    this.mklSnappedFrames = (this.mklSnappedFrames << 1) | Number(bonusOnly);
     const periodicExpectedAssist = periodicExpectedNote >= 0;
     if (periodicExpectedAssist && !expectedAssist) {
       quantized = periodicExpectedNote;
@@ -593,7 +583,7 @@ export class PitchOnsetTracker {
             this.updateRepeatPeakAndDip(levelDb, attackLevelDb, frameIndex);
             this.recordLevels(levelDb, attackLevelDb, frameIndex);
             if (this.allowsRepeatRetrigger(confidenceVoiced, expectedAssist)) {
-              this.tryRetrigger(events, levelDb, attackLevelDb, frameIndex, frame);
+              this.tryRetrigger(events, levelDb, attackLevelDb, frameIndex, frame.confidence);
             }
           } else {
             this.updateRepeatTroughOnly(levelDb, attackLevelDb, frameIndex);
@@ -602,15 +592,12 @@ export class PitchOnsetTracker {
         } else if (this.shouldHoldRepeatModeUnexpectedPitch(quantized)) {
           this.updateRepeatTroughOnly(levelDb, attackLevelDb, frameIndex);
           this.recordLevels(levelDb, attackLevelDb, frameIndex);
-        } else if (
-          this.shouldSuppressLegatoReturnToRecentNote(quantized, frameIndex)
-          && !this.allowsGuidedReturnAttack(quantized, frame, attackLevelDb)
-        ) {
+        } else if (this.shouldSuppressLegatoReturnToRecentNote(quantized, frameIndex)) {
           const wobbleReturn = (
             quantized === this.legatoFromNote
             && Math.abs(quantized - this.currentNote) === 1
           );
-          if (wobbleReturn && !this.isExpectedReturnNote(quantized)) {
+          if (wobbleReturn) {
             const wobbleNote = this.currentNote;
             this.legatoFromNoteExpectedAtOnset = this.currentNoteExpectedAtOnset;
             this.emitNoteOff(events, wobbleNote, frameIndex);
@@ -658,7 +645,7 @@ export class PitchOnsetTracker {
           this.recordLevels(levelDb, attackLevelDb, frameIndex);
         }
         if (!bonusOnly && this.allowsRepeatRetrigger(confidenceVoiced, expectedAssist)) {
-          this.tryRetrigger(events, levelDb, attackLevelDb, frameIndex, frame);
+          this.tryRetrigger(events, levelDb, attackLevelDb, frameIndex, frame.confidence);
         }
       }
     } else {
@@ -1350,7 +1337,6 @@ export class PitchOnsetTracker {
     this.currentNote = note;
     this.noteOnFrame = frameIndex;
     this.lastNoteOnFrame = frameIndex;
-    this.lastNoteOnsetFrame = onsetFrameIndex;
     this.releaseCount = 0;
     this.pendingOff = false;
     this.recentLevelDbRing.length = 0;
@@ -1464,37 +1450,6 @@ export class PitchOnsetTracker {
       return false;
     }
     return this.isRecentlyReleased(quantized, frameIndex);
-  }
-
-  private isExpectedReturnNote(quantized: number): boolean {
-    if (this.expectedPitchMask === 0 || quantized < 0) {
-      return false;
-    }
-    return this.expectedPitchMidis.length > 0
-      ? this.expectedPitchMidis.includes(quantized)
-      : this.isExpectedPitchClass(quantized);
-  }
-
-  /** 譜面が求める折り返しは、残響ではなく新しい打鍵があるときだけ通す。 */
-  private allowsGuidedReturnAttack(
-    quantized: number,
-    frame: PitchFrame,
-    attackLevelDb: number,
-  ): boolean {
-    if (!this.isExpectedReturnNote(quantized)) {
-      return false;
-    }
-    const transientRiseDb = frame.transientRiseDb ?? 0;
-    if (Number.isFinite(transientRiseDb) && transientRiseDb >= TRANSIENT_BREAK_RISE_DB) {
-      return true;
-    }
-    if (this.hasRecentGuidedPeriodBreak()) {
-      return true;
-    }
-    return this.recentAttackRiseWithinLookback(
-      attackLevelDb,
-      this.repeatAttackLookbackFrames(),
-    ) >= GUIDED_REPEAT_RISE_DB;
   }
 
   private isSamePitchClass(a: number, b: number): boolean {
@@ -1788,49 +1743,13 @@ export class PitchOnsetTracker {
     return onsetFrameIndex;
   }
 
-  private blocksMklCandidate(frame: PitchFrame, predicted: number): boolean {
-    if (frame.confidence < this.config.minConfidence || !(frame.prediction > 0)) return false;
-    const held = this.getAttackReferenceNote();
-    if (predicted === held) return false;
-    // 周期は同音のまま、モデルだけが半音揺れた場合は最大 2 観測まで候補を保留。
-    // 譜面上の半音進行は保留しない。確定にはモデルも同音に戻る必要がある。
-    return Math.abs(predicted - held) !== 1 || this.isExpectedPitchClass(predicted)
-      || (this.lastStableNote === predicted && this.pitchStableCount >= 2)
-      || !frame.periodicity
-      || quantizeMidi(frame.periodicity.midi) !== held;
-  }
-
-  /** 短いスペクトル変化を、同音の周期復帰とその帯域の再上昇で確認する。 */
-  private mklRepeatOnset(frame: PitchFrame, frameIndex: number, attackLevelDb: number): number {
-    const age = frame.mklOnsetAgeMs ?? Infinity;
-    if (!(age >= 10 && age <= 40) || this.config.frameDurationMs !== 5
-      || this.config.instrumentFamily === 'sustained') return -1;
-    const onset = frameIndex - Math.round(age / 5);
-    if ((this.mklSnappedFrames & (1 << (frameIndex - onset))) !== 0) return -1;
-    // 前回の確定後に起きた新しい候補のみ。間隔は確定時刻ではなく前回の発音位置から測る。
-    if (onset <= this.mklBlockedFrame || onset <= this.lastNoteOnFrame
-      || onset - this.lastNoteOnsetFrame < 6
-      || frameIndex - this.lastNoteOnFrame < 10) return -1;
-    if (frame.attackMidi !== this.currentNote || frame.attackDb === undefined
-      || !Number.isFinite(frame.attackDb) || frame.confidence < this.config.minConfidence
-      || quantizeMidi(frame.prediction) !== this.currentNote
-      || !frame.periodicity || !(frame.periodicity.clarity >= 0.85)
-      || quantizeMidi(frame.periodicity.midi) !== this.currentNote) return -1;
-    const dip = this.notePeakAttackDb - this.noteTroughAttackDb;
-    const weakStrike = dip >= 8 && frame.periodicity.clarity >= 0.9 && frame.confidence >= 0.85;
-    return dip >= 3 && this.notePeakAttackDb - attackLevelDb <= 15
-      && this.recentAttackRiseWithinLookback(attackLevelDb, 7) >= (weakStrike ? 1.5 : 2.5)
-      ? onset : -1;
-  }
-
   private tryRetrigger(
     events: PitchInputEvent[],
     levelDb: number,
     attackLevelDb: number,
     frameIndex: number,
-    frame: PitchFrame,
+    frameConfidence = 0,
   ): void {
-    const frameConfidence = frame.confidence;
     if (this.currentNote < 0) return;
     if (frameIndex - this.lastNoteOnFrame < this.config.retriggerGuardFrames) {
       if (!this.isRepeatPitchClassActive(this.currentNote)) {
@@ -1840,14 +1759,13 @@ export class PitchOnsetTracker {
     }
 
     if (this.isRepeatWaitActive(this.currentNote)) {
-      const mklOnset = this.mklRepeatOnset(frame, frameIndex, attackLevelDb);
-      if (mklOnset < 0 && frameIndex - this.lastNoteOnFrame < this.repeatRetriggerGuardFrames()) {
+      if (frameIndex - this.lastNoteOnFrame < this.repeatRetriggerGuardFrames()) {
         this.recordLevels(levelDb, attackLevelDb, frameIndex);
         return;
       }
-      if (mklOnset >= 0 || this.hasRepeatModeAttack(attackLevelDb, true, frameConfidence)) {
+      if (this.hasRepeatModeAttack(attackLevelDb, true, frameConfidence)) {
         const note = this.currentNote;
-        const onsetFrameIndex = mklOnset >= 0 ? mklOnset : this.resolveRepeatModeOnsetFrameIndex(frameIndex);
+        const onsetFrameIndex = this.resolveRepeatModeOnsetFrameIndex(frameIndex);
         this.emitNoteOff(events, note, frameIndex);
         this.emitNoteOn(
           events,
@@ -1857,7 +1775,7 @@ export class PitchOnsetTracker {
           levelDb,
           attackLevelDb,
           true,
-          mklOnset >= 0 ? frame.rawLevelDb : undefined,
+          undefined,
           frameConfidence,
         );
       }
