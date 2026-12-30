@@ -109,15 +109,49 @@ final class PitchOnsetTracker {
     private var lastJumpFrame = -1
     private var slowRecovery = false
     private var previousRawDb = 0.0
+    private var rawLevelRing = [Double](repeating: -120, count: 8)
+    private var rawLevelRingPos = 0
+    private var rawLevelRingFilled = 0
     private var smoothedRawDb = 0.0
     private var levelVariationDb = 0.0
     private var riseThresholdDb = 0.0
     private var riseFrame = -1
+    /// ホップ立ち上がりとは別に、緩やかな音量上昇だけを記録する。
+    private var slowRiseFrame = -1
+    /// 音量上昇が始まったフレーム。確定判定ではなく発音時刻の遡及に使う。
+    private var attackRiseStartFrame = -1
+    /// 緩やかな立ち上がり用。上昇中は追従しない背景フロア。
+    private var attackFloorDb = 0.0
+    /// 保持音のピークから実際に下がったあとだけ、同音の再アタックを許す。
+    private var periodicDipSeen = false
+    /// 直前に離した音の生ピーク。減衰尾の小さな戻りを新しい緩やかな発音と区別する。
+    private var lastReleasedRawPeakDb = -Double.infinity
     private var lowestPeriodMidi = 0.0
     private var highestPeriodMidi = 0.0
     private var clearestPeriodMidi = 0.0
     private var peakClarity = 0.0
     private var previousPeriodMidi = 0.0
+    /// 同じ音程候補が続き始めたフレーム。restart では消さない。
+    private var candidateStartFrame = -1
+    private var candidateNote = -1
+    private var candidateStartConfidence = 0.0
+    private var candidateLowestMidi = 0.0
+    private var candidateHighestMidi = 0.0
+    private var previousConfidence = 0.0
+    /// 保持音から隣の半音へ、予測がはっきり移ってからの開始フレーム。
+    private var adjacentSettleFrame = -1
+    /// 保持音の予測がはっきり乗っていた最後のフレーム。
+    private var clearCurrentFrame = -1
+    /// 周期が隣の半音へ移ってからの開始フレーム。
+    private var adjacentPeriodFrame = -1
+    /// 期待音経路で、信頼度待ちの前から続いている候補の開始フレーム。
+    private var guidedCandidateStartFrame = -1
+    private var guidedCandidateNote = -1
+    private var guidedCandidateStartConfidence = 0.0
+    private var guidedPreviousConfidence = 0.0
+    private var guidedAttackFloorDb = 0.0
+    private var guidedSlowRiseFrame = -1
+    private var guidedAttackRiseStartFrame = -1
     private var steadyPeriodSteps = 0
     private var risePeakDb = -Double.infinity
     private var steadyBackground = true
@@ -137,6 +171,23 @@ final class PitchOnsetTracker {
     private static let startWindowMs = 60.0
     private static let backgroundContrastDb = 12.0
     private static let reattackRiseDb = 4.0
+    private static let onsetBackdateMaxMs = 100.0
+    private static let consistentPitchMs = 20.0
+    /// Slow attacks climb several dB in 20 ms. Speech and room tone usually do not.
+    private static let consistentRiseDb = 4.0
+    private static let rawLevelRingSize = 8
+    /// Once the model is this sure, an octave-high prediction beats a subharmonic period.
+    private static let subharmonicStartConfidence = 0.82
+    /// Held singing can sit on the rounding boundary. Keep the current note unless the neighbour settles.
+    private static let adjacentHoldMs = 40.0
+    private static let adjacentHoldCents = 80.0
+    /// Prediction this close means the sounding note was clearly in tune, not sitting on the boundary.
+    private static let adjacentClearCents = 40.0
+    private static let adjacentClearMs = 120.0
+    private static let adjacentAttackMs = 80.0
+    /// Period this close to the neighbour, and farther from the sounding note, is a real step.
+    private static let adjacentPeriodCents = 30.0
+    private static let adjacentPeriodLeaveCents = 50.0
     /// 期待音の同音再発音。周期の乱れがあるときだけ、緩和した立ち上がり条件を使う。
     private static let guidedRepeatRiseDb = 3.8
     private static let guidedRepeatPeakRecoveryMaxDropDb = 12.0
@@ -234,7 +285,11 @@ final class PitchOnsetTracker {
         suspendedNoteOffFrame = -1
         unvoicedAfterOffFrames = 0
         resetRepeatPeakState()
+        rawLevelRingPos = 0
+        rawLevelRingFilled = 0
         noteRawPeakDb = -.infinity
+        lastReleasedRawPeakDb = -.infinity
+        periodicDipSeen = false
         legatoFromNote = -1
         recentReleasedNotes = [-1, -1, -1]
         recentReleasedFrames = [-1, -1, -1]
@@ -250,6 +305,26 @@ final class PitchOnsetTracker {
         guidedPeriodicitySeen = false
         guidedPrevRawDb = nil
         guidedRiseFrame = -1
+        resetCandidateEvidence()
+    }
+
+    private func resetCandidateEvidence() {
+        candidateStartFrame = -1
+        candidateNote = -1
+        candidateStartConfidence = 0
+        candidateLowestMidi = 0
+        candidateHighestMidi = 0
+        previousConfidence = 0
+        adjacentSettleFrame = -1
+        clearCurrentFrame = -1
+        adjacentPeriodFrame = -1
+        guidedCandidateStartFrame = -1
+        guidedCandidateNote = -1
+        guidedCandidateStartConfidence = 0
+        guidedPreviousConfidence = 0
+        guidedAttackFloorDb = 0
+        guidedSlowRiseFrame = -1
+        guidedAttackRiseStartFrame = -1
     }
 
     private func resetRepeatPeakState() {
@@ -299,7 +374,7 @@ final class PitchOnsetTracker {
 
     var usesMkl: Bool {
         config.frameDurationMs == 5 && config.instrumentFamily != .sustained
-            && (expectedPitchMask | repeatPitchClassMask) != 0
+            && repeatPitchClassMask != 0
     }
 
     func processPestoFrame(
@@ -348,6 +423,8 @@ final class PitchOnsetTracker {
             if (clarity < breakThreshold || transientBreak), !withinRepeatGuard {
                 guidedBreakFrame = frameIndex
             }
+            // 復元できた欠落ホップは連続観測として扱い、候補開始を捨てない。
+            guidedLastProcessedFrame = frameIndex
             return
         }
         let first = periodFrame < 0 || periodFrame != frameIndex - 1
@@ -369,8 +446,17 @@ final class PitchOnsetTracker {
               frame.volume.isFinite,
               frame.volume >= 0 else {
             resetPeriodEvidence()
+            guidedCandidateStartFrame = -1
+            guidedCandidateNote = -1
+            guidedSlowRiseFrame = -1
+            guidedAttackRiseStartFrame = -1
+            rawLevelRingFilled = 0
+            rawLevelRingPos = 0
             flushPendingOff(&events, frameIndex: frameIndex)
             return events
+        }
+        if let rawLevelDb = frame.rawLevelDb, rawLevelDb.isFinite {
+            rememberRawLevel(rawLevelDb)
         }
 
         let levelDb = volumeToDb(frame.volume)
@@ -413,6 +499,10 @@ final class PitchOnsetTracker {
            Double(frameIndex - guidedLastProcessedFrame) * config.frameDurationMs > Self.guidedMaxContinuousFrameGapMs {
             guidedBreakFrame = -1
             guidedVoicingBreakFrame = -1
+            guidedCandidateStartFrame = -1
+            guidedCandidateNote = -1
+            guidedSlowRiseFrame = -1
+            guidedAttackRiseStartFrame = -1
         }
         var quantized = Self.quantizePrediction(frame.prediction)
         var snappedToHeld = false
@@ -431,13 +521,21 @@ final class PitchOnsetTracker {
             }
         }
         let referenceNote = getAttackReferenceNote()
+        if guidedLastProcessedFrame >= 0, frameIndex != guidedLastProcessedFrame + 1 {
+            guidedCandidateStartFrame = -1
+            guidedCandidateNote = -1
+            guidedSlowRiseFrame = -1
+            guidedAttackRiseStartFrame = -1
+        }
         if frameIndex != guidedLastProcessedFrame + 1
             || (frame.confidence >= config.minConfidence && frame.prediction > 0 && quantized != referenceNote
                 && !isMklPitchWobble(predicted: quantized, reference: referenceNote, period: frame.periodicity)) {
             mklBlockedFrame = frameIndex
         }
         guidedLastProcessedFrame = frameIndex
+        trackGuidedSlowRise(rawDb: frame.rawLevelDb, frameIndex: frameIndex)
         trackGuidedPeriodBreak(frame: frame, frameIndex: frameIndex)
+        trackGuidedCandidate(frame: frame, frameIndex: frameIndex, levelDb: levelDb)
         let attackLevelDb = resolveAttackLevelDb(frame: frame, levelDb: levelDb)
         let belowRawRelease = isBelowRawRelease(rawLevelDb: frame.rawLevelDb)
         if let reference = frame.attackMidi, reference != attackMidi {
@@ -536,7 +634,7 @@ final class PitchOnsetTracker {
                         &events,
                         note: quantized,
                         frameIndex: frameIndex,
-                        onsetFrameIndex: pitchStableStartFrame,
+                        onsetFrameIndex: resolveGuidedOnsetFrame(frameIndex: frameIndex),
                         levelDb: levelDb,
                         attackLevelDb: attackLevelDb,
                         rawLevelDb: frame.rawLevelDb,
@@ -559,10 +657,15 @@ final class PitchOnsetTracker {
                 } else if shouldHoldRepeatModeUnexpectedPitch(quantized: quantized) {
                     updateRepeatTroughOnly(levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex)
                     recordLevels(levelDb: levelDb, attackLevelDb: attackLevelDb, frameIndex: frameIndex)
-                } else if shouldSuppressLegatoReturnToRecentNote(quantized: quantized, frameIndex: frameIndex) {
+                } else if shouldSuppressLegatoReturnToRecentNote(quantized: quantized, frameIndex: frameIndex),
+                          !allowsGuidedReturnAttack(
+                            quantized: quantized,
+                            frame: frame,
+                            attackLevelDb: attackLevelDb
+                          ) {
                     let wobbleReturn = quantized == legatoFromNote
                         && abs(quantized - currentNote) == 1
-                    if wobbleReturn {
+                    if wobbleReturn, !isExpectedReturnNote(quantized) {
                         let wobbleNote = currentNote
                         legatoFromNoteExpectedAtOnset = currentNoteExpectedAtOnset
                         emitNoteOff(&events, note: wobbleNote, frameIndex: frameIndex)
@@ -688,11 +791,98 @@ final class PitchOnsetTracker {
         let distance = abs(Double(periodNote) - frame.prediction)
         guard distance <= 0.9 || abs(distance - 12) <= 0.9 else { return -1 }
         if currentNote < 0 {
-            let hasRecentRise = guidedRiseFrame >= 0
-                && Double(frameIndex - guidedRiseFrame) * config.frameDurationMs <= Self.startWindowMs
-            if !hasRecentRise && frame.confidence < config.minConfidence { return -1 }
+            let hopMs = config.frameDurationMs
+            let riseAgeMs = guidedRiseFrame >= 0
+                ? Double(frameIndex - guidedRiseFrame) * hopMs : Double.infinity
+            let hasRecentRise = guidedRiseFrame >= 0 && riseAgeMs <= 180
+            let agreeMs = guidedCandidateStartFrame >= 0
+                ? Double(frameIndex - guidedCandidateStartFrame) * hopMs : 0
+            let slowAgeMs = guidedSlowRiseFrame >= 0
+                ? Double(frameIndex - guidedSlowRiseFrame) * hopMs : Double.infinity
+            let slowRise = guidedSlowRiseFrame >= 0 && slowAgeMs <= 180
+                && rawDb >= guidedAttackFloorDb + config.attackRiseDb - 2
+            let rising = frame.confidence >= guidedCandidateStartConfidence + 0.05
+                || (frame.confidence + 0.02 >= guidedPreviousConfidence
+                    && frame.confidence > guidedCandidateStartConfidence)
+            let consistent = agreeMs >= Self.consistentPitchMs
+                && pitchMatch(periodMidi, frame.prediction, config.centsTolerance)
+                && (hasRecentRise || slowRise)
+                && rawLevelRiseDb(rawDb, windowMs: Self.consistentPitchMs) >= Self.consistentRiseDb
+                && (rising || frame.confidence >= config.minConfidence)
+            if !hasRecentRise && !slowRise && frame.confidence < config.minConfidence && !consistent {
+                return -1
+            }
         }
         return periodNote
+    }
+
+    private func trackGuidedCandidate(frame: PitchFrame, frameIndex: Int, levelDb: Double) {
+        guard expectedPitchMask != 0, config.frameDurationMs == 5,
+              let period = frame.periodicity,
+              levelDb > config.onsetLevelDb,
+              frame.prediction > 0, frame.prediction < 127.5, frame.confidence > 0 else {
+            guidedCandidateNote = -1
+            guidedCandidateStartFrame = -1
+            return
+        }
+        let periodClear = period.clarity >= 0.85 && period.midi > 0 && period.midi < 127.5
+        guard let periodNote = Self.quantizePrediction(periodClear ? period.midi : frame.prediction) else {
+            guidedCandidateNote = -1
+            guidedCandidateStartFrame = -1
+            return
+        }
+        let distance = abs(Double(periodNote) - frame.prediction)
+        let agrees = distance <= 0.9 || abs(distance - 12) <= 0.9
+        if !agrees || !isExpectedPitchClass(periodNote) {
+            guidedCandidateNote = -1
+            guidedCandidateStartFrame = -1
+            return
+        }
+        if guidedCandidateNote != periodNote {
+            guidedCandidateNote = periodNote
+            guidedCandidateStartFrame = frameIndex
+            guidedCandidateStartConfidence = frame.confidence
+        }
+        guidedPreviousConfidence = frame.confidence
+    }
+
+    private func trackGuidedSlowRise(rawDb: Double?, frameIndex: Int) {
+        guard let rawDb, rawDb.isFinite, currentNote < 0 else { return }
+        guard let previous = guidedPrevRawDb else {
+            guidedAttackFloorDb = rawDb
+            guidedAttackRiseStartFrame = -1
+            return
+        }
+        let rise = config.attackRiseDb
+        if rawDb >= guidedAttackFloorDb + 1.5, rawDb >= previous + 0.15 {
+            if guidedAttackRiseStartFrame < 0 { guidedAttackRiseStartFrame = frameIndex }
+        } else if guidedAttackRiseStartFrame >= 0, rawDb <= guidedAttackFloorDb + 1 {
+            guidedAttackRiseStartFrame = -1
+        }
+        if rawDb >= guidedAttackFloorDb + rise, rawDb >= previous + 0.25,
+           guidedSlowRiseFrame < 0
+            || Double(frameIndex - guidedSlowRiseFrame) * config.frameDurationMs > Self.onsetBackdateMaxMs {
+            guidedSlowRiseFrame = frameIndex
+        }
+        if rawDb <= previous + 0.5 {
+            guidedAttackFloorDb += (rawDb - guidedAttackFloorDb) * 0.05
+        }
+    }
+
+    private func resolveGuidedOnsetFrame(frameIndex: Int) -> Int {
+        let hopMs = max(1.0, config.frameDurationMs)
+        let earliest = frameIndex - Int((Self.onsetBackdateMaxMs / hopMs).rounded())
+        let floor = max(lastNoteOnFrame + 1, earliest)
+        let candidate = guidedCandidateStartFrame >= 0 ? guidedCandidateStartFrame : pitchStableStartFrame
+        let hopRise = guidedRiseFrame
+        let slowRise = guidedSlowRiseFrame
+        let climb = guidedAttackRiseStartFrame
+        let rise = climb >= 0 && (slowRise >= 0 || hopRise < 0)
+            ? climb
+            : hopRise >= 0 && slowRise >= 0
+                ? max(hopRise, slowRise)
+                : hopRise >= 0 ? hopRise : slowRise >= 0 ? slowRise : candidate
+        return max(candidate, rise, floor)
     }
 
     /// 期待音がある 5ms / 10ms(low24k) 経路でも、自由演奏と同じ周期の乱れを記録する。
@@ -795,9 +985,21 @@ final class PitchOnsetTracker {
         lastJumpFrame = -1
         slowRecovery = false
         riseFrame = -1
+        slowRiseFrame = -1
+        attackRiseStartFrame = -1
+        attackFloorDb = 0
         pitchStableCount = 0
         lastStableNote = -1
         pitchStableStartFrame = -1
+        candidateStartFrame = -1
+        candidateNote = -1
+        candidateStartConfidence = 0
+        candidateLowestMidi = 0
+        candidateHighestMidi = 0
+        previousConfidence = 0
+        adjacentSettleFrame = -1
+        clearCurrentFrame = -1
+        adjacentPeriodFrame = -1
     }
 
     private func breakClarityThreshold(deepDip: Bool) -> Double {
@@ -843,9 +1045,12 @@ final class PitchOnsetTracker {
         }
         let riseDb = rawDb - rawTroughDb
         let hasBreak = lastBreakFrame >= 0 && Double(frameIndex - lastBreakFrame) * hopMs <= Self.guidedRepeatBreakMs
+        if previous >= 0, rawDb <= noteRawPeakDb - config.repeatDipDb {
+            periodicDipSeen = true
+        }
         if previous < 0 {
             if riseDb >= config.attackRiseDb { rawAttackFrame = frameIndex }
-        } else if pastAttackGuard, hasBreak,
+        } else if pastAttackGuard, hasBreak, periodicDipSeen,
            noteRawPeakDb - rawTroughDb >= config.repeatDipDb,
            rawAttackFrame < 0 || Double(frameIndex - rawAttackFrame) * hopMs >= 50 {
             let standardRecovery = riseDb >= Self.reattackRiseDb
@@ -869,11 +1074,20 @@ final class PitchOnsetTracker {
         if first {
             smoothedRawDb = rawDb
             levelVariationDb = 0
+            attackFloorDb = rawDb
+            attackRiseStartFrame = -1
         } else {
             let delta = rawDb - previousRawDb
             if delta >= Self.reattackRiseDb { lastJumpFrame = frameIndex }
             let steadyBackgroundNow = levelVariationDb <= 0.5
             let rise = config.attackRiseDb
+            if getAttackReferenceNote() < 0 {
+                if rawDb >= attackFloorDb + 1.5, rawDb >= previousRawDb + 0.15 {
+                    if attackRiseStartFrame < 0 { attackRiseStartFrame = frameIndex }
+                } else if attackRiseStartFrame >= 0, rawDb <= attackFloorDb + 1 {
+                    attackRiseStartFrame = -1
+                }
+            }
             if delta >= (steadyBackgroundNow ? rise / 2 : 5),
                riseFrame < 0 || Double(frameIndex - riseFrame) * hopMs > Self.attackPeakMs {
                 riseFrame = frameIndex
@@ -883,6 +1097,16 @@ final class PitchOnsetTracker {
                 // carry-over from a loud preceding note after a rest.
                 let baseline = min(smoothedRawDb, previousRawDb + rise)
                 riseThresholdDb = steadyBackgroundNow ? previousRawDb + rise : baseline + Self.backgroundContrastDb
+            } else if getAttackReferenceNote() < 0,
+                      rawDb >= attackFloorDb + rise,
+                      rawDb >= previousRawDb + 0.25,
+                      slowRiseFrame < 0 || Double(frameIndex - slowRiseFrame) * hopMs > Self.onsetBackdateMaxMs {
+                // Slow attacks can climb by less than 5 dB per hop. Keep this off the
+                // hop-rise path so a quiet recovering tail cannot use the old gates.
+                slowRiseFrame = frameIndex
+            }
+            if getAttackReferenceNote() < 0, rawDb <= previousRawDb + 0.5 {
+                attackFloorDb += (rawDb - attackFloorDb) * 0.05
             }
             levelVariationDb += (abs(delta) - levelVariationDb) * 0.125
             let weight = rawDb > smoothedRawDb ? 0.1 : 0.025
@@ -933,7 +1157,8 @@ final class PitchOnsetTracker {
         let noRecentPeriod = lastClearFrame < 0 || Double(frameIndex - lastClearFrame) * hopMs >= 35
         let modelOnly = period.clarity < 0.5 && modelVoiced && noRecentPeriod
         // Require an actual attack before accepting a weak initial pitch (fan hum, late resonances).
-        let canStart = previous >= 0 || modelVoiced || (rawAttackFrame >= 0 && attackAgeMs <= 80)
+        let canStart = previous >= 0 || modelVoiced
+            || (rawAttackFrame >= 0 && attackAgeMs <= 80)
         let audible = canStart && validModel && rawDb > rawFloorDb && levelDb > config.onsetLevelDb
         let voiceModelMatch = modelVoiced
             && frame.confidence >= max(0.65, config.minConfidence)
@@ -969,8 +1194,40 @@ final class PitchOnsetTracker {
         previousPeriodMidi = period.midi
         let distance = abs(Double(note) - frame.prediction)
         let agrees = distance <= 0.9 || abs(distance - 12) <= 0.9
+        // Keep the pitch candidate even before the start gate opens, so a slow
+        // attack can backdate to the first agreeing observation.
+        let periodNote = clear ? (Self.quantizePrediction(period.midi) ?? -1) : -1
+        let periodDistance = abs(Double(periodNote) - frame.prediction)
+        let periodAgrees = periodNote > 0 && validModel
+            && (periodDistance <= 0.9 || abs(periodDistance - 12) <= 0.9)
+        if note > 0, agrees { modelSupportFrame = frameIndex }
+        let modelNote = validModel ? (Self.quantizePrediction(frame.prediction) ?? -1) : -1
+        // Period clarity often lags a slow attack. Keep the model candidate until
+        // the period is clear enough to confirm or reject the same pitch.
+        let agreedNote: Int
         if note > 0, agrees {
-            modelSupportFrame = frameIndex
+            agreedNote = note
+        } else if periodAgrees {
+            agreedNote = periodNote
+        } else if !clear, modelNote > 0 {
+            agreedNote = modelNote
+        } else {
+            agreedNote = -1
+        }
+        if agreedNote > 0 {
+            if candidateNote != agreedNote {
+                candidateNote = agreedNote
+                candidateStartFrame = frameIndex
+                candidateStartConfidence = frame.confidence
+                candidateLowestMidi = period.midi
+                candidateHighestMidi = period.midi
+            } else {
+                candidateLowestMidi = min(candidateLowestMidi, period.midi)
+                candidateHighestMidi = max(candidateHighestMidi, period.midi)
+            }
+        } else {
+            candidateNote = -1
+            candidateStartFrame = -1
         }
         pitchStableCount += 1
         // A click can give one or two confident predictions without a period.
@@ -1000,22 +1257,61 @@ final class PitchOnsetTracker {
             && (immediate || fastGuidedRepeat || fastLegatoSwitch || pitchStableCount >= required)
         let riseAgeMs = riseFrame < 0 ? Double.infinity : Double(frameIndex - riseFrame) * hopMs
         let passesGuard = previous < 0 || (same && repeatActive ? pastRepeatGuard : pastGuard)
+        let adjacent = previous >= 0
+            && currentNote >= 0
+            && note > 0
+            && abs(note - currentNote) == 1
+        if currentNote >= 0 && frame.prediction > 0
+            && pitchMatch(frame.prediction, Double(currentNote), Self.adjacentClearCents) {
+            clearCurrentFrame = frameIndex
+        }
+        if !adjacent || pitchMatch(frame.prediction, Double(currentNote), Self.adjacentHoldCents)
+            || !pitchMatch(frame.prediction, Double(note), config.centsTolerance) {
+            adjacentSettleFrame = -1
+        } else if adjacentSettleFrame < 0 {
+            adjacentSettleFrame = frameIndex
+        }
+        let clearCurrentAgeMs = clearCurrentFrame < 0
+            ? Double.infinity : Double(frameIndex - clearCurrentFrame) * hopMs
+        let recentAttack = rawAttackFrame >= 0 && attackAgeMs <= Self.adjacentAttackMs
+        // A new key can land 30 cents sharp of the neighbour. Held singing on the
+        // same boundary has not just been clearly on the current note.
+        let attackedAdjacentStep = adjacent
+            && (recentAttack || riseAgeMs <= Self.adjacentAttackMs)
+            && clearCurrentAgeMs <= Self.adjacentClearMs
+            && abs(frame.prediction - Double(note)) < abs(frame.prediction - Double(currentNote))
+        let periodOnNeighbor = adjacent
+            && period.midi > 0
+            && pitchMatch(period.midi, Double(note), Self.adjacentPeriodCents)
+            && abs(period.midi - Double(currentNote)) * 100 > Self.adjacentPeriodLeaveCents
+        if !periodOnNeighbor { adjacentPeriodFrame = -1 }
+        else if adjacentPeriodFrame < 0 { adjacentPeriodFrame = frameIndex }
+        let periodNeighborReady = adjacentPeriodFrame >= 0
+            && Double(frameIndex - adjacentPeriodFrame) * hopMs >= Self.adjacentHoldMs
+        let adjacentDrift = adjacent && !attackedAdjacentStep && !periodNeighborReady
+            && (adjacentSettleFrame < 0
+                || Double(frameIndex - adjacentSettleFrame) * hopMs < Self.adjacentHoldMs)
         // Reject transient semitones and drift on a fading tail without new evidence.
-        if confirmed, passesGuard, !repeatHold,
+        if confirmed, passesGuard, !repeatHold, !adjacentDrift,
            previous < 0 || rawAttackFrame < 0 || attackAgeMs >= 20 || period.clarity >= 0.9,
            starting || fresh || modelVoiced || rawDb >= noteRawPeakDb - 12 || riseAgeMs <= Self.startWindowMs,
-           !starting || immediate || canStartPeriodicNote(period, rawDb: rawDb, riseAgeMs: riseAgeMs, modelVoiced: modelVoiced, confidence: frame.confidence, agrees: agrees),
+           !starting || immediate || canStartPeriodicNote(
+            period, rawDb: rawDb, riseAgeMs: riseAgeMs, modelVoiced: modelVoiced,
+            confidence: frame.confidence, agrees: agrees, frameIndex: frameIndex,
+            prediction: frame.prediction
+           ),
            // Beating can recover slowly to an almost perfectly periodic waveform.
            !same || !slowRecovery || period.clarity < 0.98,
            fresh || (!same && !isRecentlyReleased(quantized: note, frameIndex: frameIndex)) {
             // Never backdate a newly corroborated pitch through a long disagreement.
-            let onset = same ? rawAttackFrame : max(pitchStableStartFrame, frameIndex - required + 1)
+            let onset = resolveCorroboratedOnsetFrame(frameIndex: frameIndex, same: same, required: required)
             if currentNote >= 0 { emitNoteOff(&events, note: currentNote, frameIndex: frameIndex) }
             emitNoteOn(
-                &events, note: note, frameIndex: frameIndex, onsetFrameIndex: max(onset, lastNoteOnFrame + 1),
+                &events, note: note, frameIndex: frameIndex, onsetFrameIndex: onset,
                 levelDb: levelDb, attackLevelDb: frame.attackDb, rawLevelDb: rawDb,
                 frameConfidence: frame.confidence
             )
+            previousConfidence = frame.confidence
             rawAttackFrame = -1
             rawTroughFrame = -1
             minBreakClarity = 1.0
@@ -1038,14 +1334,21 @@ final class PitchOnsetTracker {
             releaseCount = 0
             pendingOff = false
         }
+        previousConfidence = frame.confidence
     }
 
     private func canStartPeriodicNote(
         _ period: PitchPeriodicitySnapshot, rawDb: Double, riseAgeMs: Double, modelVoiced: Bool,
-        confidence: Double, agrees: Bool
+        confidence: Double, agrees: Bool, frameIndex: Int, prediction: Double
     ) -> Bool {
         let durationMs = Double(pitchStableCount) * config.frameDurationMs
         let clarity = period.clarity
+        // A confident model pitch is more trustworthy than a subharmonic period.
+        // While confidence is still climbing, a quiet key may follow the period.
+        if confidence >= Self.subharmonicStartConfidence,
+           prediction - period.midi >= 11.1, prediction - period.midi <= 12.9 {
+            return false
+        }
         // A sustained model-only pitch can recover without a new rise.
         if clarity < 0.5 { return durationMs >= (riseAgeMs <= 80 ? 40 : Self.startWindowMs) }
         let spreadCents = (highestPeriodMidi - lowestPeriodMidi) * 100
@@ -1066,6 +1369,12 @@ final class PitchOnsetTracker {
                    pitchMatch(period.midi, clearestPeriodMidi, 10), !period.upperHarmonicsDominate { return true }
             }
         }
+        if hasConsistentPitchEvidence(
+            period, rawDb: rawDb, confidence: confidence, agrees: agrees,
+            frameIndex: frameIndex, riseAgeMs: riseAgeMs, prediction: prediction
+        ) {
+            return true
+        }
         // Sustained singing / slow attack route (high model confidence with modest vibrato).
         if modelVoiced,
            agrees,
@@ -1077,6 +1386,85 @@ final class PitchOnsetTracker {
         }
         // A slow attack or an already sounding key needs independent voicing.
         return modelVoiced && steady && centered && durationMs >= Self.startWindowMs
+    }
+
+    /// Pitch agreement can confirm a slow attack before voicing confidence peaks.
+    private func hasConsistentPitchEvidence(
+        _ period: PitchPeriodicitySnapshot, rawDb: Double, confidence: Double, agrees: Bool,
+        frameIndex: Int, riseAgeMs: Double, prediction: Double
+    ) -> Bool {
+        guard agrees, candidateStartFrame >= 0, candidateNote == lastStableNote else { return false }
+        let hopMs = config.frameDurationMs
+        if Double(frameIndex - candidateStartFrame) * hopMs < Self.consistentPitchMs { return false }
+        if period.clarity < 0.9 || period.midi <= 0 || period.midi >= 127.5 { return false }
+        // High-confidence vowels already have the older gates. This path is only
+        // for a slow attack whose pitch is clear before voicing confidence peaks.
+        if confidence < 0.2 || confidence >= config.minConfidence { return false }
+        let spreadCents = (candidateHighestMidi - candidateLowestMidi) * 100
+        // Early settling can exceed the cents gate; a glide keeps moving every hop.
+        if spreadCents > config.centsTolerance && steadyPeriodSteps < 2 { return false }
+        if period.upperHarmonicsDominate && confidence < config.minConfidence { return false }
+        if !pitchMatch(period.midi, Double(lastStableNote), config.centsTolerance) { return false }
+        // Octave agreement can start a subharmonic. The fast path needs the same pitch.
+        if !pitchMatch(period.midi, prediction, config.centsTolerance) { return false }
+        // A slow swell keeps rising after the first hop, so the attack stays open
+        // while the level remains above the pre-onset background.
+        let hopRise = riseFrame >= 0
+            && risePeakDb >= riseThresholdDb
+            && rawDb >= riseThresholdDb - 6
+            && (riseAgeMs <= Self.onsetBackdateMaxMs || rawDb >= risePeakDb - 3)
+        let slowAgeMs = slowRiseFrame < 0 ? Double.infinity : Double(frameIndex - slowRiseFrame) * hopMs
+        let slowRise = slowRiseFrame >= 0
+            && rawDb >= attackFloorDb + config.attackRiseDb - 2
+            && (slowAgeMs <= Self.onsetBackdateMaxMs || rawDb >= attackFloorDb + config.attackRiseDb)
+        if !hopRise && !slowRise { return false }
+        if rawLevelRiseDb(rawDb, windowMs: Self.consistentPitchMs) < Self.consistentRiseDb { return false }
+        if hopRise && rawDb < risePeakDb - 8 { return false }
+        // 減衰尾の小さな戻りは、直前ピークから十分離れていれば新しい緩やかな発音にしない。
+        if !hopRise, lastReleasedRawPeakDb.isFinite,
+           rawDb < lastReleasedRawPeakDb - 12,
+           confidence < config.minConfidence {
+            return false
+        }
+        let rising = confidence >= candidateStartConfidence + 0.05
+            || (confidence + 0.02 >= previousConfidence && confidence > candidateStartConfidence)
+        return rising || confidence >= config.minConfidence
+    }
+
+    private func rememberRawLevel(_ rawDb: Double) {
+        rawLevelRing[rawLevelRingPos] = rawDb
+        rawLevelRingPos = (rawLevelRingPos + 1) % Self.rawLevelRingSize
+        if rawLevelRingFilled < Self.rawLevelRingSize { rawLevelRingFilled += 1 }
+    }
+
+    private func rawLevelRiseDb(_ rawDb: Double, windowMs: Double) -> Double {
+        let frames = max(1, Int((windowMs / config.frameDurationMs).rounded()))
+        if rawLevelRingFilled <= frames { return -.infinity }
+        let index = (rawLevelRingPos - 1 - frames + Self.rawLevelRingSize * 2) % Self.rawLevelRingSize
+        return rawDb - rawLevelRing[index]
+    }
+
+    private func resolveCorroboratedOnsetFrame(frameIndex: Int, same: Bool, required: Int) -> Int {
+        let hopMs = max(1.0, config.frameDurationMs)
+        let earliest = frameIndex - Int((Self.onsetBackdateMaxMs / hopMs).rounded())
+        let floor = max(lastNoteOnFrame + 1, earliest)
+        if same, rawAttackFrame >= 0 {
+            return max(rawAttackFrame, floor)
+        }
+        let candidate = candidateStartFrame >= 0
+            ? candidateStartFrame
+            : max(pitchStableStartFrame, frameIndex - required + 1)
+        let hopRise = riseFrame
+        let slowRise = slowRiseFrame
+        let climb = attackRiseStartFrame
+        // Fast hop rises keep the existing onset. Slow climbs backdate to the
+        // first lift above the floor, still no earlier than the pitch candidate.
+        let rise = climb >= 0 && slowRise >= 0 && hopRise < 0
+            ? climb
+            : hopRise >= 0 && slowRise >= 0
+                ? max(hopRise, slowRise)
+                : hopRise >= 0 ? hopRise : slowRise >= 0 ? slowRise : candidate
+        return max(candidate, rise, floor)
     }
 
     private func shouldStartNoteOn(
@@ -1289,6 +1677,7 @@ final class PitchOnsetTracker {
         } else {
             noteRawPeakDb = -.infinity
         }
+        periodicDipSeen = false
         events.append(.noteOn(note: note, frameIndex: frameIndex, onsetFrameIndex: onsetFrameIndex))
     }
 
@@ -1345,6 +1734,33 @@ final class PitchOnsetTracker {
     private func shouldSuppressLegatoReturnToRecentNote(quantized: Int, frameIndex: Int) -> Bool {
         guard currentNote >= 0 else { return false }
         return isRecentlyReleased(quantized: quantized, frameIndex: frameIndex)
+    }
+
+    private func isExpectedReturnNote(_ quantized: Int) -> Bool {
+        guard expectedPitchMask != 0, quantized >= 0 else { return false }
+        return expectedPitchMidis.isEmpty
+            ? isExpectedPitchClass(quantized)
+            : expectedPitchMidis.contains(quantized)
+    }
+
+    /// 譜面が求める折り返しは、残響ではなく新しい打鍵があるときだけ通す。
+    private func allowsGuidedReturnAttack(
+        quantized: Int,
+        frame: PitchFrame,
+        attackLevelDb: Double
+    ) -> Bool {
+        guard isExpectedReturnNote(quantized) else { return false }
+        let transientRiseDb = frame.transientRiseDb ?? 0
+        if transientRiseDb.isFinite, transientRiseDb >= Self.transientBreakRiseDb {
+            return true
+        }
+        if hasRecentGuidedPeriodBreak() {
+            return true
+        }
+        return recentAttackRiseWithinLookback(
+            attackLevelDb: attackLevelDb,
+            lookbackFrames: repeatAttackLookbackFrames()
+        ) >= Self.guidedRepeatRiseDb
     }
 
     private func isSamePitchClass(_ a: Int, _ b: Int) -> Bool {
@@ -1513,6 +1929,7 @@ final class PitchOnsetTracker {
         suspendedNoteExpectedAtOnset = currentNoteExpectedAtOnset
         suspendedNote = note
         suspendedNoteOffFrame = frameIndex
+        lastReleasedRawPeakDb = noteRawPeakDb
         unvoicedAfterOffFrames = 0
         currentNote = -1
         noteOnFrame = -1

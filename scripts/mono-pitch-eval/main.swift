@@ -56,6 +56,9 @@ func candidatesAtSample(_ guided: GuidedExpected?, sample: Int) -> GuidedCandida
         if guided.repeats.contains(index) {
             repeatMask |= 1 << (note.midi % 12)
         }
+        if index + 1 < guided.notes.count, guided.notes[index + 1].midi % 12 == note.midi % 12 {
+            repeatMask |= 1 << (note.midi % 12)
+        }
     }
     return GuidedCandidates(mask: mask, midis: midis, repeatPitchClassMask: repeatMask)
 }

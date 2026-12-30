@@ -775,6 +775,103 @@ final class PitchOnsetTrackerTests: XCTestCase {
         XCTAssertEqual(tracker.getCurrentNote(), 74)
     }
 
+    func testAcceptsWrittenReturnWithFreshAttackInsideLegatoReturnGuard() {
+        var config = PitchOnsetTrackerConfig()
+        config.pitchStableFrames = 2
+        config.fastResponse = true
+        config.legatoReturnGuardMs = 100
+        config.frameDurationMs = 5
+        let tracker = PitchOnsetTracker(config: config)
+        let struck = { (midi: Int, attackDb: Double, transientRiseDb: Double) in
+            PitchFrame(
+                prediction: Double(midi),
+                confidence: 0.99,
+                volume: 0.01,
+                attackDb: attackDb,
+                rawLevelDb: attackDb,
+                transientRiseDb: transientRiseDb,
+                periodicityClarity: 0.95
+            )
+        }
+        tracker.setExpectedPitchCandidates(mask: 1 << 0, midis: [60])
+        _ = tracker.processFrame(struck(60, -12, 0), frameIndex: 0)
+        _ = tracker.processFrame(struck(60, -12, 0), frameIndex: 1)
+        tracker.setExpectedPitchCandidates(mask: 1 << 2, midis: [62])
+        _ = tracker.processFrame(struck(62, -28, 8), frameIndex: 8)
+        _ = tracker.processFrame(struck(62, -14, 7), frameIndex: 9)
+        _ = tracker.processFrame(struck(62, -13, 1), frameIndex: 10)
+        tracker.setExpectedPitchCandidates(mask: 1 << 0, midis: [60])
+        let backToDo = tracker.processFrame(struck(60, -27, 8), frameIndex: 16)
+            + tracker.processFrame(struck(60, -13, 7), frameIndex: 17)
+            + tracker.processFrame(struck(60, -12, 1), frameIndex: 18)
+        XCTAssertTrue(backToDo.contains(where: {
+            if case let .noteOn(note, _, _) = $0 { return note == 60 }
+            return false
+        }))
+    }
+
+    func testEmitsWrittenSemitoneReturnAfterPitchArrivesBeforeAttack() {
+        var config = PitchOnsetTrackerConfig()
+        config.pitchStableFrames = 2
+        config.fastResponse = true
+        config.legatoReturnGuardMs = 100
+        config.frameDurationMs = 5
+        let tracker = PitchOnsetTracker(config: config)
+        let struck = { (midi: Int, attackDb: Double, transientRiseDb: Double) in
+            PitchFrame(
+                prediction: Double(midi),
+                confidence: 0.99,
+                volume: 0.01,
+                attackDb: attackDb,
+                rawLevelDb: attackDb,
+                transientRiseDb: transientRiseDb,
+                periodicityClarity: 0.95
+            )
+        }
+        tracker.setExpectedPitchCandidates(mask: 1 << 11, midis: [71])
+        _ = tracker.processFrame(struck(71, -12, 0), frameIndex: 0)
+        _ = tracker.processFrame(struck(71, -12, 0), frameIndex: 1)
+        tracker.setExpectedPitchCandidates(mask: 1 << 0, midis: [72])
+        _ = tracker.processFrame(struck(72, -14, 7), frameIndex: 8)
+        _ = tracker.processFrame(struck(72, -13, 1), frameIndex: 9)
+        tracker.setExpectedPitchCandidates(mask: 1 << 11, midis: [71])
+        let backToSi = tracker.processFrame(struck(71, -8, 0), frameIndex: 16)
+            + tracker.processFrame(struck(71, -11, 0), frameIndex: 17)
+            + tracker.processFrame(struck(71, -6, 7), frameIndex: 18)
+            + tracker.processFrame(struck(71, -3, 2), frameIndex: 19)
+        XCTAssertTrue(backToSi.contains(where: {
+            if case let .noteOn(note, _, _) = $0 { return note == 71 }
+            return false
+        }))
+    }
+
+    func testStillSuppressesWrittenReturnWithoutFreshAttackInsideLegatoReturnGuard() {
+        var config = PitchOnsetTrackerConfig()
+        config.pitchStableFrames = 1
+        config.fastResponse = true
+        config.fastLegatoConfidence = 0.5
+        config.onsetImmediateConfidence = 2
+        config.legatoReturnGuardMs = 100
+        config.frameDurationMs = 5
+        config.minNoteFrames = 2
+        let tracker = PitchOnsetTracker(config: config)
+        let voiced = { (midi: Int) in PitchFrame(prediction: Double(midi), confidence: 0.99, volume: 0.01) }
+        tracker.setExpectedPitchCandidates(mask: 1 << 0, midis: [60])
+        _ = tracker.processFrame(voiced(60), frameIndex: 0)
+        _ = tracker.processFrame(voiced(60), frameIndex: 1)
+        tracker.setExpectedPitchCandidates(mask: 1 << 2, midis: [62])
+        _ = tracker.processFrame(voiced(62), frameIndex: 2)
+        _ = tracker.processFrame(voiced(62), frameIndex: 3)
+        tracker.setExpectedPitchCandidates(mask: 1 << 0, midis: [60])
+        let backToDo = tracker.processFrame(voiced(60), frameIndex: 4)
+            + tracker.processFrame(voiced(60), frameIndex: 5)
+        XCTAssertTrue(backToDo.allSatisfy {
+            if case .noteOn = $0 { return false }
+            return true
+        })
+        XCTAssertEqual(tracker.getCurrentNote(), 62)
+    }
+
     func testBlocksPhraseAdvanceChainFromSustainingReturns() {
         var config = PitchOnsetTrackerConfig()
         config.pitchStableFrames = 1
@@ -1436,6 +1533,8 @@ final class PitchOnsetTrackerTests: XCTestCase {
         config.repeatRetriggerGuardMs = 80
         let tracker = PitchOnsetTracker(config: config)
         XCTAssertFalse(tracker.usesMkl)
+        tracker.setExpectedPitchCandidates(mask: 1 << 9, midis: [69], repeatPitchClassMask: 0)
+        XCTAssertFalse(tracker.usesMkl)
         tracker.setExpectedPitchCandidates(mask: 1 << 9, midis: [69], repeatPitchClassMask: 1 << 9)
         XCTAssertTrue(tracker.usesMkl)
         let envelope = PitchAttackEnvelope()
@@ -1509,5 +1608,511 @@ final class PitchOnsetTrackerTests: XCTestCase {
         XCTAssertEqual(envelope.computeMklOnsetAgeMs(), age)
         envelope.pushSamples(samples, count: samples.count, useMkl: false)
         XCTAssertEqual(envelope.computeMklOnsetAgeMs(), .infinity)
+    }
+
+    private func periodicFrame(
+        prediction: Double, confidence: Double, rawLevelDb: Double, clarity: Double
+    ) -> PitchFrame {
+        PitchFrame(
+            prediction: prediction,
+            confidence: confidence,
+            volume: 0.01,
+            rawLevelDb: rawLevelDb,
+            periodicityClarity: clarity
+        )
+    }
+
+    func testConfirmsSlowNoisyAttackFromPitchAgreement() {
+        let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 3))
+        var noteOn: (frame: Int, onset: Int)?
+        for i in 0..<16 {
+            _ = tracker.processFrame(
+                periodicFrame(prediction: 0, confidence: 0, rawLevelDb: i % 2 == 0 ? -59 : -61, clarity: 0),
+                frameIndex: i
+            )
+        }
+        for i in 16..<40 {
+            let rise = min(1, Double(i - 16) / 24)
+            let events = tracker.processFrame(
+                periodicFrame(
+                    prediction: 60.05, confidence: 0.12 + rise * 0.5,
+                    rawLevelDb: -58 + rise * 28, clarity: 0.92
+                ),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, frame, onset) = event, note == 60 {
+                    noteOn = (frame, onset)
+                }
+            }
+        }
+        XCTAssertNotNil(noteOn)
+        XCTAssertLessThanOrEqual((noteOn?.frame ?? 99) - 16, 12)
+        XCTAssertLessThanOrEqual((noteOn?.frame ?? 0) - (noteOn?.onset ?? 0), 20)
+        XCTAssertGreaterThanOrEqual(noteOn?.onset ?? -1, 16)
+    }
+
+    func testSlowVibratoAttackDoesNotWaitForTenCentPlateau() {
+        var config = PitchOnsetSensitivity.scaleConfig(sensitivity: 3)
+        config.instrumentFamily = .sustained
+        let tracker = PitchOnsetTracker(config: config)
+        var notes: [Int] = []
+        for i in 0..<12 {
+            _ = tracker.processFrame(
+                periodicFrame(prediction: 0, confidence: 0, rawLevelDb: -62, clarity: 0),
+                frameIndex: i
+            )
+        }
+        for i in 12..<36 {
+            let vibrato = sin(Double(i) * 0.55) * 0.22
+            let raw = i < 28 ? -56 + Double(i - 12) * 1.4 : -34
+            let events = tracker.processFrame(
+                periodicFrame(
+                    prediction: 67 + vibrato,
+                    confidence: i < 20 ? 0.18 + Double(i - 12) * 0.04 : 0.7,
+                    rawLevelDb: raw, clarity: 0.88
+                ),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, _, _) = event { notes.append(note) }
+            }
+        }
+        XCTAssertEqual(notes, [67])
+    }
+
+    func testRejectsStationaryHumAndUnsettledSpokenGlide() {
+        let hum = PitchOnsetTracker(config: PitchOnsetTrackerConfig())
+        for i in 0..<80 {
+            let events = hum.processFrame(
+                periodicFrame(prediction: 64.1, confidence: 0.2, rawLevelDb: -50, clarity: 0.97),
+                frameIndex: i
+            )
+            XCTAssertTrue(events.isEmpty)
+        }
+        let speech = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 3))
+        var speechOns = 0
+        for i in 0..<10 {
+            _ = speech.processFrame(
+                periodicFrame(prediction: 0, confidence: 0, rawLevelDb: -60, clarity: 0),
+                frameIndex: i
+            )
+        }
+        for i in 10..<40 {
+            let midi = 55 + Double(i - 10) * 0.18
+            let events = speech.processFrame(
+                periodicFrame(prediction: midi, confidence: 0.55, rawLevelDb: -36, clarity: 0.9),
+                frameIndex: i
+            )
+            speechOns += events.filter {
+                if case .noteOn = $0 { return true }
+                return false
+            }.count
+        }
+        XCTAssertEqual(speechOns, 0)
+    }
+
+    func testDoesNotStartSpeechLikeSwellWithSmallLevelRise() {
+        let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 3))
+        var ons = 0
+        for i in 0..<12 {
+            _ = tracker.processFrame(
+                periodicFrame(prediction: 0, confidence: 0, rawLevelDb: i % 2 == 1 ? -55 : -53, clarity: 0),
+                frameIndex: i
+            )
+        }
+        for i in 12..<40 {
+            let events = tracker.processFrame(
+                periodicFrame(
+                    prediction: 57.04,
+                    confidence: 0.22 + Double(i - 12) * 0.006,
+                    rawLevelDb: -50 + Double(i - 12) * 0.6,
+                    clarity: 0.94
+                ),
+                frameIndex: i
+            )
+            ons += events.filter {
+                if case .noteOn = $0 { return true }
+                return false
+            }.count
+        }
+        XCTAssertEqual(ons, 0)
+    }
+
+    func testDoesNotStartShortHighConfidenceVowelFromPitchAgreement() {
+        let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 3))
+        var ons = 0
+        for i in 0..<12 {
+            _ = tracker.processFrame(
+                periodicFrame(prediction: 0, confidence: 0, rawLevelDb: i % 2 == 1 ? -49 : -47, clarity: 0),
+                frameIndex: i
+            )
+        }
+        for i in 12..<22 {
+            let rise = Double(i - 12) / 10
+            let events = tracker.processFrame(
+                periodicFrame(
+                    prediction: 58.05,
+                    confidence: 0.88 + rise * 0.12,
+                    rawLevelDb: -38 + rise * 6,
+                    clarity: 0.90 + rise * 0.04
+                ),
+                frameIndex: i
+            )
+            ons += events.filter {
+                if case .noteOn = $0 { return true }
+                return false
+            }.count
+        }
+        XCTAssertEqual(ons, 0)
+    }
+
+    func testCapsCorroboratedOnsetBackdatingAt100Ms() {
+        let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 3))
+        var confirmed: (frame: Int, onset: Int)?
+        for i in 0..<8 {
+            _ = tracker.processFrame(
+                periodicFrame(prediction: 0, confidence: 0, rawLevelDb: -60, clarity: 0),
+                frameIndex: i
+            )
+        }
+        for i in 8..<20 {
+            _ = tracker.processFrame(
+                periodicFrame(prediction: 62, confidence: 0.2, rawLevelDb: -48, clarity: 0.93),
+                frameIndex: i
+            )
+        }
+        for i in 20..<48 {
+            let events = tracker.processFrame(
+                periodicFrame(
+                    prediction: 64, confidence: 0.2 + Double(i - 20) * 0.02,
+                    rawLevelDb: -34, clarity: 0.94
+                ),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, frame, onset) = event, note == 64 {
+                    confirmed = (frame, onset)
+                }
+            }
+        }
+        XCTAssertNotNil(confirmed)
+        XCTAssertGreaterThanOrEqual(confirmed?.onset ?? -1, 20)
+        XCTAssertLessThanOrEqual((confirmed?.frame ?? 0) - (confirmed?.onset ?? 0), 20)
+    }
+
+    func testDoesNotStartFastPathOnSubharmonicOctave() {
+        let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 3))
+        var notes: [Int] = []
+        for i in 0..<12 {
+            _ = tracker.processFrame(
+                periodicFrame(prediction: 0, confidence: 0, rawLevelDb: -62, clarity: 0),
+                frameIndex: i
+            )
+        }
+        for i in 12..<22 {
+            let rise = min(1, Double(i - 12) / 16)
+            let events = tracker.processFrame(
+                PitchFrame(
+                    prediction: 84.05, confidence: 0.9 + rise * 0.08, volume: 0.02,
+                    rawLevelDb: -52 + rise * 20,
+                    periodicity: PestoPeriodicity(midi: 72.05, clarity: 0.96)
+                ),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, _, _) = event { notes.append(note) }
+            }
+        }
+        for i in 22..<40 {
+            let events = tracker.processFrame(
+                PitchFrame(
+                    prediction: 84.02, confidence: 0.95, volume: 0.02, rawLevelDb: -28,
+                    periodicity: PestoPeriodicity(midi: 84.02, clarity: 0.97)
+                ),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, _, _) = event { notes.append(note) }
+            }
+        }
+        XCTAssertEqual(notes, [84])
+    }
+
+    func testStartsQuietPeriodWhileModelIsUncertainOctaveHigh() {
+        let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 3))
+        var noteOn: (frame: Int, note: Int)?
+        for i in 0..<16 {
+            _ = tracker.processFrame(
+                periodicFrame(prediction: 0, confidence: 0, rawLevelDb: i % 2 == 0 ? -59 : -61, clarity: 0),
+                frameIndex: i
+            )
+        }
+        for i in 16..<40 {
+            let rise = min(1, Double(i - 16) / 8)
+            let events = tracker.processFrame(
+                PitchFrame(
+                    prediction: 57.05, confidence: 0.35 + rise * 0.25, volume: 0.02,
+                    rawLevelDb: -52 + rise * 20,
+                    periodicity: PestoPeriodicity(midi: 45.12, clarity: 0.96)
+                ),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, frame, _) = event {
+                    noteOn = (frame, note)
+                }
+            }
+        }
+        XCTAssertEqual(noteOn?.note, 45)
+        XCTAssertLessThanOrEqual((noteOn?.frame ?? 99) - 16, 12)
+    }
+
+    func testHoldsSoundingNoteThroughBriefAdjacentSemitoneWobble() {
+        let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 3))
+        var notes: [Int] = []
+        for i in 0..<12 {
+            _ = tracker.processFrame(
+                periodicFrame(prediction: 0, confidence: 0, rawLevelDb: -62, clarity: 0),
+                frameIndex: i
+            )
+        }
+        for i in 12..<28 {
+            let events = tracker.processFrame(
+                periodicFrame(prediction: 48.02, confidence: 0.95, rawLevelDb: -28, clarity: 0.97),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, _, _) = event { notes.append(note) }
+            }
+        }
+        for i in 28..<34 {
+            let events = tracker.processFrame(
+                periodicFrame(prediction: 48.67, confidence: 1, rawLevelDb: -26, clarity: 0.97),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, _, _) = event { notes.append(note) }
+            }
+        }
+        for i in 34..<38 {
+            let events = tracker.processFrame(
+                periodicFrame(prediction: 49, confidence: 1, rawLevelDb: -26, clarity: 0.97),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, _, _) = event { notes.append(note) }
+            }
+        }
+        for i in 38..<50 {
+            let events = tracker.processFrame(
+                periodicFrame(prediction: 48.1, confidence: 1, rawLevelDb: -26, clarity: 0.97),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, _, _) = event { notes.append(note) }
+            }
+        }
+        XCTAssertEqual(notes, [48])
+    }
+
+    func testFollowsSettledAdjacentSemitoneStep() {
+        let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 3))
+        var notes: [Int] = []
+        for i in 0..<12 {
+            _ = tracker.processFrame(
+                periodicFrame(prediction: 0, confidence: 0, rawLevelDb: -62, clarity: 0),
+                frameIndex: i
+            )
+        }
+        for i in 12..<28 {
+            let events = tracker.processFrame(
+                periodicFrame(prediction: 60.02, confidence: 0.95, rawLevelDb: -28, clarity: 0.97),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, _, _) = event { notes.append(note) }
+            }
+        }
+        for i in 28..<44 {
+            let events = tracker.processFrame(
+                periodicFrame(prediction: 61.02, confidence: 0.98, rawLevelDb: -27, clarity: 0.97),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, _, _) = event { notes.append(note) }
+            }
+        }
+        XCTAssertEqual(notes, [60, 61])
+    }
+
+    func testKeepsHeldNoteOnRoundingBoundary() {
+        let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 3))
+        var notes: [Int] = []
+        for i in 0..<12 {
+            _ = tracker.processFrame(
+                periodicFrame(prediction: 0, confidence: 0, rawLevelDb: -62, clarity: 0),
+                frameIndex: i
+            )
+        }
+        for i in 12..<28 {
+            let events = tracker.processFrame(
+                periodicFrame(prediction: 57.02, confidence: 0.95, rawLevelDb: -28, clarity: 0.97),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, _, _) = event { notes.append(note) }
+            }
+        }
+        for i in 28..<52 {
+            let events = tracker.processFrame(
+                periodicFrame(prediction: 57.67, confidence: 1, rawLevelDb: -27, clarity: 0.97),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, _, _) = event { notes.append(note) }
+            }
+        }
+        XCTAssertEqual(notes, [57])
+    }
+
+    func testFollowsAttackedAdjacentStepLandingSharp() {
+        let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 3))
+        var notes: [Int] = []
+        for i in 0..<12 {
+            _ = tracker.processFrame(
+                periodicFrame(prediction: 0, confidence: 0, rawLevelDb: -62, clarity: 0),
+                frameIndex: i
+            )
+        }
+        for i in 12..<28 {
+            let events = tracker.processFrame(
+                periodicFrame(prediction: 72.02, confidence: 0.95, rawLevelDb: -28, clarity: 0.97),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, _, _) = event { notes.append(note) }
+            }
+        }
+        for i in 28..<32 {
+            _ = tracker.processFrame(
+                periodicFrame(prediction: 72.02, confidence: 0.9, rawLevelDb: -40, clarity: 0.9),
+                frameIndex: i
+            )
+        }
+        for i in 32..<48 {
+            let events = tracker.processFrame(
+                periodicFrame(prediction: 71.33, confidence: 0.98, rawLevelDb: -26, clarity: 0.97),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, _, _) = event { notes.append(note) }
+            }
+        }
+        XCTAssertEqual(notes, [72, 71])
+    }
+
+    func testFollowsLegatoAdjacentStepWhenPeriodLeavesHeldNote() {
+        let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 3))
+        var notes: [Int] = []
+        for i in 0..<12 {
+            _ = tracker.processFrame(
+                periodicFrame(prediction: 0, confidence: 0, rawLevelDb: -62, clarity: 0),
+                frameIndex: i
+            )
+        }
+        for i in 12..<28 {
+            let events = tracker.processFrame(
+                PitchFrame(
+                    prediction: 65.02, confidence: 0.95, volume: 0.02, rawLevelDb: -32,
+                    periodicity: PestoPeriodicity(midi: 65.02, clarity: 0.97)
+                ),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, _, _) = event { notes.append(note) }
+            }
+        }
+        for i in 28..<44 {
+            let events = tracker.processFrame(
+                PitchFrame(
+                    prediction: 64.67, confidence: 0.98, volume: 0.02, rawLevelDb: -33,
+                    periodicity: PestoPeriodicity(midi: 64.22, clarity: 0.96)
+                ),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, _, _) = event { notes.append(note) }
+            }
+        }
+        XCTAssertEqual(notes, [65, 64])
+    }
+
+    func testGuidedPathUsesPitchConsistencyEvidence() {
+        let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 3))
+        tracker.setExpectedPitchCandidates(mask: 1 << 0, midis: [60], repeatPitchClassMask: 0)
+        var noteOnFrame: Int?
+        for i in 0..<12 {
+            _ = tracker.processFrame(
+                periodicFrame(prediction: 0, confidence: 0, rawLevelDb: -61, clarity: 0),
+                frameIndex: i
+            )
+        }
+        for i in 12..<36 {
+            let raw = i < 28 ? -55 + Double(i - 12) * 1.2 : -34
+            let events = tracker.processFrame(
+                periodicFrame(
+                    prediction: 60.04, confidence: 0.16 + min(0.4, Double(i - 12) * 0.02),
+                    rawLevelDb: raw, clarity: 0.93
+                ),
+                frameIndex: i
+            )
+            for event in events {
+                if case let .noteOn(note, frame, _) = event, note == 60 {
+                    noteOnFrame = frame
+                }
+            }
+        }
+        XCTAssertNotNil(noteOnFrame)
+        XCTAssertLessThanOrEqual((noteOnFrame ?? 99) - 12, 12)
+    }
+
+    func testDoesNotRetriggerDecayingTailBounceAsSlowAttack() {
+        let tracker = PitchOnsetTracker(config: PitchOnsetSensitivity.scaleConfig(sensitivity: 3))
+        var noteOns = 0
+        for i in 0..<8 {
+            _ = tracker.processFrame(
+                periodicFrame(prediction: 0, confidence: 0, rawLevelDb: -60, clarity: 0),
+                frameIndex: i
+            )
+        }
+        for i in 8..<28 {
+            let events = tracker.processFrame(
+                periodicFrame(prediction: 84, confidence: 0.8, rawLevelDb: -26, clarity: 0.96),
+                frameIndex: i
+            )
+            noteOns += events.filter {
+                if case .noteOn = $0 { return true }
+                return false
+            }.count
+        }
+        for i in 28..<48 {
+            _ = tracker.processFrame(
+                periodicFrame(prediction: 84, confidence: 0.04, rawLevelDb: -58, clarity: 0.9),
+                frameIndex: i
+            )
+        }
+        for i in 48..<72 {
+            let bounce = i < 56 ? -58 + Double(i - 48) * 0.6 : -53
+            let events = tracker.processFrame(
+                periodicFrame(prediction: 84, confidence: 0.05, rawLevelDb: bounce, clarity: 0.95),
+                frameIndex: i
+            )
+            noteOns += events.filter {
+                if case .noteOn = $0 { return true }
+                return false
+            }.count
+        }
+        XCTAssertEqual(noteOns, 1)
     }
 }

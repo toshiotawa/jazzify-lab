@@ -111,7 +111,7 @@ final class PestoPeriodicityTests: XCTestCase {
                 }
                 let key = PitchFrame(prediction: 57, confidence: 0.08, volume: 0.01, rawLevelDb: -50, periodicity: meter)
                 for i in 19..<34 { events += tracker.processFrame(key, frameIndex: i) }
-                XCTAssertEqual(events, !upper && peak == -46 ? [.noteOn(note: 57, frameIndex: 23, onsetFrameIndex: 20)] : [])
+                XCTAssertEqual(events, !upper && peak == -46 ? [.noteOn(note: 57, frameIndex: 23, onsetFrameIndex: 19)] : [])
             }
             meter.reset()
             XCTAssertFalse(meter.upperHarmonicsDominate)
@@ -145,13 +145,13 @@ final class PestoPeriodicityTests: XCTestCase {
         for i in 1...3 { XCTAssertTrue(tracker.processFrame(burst, frameIndex: i).isEmpty) }
         XCTAssertTrue(tracker.processFrame(rest, frameIndex: 4).isEmpty)
         for i in 5..<12 { XCTAssertTrue(tracker.processFrame(burst, frameIndex: i).isEmpty) }
-        XCTAssertEqual(tracker.processFrame(burst, frameIndex: 12), [.noteOn(note: 40, frameIndex: 12, onsetFrameIndex: 9)])
+        XCTAssertEqual(tracker.processFrame(burst, frameIndex: 12), [.noteOn(note: 40, frameIndex: 12, onsetFrameIndex: 5)])
         tracker.reset()
         let flat = PitchFrame(prediction: 0, confidence: 0, volume: 0, rawLevelDb: -52, periodicity: meter)
         XCTAssertTrue(tracker.processFrame(rest, frameIndex: 0).isEmpty)
         for i in 1...20 { XCTAssertTrue(tracker.processFrame(flat, frameIndex: i).isEmpty) }
         for i in 21..<32 { XCTAssertTrue(tracker.processFrame(burst, frameIndex: i).isEmpty) }
-        XCTAssertEqual(tracker.processFrame(burst, frameIndex: 32), [.noteOn(note: 40, frameIndex: 32, onsetFrameIndex: 29)])
+        XCTAssertEqual(tracker.processFrame(burst, frameIndex: 32), [.noteOn(note: 40, frameIndex: 32, onsetFrameIndex: 21)])
     }
 
     func testSlowRecoveryFromADeepBeatIsNotASecondStrike() {
