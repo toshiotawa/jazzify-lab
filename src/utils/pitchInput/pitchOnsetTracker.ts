@@ -87,23 +87,6 @@ const ATTACK_PEAK_MS = 25;
 const START_WINDOW_MS = 60;
 const BACKGROUND_CONTRAST_DB = 12;
 const REATTACK_RISE_DB = 4;
-const ONSET_BACKDATE_MAX_MS = 100;
-const CONSISTENT_PITCH_MS = 20;
-/** Slow attacks climb several dB in 20 ms. Speech and room tone usually do not. */
-const CONSISTENT_RISE_DB = 4;
-const RAW_LEVEL_RING = 8;
-/** Once the model is this sure, an octave-high prediction beats a subharmonic period. */
-const SUBHARMONIC_START_CONFIDENCE = 0.82;
-/** Held singing can sit on the rounding boundary. Keep the current note unless the neighbour settles. */
-const ADJACENT_HOLD_MS = 40;
-const ADJACENT_HOLD_CENTS = 80;
-/** Prediction this close means the sounding note was clearly in tune, not sitting on the boundary. */
-const ADJACENT_CLEAR_CENTS = 40;
-const ADJACENT_CLEAR_MS = 120;
-const ADJACENT_ATTACK_MS = 80;
-/** Period this close to the neighbour, and farther from the sounding note, is a real step. */
-const ADJACENT_PERIOD_CENTS = 30;
-const ADJACENT_PERIOD_LEAVE_CENTS = 50;
 /** 期待音の同音再発音。周期の乱れがあるときだけ、緩和した立ち上がり条件を使う。 */
 const GUIDED_REPEAT_RISE_DB = 3.8;
 const GUIDED_REPEAT_PEAK_RECOVERY_MAX_DROP_DB = 12.0;
@@ -285,49 +268,15 @@ export class PitchOnsetTracker {
   private lastJumpFrame = -1;
   private slowRecovery = false;
   private previousRawDb = 0;
-  private readonly rawLevelRing = new Float64Array(RAW_LEVEL_RING);
-  private rawLevelRingPos = 0;
-  private rawLevelRingFilled = 0;
   private smoothedRawDb = 0;
   private levelVariationDb = 0;
   private riseThresholdDb = 0;
   private riseFrame = -1;
-  /** ホップ立ち上がりとは別に、緩やかな音量上昇だけを記録する。 */
-  private slowRiseFrame = -1;
-  /** 音量上昇が始まったフレーム。確定判定ではなく発音時刻の遡及に使う。 */
-  private attackRiseStartFrame = -1;
-  /** 緩やかな立ち上がり用。上昇中は追従しない背景フロア。 */
-  private attackFloorDb = 0;
-  /** 保持音のピークから実際に下がったあとだけ、同音の再アタックを許す。 */
-  private periodicDipSeen = false;
-  /** 直前に離した音の生ピーク。減衰尾の小さな戻りを新しい緩やかな発音と区別する。 */
-  private lastReleasedRawPeakDb = -Infinity;
   private lowestPeriodMidi = 0;
   private highestPeriodMidi = 0;
   private clearestPeriodMidi = 0;
   private peakClarity = 0;
   private previousPeriodMidi = 0;
-  /** 同じ音程候補が続き始めたフレーム。restart では消さない。 */
-  private candidateStartFrame = -1;
-  private candidateNote = -1;
-  private candidateStartConfidence = 0;
-  private candidateLowestMidi = 0;
-  private candidateHighestMidi = 0;
-  private previousConfidence = 0;
-  /** 保持音から隣の半音へ、予測がはっきり移ってからの開始フレーム。 */
-  private adjacentSettleFrame = -1;
-  /** 保持音の予測がはっきり乗っていた最後のフレーム。 */
-  private clearCurrentFrame = -1;
-  /** 周期が隣の半音へ移ってからの開始フレーム。 */
-  private adjacentPeriodFrame = -1;
-  /** 期待音経路で、信頼度待ちの前から続いている候補の開始フレーム。 */
-  private guidedCandidateStartFrame = -1;
-  private guidedCandidateNote = -1;
-  private guidedCandidateStartConfidence = 0;
-  private guidedPreviousConfidence = 0;
-  private guidedAttackFloorDb = 0;
-  private guidedSlowRiseFrame = -1;
-  private guidedAttackRiseStartFrame = -1;
   /** 期待音経路で周期が乱れた直近フレーム。周期情報が無いときは -1。 */
   private guidedBreakFrame = -1;
   /** 期待音経路で声のブレーク（無声・confidence低下）が起きた直近フレーム。 */
@@ -396,12 +345,8 @@ export class PitchOnsetTracker {
     this.unvoicedAfterOffFrames = 0;
     this.resetRepeatPeakState();
     this.recentFrameRing.length = 0;
-    this.rawLevelRingPos = 0;
-    this.rawLevelRingFilled = 0;
     this.attackMidi = -1;
     this.noteRawPeakDb = -Infinity;
-    this.lastReleasedRawPeakDb = -Infinity;
-    this.periodicDipSeen = false;
     this.legatoFromNote = -1;
     this.recentReleasedNotes[0] = -1;
     this.recentReleasedNotes[1] = -1;
@@ -423,26 +368,6 @@ export class PitchOnsetTracker {
     this.guidedPeriodicitySeen = false;
     this.guidedPrevRawDb = null;
     this.guidedRiseFrame = -1;
-    this.resetCandidateEvidence();
-  }
-
-  private resetCandidateEvidence(): void {
-    this.candidateStartFrame = -1;
-    this.candidateNote = -1;
-    this.candidateStartConfidence = 0;
-    this.candidateLowestMidi = 0;
-    this.candidateHighestMidi = 0;
-    this.previousConfidence = 0;
-    this.adjacentSettleFrame = -1;
-    this.clearCurrentFrame = -1;
-    this.adjacentPeriodFrame = -1;
-    this.guidedCandidateStartFrame = -1;
-    this.guidedCandidateNote = -1;
-    this.guidedCandidateStartConfidence = 0;
-    this.guidedPreviousConfidence = 0;
-    this.guidedAttackFloorDb = 0;
-    this.guidedSlowRiseFrame = -1;
-    this.guidedAttackRiseStartFrame = -1;
   }
 
   private resetRepeatPeakState(): void {
@@ -490,17 +415,8 @@ export class PitchOnsetTracker {
     const events: PitchInputEvent[] = [];
     if (!Number.isFinite(frame.confidence) || !Number.isFinite(frame.volume) || frame.volume < 0) {
       this.resetPeriodEvidence();
-      this.guidedCandidateStartFrame = -1;
-      this.guidedCandidateNote = -1;
-      this.guidedSlowRiseFrame = -1;
-      this.guidedAttackRiseStartFrame = -1;
-      this.rawLevelRingFilled = 0;
-      this.rawLevelRingPos = 0;
       this.flushPendingOff(events, frameIndex);
       return events;
-    }
-    if (frame.rawLevelDb !== undefined && Number.isFinite(frame.rawLevelDb)) {
-      this.rememberRawLevel(frame.rawLevelDb);
     }
     const levelDb = volumeToDb(frame.volume);
     if (
@@ -524,10 +440,6 @@ export class PitchOnsetTracker {
     ) {
       this.guidedBreakFrame = -1;
       this.guidedVoicingBreakFrame = -1;
-      this.guidedCandidateStartFrame = -1;
-      this.guidedCandidateNote = -1;
-      this.guidedSlowRiseFrame = -1;
-      this.guidedAttackRiseStartFrame = -1;
     }
     let quantized = frame.prediction > 0 ? quantizeMidi(frame.prediction) : -1;
     let snappedToHeld = false;
@@ -546,20 +458,12 @@ export class PitchOnsetTracker {
       }
     }
     // 欠落前や、別音への遷移中に検出した候補は、同音へ戻っても使わない。
-    if (this.guidedLastProcessedFrame >= 0 && frameIndex !== this.guidedLastProcessedFrame + 1) {
-      this.guidedCandidateStartFrame = -1;
-      this.guidedCandidateNote = -1;
-      this.guidedSlowRiseFrame = -1;
-      this.guidedAttackRiseStartFrame = -1;
-    }
     if (frameIndex !== this.guidedLastProcessedFrame + 1
       || this.blocksMklCandidate(frame, quantized)) {
       this.mklBlockedFrame = frameIndex;
     }
     this.guidedLastProcessedFrame = frameIndex;
-    this.trackGuidedSlowRise(frame.rawLevelDb, frameIndex);
     this.trackGuidedPeriodBreak(frame, frameIndex);
-    this.trackGuidedCandidate(frame, frameIndex, levelDb);
     const attackLevelDb = this.resolveAttackLevelDb(frame, levelDb);
     const belowRawRelease = this.isBelowRawRelease(frame.rawLevelDb);
     if (frame.attackMidi !== undefined && frame.attackMidi !== this.attackMidi) {
@@ -669,7 +573,7 @@ export class PitchOnsetTracker {
             events,
             quantized,
             frameIndex,
-            this.resolveGuidedOnsetFrame(frameIndex),
+            this.pitchStableStartFrame,
             levelDb,
             attackLevelDb,
             false,
@@ -814,100 +718,11 @@ export class PitchOnsetTracker {
     const distance = Math.abs(periodNote - frame.prediction);
     if (!(distance <= 0.9 || Math.abs(distance - 12) <= 0.9)) return -1;
     if (this.currentNote < 0) {
-      const hopMs = this.config.frameDurationMs;
-      const riseAgeMs = this.guidedRiseFrame >= 0
-        ? (frameIndex - this.guidedRiseFrame) * hopMs : Infinity;
-      const hasRecentRise = this.guidedRiseFrame >= 0 && riseAgeMs <= 180;
-      const slowAgeMs = this.guidedSlowRiseFrame >= 0
-        ? (frameIndex - this.guidedSlowRiseFrame) * hopMs : Infinity;
-      const slowRise = this.guidedSlowRiseFrame >= 0 && slowAgeMs <= 180
-        && rawDb >= this.guidedAttackFloorDb + this.config.attackRiseDb - 2;
-      const agreeMs = this.guidedCandidateStartFrame >= 0
-        ? (frameIndex - this.guidedCandidateStartFrame) * hopMs : 0;
-      const rising = frame.confidence >= this.guidedCandidateStartConfidence + 0.05
-        || (frame.confidence + 0.02 >= this.guidedPreviousConfidence
-          && frame.confidence > this.guidedCandidateStartConfidence);
-      const consistent = agreeMs >= CONSISTENT_PITCH_MS
-        && pitchMatch(period.midi, frame.prediction, this.config.centsTolerance)
-        && (hasRecentRise || slowRise)
-        && this.rawLevelRiseDb(rawDb, CONSISTENT_PITCH_MS) >= CONSISTENT_RISE_DB
-        && (rising || frame.confidence >= this.config.minConfidence);
-      if (!hasRecentRise && !slowRise && frame.confidence < this.config.minConfidence && !consistent) {
-        return -1;
-      }
+      const hasRecentRise = this.guidedRiseFrame >= 0
+        && (frameIndex - this.guidedRiseFrame) * this.config.frameDurationMs <= START_WINDOW_MS;
+      if (!hasRecentRise && frame.confidence < this.config.minConfidence) return -1;
     }
     return periodNote;
-  }
-
-  private trackGuidedCandidate(frame: PitchFrame, frameIndex: number, levelDb: number): void {
-    const period = frame.periodicity;
-    if (
-      this.expectedPitchMask === 0
-      || this.config.frameDurationMs !== 5
-      || !period
-      || levelDb <= this.config.onsetLevelDb
-      || !(frame.prediction > 0 && frame.prediction < 127.5 && frame.confidence > 0)
-    ) {
-      this.guidedCandidateNote = -1;
-      this.guidedCandidateStartFrame = -1;
-      return;
-    }
-    const periodClear = period.clarity >= 0.85 && period.midi > 0 && period.midi < 127.5;
-    const periodNote = periodClear ? quantizeMidi(period.midi) : quantizeMidi(frame.prediction);
-    const distance = Math.abs(periodNote - frame.prediction);
-    const agrees = distance <= 0.9 || Math.abs(distance - 12) <= 0.9;
-    if (!agrees || !this.isExpectedPitchClass(periodNote)) {
-      this.guidedCandidateNote = -1;
-      this.guidedCandidateStartFrame = -1;
-      return;
-    }
-    if (this.guidedCandidateNote !== periodNote) {
-      this.guidedCandidateNote = periodNote;
-      this.guidedCandidateStartFrame = frameIndex;
-      this.guidedCandidateStartConfidence = frame.confidence;
-    }
-    this.guidedPreviousConfidence = frame.confidence;
-  }
-
-  private trackGuidedSlowRise(rawDb: number | undefined, frameIndex: number): void {
-    if (rawDb === undefined || !Number.isFinite(rawDb) || this.currentNote >= 0) return;
-    if (this.guidedPrevRawDb === null) {
-      this.guidedAttackFloorDb = rawDb;
-      this.guidedAttackRiseStartFrame = -1;
-      return;
-    }
-    const rise = this.config.attackRiseDb;
-    if (rawDb >= this.guidedAttackFloorDb + 1.5 && rawDb >= this.guidedPrevRawDb + 0.15) {
-      if (this.guidedAttackRiseStartFrame < 0) this.guidedAttackRiseStartFrame = frameIndex;
-    } else if (this.guidedAttackRiseStartFrame >= 0 && rawDb <= this.guidedAttackFloorDb + 1) {
-      this.guidedAttackRiseStartFrame = -1;
-    }
-    if (rawDb >= this.guidedAttackFloorDb + rise && rawDb >= this.guidedPrevRawDb + 0.25
-      && (this.guidedSlowRiseFrame < 0
-        || (frameIndex - this.guidedSlowRiseFrame) * this.config.frameDurationMs > ONSET_BACKDATE_MAX_MS)) {
-      this.guidedSlowRiseFrame = frameIndex;
-    }
-    if (rawDb <= this.guidedPrevRawDb + 0.5) {
-      this.guidedAttackFloorDb += (rawDb - this.guidedAttackFloorDb) * 0.05;
-    }
-  }
-
-  private resolveGuidedOnsetFrame(frameIndex: number): number {
-    const hopMs = Math.max(1, this.config.frameDurationMs);
-    const earliest = frameIndex - Math.round(ONSET_BACKDATE_MAX_MS / hopMs);
-    const floor = Math.max(this.lastNoteOnFrame + 1, earliest);
-    const candidate = this.guidedCandidateStartFrame >= 0
-      ? this.guidedCandidateStartFrame
-      : this.pitchStableStartFrame;
-    const hopRise = this.guidedRiseFrame;
-    const slowRise = this.guidedSlowRiseFrame;
-    const climb = this.guidedAttackRiseStartFrame;
-    const rise = climb >= 0 && (slowRise >= 0 || hopRise < 0)
-      ? climb
-      : hopRise >= 0 && slowRise >= 0
-        ? Math.max(hopRise, slowRise)
-        : hopRise >= 0 ? hopRise : slowRise >= 0 ? slowRise : candidate;
-    return Math.max(candidate, rise, floor);
   }
 
   /** 期待音がある 5ms / 10ms(low24k) 経路でも、自由演奏と同じ周期の乱れを記録する。 */
@@ -1017,21 +832,9 @@ export class PitchOnsetTracker {
     this.lastJumpFrame = -1;
     this.slowRecovery = false;
     this.riseFrame = -1;
-    this.slowRiseFrame = -1;
-    this.attackRiseStartFrame = -1;
-    this.attackFloorDb = 0;
     this.pitchStableCount = 0;
     this.lastStableNote = -1;
     this.pitchStableStartFrame = -1;
-    this.candidateStartFrame = -1;
-    this.candidateNote = -1;
-    this.candidateStartConfidence = 0;
-    this.candidateLowestMidi = 0;
-    this.candidateHighestMidi = 0;
-    this.previousConfidence = 0;
-    this.adjacentSettleFrame = -1;
-    this.clearCurrentFrame = -1;
-    this.adjacentPeriodFrame = -1;
   }
 
   /** 欠落ギャップ内の 5ms 音声ホップから包絡・周期乱れ証拠だけを更新する（発音はしない）。 */
@@ -1065,8 +868,6 @@ export class PitchOnsetTracker {
       if ((clarity < breakThreshold || transientBreak) && !withinRepeatGuard) {
         this.guidedBreakFrame = frameIndex;
       }
-      // 復元できた欠落ホップは連続観測として扱い、候補開始を捨てない。
-      this.guidedLastProcessedFrame = frameIndex;
       return;
     }
     const first = this.periodFrame < 0 || this.periodFrame !== frameIndex - 1;
@@ -1120,12 +921,9 @@ export class PitchOnsetTracker {
     }
     const riseDb = rawDb - this.rawTroughDb;
     const hasBreak = this.lastBreakFrame >= 0 && (frameIndex - this.lastBreakFrame) * hopMs <= GUIDED_REPEAT_BREAK_MS;
-    if (previous >= 0 && rawDb <= this.noteRawPeakDb - this.config.repeatDipDb) {
-      this.periodicDipSeen = true;
-    }
     if (previous < 0) {
       if (riseDb >= this.config.attackRiseDb) this.rawAttackFrame = frameIndex;
-    } else if (pastAttackGuard && hasBreak && this.periodicDipSeen
+    } else if (pastAttackGuard && hasBreak
       && this.noteRawPeakDb - this.rawTroughDb >= this.config.repeatDipDb
       && (this.rawAttackFrame < 0 || (frameIndex - this.rawAttackFrame) * hopMs >= 50)) {
       const standardRecovery = riseDb >= REATTACK_RISE_DB
@@ -1150,20 +948,11 @@ export class PitchOnsetTracker {
     if (first) {
       this.smoothedRawDb = rawDb;
       this.levelVariationDb = 0;
-      this.attackFloorDb = rawDb;
-      this.attackRiseStartFrame = -1;
     } else {
       const delta = rawDb - this.previousRawDb;
       if (delta >= REATTACK_RISE_DB) this.lastJumpFrame = frameIndex;
       const steadyBackground = this.levelVariationDb <= 0.5;
       const rise = this.config.attackRiseDb;
-      if (this.getAttackReferenceNote() < 0) {
-        if (rawDb >= this.attackFloorDb + 1.5 && rawDb >= this.previousRawDb + 0.15) {
-          if (this.attackRiseStartFrame < 0) this.attackRiseStartFrame = frameIndex;
-        } else if (this.attackRiseStartFrame >= 0 && rawDb <= this.attackFloorDb + 1) {
-          this.attackRiseStartFrame = -1;
-        }
-      }
       if (delta >= (steadyBackground ? rise / 2 : 5)
         && (this.riseFrame < 0 || (frameIndex - this.riseFrame) * hopMs > ATTACK_PEAK_MS)) {
         this.riseFrame = frameIndex;
@@ -1174,18 +963,6 @@ export class PitchOnsetTracker {
         // Limit carry-over from a loud preceding note after a rest.
         const baseline = Math.min(this.smoothedRawDb, this.previousRawDb + rise);
         this.riseThresholdDb = steadyBackground ? this.previousRawDb + rise : baseline + BACKGROUND_CONTRAST_DB;
-      } else if (
-        this.getAttackReferenceNote() < 0
-        && rawDb >= this.attackFloorDb + rise
-        && rawDb >= this.previousRawDb + 0.25
-        && (this.slowRiseFrame < 0 || (frameIndex - this.slowRiseFrame) * hopMs > ONSET_BACKDATE_MAX_MS)
-      ) {
-        // Slow attacks can climb by less than 5 dB per hop. Keep this off the
-        // hop-rise path so a quiet recovering tail cannot use the old gates.
-        this.slowRiseFrame = frameIndex;
-      }
-      if (this.getAttackReferenceNote() < 0 && rawDb <= this.previousRawDb + 0.5) {
-        this.attackFloorDb += (rawDb - this.attackFloorDb) * 0.05;
       }
       this.levelVariationDb += (Math.abs(delta) - this.levelVariationDb) * 0.125;
       const weight = rawDb > this.smoothedRawDb ? 0.1 : 0.025;
@@ -1235,8 +1012,7 @@ export class PitchOnsetTracker {
     const modelOnly = period.clarity < 0.5 && modelVoiced && noRecentPeriod;
     // A quiet initial note needs an actual attack. Steady fan hum and a late
     // resonance can both have a clear period and a plausible weak prediction.
-    const canStart = previous >= 0 || modelVoiced
-      || (this.rawAttackFrame >= 0 && attackAgeMs <= 80);
+    const canStart = previous >= 0 || modelVoiced || (this.rawAttackFrame >= 0 && attackAgeMs <= 80);
     const audible = canStart && validModel && rawDb > rawFloorDb && levelDb > this.config.onsetLevelDb;
     const voiceModelMatch = modelVoiced
       && frame.confidence >= Math.max(0.65, this.config.minConfidence)
@@ -1275,33 +1051,8 @@ export class PitchOnsetTracker {
     this.previousPeriodMidi = period.midi;
     const distance = Math.abs(note - frame.prediction);
     const agrees = distance <= 0.9 || Math.abs(distance - 12) <= 0.9;
-    // Keep the pitch candidate even before the start gate opens, so a slow
-    // attack can backdate to the first agreeing observation.
-    const periodNote = clear ? quantizeMidi(period.midi) : -1;
-    const periodDistance = Math.abs(periodNote - frame.prediction);
-    const periodAgrees = periodNote > 0 && validModel
-      && (periodDistance <= 0.9 || Math.abs(periodDistance - 12) <= 0.9);
-    if (note > 0 && agrees) this.modelSupportFrame = frameIndex;
-    const modelNote = validModel ? quantizeMidi(frame.prediction) : -1;
-    // Period clarity often lags a slow attack. Keep the model candidate until
-    // the period is clear enough to confirm or reject the same pitch.
-    const agreedNote = note > 0 && agrees ? note
-      : periodAgrees ? periodNote
-        : !clear && modelNote > 0 ? modelNote : -1;
-    if (agreedNote > 0) {
-      if (this.candidateNote !== agreedNote) {
-        this.candidateNote = agreedNote;
-        this.candidateStartFrame = frameIndex;
-        this.candidateStartConfidence = frame.confidence;
-        this.candidateLowestMidi = period.midi;
-        this.candidateHighestMidi = period.midi;
-      } else {
-        this.candidateLowestMidi = Math.min(this.candidateLowestMidi, period.midi);
-        this.candidateHighestMidi = Math.max(this.candidateHighestMidi, period.midi);
-      }
-    } else {
-      this.candidateNote = -1;
-      this.candidateStartFrame = -1;
+    if (note > 0 && agrees) {
+      this.modelSupportFrame = frameIndex;
     }
     this.pitchStableCount += 1;
     // A click can give one or two confident predictions without a period.
@@ -1332,57 +1083,20 @@ export class PitchOnsetTracker {
       && (immediate || fastGuidedRepeat || fastLegatoSwitch || this.pitchStableCount >= required);
     const riseAgeMs = this.riseFrame < 0 ? Infinity : (frameIndex - this.riseFrame) * hopMs;
     const passesGuard = previous < 0 || (same && repeatActive ? pastRepeatGuard : pastGuard);
-    const adjacent = previous >= 0
-      && this.currentNote >= 0
-      && note > 0
-      && Math.abs(note - this.currentNote) === 1;
-    if (this.currentNote >= 0 && frame.prediction > 0
-      && pitchMatch(frame.prediction, this.currentNote, ADJACENT_CLEAR_CENTS)) {
-      this.clearCurrentFrame = frameIndex;
-    }
-    if (!adjacent || pitchMatch(frame.prediction, this.currentNote, ADJACENT_HOLD_CENTS)
-      || !pitchMatch(frame.prediction, note, this.config.centsTolerance)) {
-      this.adjacentSettleFrame = -1;
-    } else if (this.adjacentSettleFrame < 0) {
-      this.adjacentSettleFrame = frameIndex;
-    }
-    const clearCurrentAgeMs = this.clearCurrentFrame < 0
-      ? Infinity : (frameIndex - this.clearCurrentFrame) * hopMs;
-    const recentAttack = this.rawAttackFrame >= 0 && attackAgeMs <= ADJACENT_ATTACK_MS;
-    // A new key can land 30 cents sharp of the neighbour. Held singing on the
-    // same boundary has not just been clearly on the current note.
-    const attackedAdjacentStep = adjacent
-      && (recentAttack || riseAgeMs <= ADJACENT_ATTACK_MS)
-      && clearCurrentAgeMs <= ADJACENT_CLEAR_MS
-      && Math.abs(frame.prediction - note) < Math.abs(frame.prediction - this.currentNote);
-    const periodOnNeighbor = adjacent
-      && period.midi > 0
-      && pitchMatch(period.midi, note, ADJACENT_PERIOD_CENTS)
-      && Math.abs(period.midi - this.currentNote) * 100 > ADJACENT_PERIOD_LEAVE_CENTS;
-    if (!periodOnNeighbor) this.adjacentPeriodFrame = -1;
-    else if (this.adjacentPeriodFrame < 0) this.adjacentPeriodFrame = frameIndex;
-    const periodNeighborReady = this.adjacentPeriodFrame >= 0
-      && (frameIndex - this.adjacentPeriodFrame) * hopMs >= ADJACENT_HOLD_MS;
-    const adjacentDrift = adjacent && !attackedAdjacentStep && !periodNeighborReady
-      && (this.adjacentSettleFrame < 0
-        || (frameIndex - this.adjacentSettleFrame) * hopMs < ADJACENT_HOLD_MS);
     // A transient can briefly land on the adjacent semitone. Also reject
     // pitch drift on a fading tail unless the model or a new rise supports it.
-    if (confirmed && passesGuard && !repeatHold && !adjacentDrift
+    if (confirmed && passesGuard && !repeatHold
       && (previous < 0 || this.rawAttackFrame < 0 || attackAgeMs >= 20 || period.clarity >= 0.9)
       && (starting || fresh || modelVoiced || rawDb >= this.noteRawPeakDb - 12 || riseAgeMs <= START_WINDOW_MS)
-      && (!starting || immediate || this.canStartPeriodicNote(
-        period, rawDb, riseAgeMs, modelVoiced, frame.confidence, agrees, frameIndex, frame.prediction,
-      ))
+      && (!starting || immediate || this.canStartPeriodicNote(period, rawDb, riseAgeMs, modelVoiced, frame.confidence, agrees))
       // Beating can recover slowly to an almost perfectly periodic waveform.
       && (!same || !this.slowRecovery || period.clarity < 0.98)
       && (fresh || (!same && !this.isRecentlyReleased(note, frameIndex)))) {
       // Never backdate a newly corroborated pitch through a long disagreement.
-      const onset = this.resolveCorroboratedOnsetFrame(frameIndex, same, required);
+      const onset = same ? this.rawAttackFrame : Math.max(this.pitchStableStartFrame, frameIndex - required + 1);
       if (this.currentNote >= 0) this.emitNoteOff(events, this.currentNote, frameIndex);
-      this.emitNoteOn(events, note, frameIndex, onset,
+      this.emitNoteOn(events, note, frameIndex, Math.max(onset, this.lastNoteOnFrame + 1),
         levelDb, frame.attackDb, false, rawDb, frame.confidence);
-      this.previousConfidence = frame.confidence;
       this.rawAttackFrame = -1;
       this.rawTroughFrame = -1;
       this.minBreakClarity = 1;
@@ -1405,21 +1119,14 @@ export class PitchOnsetTracker {
       this.releaseCount = 0;
       this.pendingOff = false;
     }
-    this.previousConfidence = frame.confidence;
   }
 
   private canStartPeriodicNote(
     period: NonNullable<PitchFrame['periodicity']>, rawDb: number, riseAgeMs: number, modelVoiced: boolean,
-    confidence: number, agrees: boolean, frameIndex: number, prediction: number,
+    confidence: number, agrees: boolean,
   ): boolean {
     const durationMs = this.pitchStableCount * this.config.frameDurationMs;
     const clarity = period.clarity;
-    // A confident model pitch is more trustworthy than a subharmonic period.
-    // While confidence is still climbing, a quiet key may follow the period.
-    if (confidence >= SUBHARMONIC_START_CONFIDENCE
-      && prediction - period.midi >= 11.1 && prediction - period.midi <= 12.9) {
-      return false;
-    }
     // Outside the lag range, accept a sustained voiced prediction after a
     // full window even if the level was already high when tracking resumed.
     if (clarity < 0.5) return durationMs >= (riseAgeMs <= 80 ? 40 : START_WINDOW_MS);
@@ -1442,11 +1149,6 @@ export class PitchOnsetTracker {
           && pitchMatch(period.midi, this.clearestPeriodMidi, 10) && !period.upperHarmonicsDominate) return true;
       }
     }
-    if (this.hasConsistentPitchEvidence(
-      period, rawDb, confidence, agrees, frameIndex, riseAgeMs, prediction,
-    )) {
-      return true;
-    }
     // Sustained singing / slow attack route (high model confidence with modest vibrato).
     if (modelVoiced
       && agrees
@@ -1458,90 +1160,6 @@ export class PitchOnsetTracker {
     }
     // A slow attack or an already sounding key needs independent voicing.
     return modelVoiced && steady && centered && durationMs >= START_WINDOW_MS;
-  }
-
-  /** Pitch agreement can confirm a slow attack before voicing confidence peaks. */
-  private hasConsistentPitchEvidence(
-    period: NonNullable<PitchFrame['periodicity']>,
-    rawDb: number,
-    confidence: number,
-    agrees: boolean,
-    frameIndex: number,
-    riseAgeMs: number,
-    prediction: number,
-  ): boolean {
-    if (!agrees || this.candidateStartFrame < 0 || this.candidateNote !== this.lastStableNote) return false;
-    const hopMs = this.config.frameDurationMs;
-    if ((frameIndex - this.candidateStartFrame) * hopMs < CONSISTENT_PITCH_MS) return false;
-    if (period.clarity < 0.9 || period.midi <= 0 || period.midi >= 127.5) return false;
-    // High-confidence vowels already have the older gates. This path is only
-    // for a slow attack whose pitch is clear before voicing confidence peaks.
-    if (confidence < 0.2 || confidence >= this.config.minConfidence) return false;
-    const spreadCents = (this.candidateHighestMidi - this.candidateLowestMidi) * 100;
-    // Early settling can exceed the cents gate; a glide keeps moving every hop.
-    if (spreadCents > this.config.centsTolerance && this.steadyPeriodSteps < 2) return false;
-    if (period.upperHarmonicsDominate && confidence < this.config.minConfidence) return false;
-    if (!pitchMatch(period.midi, this.lastStableNote, this.config.centsTolerance)) return false;
-    // Octave agreement can start a subharmonic. The fast path needs the same pitch.
-    if (!pitchMatch(period.midi, prediction, this.config.centsTolerance)) return false;
-    // A slow swell keeps rising after the first hop, so the attack stays open
-    // while the level remains above the pre-onset background.
-    const hopRise = this.riseFrame >= 0
-      && this.risePeakDb >= this.riseThresholdDb
-      && rawDb >= this.riseThresholdDb - 6
-      && (riseAgeMs <= ONSET_BACKDATE_MAX_MS || rawDb >= this.risePeakDb - 3);
-    const slowAgeMs = this.slowRiseFrame < 0 ? Infinity : (frameIndex - this.slowRiseFrame) * hopMs;
-    const slowRise = this.slowRiseFrame >= 0
-      && rawDb >= this.attackFloorDb + this.config.attackRiseDb - 2
-      && (slowAgeMs <= ONSET_BACKDATE_MAX_MS || rawDb >= this.attackFloorDb + this.config.attackRiseDb);
-    if (!hopRise && !slowRise) return false;
-    if (this.rawLevelRiseDb(rawDb, CONSISTENT_PITCH_MS) < CONSISTENT_RISE_DB) return false;
-    if (hopRise && rawDb < this.risePeakDb - 8) return false;
-    // 減衰尾の小さな戻りは、直前ピークから十分離れていれば新しい緩やかな発音にしない。
-    if (!hopRise && Number.isFinite(this.lastReleasedRawPeakDb)
-      && rawDb < this.lastReleasedRawPeakDb - 12
-      && confidence < this.config.minConfidence) {
-      return false;
-    }
-    const rising = confidence >= this.candidateStartConfidence + 0.05
-      || (confidence + 0.02 >= this.previousConfidence && confidence > this.candidateStartConfidence);
-    return rising || confidence >= this.config.minConfidence;
-  }
-
-  private rememberRawLevel(rawDb: number): void {
-    this.rawLevelRing[this.rawLevelRingPos] = rawDb;
-    this.rawLevelRingPos = (this.rawLevelRingPos + 1) % RAW_LEVEL_RING;
-    if (this.rawLevelRingFilled < RAW_LEVEL_RING) this.rawLevelRingFilled += 1;
-  }
-
-  private rawLevelRiseDb(rawDb: number, windowMs: number): number {
-    const frames = Math.max(1, Math.round(windowMs / this.config.frameDurationMs));
-    if (this.rawLevelRingFilled <= frames) return Number.NEGATIVE_INFINITY;
-    const index = (this.rawLevelRingPos - 1 - frames + RAW_LEVEL_RING * 2) % RAW_LEVEL_RING;
-    return rawDb - this.rawLevelRing[index];
-  }
-
-  private resolveCorroboratedOnsetFrame(frameIndex: number, same: boolean, required: number): number {
-    const hopMs = Math.max(1, this.config.frameDurationMs);
-    const earliest = frameIndex - Math.round(ONSET_BACKDATE_MAX_MS / hopMs);
-    const floor = Math.max(this.lastNoteOnFrame + 1, earliest);
-    if (same && this.rawAttackFrame >= 0) {
-      return Math.max(this.rawAttackFrame, floor);
-    }
-    const candidate = this.candidateStartFrame >= 0
-      ? this.candidateStartFrame
-      : Math.max(this.pitchStableStartFrame, frameIndex - required + 1);
-    const hopRise = this.riseFrame;
-    const slowRise = this.slowRiseFrame;
-    const climb = this.attackRiseStartFrame;
-    // Fast hop rises keep the existing onset. Slow climbs backdate to the
-    // first lift above the floor, still no earlier than the pitch candidate.
-    const rise = climb >= 0 && slowRise >= 0 && hopRise < 0
-      ? climb
-      : hopRise >= 0 && slowRise >= 0
-        ? Math.max(hopRise, slowRise)
-        : hopRise >= 0 ? hopRise : slowRise >= 0 ? slowRise : candidate;
-    return Math.max(candidate, rise, floor);
   }
 
   private shouldStartNoteOn(
@@ -1764,7 +1382,6 @@ export class PitchOnsetTracker {
     } else {
       this.noteRawPeakDb = -Infinity;
     }
-    this.periodicDipSeen = false;
     events.push({ type: 'noteOn', note, frameIndex, onsetFrameIndex });
   }
 
@@ -2088,7 +1705,6 @@ export class PitchOnsetTracker {
     this.suspendedNoteExpectedAtOnset = this.currentNoteExpectedAtOnset;
     this.suspendedNote = note;
     this.suspendedNoteOffFrame = frameIndex;
-    this.lastReleasedRawPeakDb = this.noteRawPeakDb;
     this.unvoicedAfterOffFrames = 0;
     this.currentNote = -1;
     this.noteOnFrame = -1;
