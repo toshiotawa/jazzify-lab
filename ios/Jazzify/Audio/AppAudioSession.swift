@@ -148,6 +148,122 @@ final class AppAudioSession {
         )
     }
 
+    /// 音楽向けエコーキャンセルは、確定した内蔵マイク + 内蔵スピーカーだけを対象にする。
+    /// 空経路・受話口・外部機器は対象外。`shouldDefaultToSpeaker` とは判定を分ける。
+    static func shouldPreferEchoCancelledInput(
+        recordingEnabled: Bool,
+        category: AVAudioSession.Category,
+        mode: AVAudioSession.Mode,
+        isAvailable: Bool,
+        currentInputs: [AVAudioSession.Port],
+        currentOutputs: [AVAudioSession.Port],
+        availableInputs: [AVAudioSession.Port]
+    ) -> Bool {
+        guard recordingEnabled, isAvailable else { return false }
+        guard category == .playAndRecord, mode == .default else { return false }
+        guard !currentInputs.isEmpty, !currentOutputs.isEmpty else { return false }
+        guard currentInputs.allSatisfy({ $0 == .builtInMic }) else { return false }
+        guard currentOutputs.allSatisfy({ $0 == .builtInSpeaker }) else { return false }
+        // 接続直後、実際の経路がまだ本体でも外部入力が見えていれば有効化しない。
+        if availableInputs.contains(where: { $0 != .builtInMic }) {
+            return false
+        }
+        return true
+    }
+
+    /// 希望値が変わるときだけ適用する。解除は対応可否を見ない。
+    static func echoCancelledInputPreferenceToApply(
+        currentlyPreferred: Bool,
+        desired: Bool
+    ) -> Bool? {
+        currentlyPreferred == desired ? nil : desired
+    }
+
+    /// USB など対象外経路が確定したときだけ、希望値の残留をその場で落とす。
+    /// 空経路は遷移中の可能性があるため、ここでは解除しない。
+    static func shouldClearEchoCancelledInputPreference(
+        currentlyPreferred: Bool,
+        currentInputs: [AVAudioSession.Port],
+        currentOutputs: [AVAudioSession.Port],
+        availableInputs: [AVAudioSession.Port]
+    ) -> Bool {
+        guard currentlyPreferred else { return false }
+        if availableInputs.contains(where: { $0 != .builtInMic }) {
+            return true
+        }
+        if currentInputs.contains(where: { $0 != .builtInMic }) {
+            return true
+        }
+        if currentOutputs.contains(where: { $0 != .builtInSpeaker }) {
+            return true
+        }
+        return false
+    }
+
+    private func shouldPreferEchoCancelledInput(_ session: AVAudioSession) -> Bool {
+        let isAvailable: Bool
+        if #available(iOS 18.2, *) {
+            isAvailable = session.isEchoCancelledInputAvailable
+        } else {
+            isAvailable = false
+        }
+        let route = session.currentRoute
+        return Self.shouldPreferEchoCancelledInput(
+            recordingEnabled: recordingEnabled,
+            category: session.category,
+            mode: session.mode,
+            isAvailable: isAvailable,
+            currentInputs: route.inputs.map(\.portType),
+            currentOutputs: route.outputs.map(\.portType),
+            availableInputs: (session.availableInputs ?? []).map(\.portType)
+        )
+    }
+
+    private func echoCancelledInputPreferenceMatches(_ session: AVAudioSession) -> Bool {
+        guard #available(iOS 18.2, *) else { return true }
+        return session.prefersEchoCancelledInput == shouldPreferEchoCancelledInput(session)
+    }
+
+    /// - Returns: 希望値を実際に変更した場合 true。
+    @discardableResult
+    private func applyEchoCancelledInputPreference(
+        _ session: AVAudioSession,
+        desired: Bool
+    ) -> Bool {
+        guard #available(iOS 18.2, *) else { return false }
+        guard let value = Self.echoCancelledInputPreferenceToApply(
+            currentlyPreferred: session.prefersEchoCancelledInput,
+            desired: desired
+        ) else {
+            return false
+        }
+        // 有効化は対応時のみ。解除は非対応・経路変更後でも希望値の残留を防ぐ。
+        if value, !session.isEchoCancelledInputAvailable {
+            return false
+        }
+        suppressAutomaticReconfigure(for: Self.automaticReconfigureSuppression)
+        do {
+            try session.setPrefersEchoCancelledInput(value)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    private func clearEchoCancelledInputIfRouteIneligible(_ session: AVAudioSession) {
+        guard #available(iOS 18.2, *) else { return }
+        let route = session.currentRoute
+        guard Self.shouldClearEchoCancelledInputPreference(
+            currentlyPreferred: session.prefersEchoCancelledInput,
+            currentInputs: route.inputs.map(\.portType),
+            currentOutputs: route.outputs.map(\.portType),
+            availableInputs: (session.availableInputs ?? []).map(\.portType)
+        ) else {
+            return
+        }
+        _ = applyEchoCancelledInputPreference(session, desired: false)
+    }
+
     /// 現在接続されている入力ルートが提供するチャンネル数（最低 1）。
     var availableInputChannelCount: Int {
         let session = AVAudioSession.sharedInstance()
@@ -207,8 +323,9 @@ final class AppAudioSession {
             guard let lastApplied = lastAppliedSampleRate, currentSampleRate > 0 else { return false }
             return AudioOutputFormatResolver.sampleRatesMatch(currentSampleRate, lastApplied)
         }()
+        let echoPreferenceMatches = echoCancelledInputPreferenceMatches(session)
 
-        if !force, categoryMatches, optionsMatch, modeMatches, bufferMatches, sampleRateMatches {
+        if !force, categoryMatches, optionsMatch, modeMatches, bufferMatches, sampleRateMatches, echoPreferenceMatches {
             return false
         }
 
@@ -216,6 +333,12 @@ final class AppAudioSession {
         let previousSampleRate = lastAppliedSampleRate
 
         suppressAutomaticReconfigure(for: Self.automaticReconfigureSuppression)
+
+        // `.playback` へ戻す前に希望値を落とす。カテゴリ変更後は API が無効になる。
+        var echoPreferenceChanged = false
+        if !recordingEnabled {
+            echoPreferenceChanged = applyEchoCancelledInputPreference(session, desired: false)
+        }
 
         // 入力変更の通知だけで同じ録音カテゴリを再設定しない。
         if !recordingEnabled || !categoryMatches || !optionsMatch || !modeMatches {
@@ -245,6 +368,10 @@ final class AppAudioSession {
             if maxChannels > 1 {
                 try? session.setPreferredInputNumberOfChannels(min(maxChannels, 32))
             }
+            echoPreferenceChanged = applyEchoCancelledInputPreference(
+                session,
+                desired: shouldPreferEchoCancelledInput(session)
+            ) || echoPreferenceChanged
         }
 
         let updatedSampleRate = session.sampleRate
@@ -263,6 +390,7 @@ final class AppAudioSession {
             || !modeMatches
             || previousBuffer != targetBuffer
             || sampleRateChanged
+            || echoPreferenceChanged
     }
 
     // MARK: - Private
@@ -352,6 +480,8 @@ final class AppAudioSession {
     private func handleRouteChange(_ notification: Notification) {
         guard let reasonValue = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
               let reason = AVAudioSession.RouteChangeReason(rawValue: reasonValue) else {
+            VoiceSpeakerBleedCoordinator.shared.refreshRouteFromSession()
+            clearEchoCancelledInputIfRouteIneligible(AVAudioSession.sharedInstance())
             scheduleReconfigure()
             return
         }
@@ -359,8 +489,12 @@ final class AppAudioSession {
         switch reason {
         case .oldDeviceUnavailable, .newDeviceAvailable:
             VoiceSpeakerBleedCoordinator.shared.refreshRouteFromSession()
+            clearEchoCancelledInputIfRouteIneligible(AVAudioSession.sharedInstance())
             scheduleReconfigure()
         case .categoryChange, .routeConfigurationChange, .override:
+            VoiceSpeakerBleedCoordinator.shared.refreshRouteFromSession()
+            // 同一サンプルレートの抑制より先に、対象外経路の希望値残留を落とす。
+            clearEchoCancelledInputIfRouteIneligible(AVAudioSession.sharedInstance())
             if AudioOutputFormatResolver.shouldSuppressRouteChange(
                 reason: reason,
                 withinSuppressionWindow: isWithinAutomaticReconfigureSuppression,
@@ -371,7 +505,8 @@ final class AppAudioSession {
             }
             scheduleReconfigure()
         default:
-            break
+            VoiceSpeakerBleedCoordinator.shared.refreshRouteFromSession()
+            clearEchoCancelledInputIfRouteIneligible(AVAudioSession.sharedInstance())
         }
     }
 

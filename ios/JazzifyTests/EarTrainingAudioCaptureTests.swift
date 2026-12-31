@@ -112,6 +112,109 @@ final class EarTrainingAudioCaptureTests: XCTestCase {
         XCTAssertFalse(AppAudioSession.shouldDefaultToSpeaker(inputs: [.builtInMic], outputs: [.usbAudio]))
     }
 
+    func testEchoCancelledInputOnlyForConfirmedBuiltInSpeakerRoute() {
+        XCTAssertTrue(Self.shouldPreferEcho(currentInputs: [.builtInMic], currentOutputs: [.builtInSpeaker]))
+        XCTAssertFalse(Self.shouldPreferEcho(isAvailable: false, currentInputs: [.builtInMic], currentOutputs: [.builtInSpeaker]))
+        XCTAssertFalse(Self.shouldPreferEcho(currentInputs: [], currentOutputs: [.builtInSpeaker]))
+        XCTAssertFalse(Self.shouldPreferEcho(currentInputs: [.builtInMic], currentOutputs: []))
+        XCTAssertFalse(Self.shouldPreferEcho(currentInputs: [.builtInMic], currentOutputs: [.builtInReceiver]))
+        XCTAssertFalse(Self.shouldPreferEcho(currentInputs: [.usbAudio], currentOutputs: [.builtInSpeaker]))
+        XCTAssertFalse(Self.shouldPreferEcho(currentInputs: [.builtInMic], currentOutputs: [.usbAudio]))
+        XCTAssertFalse(Self.shouldPreferEcho(currentInputs: [.builtInMic], currentOutputs: [.headphones]))
+        XCTAssertFalse(Self.shouldPreferEcho(currentInputs: [.builtInMic], currentOutputs: [.bluetoothA2DP]))
+        XCTAssertFalse(Self.shouldPreferEcho(
+            currentInputs: [.builtInMic],
+            currentOutputs: [.builtInSpeaker],
+            availableInputs: [.builtInMic, .usbAudio]
+        ))
+        XCTAssertFalse(Self.shouldPreferEcho(
+            recordingEnabled: false,
+            currentInputs: [.builtInMic],
+            currentOutputs: [.builtInSpeaker]
+        ))
+        XCTAssertFalse(Self.shouldPreferEcho(
+            category: .playback,
+            currentInputs: [.builtInMic],
+            currentOutputs: [.builtInSpeaker]
+        ))
+    }
+
+    func testEchoCancelledInputClearsLeftoverPreferenceOnExternalRoute() {
+        XCTAssertTrue(AppAudioSession.shouldClearEchoCancelledInputPreference(
+            currentlyPreferred: true,
+            currentInputs: [.usbAudio],
+            currentOutputs: [.usbAudio],
+            availableInputs: [.usbAudio]
+        ))
+        XCTAssertTrue(AppAudioSession.shouldClearEchoCancelledInputPreference(
+            currentlyPreferred: true,
+            currentInputs: [.builtInMic],
+            currentOutputs: [.builtInSpeaker],
+            availableInputs: [.builtInMic, .headsetMic]
+        ))
+        XCTAssertFalse(AppAudioSession.shouldClearEchoCancelledInputPreference(
+            currentlyPreferred: true,
+            currentInputs: [.builtInMic],
+            currentOutputs: [.builtInSpeaker],
+            availableInputs: [.builtInMic]
+        ))
+        XCTAssertFalse(AppAudioSession.shouldClearEchoCancelledInputPreference(
+            currentlyPreferred: true,
+            currentInputs: [],
+            currentOutputs: [],
+            availableInputs: []
+        ))
+        XCTAssertFalse(AppAudioSession.shouldClearEchoCancelledInputPreference(
+            currentlyPreferred: false,
+            currentInputs: [.usbAudio],
+            currentOutputs: [.usbAudio],
+            availableInputs: [.usbAudio]
+        ))
+    }
+
+    func testEchoCancelledInputRouteRoundTripAndReapplyGuard() {
+        XCTAssertTrue(Self.shouldPreferEcho(currentInputs: [.builtInMic], currentOutputs: [.builtInSpeaker]))
+        XCTAssertFalse(Self.shouldPreferEcho(currentInputs: [.usbAudio], currentOutputs: [.usbAudio]))
+        XCTAssertTrue(AppAudioSession.shouldClearEchoCancelledInputPreference(
+            currentlyPreferred: true,
+            currentInputs: [.usbAudio],
+            currentOutputs: [.usbAudio],
+            availableInputs: [.usbAudio]
+        ))
+        XCTAssertTrue(Self.shouldPreferEcho(currentInputs: [.builtInMic], currentOutputs: [.builtInSpeaker]))
+
+        XCTAssertEqual(
+            AppAudioSession.echoCancelledInputPreferenceToApply(currentlyPreferred: false, desired: true),
+            true
+        )
+        XCTAssertEqual(
+            AppAudioSession.echoCancelledInputPreferenceToApply(currentlyPreferred: true, desired: false),
+            false
+        )
+        XCTAssertNil(AppAudioSession.echoCancelledInputPreferenceToApply(currentlyPreferred: true, desired: true))
+        XCTAssertNil(AppAudioSession.echoCancelledInputPreferenceToApply(currentlyPreferred: false, desired: false))
+    }
+
+    private static func shouldPreferEcho(
+        recordingEnabled: Bool = true,
+        category: AVAudioSession.Category = .playAndRecord,
+        mode: AVAudioSession.Mode = .default,
+        isAvailable: Bool = true,
+        currentInputs: [AVAudioSession.Port],
+        currentOutputs: [AVAudioSession.Port],
+        availableInputs: [AVAudioSession.Port] = [.builtInMic]
+    ) -> Bool {
+        AppAudioSession.shouldPreferEchoCancelledInput(
+            recordingEnabled: recordingEnabled,
+            category: category,
+            mode: mode,
+            isAvailable: isAvailable,
+            currentInputs: currentInputs,
+            currentOutputs: currentOutputs,
+            availableInputs: availableInputs
+        )
+    }
+
     func testCanActivateAudioBlocksBackgroundState() {
         XCTAssertFalse(AppAudioSession.canActivateAudio(applicationState: .background, isBackgrounded: false))
         XCTAssertFalse(AppAudioSession.canActivateAudio(applicationState: .active, isBackgrounded: true))
