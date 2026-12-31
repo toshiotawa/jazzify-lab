@@ -59,3 +59,48 @@ export const lickDemoForCategory = (category: string): LickDemo | undefined => d
 export const lickDemoLoopDurationSec = (entry: Pick<LickDemo, 'bpm' | 'measures' | 'beatsPerMeasure'>): number => (
   (Math.max(1, entry.measures) * Math.max(1, entry.beatsPerMeasure) * 60) / Math.max(1, entry.bpm)
 );
+
+const LICK_DEMO_LANDSCAPE_MAX_PORTRAIT_WIDTH = 767;
+const LICK_DEMO_BATTLE_MIN_HEIGHT = 480;
+
+interface LickDemoLandscapeLayout {
+  readonly rotate: boolean;
+  readonly widthPx: number;
+  readonly heightPx: number;
+  readonly scale: number;
+}
+
+/** スマホ縦持ちのとき、デモを横画面レイアウトへ回す。 */
+const shouldRotateLickDemoToLandscape = (viewportWidth: number, viewportHeight: number): boolean => (
+  viewportWidth > 0
+  && viewportHeight > viewportWidth
+  && viewportWidth <= LICK_DEMO_LANDSCAPE_MAX_PORTRAIT_WIDTH
+);
+
+/** 縦持ちスマホでは横画面サイズの舞台を回し、戦闘キャンバスの最低高さを確保する。 */
+export const lickDemoLandscapeLayout = (
+  viewportWidth: number,
+  viewportHeight: number,
+  headerHeight: number,
+): LickDemoLandscapeLayout => {
+  const rotate = shouldRotateLickDemoToLandscape(viewportWidth, viewportHeight);
+  const visualWidth = rotate ? viewportHeight : viewportWidth;
+  const visualHeight = rotate ? viewportWidth : viewportHeight;
+  const minLayoutHeight = LICK_DEMO_BATTLE_MIN_HEIGHT + Math.max(0, headerHeight);
+  if (!rotate && visualHeight >= minLayoutHeight) {
+    return {
+      rotate: false,
+      widthPx: viewportWidth,
+      heightPx: viewportHeight,
+      scale: 1,
+    };
+  }
+  const layoutHeight = Math.max(visualHeight, minLayoutHeight);
+  const scale = visualHeight / layoutHeight;
+  return {
+    rotate,
+    widthPx: visualWidth / scale,
+    heightPx: layoutHeight,
+    scale,
+  };
+};

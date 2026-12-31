@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { lickDemoForCategory, lickDemoLoopDurationSec } from '@/components/landing/lickDemos';
+import {
+  lickDemoForCategory,
+  lickDemoLandscapeLayout,
+  lickDemoLoopDurationSec,
+} from '@/components/landing/lickDemos';
 import {
   createLickDemoCursor,
   lickDemoLoopIndex,
@@ -43,5 +47,21 @@ describe('lick demos', () => {
     expect(takeDueLickDemoHammers(targets, 2, cursor, 120, 4)).toEqual([0]);
     expect(takeDueLickDemoParries(targets, 3.9, cursor)).toEqual([]);
     expect(takeDueLickDemoParries(targets, 4, cursor)).toEqual([0]);
+  });
+
+  it('rotates the demo to landscape on a portrait phone viewport', () => {
+    const layout = lickDemoLandscapeLayout(390, 844, 64);
+    expect(layout.rotate).toBe(true);
+    expect(layout.heightPx).toBe(544);
+    expect(layout.scale).toBeCloseTo(390 / 544);
+    expect(layout.widthPx * layout.scale).toBeCloseTo(844);
+    expect(layout.heightPx * layout.scale).toBeCloseTo(390);
+    expect(lickDemoLandscapeLayout(1280, 800, 64).rotate).toBe(false);
+
+    const phoneLandscape = lickDemoLandscapeLayout(844, 390, 64);
+    expect(phoneLandscape.rotate).toBe(false);
+    expect(phoneLandscape.heightPx).toBe(544);
+    expect(phoneLandscape.scale).toBeCloseTo(390 / 544);
+    expect(phoneLandscape.widthPx * phoneLandscape.scale).toBeCloseTo(844);
   });
 });

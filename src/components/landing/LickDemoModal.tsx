@@ -35,7 +35,11 @@ import {
 } from '@/utils/constants';
 import { fetchEarTrainingMusicXml } from '@/utils/prefetchEarTrainingLobbyAssets';
 import { getLickDemoAudioContext, unlockLickDemoAudioContext } from '@/utils/lickDemoAudioContext';
-import { lickDemoLoopDurationSec, type LickDemo } from '@/components/landing/lickDemos';
+import {
+  lickDemoLandscapeLayout,
+  lickDemoLoopDurationSec,
+  type LickDemo,
+} from '@/components/landing/lickDemos';
 import {
   createLickDemoCursor,
   lickDemoHammerTravelSec,
@@ -162,6 +166,7 @@ const midiRange = (targets: readonly ChordOsmdRhythmTarget[]): { minMidi: number
 
 const LickDemoModal: React.FC<LickDemoModalProps> = ({ demo, locale, labels, onClose }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const battleRef = useRef<EarTrainingBattleSceneHandle | null>(null);
@@ -171,10 +176,43 @@ const LickDemoModal: React.FC<LickDemoModalProps> = ({ demo, locale, labels, onC
   const [musicXmlText, setMusicXmlText] = useState<string | null>(null);
   const [retryToken, setRetryToken] = useState(0);
   const [keyboard, setKeyboard] = useState({ minMidi: 48, maxMidi: 84 });
+  const [activeMeasureNumber, setActiveMeasureNumber] = useState(1);
+  const activeMeasureRef = useRef(1);
   const loopDurationSec = lickDemoLoopDurationSec(demo);
   const clockRef = useRef({ startCtxTime: 0, running: false, loopDurationSec });
   clockRef.current.loopDurationSec = loopDurationSec;
   const measureDurationSec = (demo.beatsPerMeasure * 60) / demo.bpm;
+  const battleSnapshotRef = useRef(buildSnapshot(demo, ENEMY_MAX_HP, 1));
+  if (battleSnapshotRef.current.enemyName !== demo.category) {
+    battleSnapshotRef.current = buildSnapshot(demo, ENEMY_MAX_HP, 1);
+  }
+  const [viewportSize, setViewportSize] = useState(() => ({
+    width: typeof window === 'undefined' ? 1280 : window.innerWidth,
+    height: typeof window === 'undefined' ? 800 : window.innerHeight,
+  }));
+  const [headerHeight, setHeaderHeight] = useState(64);
+  const landscapeLayout = lickDemoLandscapeLayout(
+    viewportSize.width,
+    viewportSize.height,
+    headerHeight,
+  );
+
+  useEffect(() => {
+    const updateOrientation = (): void => {
+      setViewportSize({ width: window.innerWidth, height: window.innerHeight });
+      const measuredHeader = headerRef.current?.offsetHeight ?? 0;
+      if (measuredHeader > 0) {
+        setHeaderHeight(measuredHeader);
+      }
+    };
+    updateOrientation();
+    window.addEventListener('resize', updateOrientation);
+    window.addEventListener('orientationchange', updateOrientation);
+    return () => {
+      window.removeEventListener('resize', updateOrientation);
+      window.removeEventListener('orientationchange', updateOrientation);
+    };
+  }, []);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -211,11 +249,16 @@ const LickDemoModal: React.FC<LickDemoModalProps> = ({ demo, locale, labels, onC
     let maxMeasure = demo.measures;
     clockRef.current.running = false;
     clockRef.current.startCtxTime = 0;
+    activeMeasureRef.current = 1;
+    setActiveMeasureNumber(1);
+    battleSnapshotRef.current = buildSnapshot(demo, ENEMY_MAX_HP, 1);
 
     const snapshot = (): EarTrainingBattleSnapshot => buildSnapshot(demo, enemyHp, phraseRunId);
 
     const publishSnapshot = (): void => {
-      battleRef.current?.updateSnapshot(snapshot());
+      const next = snapshot();
+      battleSnapshotRef.current = next;
+      battleRef.current?.updateSnapshot(next);
     };
 
     const resetLoopVisuals = (): void => {
@@ -253,6 +296,10 @@ const LickDemoModal: React.FC<LickDemoModalProps> = ({ demo, locale, labels, onC
       }
       const timeSec = lickDemoPhraseTimeSec(elapsed, loopDurationSec);
       const measureNumber = computeOsmdActiveMeasureFromTimeline(timeSec, measureDurationSec, maxMeasure);
+      if (measureNumber !== activeMeasureRef.current) {
+        activeMeasureRef.current = measureNumber;
+        setActiveMeasureNumber(measureNumber);
+      }
       scoreRef.current?.syncPlayhead({
         phraseTimelineSec: timeSec,
         activeMeasureNumber: measureNumber,
@@ -451,14 +498,30 @@ const LickDemoModal: React.FC<LickDemoModalProps> = ({ demo, locale, labels, onC
     <dialog
       ref={dialogRef}
       aria-label={demo.category}
-      className="lick-demo-modal m-0 h-dvh max-h-dvh w-screen max-w-none border-0 bg-slate-950 p-0 text-white backdrop:bg-black/70"
+      className="lick-demo-modal relative m-0 h-dvh max-h-dvh w-screen max-w-none overflow-hidden border-0 bg-slate-950 p-0 text-white backdrop:bg-black/70"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
     >
-      <div className="flex h-full flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+      <div
+        className="flex flex-col"
+        style={landscapeLayout.rotate || landscapeLayout.scale !== 1 ? {
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          width: `${landscapeLayout.widthPx}px`,
+          height: `${landscapeLayout.heightPx}px`,
+          transform: landscapeLayout.rotate
+            ? `translate(-50%, -50%) rotate(90deg) scale(${landscapeLayout.scale})`
+            : `translate(-50%, -50%) scale(${landscapeLayout.scale})`,
+          transformOrigin: 'center center',
+        } : { height: '100%' }}
+      >
+        <header
+          ref={headerRef}
+          className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3"
+        >
           <div className="min-w-0">
             <p className="truncate text-base font-semibold">{demo.category}</p>
             <p className="text-xs text-slate-300">{demo.bpm} BPM · {demo.keyLabel}</p>
@@ -472,7 +535,7 @@ const LickDemoModal: React.FC<LickDemoModalProps> = ({ demo, locale, labels, onC
             <span aria-hidden="true">×</span>
           </button>
         </header>
-        <div className="relative min-h-[480px] flex-1">
+        <div className="relative min-h-0 flex-1">
           {status === 'loading' && (
             <p className="absolute inset-0 z-20 grid place-items-center text-sm text-slate-200">{labels.loading}</p>
           )}
@@ -490,7 +553,7 @@ const LickDemoModal: React.FC<LickDemoModalProps> = ({ demo, locale, labels, onC
           )}
           <EarTrainingBattleCanvas
             ref={battleRef}
-            snapshot={buildSnapshot(demo, ENEMY_MAX_HP, 1)}
+            snapshot={battleSnapshotRef.current}
             effectCommand={null}
             callbacks={battleCallbacks}
             className="absolute inset-0"
@@ -509,7 +572,7 @@ const LickDemoModal: React.FC<LickDemoModalProps> = ({ demo, locale, labels, onC
             <EarTrainingChordOSMDScore
               ref={scoreRef}
               musicXmlText={musicXmlText}
-              activeMeasureNumber={1}
+              activeMeasureNumber={activeMeasureNumber}
               measureDurationSec={measureDurationSec}
               countInDurationSec={0}
               scrollActive
