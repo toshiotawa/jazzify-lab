@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import PublicPageHelmet from '@/components/seo/PublicPageHelmet';
+import { EnglishLanding } from '@/components/landing/EnglishLanding';
 import { LpHeader } from '@/components/landing/sections/LpHeader';
 import { LpHero } from '@/components/landing/sections/LpHero';
 import { LpCampaignBanner } from '@/components/landing/sections/LpCampaignBanner';
@@ -61,7 +62,11 @@ const LandingPage: React.FC = () => {
       mutationObserver.disconnect();
       animateObserver.disconnect();
     };
-  }, []);
+  }, [locale]);
+
+  if (locale === 'en') {
+    return <EnglishLanding copy={copy} />;
+  }
 
   return (
     <div className="lp-root flex h-screen flex-col overflow-hidden">

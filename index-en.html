@@ -5,8 +5,8 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/png" href="/favicon001.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Jazzify | Daily jazz coaching at your own pace</title>
-  <meta name="description" content="Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with daily message replies along the way." />
+  <title>Jazzify | Practice Jazz Licks in All 12 Keys</title>
+  <meta name="description" content="Practice 333 jazz licks in all 12 keys with Jazzify. Play on a MIDI keyboard or use your mic for real-time feedback on each note." />
   <meta name="keywords" content="Jazz Learning Game,Jazzify,jazz piano,online,chords,jazz,piano practice,MIDI,learn jazz" />
   <link rel="canonical" href="https://en.jazzify.jp/" />
   <link rel="alternate" hreflang="ja" href="https://jazzify.jp/" />
@@ -47,7 +47,7 @@
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "Web",
   "inLanguage": "en",
-  "description": "Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with daily message replies along the way."
+  "description": "Practice 333 jazz licks in all 12 keys with Jazzify. Play on a MIDI keyboard or use your mic for real-time feedback on each note."
 }
   </script>
   <script type="application/ld+json">
@@ -58,66 +58,34 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Does voice input work with every instrument?",
+      "name": "How do I practice a lick?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. Quiet instruments, or ones with an unstable pitch, may be recognized incorrectly."
+        "text": "Pick a lick and a key. Listen to the phrase, then play it back. Jazzify checks your notes as you play."
       }
     },
     {
       "@type": "Question",
-      "name": "Do I need a special microphone for voice input?",
+      "name": "Which instruments can I use?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "You can start with the built-in mic on your phone or computer. Some exercises require headphones so Jazzify won’t mistake the backing track or demo for your playing. For an iPhone with USB-C, one option is Apple EarPods (USB-C) with an inline mic. An audio interface such as the ZOOM AMS-22 lets you connect a guitar or bass with an output jack or use an external microphone."
+        "text": "Use a MIDI keyboard or digital piano, or play one note at a time into your mic on guitar, bass, sax, flute, or acoustic piano. You can also sing."
       }
     },
     {
       "@type": "Question",
-      "name": "My sound isn't recognized well.",
+      "name": "Do I need a separate microphone?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "If Jazzify detects notes when you aren’t playing, listen to the backing track through headphones. If your guitar or bass is hard to hear, move the active mic closer to the instrument. On EarPods, the mic is in the remote on the cable."
+        "text": "Your built-in mic works. Use wired headphones to keep the backing track out of the mic. Some exercises require them."
       }
     },
     {
       "@type": "Question",
-      "name": "I can't read sheet music. Is that a problem?",
+      "name": "Can I use MIDI on iPhone or iPad?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Not at all. Many exercises use keyboard displays and sound, so you don't need to read notation for everything. Where it helps, you'll get comfortable with notation gradually."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I use MIDI on iPhone / iPad?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. On iPhone and iPad, you can connect a MIDI keyboard via USB through the Jazzify iOS app. For setup steps and compatible gear, see our support page: MIDI on iPhone / iPad."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Will I be charged automatically on the free plan?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No credit card is required for the free tier. You will never be charged unless you sign up for a paid plan yourself."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I use the same account on Web and iOS?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. You can log in with the same account on Web and iOS. Your courses and progress carry over. However, billing is exclusive to one platform. If you subscribe on Web, you cannot start a new subscription on iOS (and vice versa)."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is Jazzify useful for experienced jazz players?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "If you want game-style repetition for chord shapes, ear training, phrases, and rhythm, yes. For now, Jazzify focuses on beginner-to-intermediate playing fundamentals rather than advanced theory material."
+        "text": "Yes. Connect your MIDI keyboard via USB and open the Jazzify app."
       }
     }
   ]
@@ -291,51 +259,37 @@
 
     /* JS 実行前でも本文が読める静的 LP シェル（React マウント時に置き換わる） */
     .lp-static-shell {
-      --lp-bg: #f4f6fa;
-      --lp-ink: #1e2a3a;
-      --lp-ink-muted: #5b6878;
-      --lp-blue: #2257c5;
-      --lp-blue-dark: #173e93;
-      --lp-gold: #e8a821;
-      --lp-line: #d8e0ec;
-      font-family: "Zen Kaku Gothic New", system-ui, sans-serif;
-      background: #f4f6fa;
-      color: #1e2a3a;
-      min-height: 100vh;
-      padding: 5rem 1.25rem 3rem;
-      max-width: 72rem;
-      margin: 0 auto;
-      line-height: 1.65;
+      box-sizing: border-box;
+      height: 100dvh;
+      overflow-y: auto;
+      background: #111827;
+      color: #fff;
+      font: 16px/1.6 system-ui, sans-serif;
+      padding: 2rem 1.25rem;
     }
-    .lp-static-shell h1 { font-size: 1.5rem; color: #173e93; margin: 0 0 1rem; }
-    .lp-static-shell .lp-hero { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; margin: 0 0 1rem; line-height: 1.15; color: #173e93; }
-    .lp-static-shell h2 { font-size: clamp(1.5rem, 3vw, 2.25rem); color: #173e93; margin: 2.5rem 0 1rem; }
-    .lp-static-shell h3 { font-size: 1.125rem; font-weight: 700; margin: 1rem 0 0.5rem; color: #1e2a3a; }
-    .lp-static-shell p { margin: 0 0 1rem; color: #5b6878; }
-    .lp-static-shell a { color: #2257c5; text-decoration: underline; }
-    .lp-static-shell .lp-muted { color: #5b6878; font-size: 0.9rem; }
+    .lp-static-shell main { max-width: 640px; margin: auto; }
+    .lp-static-shell h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; }
+    .lp-static-shell a { color: #60d5c1; }
     .lp-static-shell .lp-cta {
       display: inline-block;
-      margin: 0.5rem 0.75rem 0.5rem 0;
-      padding: 0.75rem 1.5rem;
-      border-radius: 9999px;
-      background: linear-gradient(135deg, #f3b62f, #e8a821);
-      color: #2a1d04;
-      font-weight: 700;
+      padding: 1rem 1.5rem;
+      border: 1px solid #a6a6a6;
+      border-radius: 14px;
+      background: black;
+      color: white;
+      font-weight: bold;
       text-decoration: none;
     }
-    .lp-static-shell ul { margin: 0 0 1rem 1.25rem; padding: 0; color: #5b6878; }
-    .lp-static-shell li { margin: 0.35rem 0; }
-    .lp-static-shell .lp-faq dt { font-weight: 700; color: #1e2a3a; margin-top: 1.25rem; }
-    .lp-static-shell .lp-faq dd { margin: 0.5rem 0 0; color: #5b6878; }
-    .lp-static-shell .lp-badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; padding: 0; list-style: none; }
-    .lp-static-shell .lp-badges li { background: #ffffff; border: 1px solid #d8e0ec; border-radius: 9999px; padding: 0.35rem 0.85rem; font-size: 0.875rem; color: #1e2a3a; margin: 0; }
+    .lp-static-shell summary { cursor: pointer; }
+    .lp-static-shell dt { font-weight: 600; }
+    .lp-static-shell dd { margin: 0 0 1rem; }
+    .lp-static-shell footer { font-size: .875rem; }
   </style>
 </head>
 <body>
   <noscript>
     <p style="margin:1rem;padding:1rem;background:#f4f6fa;color:#1e2a3a;font-family:system-ui,sans-serif;line-height:1.6;">
-      Jazzify (Jazz Learning Game) is an interactive jazz piano learning game you play online.
+      Practice jazz licks with your instrument in Jazzify.
       Enable JavaScript to use the app.
     </p>
   </noscript>
@@ -346,37 +300,30 @@
   <div id="root">
     <div class="lp-root lp-static-shell" data-static-landing-shell="true">
       <main>
-        <header><h1>Daily jazz coaching at your own pace</h1><p>Play today’s challenge on your instrument. Get a personal 14-day plan and ask questions by message as you practice.</p><p><a class="lp-cta" href="/signup">Sign up</a></p></header>
+        <header>
+          <h1>Hear a jazz lick. Play it back.</h1>
+          <p>3,996 lick variations · 333 jazz licks × 12 keys</p>
+          <p>Get instant feedback as you play on a MIDI keyboard or through your mic.</p>
+          <a class="lp-cta" href="https://apps.apple.com/app/apple-store/id6761457001?mt=8&amp;pt=128644431&amp;ct=lp_en_ios">Download on the App Store</a>
+        </header>
         <figure data-lp-hero style="margin: 2rem 0;">
           <picture>
             <source srcset="/newLP/hero-poster-640.webp?v=battle" media="(max-width: 767px)" type="image/webp">
-            <img src="/newLP/hero-poster.webp?v=battle" alt="Jazzify Battle mode gameplay video" width="1280" height="720" fetchpriority="high" decoding="async" style="max-width:100%;height:auto;border-radius:12px;border:1px solid #d8e0ec;">
+            <img src="/newLP/hero-poster.webp?v=battle" alt="Jazzify Battle mode showing a jazz lick on the staff above a piano keyboard" width="1280" height="720" fetchpriority="high" decoding="async" style="max-width:100%;height:auto;border-radius:12px;border:1px solid #d8e0ec;">
           </picture>
         </figure>
-        <section id="features">
-          <h2>Know what to practice today.</h2>
-          <p>Your questionnaire shapes a 14-day plan and today’s tasks.</p>
-          <img src="/coaching-examples/plan-en.webp" alt="Example of a 14-day practice plan" width="1600" height="926" style="max-width:100%;height:auto">
-          <h2>Do it in the game.</h2>
-          <p>You practice by playing the game.</p>
-          <img src="/newLP/chord-run.webp" alt="Chord Run gameplay" width="1280" height="952" style="max-width:100%;height:auto">
-          <h2>Practice on your own instrument, just as it is.</h2>
-          <p>Piano and keyboards connect over MIDI. Guitar, bass, saxophone, wind instruments, voice, and more use microphone input. Every note you play or sing is judged in real time.</p>
-          <h3>MIDI connection: Piano &amp; keyboards</h3>
-          <img src="/newLP/midi-connection.webp" alt="An iPhone connected to a MIDI keyboard with a USB-C cable" width="1200" height="900" style="max-width:100%;height:auto">
-          <p>Connect a MIDI keyboard or digital piano, and the keys you play are detected accurately.</p>
-          <h3>Microphone input: Guitar, winds, voice &amp; more</h3>
-          <img src="/newLP/audio-input-guide.webp" alt="An acoustic guitar next to an iPhone connected to wired USB-C earbuds with an inline microphone" width="1200" height="900" style="max-width:100%;height:auto">
-          <p>Jazzify uses the microphone on your phone or computer to check your pitch in real time.</p>
-          <p>Some exercises require headphones so Jazzify won’t mistake the backing track or demo for your playing. For an iPhone with USB-C, we recommend wired earbuds with a built-in mic. <a href="https://www.apple.com/shop/product/myqy3am/a/earpods-usb-c" target="_blank" rel="noopener noreferrer">View EarPods (USB-C) at Apple</a></p>
-          <details><summary>Connecting a guitar, bass or external mic</summary><p>An audio interface lets you plug in a guitar or bass with an output jack or place an external mic close to your instrument.</p><p>The ZOOM AMS-22 worked without external power in a test with a USB-C iPhone. Depending on your device and setup, you may need to supply power through the DC 5V port. Plug your instrument or mic into MIC/GUITAR, connect 3.5 mm headphones to the headphone jack and turn LOOPBACK off.</p><a href="https://zoomcorp.com/en/us/audio-interface/audio-interfaces/ams-series/" target="_blank" rel="noopener noreferrer">View the AMS-22 at ZOOM</a></details>
-        </section>
-        <section id="pricing"><h2>Pricing</h2><p>Premium + Coaching is $39.99/month as a single higher-tier plan with a 7-day free trial for first-time signups from Free on Web. Premium only is $19.99/month. Existing monthly Stripe Premium members can upgrade immediately with prorated billing.</p></section>
-        <section id="faq"><h2>Frequently asked questions</h2><dl><dt>Does voice input work with every instrument?</dt><dd>Yes. Quiet instruments, or ones with an unstable pitch, may be recognized incorrectly.</dd><dt>Do I need a special microphone for voice input?</dt><dd>You can start with the built-in mic on your phone or computer. Some exercises require headphones so Jazzify won’t mistake the backing track or demo for your playing. For an iPhone with USB-C, one option is Apple EarPods (USB-C) with an inline mic. An audio interface such as the ZOOM AMS-22 lets you connect a guitar or bass with an output jack or use an external microphone.</dd><dt>My sound isn't recognized well.</dt><dd>If Jazzify detects notes when you aren’t playing, listen to the backing track through headphones. If your guitar or bass is hard to hear, move the active mic closer to the instrument. On EarPods, the mic is in the remote on the cable.</dd></dl></section>
-        <section><h2>Start with today’s practice.</h2><p><a class="lp-cta" href="/coaching">Explore coaching</a></p></section>
-                <footer>
+        <details id="faq">
+          <summary>FAQ</summary>
+          <dl>
+            <dt>How do I practice a lick?</dt><dd>Pick a lick and a key. Listen to the phrase, then play it back. Jazzify checks your notes as you play.</dd>
+            <dt>Which instruments can I use?</dt><dd>Use a MIDI keyboard or digital piano, or play one note at a time into your mic on guitar, bass, sax, flute, or acoustic piano. You can also sing.</dd>
+            <dt>Do I need a separate microphone?</dt><dd>Your built-in mic works. Use wired headphones to keep the backing track out of the mic. Some exercises require them.</dd>
+            <dt>Can I use MIDI on iPhone or iPad?</dt><dd>Yes. Connect your MIDI keyboard via USB and open the Jazzify app.</dd>
+          </dl>
+        </details>
+        <footer>
           <nav aria-label="Footer links">
-            <p><a href="#pricing">Pricing</a> · <a href="#faq">FAQ</a> · <a href="/blog/">Blog</a> · <a href="/signup">Sign up</a></p>
+            <p><a href="/blog/">Blog</a> · <a href="/login">Log in</a> · <a href="/signup">Sign up</a></p>
             <p><a href="/help/ios-midi">MIDI on iPhone / iPad</a> · <a href="/help/midi-keyboard-choice">Choosing a MIDI keyboard</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · <a href="/legal/tokushoho">Legal Notice</a></p>
           </nav>
           <p class="lp-muted" style="margin-top: 1.5rem;">© Jazzify</p>

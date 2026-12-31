@@ -872,16 +872,16 @@ const COPY_JA: LandingCopy = {
 
 const COPY_EN: LandingCopy = {
   seo: {
-    title: 'Jazzify | Daily jazz coaching at your own pace',
-    description: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with daily message replies along the way.',
+    title: 'Jazzify | Practice Jazz Licks in All 12 Keys',
+    description: 'Practice 333 jazz licks in all 12 keys with Jazzify. Play on a MIDI keyboard or use your mic for real-time feedback on each note.',
   },
   header: { nav: NAV_EN, login: 'Log in', signup: 'Sign up', logoAlt: 'Jazzify logo' },
   hero: {
-    titleLines: ['Daily jazz coaching', 'at your own pace'],
-    subtitle: ['Play today’s challenge on your instrument. Get a personal 14-day plan and ask questions by message as you practice.'],
+    titleLines: ['Hear a jazz lick.', 'Play it back.'],
+    subtitle: ['Get instant feedback as you play on a MIDI keyboard or through your mic.'],
     demoCta: 'Try it', signupCta: 'Sign up', appStoreCta: 'App Store',
     note: 'No credit card required for free signup / Use on-screen keys or connect a MIDI keyboard',
-    videoAlt: 'Jazzify Battle mode gameplay video', videoBadge: 'Your playing judged in real time',
+    videoAlt: 'Jazzify Battle mode showing a jazz lick on the staff above a piano keyboard', videoBadge: 'Your playing judged in real time',
   },
   campaign: null,
   community: COMMUNITY_EN,
@@ -1220,74 +1220,21 @@ const COPY_EN: LandingCopy = {
     heading: 'Frequently asked questions',
     items: [
       {
-        question: 'Does voice input work with every instrument?',
-        answer: [
-          'Yes.',
-          'Quiet instruments, or ones with an unstable pitch, may be recognized incorrectly.',
-        ],
+        question: 'How do I practice a lick?',
+        answer: ['Pick a lick and a key. Listen to the phrase, then play it back. Jazzify checks your notes as you play.'],
       },
       {
-        question: 'Do I need a special microphone for voice input?',
-        answer: [
-          'You can start with the built-in mic on your phone or computer.',
-          'Some exercises require headphones so Jazzify won’t mistake the backing track or demo for your playing.',
-          'For an iPhone with USB-C, one option is Apple EarPods (USB-C) with an inline mic.',
-          'An audio interface such as the ZOOM AMS-22 lets you connect a guitar or bass with an output jack or use an external microphone.',
-        ],
+        question: 'Which instruments can I use?',
+        answer: ['Use a MIDI keyboard or digital piano, or play one note at a time into your mic on guitar, bass, sax, flute, or acoustic piano. You can also sing.'],
       },
       {
-        question: "My sound isn't recognized well.",
-        answer: [
-          'If Jazzify detects notes when you aren’t playing, listen to the backing track through headphones.',
-          'If your guitar or bass is hard to hear, move the active mic closer to the instrument. On EarPods, the mic is in the remote on the cable.',
-        ],
+        question: 'Do I need a separate microphone?',
+        answer: ['Your built-in mic works. Use wired headphones to keep the backing track out of the mic. Some exercises require them.'],
       },
       {
-        question: "I can't read sheet music. Is that a problem?",
-        answer: [
-          'Not at all.',
-          'Many exercises use keyboard displays and sound, so you don\u2019t need to read notation for everything. Where it helps, you\u2019ll get comfortable with notation gradually.',
-        ],
-      },
-      {
-        question: 'Can I use MIDI on iPhone / iPad?',
-        answer: [
-          'Yes. On iPhone and iPad, you can connect a MIDI keyboard via USB through the Jazzify iOS app.',
-          'For setup steps and compatible gear, see our support page: ',
-        ],
-        inlineLink: {
-          to: HELP_IOS_MIDI_PATH,
-          label: 'MIDI on iPhone / iPad',
-          suffix: '.',
-        },
-      },
-      {
-        question: 'Will I be charged automatically on the free plan?',
-        answer: [
-          'No credit card is required for the free tier.',
-          'You will never be charged unless you sign up for a paid plan yourself.',
-        ],
-      },
-      {
-        question: 'Who can join the Discord community?',
-        answer: [
-          'The Discord community is limited to paid-plan members (Premium, or Premium + Coaching).',
-          'It is not included in Free. Members join through the in-app paid-member link flow.',
-        ],
-      },
-      {
-        question: 'Can I use the same account on Web and iOS?',
-        answer: [
-          'Yes. You can log in with the same account on Web and iOS. Your courses and progress carry over.',
-          'However, billing is exclusive to one platform. If you subscribe on Web, you cannot start a new subscription on iOS (and vice versa).',
-        ],
-      },
-      {
-        question: 'Is Jazzify useful for experienced jazz players?',
-        answer: [
-          'If you want game-style repetition for chord shapes, ear training, phrases, and rhythm, yes.',
-          'For now, Jazzify focuses on beginner-to-intermediate playing fundamentals rather than advanced theory material.',
-        ],
+        question: 'Can I use MIDI on iPhone or iPad?',
+        answer: ['Yes. Connect your MIDI keyboard via USB and open the Jazzify app.'],
+        inlineLink: { to: HELP_IOS_MIDI_PATH, label: 'MIDI setup guide' },
       },
     ],
   },
@@ -1334,12 +1281,12 @@ const JA_OVERSEAS_COACHING: CoachingRegionLines = {
 };
 
 const EN_JAPAN_COACHING: CoachingRegionLines = {
-  seo: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with daily message replies and instructor feedback every 14 days.',
+  seo: COPY_EN.seo.description,
   solution: 'Messages are answered roughly once a day. An instructor gives feedback and sets the next goal every 14 days.',
 };
 
 const EN_OVERSEAS_COACHING: CoachingRegionLines = {
-  seo: 'Get a 14-day jazz practice plan and daily tasks based on your questionnaire, with daily message replies along the way.',
+  seo: COPY_EN.seo.description,
   solution: 'Daily message replies support your practice as you work through each block.',
 };
 
@@ -1349,7 +1296,7 @@ export interface LandingCopyOptions {
   locale?: AppLocale;
   /** Override "now" for campaign auto-hide tests. */
   nowMs?: number;
-  /** Override campaign audience; defaults from language (EN → overseas, JA → domestic). */
+  /** Override the Japanese LP campaign audience in tests. */
   campaignAudience?: MarketingCampaignAudience;
 }
 
@@ -1388,7 +1335,6 @@ const applyMarketingCampaign = (
     return { ...copy, campaign: null };
   }
 
-  // Locale-aware: de/fr/ko/zh-Hant/it/es get their own campaign copy; ja/en unchanged.
   const campaignTexts = getMarketingCampaignDisplayCopy(audience, english, locale);
   const priceLabel = formatMarketingCampaignPriceLabel(audience, english);
 
@@ -1443,7 +1389,9 @@ export const getLandingCopy = (english: boolean, options?: LandingCopyOptions): 
       ? (options?.inJapan === true ? EN_JAPAN_COACHING : EN_OVERSEAS_COACHING)
       : (options?.inJapan === true ? JA_JAPAN_COACHING : JA_OVERSEAS_COACHING);
   const withCoaching = applyCoachingRegion(base, lines);
-  const audience = options?.campaignAudience ?? (isNonJa ? 'overseas' : 'domestic');
+  // Promotions on the LP follow the display language, independent of billing country.
+  if (isNonJa) return { ...withCoaching, campaign: null };
+  const audience = options?.campaignAudience ?? 'domestic';
   return applyMarketingCampaign(
     withCoaching,
     isNonJa,
