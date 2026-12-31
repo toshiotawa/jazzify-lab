@@ -704,3 +704,24 @@
     opacity: 1;
   }
 }
+
+.lp-english {
+  --lp-ink: #fff;
+  --lp-ink-muted: #cbd5e1;
+  --lp-gold: #60d5c1;
+  --lp-gold-deep: #60d5c1;
+}
+.lp-english h1, .lp-english header > div {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+.lp-english .lp-store-primary {
+  min-width: 218px;
+  min-height: 70px;
+  border-radius: 14px;
+  border-color: #a6a6a6;
+  gap: 12px;
+  box-shadow: none;
+}
+.lp-store-primary svg { width: 35px; height: 35px; }
+.lp-store-primary span > span:first-child { font-size: 14px; }
+.lp-store-primary span > span:last-child { font-size: 28px; }

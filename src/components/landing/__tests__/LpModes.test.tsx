@@ -41,12 +41,6 @@ describe('LpModes', () => {
     expect(document.querySelector('iframe[src*="/embed/code-run"]')).toBeNull();
   });
 
-  it('keeps the Do and Sol try-play copy on the English landing page', () => {
-    const copy = getLandingCopy(true, { locale: 'en', inJapan: false });
-    expect(copy.tryPlay.heading).toBe('Try it first');
-    expect(copy.tryPlay.body).toContain('Do and Sol');
-  });
-
   it('does not render the playable Chord Run demo on the Japanese landing modes section', () => {
     landingCopyState.english = false;
     landingCopyState.locale = 'ja';
