@@ -35,6 +35,7 @@ struct JazzifyApp: App {
             }
             .onChange(of: scenePhase) { phase in
                 guard phase == .active else { return }
+                appState.syncPhraseScores()
                 Task { await appState.forceRefreshBilling() }
             }
     }
