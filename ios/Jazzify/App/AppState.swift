@@ -10,7 +10,12 @@ final class AppState: ObservableObject {
     @Published var profileSetupError: String?
     @Published var appUpdateNotice: AppUpdateNotice?
     @Published var locale: AppLocale
+    @Published var phraseEntry: PhraseEntry?
+    var phraseAfterLogin: LibraryPhrase?
     @Published var requestedTab: Tab?
+    @Published var requestedGuestTab: GuestTab?
+    @Published var presentLogin = false
+    @Published var offerRegion: PhraseOfferRegion = .unknown
     @Published var requestedHomePush: HomePush?
     @Published var pendingDefenseNodeId: UUID?
     @Published var pendingMainQuestCourseId: UUID?
@@ -297,7 +302,15 @@ final class AppState: ObservableObject {
         self.profileSetupError = nil
         UserDefaults.standard.removeObject(forKey: "preferred_locale")
         self.locale = Config.appLocale
+        self.requestedTab = nil
+        self.requestedGuestTab = nil
+        self.presentLogin = false
+        self.phraseEntry = nil
         self.authState = .unauthenticated
+    }
+
+    func updateOfferRegion(storefrontCountryCode: String?) {
+        offerRegion = PhraseOfferRegion.fromStorefront(storefrontCountryCode)
     }
 
     private func activateAuthenticatedState(userId: UUID, profile: Profile) async {

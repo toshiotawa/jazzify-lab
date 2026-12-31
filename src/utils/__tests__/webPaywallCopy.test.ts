@@ -23,7 +23,7 @@ describe('resolveWebPaywallCopy', () => {
 
   it('applies 7-day free trial copy only to bundle_monthly when trial is unused', () => {
     const jpyTrial = resolveWebPaywallCopy('account_modal', false, false, 'JPY', 'bundle_monthly');
-    expect(jpyTrial.headline).toBe('プレミアム＋個別コーチングで最短上達');
+    expect(jpyTrial.headline).toBe('ライブラリ＋個別レッスンで最短上達');
     expect(jpyTrial.features).toEqual(jaBundleFeatures);
     expect(jpyTrial.ctaLabel).toBe('7日間無料で始める');
     expect(jpyTrial.ctaFootnote).toBe(
@@ -41,14 +41,14 @@ describe('resolveWebPaywallCopy', () => {
 
   it('shows trial-used notice for bundle_monthly when trial was already used', () => {
     const jpyUsed = resolveWebPaywallCopy('account_modal', false, true, 'JPY', 'bundle_monthly');
-    expect(jpyUsed.ctaLabel).toBe('プレミアム＋コーチングを始める');
+    expect(jpyUsed.ctaLabel).toBe('ライブラリ＋レッスンを始める');
     expect(jpyUsed.trialUsedNotice).toBe(
       '無料トライアルは利用済みです。購入時に月額¥5,980が請求されます。',
     );
     expect(jpyUsed.ctaFootnote).toBe('月額¥5,980（税込）。いつでも解約できます。');
 
     const usdUsed = resolveWebPaywallCopy('account_modal', true, true, 'USD', 'bundle_monthly');
-    expect(usdUsed.ctaLabel).toBe('Start Premium + Coaching');
+    expect(usdUsed.ctaLabel).toBe('Start Library + Lesson');
     expect(usdUsed.trialUsedNotice).toBe(
       'Your free trial has already been used. You will be charged $39.99/month at purchase.',
     );

@@ -1,10 +1,9 @@
 import SwiftUI
-import UIKit
 
 struct LoginView: View {
     @EnvironmentObject var appState: AppState
+    @Environment(\.dismiss) private var dismiss
 
-    @StateObject private var midiManager = MIDIManager.shared
     @State private var email = ""
     @State private var password = ""
     @State private var showPasswordField = false
@@ -36,21 +35,7 @@ struct LoginView: View {
 
                 ScrollView {
                     VStack(spacing: 24) {
-                        Spacer().frame(height: 40)
-
-                        VStack(spacing: 8) {
-                            Image("default-avater")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 64, height: 64)
-                                .clipShape(Circle())
-                            Text("Jazzify")
-                                .font(.largeTitle.bold())
-                                .foregroundStyle(.white)
-                        }
-
                         authModePicker
-
                         loginForm
 
                         if let error = errorMessage {
@@ -59,27 +44,28 @@ struct LoginView: View {
                                 .foregroundStyle(.red)
                                 .padding(.horizontal)
                         }
-
-                        midiSection
-
-                        midiConnectionGuideLink
-
-                        midiKeyboardBuyingGuideLink
-
-                        audioInputGuideLink
-
-                        Spacer()
                     }
                     .padding(.horizontal, 24)
+                    .padding(.top, 12)
+                }
+            }
+            .navigationTitle(L10n.t("auth.logIn", locale: locale))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L10n.t("common.close", locale: locale)) {
+                        appState.presentLogin = false
+                        dismiss()
+                    }
                 }
             }
             .navigationDestination(isPresented: $showOTPVerify) {
                 OTPVerifyView(email: normalizedEmail)
             }
         }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
     }
-
-    // MARK: - Subviews
 
     private var authModePicker: some View {
         Picker("", selection: $authMode) {
@@ -171,198 +157,6 @@ struct LoginView: View {
         .background(Color(hex: "1f2937"))
         .cornerRadius(12)
     }
-
-    private var midiConnectionGuideLink: some View {
-        NavigationLink {
-            MidiConnectionGuideView(locale: locale)
-        } label: {
-            HStack(spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(Color.purple.opacity(0.18))
-                        .frame(width: 38, height: 38)
-                    Image(systemName: "cable.connector")
-                        .font(.jazzifySystem(size: 17, weight: .semibold))
-                        .foregroundStyle(.purple)
-                }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L10n.t("iosSettings.guideConnectionTitle", locale: locale, namespace: "settings"))
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.white)
-                    Text(L10n.t("iosSettings.guideConnectionSubtitle", locale: locale, namespace: "settings"))
-                        .font(.caption)
-                        .foregroundStyle(.gray)
-                        .multilineTextAlignment(.leading)
-                }
-
-                Spacer(minLength: 8)
-
-                Image(systemName: "chevron.right")
-                    .font(.caption.bold())
-                    .foregroundStyle(.gray)
-            }
-            .padding(16)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color(hex: "111827"))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color.purple.opacity(0.28), lineWidth: 1)
-                    )
-            )
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(L10n.t("iosSettings.guideConnectionTitle", locale: locale, namespace: "settings"))
-    }
-
-    private var midiKeyboardBuyingGuideLink: some View {
-        NavigationLink {
-            MidiKeyboardBuyingGuideView(locale: locale)
-        } label: {
-            HStack(spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(Color.purple.opacity(0.18))
-                        .frame(width: 38, height: 38)
-                    Image(systemName: "pianokeys")
-                        .font(.jazzifySystem(size: 17, weight: .semibold))
-                        .foregroundStyle(.purple)
-                }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L10n.t("iosSettings.guideBuyingTitle", locale: locale, namespace: "settings"))
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.white)
-                    Text(L10n.t("iosSettings.guideBuyingSubtitle", locale: locale, namespace: "settings"))
-                        .font(.caption)
-                        .foregroundStyle(.gray)
-                        .multilineTextAlignment(.leading)
-                }
-
-                Spacer(minLength: 8)
-
-                Image(systemName: "chevron.right")
-                    .font(.caption.bold())
-                    .foregroundStyle(.gray)
-            }
-            .padding(16)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color(hex: "111827"))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color.purple.opacity(0.28), lineWidth: 1)
-                    )
-            )
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(L10n.t("iosSettings.guideBuyingTitle", locale: locale, namespace: "settings"))
-    }
-
-    private var audioInputGuideLink: some View {
-        NavigationLink {
-            AudioInputGuideView(locale: locale)
-        } label: {
-            HStack(spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(Color.purple.opacity(0.18))
-                        .frame(width: 38, height: 38)
-                    Image(systemName: "mic.fill")
-                        .font(.jazzifySystem(size: 17, weight: .semibold))
-                        .foregroundStyle(.purple)
-                }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L10n.t("iosSettings.guideAudioTitle", locale: locale, namespace: "settings"))
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.white)
-                    Text(L10n.t("iosSettings.guideAudioSubtitle", locale: locale, namespace: "settings"))
-                        .font(.caption)
-                        .foregroundStyle(.gray)
-                        .multilineTextAlignment(.leading)
-                }
-
-                Spacer(minLength: 8)
-
-                Image(systemName: "chevron.right")
-                    .font(.caption.bold())
-                    .foregroundStyle(.gray)
-            }
-            .padding(16)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color(hex: "111827"))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(Color.purple.opacity(0.28), lineWidth: 1)
-                    )
-            )
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(L10n.t("iosSettings.guideAudioTitle", locale: locale, namespace: "settings"))
-    }
-
-    // MARK: - MIDI
-
-    private var midiSection: some View {
-        VStack(spacing: 10) {
-            HStack {
-                Image(systemName: "pianokeys")
-                    .foregroundStyle(.purple)
-                Text(L10n.t("iosSettings.midiDevices", locale: locale, namespace: "settings"))
-                    .font(.subheadline.bold())
-                    .foregroundStyle(.white)
-                Spacer()
-                Button {
-                    midiManager.refreshDevices()
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                        .font(.caption)
-                        .foregroundStyle(.gray)
-                }
-            }
-
-            if midiManager.availableDevices.isEmpty {
-                Text(L10n.t("iosSettings.connectMidiKeyboard", locale: locale, namespace: "settings"))
-                    .font(.caption)
-                    .foregroundStyle(.gray)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-            } else {
-                ForEach(midiManager.availableDevices) { device in
-                    Button {
-                        midiManager.selectDevice(uniqueID: device.uniqueID)
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(device.displayName)
-                                    .font(.caption)
-                                    .foregroundStyle(.white)
-                                if !device.manufacturer.isEmpty {
-                                    Text(device.manufacturer)
-                                        .font(.caption2)
-                                        .foregroundStyle(.gray)
-                                }
-                            }
-                            Spacer()
-                            if midiManager.selectedDeviceID == device.uniqueID {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundStyle(.purple)
-                            }
-                        }
-                        .padding(.vertical, 6)
-                    }
-                }
-            }
-        }
-        .padding(16)
-        .background(Color(hex: "1e293b"))
-        .cornerRadius(12)
-    }
-
-    // MARK: - Logic
 
     private var submitButtonLabel: String {
         if showPasswordField {

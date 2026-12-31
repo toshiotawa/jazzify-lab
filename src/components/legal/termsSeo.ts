@@ -15,7 +15,7 @@ const TERMS_SEO: Record<TermsVariant, Partial<Record<TermsLocale, TermsPageSeoMe
     en: {
       title: 'Terms of Service — Jazzify',
       description:
-        'Terms of Service for Jazzify, the jazz piano learning game. Membership, Premium plans, acceptable use, and other conditions.',
+        'Terms of Service for Jazzify, the jazz piano learning game. Membership, Library plans, acceptable use, and other conditions.',
     },
     de: {
       title: 'Nutzungsbedingungen — Jazzify',

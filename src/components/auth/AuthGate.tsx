@@ -11,6 +11,8 @@ import { getMarketingEmailOptInCopy } from '@/utils/marketingEmailOptIn';
 import LoadingScreen from '@/components/ui/LoadingScreen';
 import { NotationInstrumentSelect } from '@/components/settings/NotationInstrumentSelect';
 import { DEFAULT_NOTATION_INSTRUMENT_ID, type NotationInstrumentId } from '@/utils/notationInstrument';
+import GuestShell from '@/components/auth/GuestShell';
+import { isGuestShellPath, resolveCurrentGuestAuthHref } from '@/utils/appShell';
 
 interface AuthGateProps {
   children: React.ReactNode;
@@ -111,9 +113,15 @@ export const AuthGate: React.FC<AuthGateProps> = ({ children }) => {
     return <>{children}</>;
   }
 
-  // 未ログイン: それ以外は /login にリダイレクト（戻り先を付与）
-  const redirect = encodeURIComponent(location.pathname + location.search + location.hash);
-  return <Navigate to={`/login?redirect=${redirect}`} replace />;
+  if (isGuestShellPath(location.pathname)) {
+    return <GuestShell />;
+  }
+
+  const params = new URLSearchParams(location.search);
+  params.delete('auth');
+  const search = params.toString();
+  const redirect = `${location.pathname}${search ? `?${search}` : ''}${location.hash}`;
+  return <Navigate to={resolveCurrentGuestAuthHref('login', redirect)} replace />;
 };
 
 export default AuthGate;

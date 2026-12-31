@@ -113,7 +113,7 @@
   "community": {
     "badge": "Vain maksaville jäsenille",
     "heading": "Kansainvälinen Discord-yhteisö",
-    "body": "Jaa harjoitteluvinkkejä ja pysy motivoituneena muiden jazzmuusikoiden kanssa. Pääsy Discord-yhteisöön kuuluu vain maksullisiin tilauksiin (Premium tai Premium + Coaching) eikä sisälly ilmaistasoon.",
+    "body": "Jaa harjoitteluvinkkejä ja pysy motivoituneena muiden jazzmuusikoiden kanssa. Pääsy Discord-yhteisöön kuuluu vain maksullisiin tilauksiin (Library tai Library + Lesson) eikä sisälly ilmaistasoon.",
     "separationNote": "Huom: Kansainvälinen Discord-yhteisö on vain maksaville jäsenille ja se pidetään erillään japanilaisesta yhteisöstä."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Aloita ilmaiseksi"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/kk",
         "badge": "7 päivän ilmainen kokeilu (Web)",
         "highlight": true,
         "summary": "Sisältää henkilökohtaisen 14 päivän suunnitelman ja valmentajaviestit. Verkkokampanjat koskevat vain verkkomaksua.",
         "features": [
-          "Kaikki Premium-ominaisuudet",
+          "Kaikki Library-ominaisuudet",
           "Henkilökohtainen 14 päivän harjoitussuunnitelma",
           "Valmentajaviestit ja oppituntidiat",
           "Kansainvälinen Discord (vain maksulliset tilaukset)"
@@ -150,7 +150,7 @@
         "cta": "Aloita verkossa"
       }
     ],
-    "premiumNote": "Premium Kuukausitilaus: $19.99/kk"
+    "premiumNote": "Library Kuukausitilaus: $19.99/kk"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blogi (Suomi) — Jazzpiano, teoria ja kuunteluoppaat",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Kuka voi liittyä Discord-yhteisöön?",
-        "a": "Discord-yhteisö on tarkoitettu vain maksaville tilaajille (Premium tai Premium + Coaching). Kansainvälinen yhteisö pidetään erillään japanilaisesta yhteisöstä."
+        "a": "Discord-yhteisö on tarkoitettu vain maksaville tilaajille (Library tai Library + Lesson). Kansainvälinen yhteisö pidetään erillään japanilaisesta yhteisöstä."
       },
       {
         "q": "Voinko käyttää samaa tiliä verkossa ja iOS:llä?",

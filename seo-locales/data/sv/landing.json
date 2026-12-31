@@ -113,7 +113,7 @@
   "community": {
     "badge": "Endast betalande medlemmar",
     "heading": "Internationell Discord-community",
-    "body": "Utbyt övningstips och håll motivationen uppe tillsammans med andra jazzmusiker. Tillgång till Discord ingår endast i betalplaner (Premium eller Premium + Coaching) och inte i gratisplanen.",
+    "body": "Utbyt övningstips och håll motivationen uppe tillsammans med andra jazzmusiker. Tillgång till Discord ingår endast i betalplaner (Library eller Library + Lesson) och inte i gratisplanen.",
     "separationNote": "Observera: Den internationella Discord-communityn är endast för betalande medlemmar och hålls helt åtskild från den japanska communityn."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Börja gratis"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/månad",
         "badge": "7 dagars gratis provperiod (Web)",
         "highlight": true,
         "summary": "Inkluderar personlig 14-dagars övningsplan och meddelanden med coach. Webbkampanjer gäller enbart vid betalning på webben.",
         "features": [
-          "Alla Premium-funktioner",
+          "Alla Library-funktioner",
           "Personlig 14-dagars övningsplan",
           "Coachmeddelanden och lektionsmaterial",
           "Internationell Discord-community (endast betalplaner)"
@@ -150,7 +150,7 @@
         "cta": "Starta på webben"
       }
     ],
-    "premiumNote": "Premium Månadsvis: $19.99/månad"
+    "premiumNote": "Library Månadsvis: $19.99/månad"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blogg (Svenska) — Jazzpiano, teori och lyssningsguider",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Vem kan gå med i Discord-communityn?",
-        "a": "Discord-communityn är endast för betalande medlemmar (Premium eller Premium + Coaching). Den internationella communityn hålls helt skild från den japanska communityn."
+        "a": "Discord-communityn är endast för betalande medlemmar (Library eller Library + Lesson). Den internationella communityn hålls helt skild från den japanska communityn."
       },
       {
         "q": "Kan jag använda samma konto på webben och iOS?",

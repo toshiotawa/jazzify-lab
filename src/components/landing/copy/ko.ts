@@ -27,7 +27,7 @@ export const KO_JAPAN_COACHING = {
 
 export const COPY_KO: LandingCopy = {
   seo: {
-    title: 'Jazzify | 혼자 연습해도 매일 재즈 코칭을',
+    title: 'Jazzify | 혼자 연습해도 매일 재즈 레슨을',
     description: KO_OVERSEAS_COACHING.seo,
   },
   header: {
@@ -41,7 +41,7 @@ export const COPY_KO: LandingCopy = {
     logoAlt: 'Jazzify 로고',
   },
   hero: {
-    titleLines: ['혼자 연습해도', '매일 재즈 코칭을'],
+    titleLines: ['혼자 연습해도', '매일 재즈 레슨을'],
     subtitle: ['나만의 14일 연습 계획에 따라 내 악기로 오늘의 게임에 도전하세요. 막히는 부분은 메시지로 물어보세요.'],
     demoCta: '체험하기',
     signupCta: '가입하기',
@@ -61,7 +61,7 @@ export const COPY_KO: LandingCopy = {
     communities: ['글로벌 디스코드 커뮤니티'],
     imageAlt: 'Jazzify 디스코드 커뮤니티',
     cta: '무료로 시작하기',
-    note: '디스코드 커뮤니티 이용 권한은 프리미엄 및 프리미엄 + 코칭에 포함되어 있습니다.',
+    note: '디스코드 커뮤니티 이용 권한은 라이브러리 및 라이브러리 + 레슨에 포함되어 있습니다.',
   },
   promoVideo: {
     eyebrow: '프레젠테이션 동영상',
@@ -203,7 +203,7 @@ export const COPY_KO: LandingCopy = {
     beforeItems: [
       '오늘 무엇을 해야 할지 모르겠어요',
       '올바르게 연주하고 있는지 알 수 없습니다.',
-      '코칭을 통해 학습한 내용을 테스트하기가 어렵습니다.',
+      '레슨을 통해 학습한 내용을 테스트하기가 어렵습니다.',
       '연습이 음악적 반사로 변하지 않습니다.',
     ],
     afterLabel: '이후',
@@ -322,7 +322,7 @@ export const COPY_KO: LandingCopy = {
   pricing: {
     eyebrow: '요금',
     heading: '요금',
-    lead: '무료로 체험해 보세요. 매일의 연습이 필요하면 코칭으로 이어가세요.',
+    lead: '무료로 체험해 보세요. 매일의 연습이 필요하면 레슨으로 이어가세요.',
     freeIntro: [
       '무료 계정을 만들고 악기를 연결하여 즉시 재즈파이를 경험해 보세요.',
       '신용카드가 필요하지 않습니다.',
@@ -338,14 +338,14 @@ export const COPY_KO: LandingCopy = {
       cta: '무료로 시작하기',
     },
     coachingBundle: {
-      name: '프리미엄 + 코칭',
+      name: '라이브러리 + 레슨',
       price: '$39.99',
       jpyAmount: null,
       priceSuffix: '/월',
       badge: '7일 무료 · Free 신규 가입',
       highlights: [{ text: 'Free 플랜에서 첫 구독 시 7일 무료 체험', jpyAmount: null }],
       features: [
-        '모든 프리미엄 기능',
+        '모든 라이브러리 기능',
         '디스코드 커뮤니티(유료 구독)',
         '14일 프로그램',
         '전용 슬라이드의 수업',
@@ -353,7 +353,7 @@ export const COPY_KO: LandingCopy = {
       ],
       cta: '7일 무료 체험 시작하기',
     },
-    premiumNote: 'Premium 단독은 월 $19.99입니다.',
+    premiumNote: '라이브러리 단독은 월 $19.99입니다.',
     notes: [
       '청구는 미국 달러(USD)로 이루어집니다.',
     ],
@@ -410,7 +410,7 @@ export const COPY_KO: LandingCopy = {
       },
       {
         question: '누가 디스코드 커뮤니티에 가입할 수 있나요?',
-        answer: ['유료 회원(프리미엄 또는 프리미엄 + 코칭)만 해당됩니다.'],
+        answer: ['유료 회원(라이브러리 또는 라이브러리 + 레슨)만 해당됩니다.'],
       },
       {
         question: '웹과 iOS에서 동일한 계정을 사용할 수 있나요?',
@@ -431,8 +431,8 @@ export const COPY_KO: LandingCopy = {
   finalCta: {
     heading: '오늘 세션을 시작하세요.',
     body: ['여러분의 목표에 맞춘 14일 프로그램을 통해 한 단계 도약하세요.'],
-    cta: '코칭 알아보기',
-    note: '업그레이드 또는 코칭 패키지에서 바로 이용하실 수 있습니다.',
+    cta: '레슨 알아보기',
+    note: '업그레이드 또는 레슨 패키지에서 바로 이용하실 수 있습니다.',
   },
   footer: {
     blurb: '여러분의 목표에 맞는 커리큘럼으로 재즈를 배워보세요.',

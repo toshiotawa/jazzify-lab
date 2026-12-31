@@ -664,11 +664,11 @@ export const buildStripeCheckoutSessionCreateParams = (
 
   const subscriptionDescription = isCoachingPlanCheckout
     ? input.secondaryPriceId
-      ? 'Jazzify Premium + coaching bundle subscription'
-      : 'Jazzify Premium + Coaching subscription'
+      ? 'Jazzify Library + Lesson bundle subscription'
+      : 'Jazzify Library + Lesson subscription'
     : input.productKind === 'coaching'
-      ? 'Jazzify coaching add-on subscription'
-      : 'Jazzify Premium subscription';
+      ? 'Jazzify Lesson add-on subscription'
+      : 'Jazzify Library subscription';
 
   const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = input.secondaryPriceId
     ? [
@@ -1349,7 +1349,7 @@ export const syncUserBillingRegion = async (
       ok: false,
       statusCode: 409,
       reason: 'active_subscription_exists',
-      messageJa: 'ご契約中のコーチングプランがあるため、居住国・課金通貨は変更できません。',
+      messageJa: 'ご契約中のレッスンプランがあるため、居住国・課金通貨は変更できません。',
       messageEn:
         'Region and billing currency cannot be changed while a coaching subscription is active.',
     };

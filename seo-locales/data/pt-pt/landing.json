@@ -113,7 +113,7 @@
   "community": {
     "badge": "Apenas planos pagos",
     "heading": "Comunidade internacional no Discord",
-    "body": "Partilhe dicas de estudo e mantenha a motivação com outros músicos de jazz. O acesso ao Discord é exclusivo para subscritores de planos pagos (Premium ou Premium + Coaching) e não está incluído no plano gratuito.",
+    "body": "Partilhe dicas de estudo e mantenha a motivação com outros músicos de jazz. O acesso ao Discord é exclusivo para subscritores de planos pagos (Library ou Library + Lesson) e não está incluído no plano gratuito.",
     "separationNote": "Nota: A comunidade internacional no Discord destina-se apenas a membros pagos e funciona de forma separada da comunidade japonesa."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Começar gratuitamente"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/mês",
         "badge": "7 dias grátis (Web)",
         "highlight": true,
         "summary": "Inclui plano pessoal de 14 dias e mensagens com coach. Campanhas promocionais aplicam-se apenas no checkout Web.",
         "features": [
-          "Todas as funcionalidades Premium",
+          "Todas as funcionalidades Library",
           "Plano pessoal de prática de 14 dias",
           "Mensagens com coach e diapositivos dedicados",
           "Discord internacional (apenas planos pagos)"
@@ -150,7 +150,7 @@
         "cta": "Começar na Web"
       }
     ],
-    "premiumNote": "Premium Mensal: $19.99/mês"
+    "premiumNote": "Library Mensal: $19.99/mês"
   },
   "blogSection": {
     "pageTitle": "Blogue Jazzify (Português de Portugal) — Piano jazz, teoria e escuta",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Quem pode aceder à comunidade Discord?",
-        "a": "A comunidade Discord é exclusiva para membros de planos pagos (Premium ou Premium + Coaching) e encontra-se separada da comunidade japonesa."
+        "a": "A comunidade Discord é exclusiva para membros de planos pagos (Library ou Library + Lesson) e encontra-se separada da comunidade japonesa."
       },
       {
         "q": "Posso usar a mesma conta na Web e no iOS?",

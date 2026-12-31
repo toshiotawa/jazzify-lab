@@ -186,7 +186,7 @@ const setProfileLocale = (locale: AppLocale): void => {
 const catalog = async (locale: AppLocale, ns: I18nNamespace): Promise<Record<string, string>> =>
   (await import(/* @vite-ignore */ '/src/i18n/catalogs/' + locale + '/' + ns + '.json')).default as Record<string, string>;
 
-const JAPANESE_LEAKS = ['月額', '/月', 'アカウント設定', 'アカウントへ', '今日の練習', '次におすすめ', 'フレーズディフェンスを続ける', 'フリー', 'お知らせ', 'プレミアムにアップグレード'];
+const JAPANESE_LEAKS = ['月額', '/月', 'アカウント設定', 'アカウントへ', '今日の練習', '次におすすめ', 'フレーズディフェンスを続ける', 'フリー', 'お知らせ', 'ライブラリにアップグレード'];
 
 let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
 

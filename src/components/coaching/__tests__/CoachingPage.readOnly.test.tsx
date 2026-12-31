@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import CoachingPage from '../CoachingPage';
 
 const io = vi.hoisted(() => ({
+  guest: false,
   rank: 'free',
   state: 'none',
   failed: false,
@@ -18,16 +19,24 @@ const io = vi.hoisted(() => ({
 vi.mock('@/hooks/useAppRouteOpen', () => ({ useAppRouteOpen: () => true }));
 vi.mock('@/stores/authStore', () => ({
   useAuthStore: () => ({
-    profile: { id: 'me', rank: io.rank, country: io.country, preferred_locale: 'ja', timezone: 'Asia/Tokyo' },
+    profile: io.guest
+      ? null
+      : { id: 'me', rank: io.rank, country: io.country, preferred_locale: 'ja', timezone: 'Asia/Tokyo' },
   }),
 }));
-vi.mock('@/stores/geoStore', () => ({ useGeoStore: () => 'JP' }));
+vi.mock('@/stores/geoStore', () => ({
+  useGeoStore: (selector?: (state: { country: string | null }) => unknown) => {
+    const state = { country: io.country };
+    return typeof selector === 'function' ? selector(state) : state;
+  },
+}));
 vi.mock('@/platform/supabaseCoaching', () => ({
   fetchOwnCoachingEntitlementState: async () => ({ failed: io.failed, entitlementState: io.state }),
 }));
 vi.mock('@/platform/coachingReadOnly', () => ({
   fetchCoachingReadOnly: io.load,
   fetchCoachingFreePreviewSlide: io.loadPreview,
+  GUEST_COACHING_OWNER: '00000000-0000-0000-0000-000000000000',
 }));
 vi.mock('@/platform/coachingTrialProgress', () => ({
   fetchCoachingTrialProgress: async () => ({ introSeenAt: null, completedAt: null }),
@@ -52,7 +61,10 @@ vi.mock('@/components/coaching/trial/CoachingTrialInputMethod', () => ({
 }));
 vi.mock('../CoachingSlidesPanel', () => ({ default: () => null }));
 vi.mock('../CoachingPlanPanel', () => ({ default: () => <div>契約中のプラン</div> }));
-vi.mock('@/platform/supabaseDiscord', () => ({ fetchMyPracticeDiaryDestination: async () => null }));
+vi.mock('@/platform/supabaseDiscord', () => ({
+  fetchMyPracticeDiaryDestination: async () => null,
+  startDiscordLink: async () => '',
+}));
 
 const view = {
   owner: 'me',
@@ -133,6 +145,7 @@ const originalScroll = window.HTMLElement.prototype.scrollIntoView;
 beforeEach(() => {
   vi.clearAllMocks();
   window.history.replaceState(null, '', '/main/coaching');
+  io.guest = false;
   io.rank = 'free';
   io.state = 'none';
   io.failed = false;
@@ -170,9 +183,9 @@ test.each(['free', 'premium'])(
 
     expect(await screen.findByText('ガイドトーンは3度と7度です。')).toBeVisible();
     expect(io.loadPreview).toHaveBeenCalledWith('slide-free-1');
-    expect(screen.getByText('コーチング契約で課題に挑戦できます')).toBeVisible();
+    expect(screen.getByText('レッスン契約で課題に挑戦できます')).toBeVisible();
     expect(screen.getByText('Q1. F7の3度はどれ？')).toBeVisible();
-    expect(screen.getByText('コーチング契約でクイズの採点・進捗記録ができます')).toBeVisible();
+    expect(screen.getByText('レッスン契約でクイズの採点・進捗記録ができます')).toBeVisible();
 
     // Return to course list
     fireEvent.click(screen.getByRole('button', { name: '← コース一覧に戻る' }));
@@ -225,10 +238,10 @@ test('expired with stale rank sees paused banner, resume CTA, history badges, wi
     { id: 'b', sender_role: 'coach', body: '削除済み本文', deleted_at: '2026-11-01' },
   ]);
   openHub();
-  expect(await screen.findByText('コーチングは現在お休み中です')).toBeVisible();
+  expect(await screen.findByText('レッスンは現在お休み中です')).toBeVisible();
   expect(screen.getByText('記録3')).toBeVisible();
   expect(screen.queryByRole('button', { name: '自分専用の練習プランを作ってもらう' })).toBeNull();
-  expect(screen.getAllByRole('button', { name: 'コーチングを再開する' }).length).toBeGreaterThanOrEqual(2);
+  expect(screen.getAllByRole('button', { name: 'レッスンを再開する' }).length).toBeGreaterThanOrEqual(2);
 
   fireEvent.click(screen.getByText('スライド'));
   fireEvent.click(screen.getByText(/ブルース/));
@@ -270,7 +283,7 @@ test('expired subscriber can open a free preview lesson and read its content', a
   io.messages.mockResolvedValue([]);
   openHub();
 
-  expect(await screen.findByText('コーチングは現在お休み中です')).toBeVisible();
+  expect(await screen.findByText('レッスンは現在お休み中です')).toBeVisible();
   fireEvent.click(screen.getByText('スライド'));
   fireEvent.click(screen.getByText(/ブルース/));
   const freePreviewBtn = screen.getByRole('button', { name: /代表無料サンプル/ });
@@ -279,9 +292,9 @@ test('expired subscriber can open a free preview lesson and read its content', a
 
   expect(await screen.findByText('ガイドトーンは3度と7度です。')).toBeVisible();
   expect(io.loadPreview).toHaveBeenCalledWith('slide-free-1');
-  expect(screen.getByText('コーチング契約で課題に挑戦できます')).toBeVisible();
+  expect(screen.getByText('レッスン契約で課題に挑戦できます')).toBeVisible();
   expect(
-    screen.getAllByRole('button', { name: 'コーチングを再開する' }).length,
+    screen.getAllByRole('button', { name: 'レッスンを再開する' }).length,
   ).toBeGreaterThanOrEqual(2);
 });
 
@@ -312,7 +325,7 @@ test('admins_only catalog still allows subscriber entry, preview entry, and expi
   io.audience = 'admins_only';
   io.load.mockResolvedValue({ ...view, archive: true, courses: [], examples: [] });
   const expiredRender = openHub();
-  expect(await screen.findByText('コーチングは現在お休み中です')).toBeVisible();
+  expect(await screen.findByText('レッスンは現在お休み中です')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'スライド' })).toBeNull();
   expiredRender.unmount();
 
@@ -322,9 +335,29 @@ test('admins_only catalog still allows subscriber entry, preview entry, and expi
   io.audience = 'subscribers';
   io.load.mockResolvedValue({ ...view, archive: true, courses: [], examples: [] });
   openHub();
-  expect(await screen.findByText('コーチングは現在お休み中です')).toBeVisible();
+  expect(await screen.findByText('レッスンは現在お休み中です')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'スライド' }));
   expect(await screen.findByText('公開中のコースはありません。')).toBeVisible();
+});
+
+test('guest sees the one-day trial, free preview slide, and message notice', async () => {
+  io.guest = true;
+  io.load.mockResolvedValue({ ...view, owner: '00000000-0000-0000-0000-000000000000' });
+  openHub();
+  expect(await screen.findByText(/Free trial/)).toBeVisible();
+  expect((await screen.findAllByText('Jazz answers with C and G')).length).toBeGreaterThan(0);
+  expect(screen.getByRole('button', { name: 'Start the task' })).toBeVisible();
+  expect(io.load).toHaveBeenCalledWith('00000000-0000-0000-0000-000000000000', true);
+
+  fireEvent.click(screen.getByText('Slides'));
+  fireEvent.click(screen.getByText(/ブルース/));
+  fireEvent.click(screen.getByRole('button', { name: /無料サンプルレッスン/ }));
+  expect(await screen.findByText('ガイドトーンは3度と7度です。')).toBeVisible();
+
+  fireEvent.click(screen.getByRole('button', { name: /Back to courses|コース一覧に戻る/ }));
+  fireEvent.click(screen.getByText('Messages'));
+  expect(screen.getByText('回答例')).toBeVisible();
+  expect(io.onboarding).not.toHaveBeenCalled();
 });
 
 test('failed lookup never substitutes a sample', async () => {
@@ -353,14 +386,14 @@ test('archive failure cannot fall back to an example or start onboarding', async
   io.load.mockRejectedValueOnce(new Error('offline'));
   openHub();
   expect(await screen.findByText('再試行')).toBeVisible();
-  expect(screen.queryByText(/コーチング体験版/)).toBeNull();
+  expect(screen.queryByText(/レッスン体験版/)).toBeNull();
   expect(io.onboarding).not.toHaveBeenCalled();
 });
 
 test('read-only example note mentions the instructor for Japan but not for overseas users', async () => {
   openHub();
   fireEvent.click(await screen.findByText('メッセージ'));
-  expect(await screen.findByText(/約2週間に1度、ブロックが変わるタイミングで永吉俊雄がカリキュラムの調整や個別の返信も行います/)).toBeVisible();
+  expect(await screen.findByText(/約2週間に1度、ブロックが変わるタイミングで講師がカリキュラムの調整や個別の返信も行います/)).toBeVisible();
   cleanup();
 
   io.country = 'US';

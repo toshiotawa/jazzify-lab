@@ -134,13 +134,13 @@ describe('PricingTable', () => {
     expect(screen.getByRole('heading', { name: '2027年ジャズ始めようキャンペーン' })).toBeDefined();
     expect(screen.getByText('2027/01/31(日) 23:59までのお申し込み')).toBeDefined();
     expect(screen.getByRole('heading', { name: 'プランを選択' })).toBeDefined();
-    expect(screen.queryByRole('heading', { name: 'プレミアム' })).toBeNull();
-    expect(screen.getByRole('heading', { name: 'プレミアム＋コーチング' })).toBeDefined();
+    expect(screen.queryByRole('heading', { name: 'ライブラリ' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'ライブラリ＋レッスン' })).toBeDefined();
     expect(screen.getByText(/フレーズディフェンスの第1ブロック/)).toBeDefined();
-    expect(screen.getByText('プレミアムの全機能')).toBeDefined();
+    expect(screen.getByText('ライブラリの全機能')).toBeDefined();
     expect(screen.getByText(/おすすめ/)).toBeDefined();
     expect(screen.getAllByText(/¥5,980/).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: /プレミアム単体/ })).toBeDefined();
+    expect(screen.getByRole('button', { name: /ライブラリ単体/ })).toBeDefined();
     expect(screen.queryByText(/メインクエスト/)).toBeNull();
     expect(screen.queryByText(/年額/)).toBeNull();
     expect(screen.queryByText(/34,800/)).toBeNull();
@@ -151,7 +151,7 @@ describe('PricingTable', () => {
     vi.stubEnv('VITE_ENABLE_STRIPE_COACHING_CHECKOUT', 'true');
     renderPricing();
 
-    fireEvent.click(screen.getByRole('button', { name: /プレミアム単体/ }));
+    fireEvent.click(screen.getByRole('button', { name: /ライブラリ単体/ }));
     expect(mockState.handleCheckout).toHaveBeenCalledWith('monthly');
     vi.unstubAllEnvs();
   });
@@ -177,8 +177,8 @@ describe('PricingTable', () => {
     };
 
     renderPricing();
-    expect(screen.getByText(/月額プレミアムから即時アップグレード可/)).toBeDefined();
-    expect(screen.queryByRole('button', { name: /プレミアム単体/ })).toBeNull();
+    expect(screen.getByText(/月額ライブラリから即時アップグレード可/)).toBeDefined();
+    expect(screen.queryByRole('button', { name: /ライブラリ単体/ })).toBeNull();
   });
 
   it('blocks web checkout for active Apple subscribers', () => {
@@ -192,9 +192,9 @@ describe('PricingTable', () => {
 
     renderPricing();
     expect(
-      screen.getByText(/iOS版アプリでサブスクリプション契約中のため、上位プラン（プレミアム＋コーチング）への変更や管理は iOS アプリ内/),
+      screen.getByText(/iOS版アプリでサブスクリプション契約中のため、上位プラン（ライブラリ＋レッスン）への変更や管理は iOS アプリ内/),
     ).toBeDefined();
-    expect(screen.queryByRole('button', { name: /プレミアム単体/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /ライブラリ単体/ })).toBeNull();
   });
 
   it('disables web checkout CTA and shows regional alert in tax-unsupported countries such as Brazil', () => {
@@ -227,7 +227,7 @@ describe('PricingTable', () => {
     mockState.profile.isAdmin = false;
     renderPricing();
 
-    expect(screen.getByText('コーチングの申し込みは現在準備中です。')).toBeDefined();
+    expect(screen.getByText('レッスンの申し込みは現在準備中です。')).toBeDefined();
     expect(screen.queryByText(/読み込めませんでした/)).toBeNull();
     vi.unstubAllEnvs();
   });
@@ -239,8 +239,8 @@ describe('PricingTable', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('heading', { name: 'プレミアム＋コーチング' })).toBeDefined();
-    expect(screen.queryByRole('heading', { name: 'プレミアム' })).toBeNull();
-    expect(screen.getByRole('button', { name: /プレミアム単体/ })).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'ライブラリ＋レッスン' })).toBeDefined();
+    expect(screen.queryByRole('heading', { name: 'ライブラリ' })).toBeNull();
+    expect(screen.getByRole('button', { name: /ライブラリ単体/ })).toBeDefined();
   });
 });

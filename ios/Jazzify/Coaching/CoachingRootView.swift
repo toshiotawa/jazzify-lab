@@ -54,14 +54,20 @@ struct CoachingRootView: View {
             } else if accessAllowed == nil {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if let readOnly, readOnly.owner == appState.profile?.id {
+            } else if let readOnly, readOnly.matchesViewer(profileId: appState.profile?.id) {
                 coachingTabBar.padding(.horizontal).padding(.top, 8)
                 CoachingReadOnlyPanel(
                     view: readOnly,
                     tab: tab,
                     locale: locale,
                     startTrial: startTrial,
-                    onOpenInfo: { showCoachingInfo = true }
+                    onOpenInfo: {
+                        if appState.profile == nil {
+                            appState.presentLogin = true
+                        } else {
+                            showCoachingInfo = true
+                        }
+                    }
                 )
                 .id(readOnly.owner)
             } else if accessAllowed == false {
@@ -143,14 +149,6 @@ struct CoachingRootView: View {
         .toolbarBackground(coachingBackground, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(L10n.t("common.close", locale: locale, namespace: "coaching")) {
-                    appState.requestedTab = .top
-                }
-                .tint(Color(hex: "ddd6fe"))
-            }
-        }
         // This hub always uses dark surfaces. Keep semantic colors in sync here
         // without forcing Dark Mode on the enclosing tab/window.
         .environment(\.colorScheme, .dark)
@@ -163,6 +161,16 @@ struct CoachingRootView: View {
         readOnly = nil
         onboardingReady = false
         guard let profile = appState.profile else {
+            async let audienceTask = try? SupabaseService.shared.fetchCoachingSlideCatalogAudience()
+            async let previewTask = try? SupabaseService.shared.fetchCoachingReadOnly(english: locale != .ja)
+            let (audienceResult, result) = await (audienceTask, previewTask)
+            guard !Task.isCancelled, appState.profile == nil else { return }
+            slideAudience = audienceResult ?? "admins_only"
+            guard let result, result.owner == CoachingReadOnly.guestOwner else {
+                accessFailed = true
+                return
+            }
+            readOnly = result
             accessAllowed = false
             return
         }
@@ -368,6 +376,17 @@ struct CoachingReadOnly: Decodable {
     let days: [Day]
     let courses: [Course]
     let examples: [String]
+
+    static let guestOwner = UUID(uuid: (
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    ))
+
+    func matchesViewer(profileId: UUID?) -> Bool {
+        if let profileId {
+            return owner == profileId
+        }
+        return owner == Self.guestOwner
+    }
 }
 
 private struct CoachingReadOnlyPanel: View {

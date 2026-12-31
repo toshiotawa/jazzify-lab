@@ -113,7 +113,7 @@
   "community": {
     "badge": "Chỉ dành cho gói trả phí",
     "heading": "Cộng đồng Discord quốc tế",
-    "body": "Chia sẻ mẹo luyện tập và duy trì động lực cùng những người yêu jazz khác. Quyền truy cập Discord chỉ dành riêng cho thành viên gói trả phí (Premium hoặc Premium + Coaching) và không bao gồm trong gói miễn phí.",
+    "body": "Chia sẻ mẹo luyện tập và duy trì động lực cùng những người yêu jazz khác. Quyền truy cập Discord chỉ dành riêng cho thành viên gói trả phí (Library hoặc Library + Lesson) và không bao gồm trong gói miễn phí.",
     "separationNote": "Lưu ý: Cộng đồng Discord quốc tế chỉ dành cho thành viên trả phí và hoạt động tách biệt hoàn toàn với cộng đồng tiếng Nhật."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Bắt đầu miễn phí"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/tháng",
         "badge": "Dùng thử 7 ngày (Web)",
         "highlight": true,
         "summary": "Bao gồm kế hoạch cá nhân 14 ngày và nhắn tin trực tiếp với huấn luyện viên. Ưu đãi chiến dịch chỉ áp dụng cho thanh toán qua Web.",
         "features": [
-          "Đầy đủ tính năng Premium",
+          "Đầy đủ tính năng Library",
           "Lộ trình luyện tập cá nhân 14 ngày",
           "Nhắn tin với coach & slide bài tập riêng",
           "Discord quốc tế (chỉ gói trả phí)"
@@ -150,7 +150,7 @@
         "cta": "Bắt đầu trên Web"
       }
     ],
-    "premiumNote": "Premium Hàng tháng: $19.99/tháng"
+    "premiumNote": "Library Hàng tháng: $19.99/tháng"
   },
   "blogSection": {
     "pageTitle": "Blog Jazzify (Tiếng Việt) — Piano jazz, lý thuyết và hướng dẫn nghe nhạc",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Ai có thể tham gia cộng đồng Discord?",
-        "a": "Cộng đồng Discord chỉ dành riêng cho thành viên gói trả phí (Premium hoặc Premium + Coaching) và được vận hành riêng biệt với cộng đồng tiếng Nhật."
+        "a": "Cộng đồng Discord chỉ dành riêng cho thành viên gói trả phí (Library hoặc Library + Lesson) và được vận hành riêng biệt với cộng đồng tiếng Nhật."
       },
       {
         "q": "Tôi có thể dùng chung một tài khoản trên Web và iOS không?",

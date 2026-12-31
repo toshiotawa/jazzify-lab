@@ -52,7 +52,7 @@ describe('Step 4 es locale integration', () => {
     expect(getMarketingEmailOptInCopy('es').label).toMatch(/Jazzify/i);
 
     const paywallEs = resolveWebPaywallCopy('chapter_complete', true, false, 'USD', 'bundle_monthly', null, 'es');
-    expect(paywallEs.headline).toBe('Premium + Coaching personal');
+    expect(paywallEs.headline).toBe('Biblioteca + Lecciones');
     expect(paywallEs.ctaLabel).toBe('Probar 7 días gratis');
     expect(paywallEs.ctaFootnote).toContain('$39.99/mes');
   });

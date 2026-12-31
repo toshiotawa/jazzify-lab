@@ -8,9 +8,9 @@ describe('landing coaching copy', () => {
     const ja = getLandingCopy(false, { inJapan: true, nowMs: afterDomestic });
     const en = getLandingCopy(true, { inJapan: false, nowMs: afterOverseas });
     expect(ja.hero.titleLines.join('')).toBe('独学にも、コーチがいていい。');
-    expect(ja.hero.subtitle).toEqual(['毎日のジャズコーチングで、今日の課題がわかる。あなたの楽器でゲームに挑戦。つまずいたら、メッセージで相談できます。']);
+    expect(ja.hero.subtitle).toEqual(['毎日のジャズレッスンで、今日の課題がわかる。あなたの楽器でゲームに挑戦。つまずいたら、メッセージで相談できます。']);
     expect(ja.solution.highlights[1]?.paragraphs.join(' ')).toContain('実際のゲーム');
-    expect(en.hero.titleLines.join(' ')).toContain('Daily jazz coaching');
+    expect(en.hero.titleLines.join(' ')).toContain('Daily jazz lessons');
     expect(en.hero.subtitle.join(' ').toLowerCase()).toContain('your instrument');
     expect(en.solution.highlights[1]?.paragraphs.join(' ').toLowerCase()).toContain('playing the game');
     expect(ja.hero.videoAlt).toContain('バトル');

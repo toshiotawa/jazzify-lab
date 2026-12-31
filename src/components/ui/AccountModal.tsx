@@ -31,6 +31,8 @@ import {
   resolveUserTimezone,
 } from '@/utils/trainingActivity';
 
+import { canAccessCoaching } from '@/utils/coachingAccess';
+
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 
 import { hasLemonBillingHistory, hasNonExpiredBillingProvider } from '@/utils/membershipDisplay';
@@ -627,6 +629,12 @@ const AccountPage: React.FC = () => {
     coachingEntitlementState === 'payment_issue_with_access' ||
     coachingEntitlementState === 'cancelled_but_active_until_end';
 
+  const showTimezone = canAccessCoaching({
+    isAdmin: profile?.isAdmin,
+    rank: profile?.rank,
+    coachingEntitlementState,
+  });
+
   const displayPlanLabel =
     hasBundledCoaching && isCoachingEntitlementActive && billingPayload?.plan_code !== 'core_yearly'
       ? tBilling('accountBilling.bundleMonthlyLabel')
@@ -960,6 +968,7 @@ const AccountPage: React.FC = () => {
                   </div>
                 </div>
 
+                {showTimezone ? (
                 <div className="space-y-2 pt-3 border-t border-slate-700/50">
                   <label htmlFor="profileTimezone" className="text-xs text-gray-400">
                     {tAccount('account.timezone')}
@@ -1042,6 +1051,7 @@ const AccountPage: React.FC = () => {
                     </button>
                   </div>
                 </div>
+                ) : null}
 
                 {/* メールアドレス */}
 

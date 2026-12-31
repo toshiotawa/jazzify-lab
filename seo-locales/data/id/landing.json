@@ -113,7 +113,7 @@
   "community": {
     "badge": "Khusus paket berbayar",
     "heading": "Komunitas Discord internasional",
-    "body": "Berbagi tips latihan dan jaga motivasi bersama pemain jazz lainnya. Akses Discord khusus bagi pelanggan paket berbayar (Premium atau Premium + Coaching) dan tidak termasuk dalam paket gratis.",
+    "body": "Berbagi tips latihan dan jaga motivasi bersama pemain jazz lainnya. Akses Discord khusus bagi pelanggan paket berbayar (Library atau Library + Lesson) dan tidak termasuk dalam paket gratis.",
     "separationNote": "Catatan: Komunitas Discord internasional hanya untuk anggota berbayar dan dikelola terpisah dari komunitas Jepang."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Mulai gratis"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/bulan",
         "badge": "Gratis 7 hari (Web)",
         "highlight": true,
         "summary": "Termasuk rencana latihan pribadi 14 hari dan pesan langsung dengan coach. Diskon kampanye hanya berlaku untuk pembayaran Web.",
         "features": [
-          "Semua fitur Premium",
+          "Semua fitur Library",
           "Rencana latihan pribadi 14 hari",
           "Pesan dengan coach & slide latihan khusus",
           "Discord internasional (khusus paket berbayar)"
@@ -150,7 +150,7 @@
         "cta": "Mulai di Web"
       }
     ],
-    "premiumNote": "Premium Bulanan: $19.99/bulan"
+    "premiumNote": "Library Bulanan: $19.99/bulan"
   },
   "blogSection": {
     "pageTitle": "Blog Jazzify (Bahasa Indonesia) — Piano jazz, teori, dan panduan mendengarkan",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Siapa yang bisa bergabung ke komunitas Discord?",
-        "a": "Komunitas Discord khusus untuk anggota paket berbayar (Premium atau Premium + Coaching) dan dipisahkan dari komunitas Jepang."
+        "a": "Komunitas Discord khusus untuk anggota paket berbayar (Library atau Library + Lesson) dan dipisahkan dari komunitas Jepang."
       },
       {
         "q": "Bisakah akun yang sama dipakai di Web dan iOS?",

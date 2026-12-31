@@ -7,8 +7,8 @@ describe('membership coaching rank', () => {
   });
 
   it('returns coaching labels', () => {
-    expect(getMembershipLabel('coaching', 'ja')).toBe('コーチング');
-    expect(getMembershipLabel('coaching', 'en')).toBe('Coaching');
+    expect(getMembershipLabel('coaching', 'ja')).toBe('レッスン');
+    expect(getMembershipLabel('coaching', 'en')).toBe('Lesson');
   });
 
   it('applies premium xp multiplier for coaching', () => {

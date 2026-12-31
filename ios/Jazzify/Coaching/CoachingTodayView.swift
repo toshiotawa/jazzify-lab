@@ -38,6 +38,7 @@ struct CoachingTodayView: View {
     @State private var reportBusyId: UUID?
     @State private var diaryLinkedUserId: UUID?
     @State private var diaryDestination: CoachingDiaryDestination?
+    @State private var discordLinking = false
     @State private var reportDiscordNotice: [UUID: String] = [:]
     @State private var alertMessage: String?
     @State private var webGameLaunch: CoachingWebGameLaunch?
@@ -980,6 +981,22 @@ struct CoachingTodayView: View {
                         .padding(.leading, 12)
                         .disabled(reportBusyId != nil || selectedDayLocked)
                     }
+                } else if diaryLinkedUserId == appState.profile?.id {
+                    Button {
+                        Task { await connectDiscord() }
+                    } label: {
+                        Text(
+                            discordLinking
+                                ? L10n.t("report.connectingDiscord", locale: locale, namespace: "coaching")
+                                : L10n.t("report.connectDiscord", locale: locale, namespace: "coaching")
+                        )
+                        .font(.caption.bold())
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color(hex: "4f46e5"))
+                    .disabled(discordLinking || reportBusyId != nil || selectedDayLocked)
                 }
                 Button(
                     reportBusyId == task.id
@@ -1126,6 +1143,22 @@ struct CoachingTodayView: View {
             }
         } catch {
             alertMessage = L10n.t("plan.skipFailed", locale: locale, namespace: "coaching")
+        }
+    }
+
+    @MainActor
+    private func connectDiscord() async {
+        guard !discordLinking, let userId = appState.profile?.id else { return }
+        discordLinking = true
+        defer { discordLinking = false }
+        do {
+            let authorizeUrl = try await SupabaseService.shared.startDiscordLink(locale: locale)
+            let status = await DiscordOAuthAuthenticator().authenticate(url: authorizeUrl)
+            guard status == .joined, appState.profile?.id == userId else { return }
+            diaryDestination = await SupabaseService.shared.fetchCoachingDiaryDestination()
+            diaryLinkedUserId = userId
+        } catch {
+            alertMessage = L10n.t("discord.startFailed", locale: locale, namespace: "community")
         }
     }
 

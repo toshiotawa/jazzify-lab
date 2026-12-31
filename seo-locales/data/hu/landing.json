@@ -113,7 +113,7 @@
   "community": {
     "badge": "Csak fizetős csomagok",
     "heading": "Nemzetközi Discord közösség",
-    "body": "Oszd meg gyakorlási tippjeidet és maradj motivált más jazz-zenészekkel. A Discord hozzáférés kizárólag fizetős előfizetőknek jár (Premium vagy Premium + Coaching), az ingyenes csomag nem tartalmazza.",
+    "body": "Oszd meg gyakorlási tippjeidet és maradj motivált más jazz-zenészekkel. A Discord hozzáférés kizárólag fizetős előfizetőknek jár (Library vagy Library + Lesson), az ingyenes csomag nem tartalmazza.",
     "separationNote": "Fontos: A nemzetközi Discord közösség csak fizetős tagok számára érhető el, és külön működik a japán közösségtől."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Ingyenes kezdés"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/hó",
         "badge": "7 napos ingyenes próba (Web)",
         "highlight": true,
         "summary": "Személyes 14 napos gyakorlóterv és coach üzenetek. A webes kampányajánlatok csak webes fizetésnél érvényesek.",
         "features": [
-          "Minden Premium funkció",
+          "Minden Library funkció",
           "Személyes 14 napos gyakorlóterv",
           "Coach üzenetek és oktatási diák",
           "Nemzetközi Discord (csak fizetős csomagok)"
@@ -150,7 +150,7 @@
         "cta": "Kezdés Weben"
       }
     ],
-    "premiumNote": "Premium Havi: $19.99/hó"
+    "premiumNote": "Library Havi: $19.99/hó"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Magyar) — Jazz-zongora, elmélet és zenehallgatási útmutatók",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Ki csatlakozhat a Discord közösséghez?",
-        "a": "A Discord közösség kizárólag fizetős előfizetőknek (Premium vagy Premium + Coaching) szól, és elkülönül a japán közösségtől."
+        "a": "A Discord közösség kizárólag fizetős előfizetőknek (Library vagy Library + Lesson) szól, és elkülönül a japán közösségtől."
       },
       {
         "q": "Használhatom ugyanazt a fiókot Weben és iOS-en?",

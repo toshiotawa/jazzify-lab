@@ -60,7 +60,7 @@ describe('Step 4 zh-Hant locale integration', () => {
       null,
       'zh-Hant',
     );
-    expect(paywallZhHant.headline).toBe('Premium + 個人教練');
+    expect(paywallZhHant.headline).toBe('資料庫 + 課程');
     expect(paywallZhHant.ctaLabel).toBe('開始 7 天免費試用');
     expect(paywallZhHant.ctaFootnote).toContain('$39.99/月');
   });

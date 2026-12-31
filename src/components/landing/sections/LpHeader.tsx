@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { LpLanguageSwitcher } from '@/components/landing/LpLanguageSwitcher';
 import { LpLocaleSuggestionBanner } from '@/components/landing/LpLocaleSuggestionBanner';
 import { useLandingCopy } from '@/components/landing/useLandingCopy';
+import { appHomePath, guestAuthHref } from '@/utils/appShell';
 
 const scrollToSection = (event: React.MouseEvent<HTMLAnchorElement>, id: string): void => {
   event.preventDefault();
@@ -10,7 +11,8 @@ const scrollToSection = (event: React.MouseEvent<HTMLAnchorElement>, id: string)
 };
 
 export const LpHeader: React.FC = () => {
-  const { copy, locale } = useLandingCopy();
+  const { copy, locale, inJapan } = useLandingCopy();
+  const loginHref = guestAuthHref('login', appHomePath({ locale, inJapan }));
 
   return (
     <header
@@ -54,7 +56,7 @@ export const LpHeader: React.FC = () => {
         <div className="flex items-center gap-2 sm:gap-3">
           <LpLanguageSwitcher currentLocale={locale} variant="header" className="hidden sm:inline-flex" />
           <Link
-            to="/login"
+            to={loginHref}
             className="hidden sm:inline-flex text-sm font-semibold transition-colors text-[var(--lp-ink-muted)] hover:text-[var(--lp-gold-deep)]"
           >
             {copy.header.login}

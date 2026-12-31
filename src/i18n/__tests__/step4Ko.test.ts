@@ -52,7 +52,7 @@ describe('Step 4 ko locale integration', () => {
     expect(getMarketingEmailOptInCopy('ko').label).toMatch(/Jazzify/i);
 
     const paywallKo = resolveWebPaywallCopy('chapter_complete', true, false, 'USD', 'bundle_monthly', null, 'ko');
-    expect(paywallKo.headline).toBe('Premium + 개인 코칭');
+    expect(paywallKo.headline).toBe('라이브러리 + 레슨');
     expect(paywallKo.ctaLabel).toBe('7일 무료 체험 시작');
     expect(paywallKo.ctaFootnote).toContain('$39.99/월');
   });

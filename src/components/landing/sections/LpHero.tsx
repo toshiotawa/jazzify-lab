@@ -58,7 +58,8 @@ const shouldDeferHeroVideo = (): boolean => {
 };
 
 export const LpHero: React.FC = () => {
-  const { copy, locale, isTaxUnsupportedRegion } = useLandingCopy();
+  const { copy, locale, inJapan, isTaxUnsupportedRegion } = useLandingCopy();
+  const { t } = useTranslation(locale, 'common');
   const { t: tBilling } = useTranslation(locale, 'billing');
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [videoActive, setVideoActive] = useState(false);
@@ -138,7 +139,12 @@ export const LpHero: React.FC = () => {
             {copy.hero.subtitle.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            {isTaxUnsupportedRegion ? (
+            {!inJapan || locale !== 'ja' ? (
+              <>
+                <a href={`/main/play/phrases/demo?lang=${locale}`} className="lp-btn-gold px-8 py-4 text-lg">{t('library.demo')}</a>
+                <a href={`/main/play/phrases?lang=${locale}`} className="lp-btn-outline px-6 py-3.5 text-base">{t('library.title')}</a>
+              </>
+            ) : isTaxUnsupportedRegion ? (
               <>
                 <LpAppStoreButton
                   label={copy.platforms.appStoreCta}

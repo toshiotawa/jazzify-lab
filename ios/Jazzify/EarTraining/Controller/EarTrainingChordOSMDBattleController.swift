@@ -78,12 +78,18 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     private var tutorialOsmdTimedLineWorks: [DispatchWorkItem] = []
     private var osmdAutoEnemyMaxHp: Int?
 
+    var library: PhraseLibraryRun?
+    private var libraryScore = PhraseScore()
+    private var libraryLap = 1
+    private var libraryResume = false
+    private var libraryEnded = false
+
     private var usesOsmdAutoCombat: Bool {
-        EarTrainingOsmdCombatStats.usesAutoCombat(stage: stage, hasTutorial: tutorialHooks != nil)
+        library == nil && EarTrainingOsmdCombatStats.usesAutoCombat(stage: stage, hasTutorial: tutorialHooks != nil)
     }
 
     private var usesOsmdSeamlessPlayback: Bool {
-        EarTrainingOsmdSeamlessPhrase.shouldUseMultiPhraseSeamlessPlayback(
+        library == nil && EarTrainingOsmdSeamlessPhrase.shouldUseMultiPhraseSeamlessPlayback(
             EarTrainingOsmdSeamlessPhrase.Eligibility(
                 phraseCount: phrases.count,
                 selfPaced: false,
@@ -470,7 +476,11 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     }
 
     private func windowIndices(at index: Int) -> [Int] {
-        EarTrainingOsmdScoreScroll.phrasePreloadWindowIndices(activeIndex: index, phraseCount: phrases.count)
+        if let library {
+            guard let next = library.settings.next(after: index, lap: libraryLap), next != index else { return [index] }
+            return [index, next]
+        }
+        return EarTrainingOsmdScoreScroll.phrasePreloadWindowIndices(activeIndex: index, phraseCount: phrases.count)
     }
 
     private func publishScoreWindow(at index: Int) {
@@ -501,7 +511,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         async let audioReady = audio.prefetchDecodedPhrase(url: url)
         let rhythm = await prepareRhythm(for: phrase)
         let ready = await audioReady
-        return ready && rhythm != nil
+        return ready && (library == nil ? rhythm != nil : rhythm?.targets.isEmpty == false)
     }
 
     private func prepareRhythm(for phrase: EarTrainingPhraseDetail) async -> PreparedRhythm? {
@@ -511,10 +521,16 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         guard let score = await prepareMusicXML(for: phrase) else { return nil }
         let data = await midi
         guard !Task.isCancelled else { return nil }
-        let result = await Self.buildPreparedRhythm(
+        var result = await Self.buildPreparedRhythm(
             phrase: phrase, stage: stage, score: score, midiData: data, offset: offset
         )
         guard !Task.isCancelled, effectivePracticeTransposeOffset() == offset else { return nil }
+        if library != nil {
+            let response = result.targets.filter {
+                PhrasePractice.inResponse(measure: $0.measureNumber, measures: stage.loopMeasures)
+            }
+            result = PreparedRhythm(offset: offset, attacks: result.attacks, targets: response, timingSource: result.timingSource)
+        }
         preparedRhythms[phrase.id] = result
         return result
     }
@@ -545,7 +561,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         lobbyPreloadTask = Task { @MainActor [weak self] in
             guard let self else { return }
             let ready = await withTaskGroup(of: Bool.self) { group in
-                for index in self.windowIndices(at: 0) {
+                for index in self.library == nil ? self.windowIndices(at: 0) : [0] {
                     group.addTask { await self.preloadAssets(at: index) }
                 }
                 for await success in group where !success {
@@ -564,6 +580,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             self.applyMusicXmlPrepared(cached, phrase: first)
             self.publishScoreWindow(at: 0)
             self.lobbyAssetsReady = true
+            if self.library != nil { self.preloadUpcomingPhrases(at: 0, runId: self.phraseRunId) }
             self.autoStartIfReady()
         }
     }
@@ -653,7 +670,37 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         audio.stopPhrase()
     }
 
+    func pauseLibrary(message: String? = nil) {
+        guard library != nil, gameState == .countIn || gameState == .playingPhrase || gameState == .phraseComplete else { return }
+        cancelAllTasks()
+        pendingImpactHandlers.removeAll()
+        scoreTimelineArmed = false
+        phraseEnding = true
+        phraseRunId += 1
+        targets = []
+        libraryResume = true
+        gameState = .idle
+        statusText = message ?? (isEnglishCopy ? "Paused" : "一時停止中")
+        publishSnapshot()
+    }
+
+    private func endLibrary(completed: Bool) {
+        guard let library, !libraryEnded else { return }
+        libraryEnded = true
+        cancelAllTasks()
+        audio.stopDrumLoop()
+        if gameState == .playingPhrase, !phraseEnding {
+            libraryScore.add(hits: runtimeCompletedTargetCount, misses: runtimeFailedTargetCount)
+        }
+        phraseEnding = true
+        library.onResult(libraryScore, completed)
+    }
+
     func handleBack() {
+        if library != nil, gameState != .idle || libraryResume {
+            endLibrary(completed: false)
+            return
+        }
         cancelAllTasks()
         audio.stopDrumLoop()
         audio.stopPhrase()
@@ -661,6 +708,12 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     }
 
     func startBattle() {
+        if libraryResume {
+            libraryResume = false
+            phraseAudioStartAutoRetryCount = 0
+            startPhrase(at: phraseIndex)
+            return
+        }
         if gameState == .idle && (!lobbyReady || lobbyFailed) {
             if lobbyFailed { scheduleLobbyMusicXMLPreload() }
             return
@@ -919,7 +972,8 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     }
 
     private func countInBeatsForPhrase(at index: Int) -> Int {
-        EarTrainingOsmdSeamlessPhrase.countInBeatsForPhrase(
+        if library != nil, index > 0 || libraryLap > 1 { return 0 }
+        return EarTrainingOsmdSeamlessPhrase.countInBeatsForPhrase(
             seamless: usesOsmdSeamlessPlayback,
             phraseIndex: index,
             stageCountInBeats: stage.countInBeats
@@ -927,7 +981,10 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     }
 
     private func updatePhraseMusicalEndSec(for phrase: EarTrainingPhraseDetail) {
-        let safeLoop = EarTrainingOsmdSeamlessPhrase.safeLoopDurationSec(
+        let musicalLoop = 60.0 / Double(max(1, stage.bpm))
+            * Double(max(1, stage.beatsPerMeasure))
+            * Double(max(1, stage.loopMeasures))
+        let safeLoop = library != nil ? musicalLoop : EarTrainingOsmdSeamlessPhrase.safeLoopDurationSec(
             loopDurationSec: phrase.loopDurationSec,
             bpm: stage.bpm,
             beatsPerMeasure: stage.beatsPerMeasure,
@@ -1098,12 +1155,16 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         scoreTimelineArmed = false
         countInValue = 0
         gameState = .countIn
-        statusText = copy.countIn
+        statusText = library != nil ? (isEnglishCopy ? "Loading…" : "読み込み中…") : copy.countIn
         publishSnapshot()
 
         async let audioPreparedTask: Bool = audio.preparePhraseForImmediatePlayback(url: audioURL)
         let rhythm = await prepareRhythm(for: phrase)
         guard !Task.isCancelled, phraseRunId == runId else { return }
+        if library != nil {
+            statusText = copy.countIn
+            publishSnapshot()
+        }
         guard let rhythm, let xml = musicXMLCache[Self.musicXmlCacheKey(phraseId: phrase.id)] else {
             finishGameOver(message: scoreLoadError)
             return
@@ -1197,6 +1258,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         #endif
 
         let pipelineReady = await audio.ensureOsmdOutputPipelineReady()
+        guard !Task.isCancelled, phraseRunId == runId else { return }
         guard pipelineReady else {
             audio.emitNegativePhraseTimelineBeforeAnchor = false
             handleAudioStartFailureBeforePlayback(retryScheduleOnly: true, phraseIndex: index, runId: runId)
@@ -1307,6 +1369,10 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     }
 
     private func recoverToIdleAfterAudioStartFailure() {
+        if library != nil {
+            pauseLibrary(message: copy.audioFailed)
+            return
+        }
         guard gameState != .idle else { return }
         cancelAllTasks()
         audio.stopDrumLoop()
@@ -1664,6 +1730,9 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             phrase.loopDurationSec,
             speedPercent: effectivePracticeSpeedPercent()
         )
+        if library != nil {
+            return max(phraseMusicalEndSec, lastTargetEnd + EarTrainingChordOsmdTiming.voiceJudgmentArrivalGraceSec)
+        }
         return max(scaledLoopDuration, lastTargetEnd) + Self.phraseEndPaddingSec
     }
 
@@ -2087,6 +2156,20 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             return
         }
         phraseEnding = true
+        if let library {
+            audio.stopPhrase()
+            failRemainingTargets()
+            libraryScore.add(hits: runtimeCompletedTargetCount, misses: runtimeFailedTargetCount)
+            guard let next = library.settings.next(after: phraseIndex, lap: libraryLap) else {
+                endLibrary(completed: true)
+                return
+            }
+            if next == 0 { libraryLap += 1 }
+            gameState = .phraseComplete
+            phraseIndex = next
+            startPhrase(at: next)
+            return
+        }
         let didChainHandoff = seamlessChainHandoff
         if didChainHandoff {
             seamlessChainHandoff = false
@@ -2288,6 +2371,10 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     }
 
     private func finishGameOver(message: String, failureReason: String? = nil) {
+        if library != nil {
+            pauseLibrary(message: message)
+            return
+        }
         guard gameState != .gameOver else { return }
         pendingImpactHandlers.removeAll()
         cancelAllTasks(keepsAudio: true)
@@ -3014,9 +3101,10 @@ extension EarTrainingChordOSMDBattleController: EarTrainingLobbyPresentable {
         return canChangePracticeMode
     }
 
-    var startButtonDisabled: Bool { gameState == .idle && !lobbyReady && !lobbyFailed }
+    var startButtonDisabled: Bool { gameState == .idle && !libraryResume && !lobbyReady && !lobbyFailed }
 
     var startButtonLabel: String {
+        if libraryResume { return isEnglishCopy ? "Retry key" : "このキーから再開" }
         if startButtonDisabled { return L10n.t("earTraining.loadingUpper", locale: locale, namespace: "game") }
         if lobbyFailed { return L10n.t("earTraining.reloadUpper", locale: locale, namespace: "game") }
         return gameState == .idle ? "START" : "RETRY"
@@ -3048,11 +3136,14 @@ extension EarTrainingChordOSMDBattleController: EarTrainingLobbyPresentable {
     }
 
     var stageTitleForLobby: String {
-        stage.localizedTitle(isEnglishCopy ? .en : .ja)
+        library?.phrase.title ?? stage.localizedTitle(isEnglishCopy ? .en : .ja)
     }
 
     var quizRulesLine: String? {
-        if lobbyFailed { return statusText }
+        if lobbyFailed || libraryResume { return statusText }
+        if let library {
+            return library.settings.keys.sorted().map { PhrasePractice.names[$0] }.joined(separator: " · ") + "  /  BPM " + String(stage.bpm)
+        }
         if tutorialHooks != nil { return nil }
         return stage.battleClearConditionText(isEnglish: isEnglishCopy)
     }

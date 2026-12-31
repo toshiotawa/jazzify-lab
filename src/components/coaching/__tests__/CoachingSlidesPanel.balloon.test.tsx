@@ -61,7 +61,7 @@ describe('Coaching slide embedded balloon task', () => {
     balloonConfig.current = { miniGame: 'balloon_long_tone', notes: [] };
     showSlide();
     fireEvent.click(await screen.findByRole('button', { name: /課題に挑戦する/ }));
-    expect(await screen.findByText(/コーチングを読み込めませんでした/)).toBeInTheDocument();
+    expect(await screen.findByText(/レッスンを読み込めませんでした/)).toBeInTheDocument();
     expect(screen.queryByTestId('balloon')).not.toBeInTheDocument();
   });
 });

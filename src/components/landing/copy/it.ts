@@ -27,7 +27,7 @@ export const IT_JAPAN_COACHING = {
 
 export const COPY_IT: LandingCopy = {
   seo: {
-    title: 'Jazzify | Coaching jazz ogni giorno',
+    title: 'Jazzify | Lezioni jazz ogni giorno',
     description: IT_OVERSEAS_COACHING.seo,
   },
   header: {
@@ -41,7 +41,7 @@ export const COPY_IT: LandingCopy = {
     logoAlt: 'Logo Jazzify',
   },
   hero: {
-    titleLines: ['Coaching jazz', 'ogni giorno'],
+    titleLines: ['Lezioni jazz', 'ogni giorno'],
     subtitle: ['Segui il tuo piano personalizzato di 14 giorni e affronta la sfida quotidiana con il tuo strumento. Hai dubbi? Scrivici.'],
     demoCta: 'Prova',
     signupCta: 'Registrati',
@@ -61,7 +61,7 @@ export const COPY_IT: LandingCopy = {
     communities: ['Global Discord Community'],
     imageAlt: 'Comunità Discord Jazzify',
     cta: 'Inizia gratis',
-    note: 'L’accesso alla comunità Discord è incluso in Premium e Premium + Coaching.',
+    note: 'L’accesso alla comunità Discord è incluso in Libreria e Libreria + Lezioni.',
   },
   promoVideo: {
     eyebrow: 'VIDEO DI PRESENTAZIONE',
@@ -322,7 +322,7 @@ export const COPY_IT: LandingCopy = {
   pricing: {
     eyebrow: 'PREZZI',
     heading: 'Prezzi',
-    lead: 'Prova gratis. Aggiungi il coaching quando vuoi un piano quotidiano.',
+    lead: 'Prova gratis. Aggiungi il lezioni quando vuoi un piano quotidiano.',
     freeIntro: [
       'Crea un account gratuito, collega il tuo strumento e prova subito Jazzify.',
       'Nessuna carta di credito richiesta.',
@@ -338,14 +338,14 @@ export const COPY_IT: LandingCopy = {
       cta: 'Inizia gratis',
     },
     coachingBundle: {
-      name: 'Premium + Coaching',
+      name: 'Libreria + Lezioni',
       price: '$39.99',
       jpyAmount: null,
       priceSuffix: '/mese',
       badge: '7 giorni gratis · Nuovo da Free',
       highlights: [{ text: 'Prova gratuita di 7 giorni per il primo passaggio dal piano Free', jpyAmount: null }],
       features: [
-        'Tutte le funzioni Premium',
+        'Tutte le funzioni Libreria',
         'Comunità Discord (abbonamenti a pagamento)',
         'Piano di 14 giorni',
         'Lezioni su slide dedicate',
@@ -353,7 +353,7 @@ export const COPY_IT: LandingCopy = {
       ],
       cta: 'Avvia la prova di 7 giorni',
     },
-    premiumNote: 'Solo Premium costa $19.99/mese.',
+    premiumNote: 'Solo Libreria costa $19.99/mese.',
     notes: [
       'La fatturazione avviene in dollari statunitensi (USD).',
     ],
@@ -410,7 +410,7 @@ export const COPY_IT: LandingCopy = {
       },
       {
         question: 'Chi può unirsi alla comunità Discord?',
-        answer: ['Solo gli abbonati a pagamento (Premium o Premium + Coaching).'],
+        answer: ['Solo gli abbonati a pagamento (Libreria o Libreria + Lezioni).'],
       },
       {
         question: 'Posso usare lo stesso account su Web e iOS?',
@@ -431,8 +431,8 @@ export const COPY_IT: LandingCopy = {
   finalCta: {
     heading: 'Inizia la tua sessione di oggi.',
     body: ['Fai un salto di qualità con un piano di 14 giorni costruito sui tuoi obiettivi.'],
-    cta: 'Scopri il coaching',
-    note: 'Disponibile come upgrade o direttamente nel piano Coaching.',
+    cta: 'Scopri il lezioni',
+    note: 'Disponibile come upgrade o direttamente nel piano Lezioni.',
   },
   footer: {
     blurb: 'Impara il jazz con un programma su misura per i tuoi obiettivi.',

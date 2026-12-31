@@ -11,7 +11,10 @@ import { useTranslation } from '@/i18n/useTranslation';
 import type { AppLocale } from '@/i18n/locales';
 import { canAccessCoaching } from '@/utils/coachingAccess';
 import {
-  fetchMyPracticeDiaryDestination, shareCoachingPracticeNote, type PracticeDiaryDestination,
+  fetchMyPracticeDiaryDestination,
+  shareCoachingPracticeNote,
+  startDiscordLink,
+  type PracticeDiaryDestination,
 } from '@/platform/supabaseDiscord';
 import { fetchOwnCoachingEntitlementState } from '@/platform/supabaseCoaching';
 import {
@@ -53,7 +56,11 @@ import CoachingMessagesPanel from '@/components/coaching/CoachingMessagesPanel';
 import CoachingPlanPanel from '@/components/coaching/CoachingPlanPanel';
 import CoachingStepCelebrationModal from '@/components/coaching/CoachingStepCelebrationModal';
 import CoachingReadOnlyPanel from './CoachingReadOnlyPanel';
-import { fetchCoachingReadOnly, type CoachingReadOnly } from '@/platform/coachingReadOnly';
+import {
+  fetchCoachingReadOnly,
+  GUEST_COACHING_OWNER,
+  type CoachingReadOnly,
+} from '@/platform/coachingReadOnly';
 import { cn } from '@/utils/cn';
 
 type CoachingTab = 'today' | 'slides' | 'messages';
@@ -114,13 +121,13 @@ const dayProgressFromRows = (rows: readonly CoachingDay[]): CoachingDayProgressI
 const CoachingPage: React.FC = () => {
   const open = useAppRouteOpen({ hash: '#coaching', path: '/main/coaching' });
   const userId = useAuthStore().profile?.id;
-  return userId ? <CoachingSession key={userId} open={open} /> : null;
+  return <CoachingSession key={userId ?? 'guest'} open={open} />;
 };
 
 const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { profile } = useAuthStore();
+  const { profile, session } = useAuthStore();
   const geoCountry = useGeoStore((s) => s.country);
   const isEnglishCopy = shouldUseEnglishCopy({
     rank: profile?.rank,
@@ -155,14 +162,21 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
   const [reportDiscordNotice, setReportDiscordNotice] = useState<string | null>(null);
   const [diaryLink, setDiaryLink] = useState<{ userId: string; destination: PracticeDiaryDestination } | null>(null);
   const diaryDestination = diaryLink?.userId === profile?.id ? diaryLink?.destination ?? null : null;
+  const [diaryReady, setDiaryReady] = useState(false);
+  const [discordLinking, setDiscordLinking] = useState(false);
   useEffect(() => {
     if (!open || allowed !== true || !profile?.id || tab !== 'today') return;
     const userId = profile.id;
     let active = true;
     setDiaryLink(null);
+    setDiaryReady(false);
     void fetchMyPracticeDiaryDestination().then((destination) => {
-      if (active && destination) setDiaryLink({ userId, destination });
-    }).catch(() => { /* The practice note remains available without Discord. */ });
+      if (!active) return;
+      if (destination) setDiaryLink({ userId, destination });
+      setDiaryReady(true);
+    }).catch(() => {
+      if (active) setDiaryReady(true);
+    });
     return () => { active = false; };
   }, [open, allowed, profile?.id, tab]);
   const [slideAudience, setSlideAudience] = useState<CoachingSlideCatalogAudience | null>(null);
@@ -261,19 +275,32 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
   }, [navigate, slideAudience, slidesVisible, tab]);
 
   useEffect(() => {
-    if (!open || !profile?.id) {
+    if (!open) {
       setAllowed(null);
       setBalloon(null);
       setReadOnly(null);
       return;
     }
     let cancelled = false;
-    const userId = profile.id;
     setEntitlementError(false);
     setAllowed(null);
     setReadOnly(null);
     void (async () => {
       try {
+        if (!profile?.id) {
+          const [audience, view] = await Promise.all([
+            fetchCoachingSlideCatalogAudience().catch(
+              (): CoachingSlideCatalogAudience => 'admins_only',
+            ),
+            fetchCoachingReadOnly(GUEST_COACHING_OWNER, isEnglishCopy),
+          ]);
+          if (cancelled) return;
+          setSlideAudience(audience);
+          setReadOnly(view);
+          setAllowed(false);
+          return;
+        }
+        const userId = profile.id;
         const [audience, entitlement] = await Promise.all([
           fetchCoachingSlideCatalogAudience().catch(
             (): CoachingSlideCatalogAudience => 'admins_only',
@@ -777,6 +804,12 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
           tab={tab}
           startTrial={getAppRouteSearchParams(window.location).get('startTrial') === '1'}
           onInfo={() => {
+            if (!profile?.id) {
+              const params = new URLSearchParams(location.search);
+              params.set('auth', 'login');
+              navigate({ pathname: location.pathname, search: `?${params.toString()}` });
+              return;
+            }
             if (isIOSWebView()) window.location.hash = '#coaching-info';
             else navigate('/main/coaching-info');
           }}
@@ -799,6 +832,19 @@ const CoachingSession: React.FC<{ open: boolean }> = ({ open }) => {
               reportError={reportError}
               reportDiscordNotice={reportDiscordNotice}
               diaryChannelName={diaryDestination?.channelName}
+              onConnectDiscord={diaryReady && !diaryDestination ? () => {
+                const accessToken = session?.access_token;
+                if (!accessToken || discordLinking) return;
+                setDiscordLinking(true);
+                void startDiscordLink(accessToken, audienceLocale)
+                  .then((authorizeUrl) => {
+                    window.location.href = authorizeUrl;
+                  })
+                  .catch(() => {
+                    setDiscordLinking(false);
+                  });
+              } : undefined}
+              discordLinking={discordLinking}
               appOnlyReports={appOnlyReports}
               sharePracticeTasks={sharePracticeTasks}
               onSharePracticeTasksChange={(taskId, share) => setSharePracticeTasks((prev) => ({ ...prev, [taskId]: share }))}

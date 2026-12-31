@@ -41,7 +41,7 @@ describe('isSoftLandingCourse', () => {
 });
 
 describe('isLessonBlockPlayable', () => {
-  it('プレミアムは任意ブロックで true', () => {
+  it('ライブラリは任意ブロックで true', () => {
     expect(isLessonBlockPlayable(course({ is_main_course: true }), 99, true)).toBe(true);
   });
 

@@ -113,7 +113,7 @@
   "community": {
     "badge": "Ainult tasulistele pakettidele",
     "heading": "Rahvusvaheline Discordi kogukond",
-    "body": "Jaga harjutusnippe ja hoia motivatsiooni koos teiste jazzmuusikutega. Ligipääs Discordile on mõeldud ainult tasuliste pakettide (Premium või Premium + Coaching) tellijatele ega kuulu tasuta paketti.",
+    "body": "Jaga harjutusnippe ja hoia motivatsiooni koos teiste jazzmuusikutega. Ligipääs Discordile on mõeldud ainult tasuliste pakettide (Library või Library + Lesson) tellijatele ega kuulu tasuta paketti.",
     "separationNote": "Märkus: Rahvusvaheline Discordi kogukond on mõeldud ainult tasulistele liikmetele ning tegutseb Jaapani kogukonnast eraldi."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Alusta tasuta"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/kuu",
         "badge": "7 päeva tasuta (Web)",
         "highlight": true,
         "summary": "Sisaldab isiklikku 14-päevast kava ja sõnumeid juhendajaga. Kampaaniaallahindlused kehtivad ainult veebimaksetele.",
         "features": [
-          "Kõik Premiumi funktsioonid",
+          "Kõik Libraryi funktsioonid",
           "Isiklik 14-päevane harjutuskava",
           "Sõnumid juhendajaga ja isiklikud slaidid",
           "Rahvusvaheline Discord (ainult tasulised paketid)"
@@ -150,7 +150,7 @@
         "cta": "Alusta veebis"
       }
     ],
-    "premiumNote": "Premium Kuupakett: $19.99/kuu"
+    "premiumNote": "Library Kuupakett: $19.99/kuu"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blogi (Eesti) — Jazz-klaver, teooria ja kuulamisjuhised",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Kes saab liituda Discordi kogukonnaga?",
-        "a": "Discordi kogukond on mõeldud ainult tasuliste pakettide liikmetele (Premium või Premium + Coaching) ja on Jaapani kogukonnast eraldatud."
+        "a": "Discordi kogukond on mõeldud ainult tasuliste pakettide liikmetele (Library või Library + Lesson) ja on Jaapani kogukonnast eraldatud."
       },
       {
         "q": "Kas saan kasutada sama kontot veebis ja iOS-is?",

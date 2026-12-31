@@ -51,7 +51,7 @@ describe('Step 4 it locale integration', () => {
     expect(getMarketingEmailOptInCopy('it').label).toMatch(/Jazzify/i);
 
     const paywallIt = resolveWebPaywallCopy('chapter_complete', true, false, 'USD', 'bundle_monthly', null, 'it');
-    expect(paywallIt.headline).toBe('Premium + Coaching personale');
+    expect(paywallIt.headline).toBe('Libreria + Lezioni');
     expect(paywallIt.ctaLabel).toBe('Prova 7 giorni gratis');
     expect(paywallIt.ctaFootnote).toContain('$39.99/mese');
   });

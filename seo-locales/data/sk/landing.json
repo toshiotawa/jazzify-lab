@@ -113,7 +113,7 @@
   "community": {
     "badge": "Len pre platené plány",
     "heading": "Medzinárodná Discord komunita",
-    "body": "Zdieľajte tipy na cvičenie a udržte si motiváciu s ostatnými jazzovými hudobníkmi. Prístup na Discord je vyhradený len pre predplatiteľov platených plánov (Premium alebo Premium + Coaching) a nie je súčasťou bezplatného plánu.",
+    "body": "Zdieľajte tipy na cvičenie a udržte si motiváciu s ostatnými jazzovými hudobníkmi. Prístup na Discord je vyhradený len pre predplatiteľov platených plánov (Library alebo Library + Lesson) a nie je súčasťou bezplatného plánu.",
     "separationNote": "Poznámka: Medzinárodná Discord komunita je určená výhradne pre platiacich členov a je vedená oddelene od japonskej komunity."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Začať zadarmo"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/mes.",
         "badge": "7 dní zadarmo (Web)",
         "highlight": true,
         "summary": "Zahŕňa osobný 14-dňový plán a správy s koučom. Kampaňové zľavy platia len pri platbe na Webe.",
         "features": [
-          "Všetky funkcie Premium",
+          "Všetky funkcie Library",
           "Osobný 14-dňový cvičebný plán",
           "Správy s koučom a vlastné slajdy",
           "Medzinárodný Discord (len platené plány)"
@@ -150,7 +150,7 @@
         "cta": "Začať na Webe"
       }
     ],
-    "premiumNote": "Premium Mesačne: $19.99/mes."
+    "premiumNote": "Library Mesačne: $19.99/mes."
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Slovenčina) — Jazzový klavír, teória a posluchové sprievodce",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Kto sa môže pripojiť do Discord komunity?",
-        "a": "Discord komunita je vyhradená len pre platiacich členov (Premium alebo Premium + Coaching) a je oddelená od japonskej komunity."
+        "a": "Discord komunita je vyhradená len pre platiacich členov (Library alebo Library + Lesson) a je oddelená od japonskej komunity."
       },
       {
         "q": "Môžem používať ten istý účet na Webe aj na iOS?",

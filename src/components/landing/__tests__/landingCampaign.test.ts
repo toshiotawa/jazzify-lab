@@ -8,7 +8,7 @@ describe('landing marketing campaign copy', () => {
     const en = getLandingCopy(true, { nowMs: during, campaignAudience: 'overseas' });
 
     expect(ja.campaign).not.toBeNull();
-    expect(ja.campaign?.title).toContain('コーチングプラン');
+    expect(ja.campaign?.title).toContain('レッスンプラン');
     expect(ja.campaign?.title).toContain('¥500');
     expect(ja.campaign?.title).toContain('初月は¥500');
     expect(en.campaign?.title).not.toContain('68円');
@@ -30,7 +30,7 @@ describe('landing marketing campaign copy', () => {
     expect(ja.pricing.free.features.join(' ')).not.toContain('Discord');
 
     expect(en.campaign).not.toBeNull();
-    expect(en.campaign?.title).toContain('Coaching plan');
+    expect(en.campaign?.title).toContain('Lesson plan');
     expect(en.campaign?.title).toContain('$4.99');
     expect(en.campaign?.body).toContain('Web checkout only');
     expect(en.pricing.notes).toEqual(['Prices are charged in US dollars (USD).']);
@@ -46,7 +46,7 @@ describe('landing marketing campaign copy', () => {
     expect(en.community.communities).toEqual([]);
     expect(en.community.body.join(' ')).not.toContain('Jazzify Japan');
     expect(en.community.cta.toLowerCase()).toContain('paid plan');
-    expect(en.community.note.toLowerCase()).toContain('premium');
+    expect(en.community.note.toLowerCase()).toContain('library');
     expect(en.community.lead.toLowerCase()).toContain('paid-plan');
     expect(en.pricing.coachingBundle.features.join(' ')).toContain('Discord');
     expect(en.pricing.free.features.join(' ')).not.toContain('Discord');
@@ -75,7 +75,7 @@ describe('landing marketing campaign copy', () => {
     } as const;
     const englishLeftovers = [
       'Limited-time',
-      'Coaching plan:',
+      'Lesson plan:',
       'See campaign pricing',
       'Start campaign offer',
       'Web checkout only',

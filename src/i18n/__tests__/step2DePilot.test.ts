@@ -79,7 +79,7 @@ describe('Step 2 de pilot integration', () => {
     expect(getMarketingEmailOptInCopy('ko').label).toMatch(/Jazzify|가이드|뉴스레터/i);
 
     const paywallDe = resolveWebPaywallCopy('chapter_complete', true, false, 'USD', 'bundle_monthly', null, 'de');
-    expect(paywallDe.headline).toBe('Premium + Persönliches Coaching');
+    expect(paywallDe.headline).toBe('Bibliothek + Lektionen');
     expect(paywallDe.ctaLabel).toBe('7 Tage kostenlos testen');
     expect(paywallDe.ctaFootnote).toContain('$39.99/Monat');
   });

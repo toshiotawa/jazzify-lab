@@ -113,7 +113,7 @@
   "community": {
     "badge": "Pelan berbayar sahaja",
     "heading": "Komuniti Discord antarabangsa",
-    "body": "Kongsi tip latihan dan kekalkan motivasi bersama pemain jazz lain. Akses Discord dikhaskan untuk pelanggan pelan berbayar (Premium atau Premium + Coaching) dan tidak termasuk dalam pelan percuma.",
+    "body": "Kongsi tip latihan dan kekalkan motivasi bersama pemain jazz lain. Akses Discord dikhaskan untuk pelanggan pelan berbayar (Library atau Library + Lesson) dan tidak termasuk dalam pelan percuma.",
     "separationNote": "Nota: Komuniti Discord antarabangsa hanya untuk ahli berbayar dan diuruskan secara berasingan daripada komuniti Jepun."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Mula percuma"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/bulan",
         "badge": "Percuma 7 hari (Web)",
         "highlight": true,
         "summary": "Termasuk pelan peribadi 14 hari dan pemesejan terus bersama jurulatih. Diskaun kempen hanya sah untuk pembayaran Web.",
         "features": [
-          "Semua ciri Premium",
+          "Semua ciri Library",
           "Pelan latihan peribadi 14 hari",
           "Pemesejan jurulatih & slaid latihan khas",
           "Discord antarabangsa (pelan berbayar sahaja)"
@@ -150,7 +150,7 @@
         "cta": "Mula di Web"
       }
     ],
-    "premiumNote": "Premium Bulanan: $19.99/bulan"
+    "premiumNote": "Library Bulanan: $19.99/bulan"
   },
   "blogSection": {
     "pageTitle": "Blog Jazzify (Bahasa Melayu) — Piano jazz, teori dan panduan pendengaran",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Siapa yang boleh menyertai komuniti Discord?",
-        "a": "Komuniti Discord dikhaskan untuk ahli pelan berbayar (Premium atau Premium + Coaching) dan diasingkan daripada komuniti Jepun."
+        "a": "Komuniti Discord dikhaskan untuk ahli pelan berbayar (Library atau Library + Lesson) dan diasingkan daripada komuniti Jepun."
       },
       {
         "q": "Bolehkah akaun yang sama digunakan di Web dan iOS?",

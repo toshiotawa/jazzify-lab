@@ -263,7 +263,7 @@ struct SubscriptionView: View {
                     LinearGradient(colors: [.purple, .pink], startPoint: .leading, endPoint: .trailing)
                 )
 
-            Text("Jazzify Premium")
+            Text("Jazzify Library")
                 .font(.title.bold())
                 .foregroundStyle(.white)
 

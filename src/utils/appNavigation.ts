@@ -2,6 +2,7 @@ import type { NavigateFunction } from 'react-router-dom';
 import { isIOSWebView } from '@/utils/iosbridge';
 import { isPestoIsolatedPath } from '@/utils/pitchInput/pestoIsolation';
 import { APP_BASE_PATH, buildAppUrl, getHashBase, normalizePathname } from '@/utils/appPaths';
+import { resolveCurrentAppHomePath } from '@/utils/appShell';
 
 /** hash を正規化（先頭 `#` を保証） */
 export const normalizeAppHash = (hash: string): string =>
@@ -97,8 +98,8 @@ export const setAppHash = (hash: string): void => {
 /** React Router navigate 用の `/main#...` パス */
 export const appHashPath = (hash: string): string => buildAppUrl(normalizeAppHash(hash));
 
-/** ダッシュボードへ */
-export const navigateToDashboardPath = (): string => dashboardPath();
+/** ログイン後の初期画面へ */
+export const navigateToDashboardPath = (): string => resolveCurrentAppHomePath();
 
 /** レッスン詳細へ（hash 互換） */
 export const navigateToLessonDetailPath = (lessonId: string): string =>
