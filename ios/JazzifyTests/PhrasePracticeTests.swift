@@ -214,6 +214,7 @@ final class PhrasePracticeTests: XCTestCase {
         let first = UUID()
         let second = UUID()
         defer {
+            UserDefaults.standard.removeObject(forKey: PhraseHighScoreStore.pendingKey(first))
             for user in [nil, first] as [UUID?] {
                 UserDefaults.standard.removeObject(forKey: PhraseHighScoreStore.key(phrase, userId: user))
             }
@@ -224,6 +225,59 @@ final class PhrasePracticeTests: XCTestCase {
         XCTAssertEqual(PhraseHighScoreStore.read(phrase, userId: first)?.correct, 8)
         XCTAssertNil(PhraseHighScoreStore.read(phrase, userId: second))
         XCTAssertNil(PhraseHighScoreStore.read(phrase, userId: nil))
+    }
+
+    func testPendingBestSurvivesOlderAcknowledgement() throws {
+        let owner = UUID()
+        let phrase = "01"
+        defer {
+            UserDefaults.standard.removeObject(forKey: PhraseHighScoreStore.key(phrase, userId: owner))
+            UserDefaults.standard.removeObject(forKey: PhraseHighScoreStore.pendingKey(owner))
+        }
+        var score = PhraseScore()
+        score.add(hits: 8, misses: 2)
+        PhraseHighScoreStore.record(phrase, score, userId: owner)
+        let sent = try XCTUnwrap(PhraseHighScoreStore.read(phrase, userId: owner))
+        var newer = PhraseScore()
+        newer.add(hits: 8, misses: 1)
+        PhraseHighScoreStore.record(phrase, newer, userId: owner)
+        PhraseHighScoreStore.record(phrase, score, userId: owner)
+        let receipt = Data(#"[{"best_correct":8,"best_rank":"A"}]"#.utf8)
+        PhraseHighScoreStore.acknowledge(phrase, sent: sent, userId: owner, response: receipt)
+        XCTAssertEqual(PhraseHighScoreStore.pending(owner), [phrase])
+        XCTAssertTrue(PhraseHighScoreStore.pending(UUID()).isEmpty)
+        let best = try XCTUnwrap(PhraseHighScoreStore.read(phrase, userId: owner))
+        XCTAssertEqual(best.percent, 89)
+        for invalid in ["", "[]", #"[{"best_correct":7,"best_rank":"A"}]"#,
+                        #"[{"best_correct":8,"best_rank":null}]"#] {
+            PhraseHighScoreStore.acknowledge(phrase, sent: best, userId: owner, response: Data(invalid.utf8))
+            XCTAssertEqual(PhraseHighScoreStore.pending(owner), [phrase])
+        }
+        PhraseHighScoreStore.acknowledge(phrase, sent: best, userId: owner, response: receipt)
+        XCTAssertTrue(PhraseHighScoreStore.pending(owner).isEmpty)
+    }
+
+    func testMergeRecoversLocalScoresAndAcceptsMoreHitsAtLowerAccuracy() throws {
+        let owner = UUID()
+        let queue = PhraseHighScoreStore.pendingKey(owner)
+        let defaults = UserDefaults.standard
+        defer {
+            for phrase in ["01", "02"] {
+                defaults.removeObject(forKey: PhraseHighScoreStore.key(phrase, userId: owner))
+            }
+            defaults.removeObject(forKey: queue)
+            defaults.removeObject(forKey: queue + ".migrated")
+        }
+        let local = PhraseHighScore(correct: 8, judged: 8, percent: 100, rank: "S")
+        for phrase in ["01", "02"] {
+            defaults.set(try JSONEncoder().encode(local), forKey: PhraseHighScoreStore.key(phrase, userId: owner))
+        }
+        let remote = PhraseHighScore(correct: 9, judged: 12, percent: 75, rank: "B")
+        PhraseHighScoreStore.merge(["02": remote], userId: owner)
+        XCTAssertEqual(PhraseHighScoreStore.pending(owner), ["01"])
+        XCTAssertEqual(PhraseHighScoreStore.read("02", userId: owner), remote)
+        PhraseHighScoreStore.merge(["01": local], userId: owner)
+        XCTAssertTrue(PhraseHighScoreStore.pending(owner).isEmpty)
     }
 
     func testLink() throws {

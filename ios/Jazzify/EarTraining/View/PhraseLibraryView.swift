@@ -359,7 +359,7 @@ struct PhraseLibraryView: View {
         return false
     }
     private var guest: Bool { app.authState == .unauthenticated }
-    private var offlineUser: UUID? { app.profile?.id ?? app.offlineLibraryUserID }
+    private var offlineUser: UUID? { app.phraseUserID }
     private func canPracticeOffline(_ phrase: LibraryPhrase) -> Bool {
         PhraseOfflineAccess.permits(offlineUser) && downloads.store.downloadedURLs(phrase: phrase.rawValue) != nil
     }
@@ -397,10 +397,9 @@ struct PhraseLibraryView: View {
             case .list: break
             }
         }
-        .task(id: app.profile?.id) {
-            guard let userId = app.profile?.id else { return }
-            await PhraseHighScoreStore.syncRemote(userId: userId)
-            highScoreTick += 1
+        .task(id: offlineUser) { app.syncPhraseScores(libraryOpened: true) }
+        .onReceive(NotificationCenter.default.publisher(for: .phraseScoresUpdated)) { event in
+            if (event.object as? UUID) == offlineUser { highScoreTick += 1 }
         }
         .task(id: catalogAttempt) {
             guard !isDemoEntry else { return }
@@ -712,7 +711,7 @@ struct PhraseLibraryView: View {
                             Text(phrase.title).font(.headline)
                             if showLock { Image(systemName: "lock.fill").font(.caption) }
                         }
-                        let best = PhraseHighScoreStore.label(phrase.rawValue, userId: app.profile?.id)
+                        let best = PhraseHighScoreStore.label(phrase.rawValue, userId: offlineUser)
                         Text((ja ? "ハイスコア " : "High score ") + best.score + " · " + (ja ? "ランク " : "Rank ") + best.rank)
                             .font(.caption).foregroundStyle(.secondary)
                             .id(highScoreTick)
@@ -1083,6 +1082,7 @@ struct PhraseLibraryView: View {
                     activeSettings.keys = [activeSettings.keys.min() ?? 0]
                 }
                 stage = material.stage
+                let scoreOwner = offlineUser
                 run = PhraseLibraryRun(phrase: selected, settings: activeSettings,
                                         phrases: activeSettings.storageIndices.map { material.phrases[$0] }) { result, finished in
                     run = nil
@@ -1097,11 +1097,9 @@ struct PhraseLibraryView: View {
                     if finished && settings.challenge && settings.bpm == 120
                         && (selected.isAll || settings.keys.count == 12) {
                         let phrase = selected.rawValue
-                        let userId = app.profile?.id
-                        Task {
-                            await PhraseHighScoreStore.recordRemote(phrase, combined, userId: userId)
-                            highScoreTick += 1
-                        }
+                        PhraseHighScoreStore.record(phrase, combined, userId: scoreOwner)
+                        highScoreTick += 1
+                        if scoreOwner == offlineUser { app.syncPhraseScores() }
                     }
                     panel = .result
                 }

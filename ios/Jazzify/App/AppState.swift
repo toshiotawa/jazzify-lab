@@ -1,12 +1,19 @@
 import Foundation
+import Network
 import StoreKit
 import SwiftUI
 import Supabase
 
 @MainActor
 final class AppState: ObservableObject {
-    /// 起動時にプロフィールを取得できなかった場合だけ、ライブラリの保存済み練習に使用。
-    private(set) var offlineLibraryUserID: UUID?
+    /// 圏外起動時の記録先。有料フレーズの利用可否は別途 PhraseOfflineAccess.permits で判定。
+    @Published private(set) var offlineLibraryUserID: UUID?
+    var phraseUserID: UUID? { profile?.id ?? offlineLibraryUserID }
+
+    private let phrasePath = NWPathMonitor()
+    private var phraseWasOffline = false
+    private var syncingScores = false
+    private var retryScores = false
     @Published var authState: AuthState = .loading
     @Published var profile: Profile?
     @Published var billingStatus: BillingStatusResponse?
@@ -47,6 +54,86 @@ final class AppState: ObservableObject {
         } else {
             self.locale = Config.appLocale
         }
+        phrasePath.pathUpdateHandler = { [weak self] path in
+            let connected = path.status == .satisfied
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                if connected && self.phraseWasOffline { self.syncPhraseScores() }
+                self.phraseWasOffline = !connected
+            }
+        }
+        phrasePath.start(queue: .main)
+    }
+
+    deinit { phrasePath.cancel() }
+
+    func syncPhraseScores(libraryOpened: Bool = false) {
+        guard phraseUserID != nil else { return }
+        if syncingScores {
+            if !libraryOpened { retryScores = true }
+            return
+        }
+        syncingScores = true
+        Task {
+            defer { syncingScores = false }
+            repeat {
+                retryScores = false
+                guard let userId = phraseUserID else { return }
+                await reconcilePhraseScores(userId)
+            } while retryScores
+        }
+    }
+
+    private func reconcilePhraseScores(_ userId: UUID) async {
+        struct Row: Decodable {
+            let phrase_id: String
+            let correct: Int
+            let judged: Int
+            let percent: Int
+            let rank: String
+        }
+        let client = supabase.client
+        func isCurrent() -> Bool {
+            phraseUserID == userId && client.auth.currentSession?.user.id == userId
+        }
+        guard isCurrent(), let session = try? await client.auth.session,
+              session.user.id == userId, isCurrent() else { return }
+        if let rows: [Row] = try? await client.from("phrase_library_high_scores")
+            .select("phrase_id, correct, judged, percent, rank")
+            .eq("user_id", value: userId.uuidString.lowercased())
+            .execute().value {
+            guard isCurrent() else { return }
+            var remote: [String: PhraseHighScore] = [:]
+            for row in rows {
+                remote[row.phrase_id] = PhraseHighScore(
+                    correct: row.correct, judged: row.judged, percent: row.percent, rank: row.rank
+                )
+            }
+            PhraseHighScoreStore.merge(remote, userId: userId)
+            NotificationCenter.default.post(name: .phraseScoresUpdated, object: userId)
+        }
+
+        for phrase in PhraseHighScoreStore.pending(userId) {
+            guard isCurrent() else { return }
+            guard let best = PhraseHighScoreStore.read(phrase, userId: userId) else { continue }
+            // RPC は auth.uid() 宛て。送信直前にアカウントが変わっても別人の JWT に差し替えない。
+            var request = URLRequest(url: Config.supabaseURL
+                .appendingPathComponent("rest/v1/rpc/rpc_upsert_phrase_library_high_score"))
+            request.httpMethod = "POST"
+            request.setValue(Config.supabaseAnonKey, forHTTPHeaderField: "apikey")
+            request.setValue("Bearer " + session.accessToken, forHTTPHeaderField: "Authorization")
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            do {
+                request.httpBody = try JSONSerialization.data(withJSONObject: [
+                    "p_phrase_id": phrase, "p_correct": best.correct, "p_judged": best.judged
+                ])
+                let (data, response) = try await URLSession.shared.data(for: request)
+                guard isCurrent(), let http = response as? HTTPURLResponse else { return }
+                if (200..<300).contains(http.statusCode) {
+                    PhraseHighScoreStore.acknowledge(phrase, sent: best, userId: userId, response: data)
+                }
+            } catch { return }
+        }
     }
 
     func bootstrap() async {
@@ -74,9 +161,9 @@ final class AppState: ObservableObject {
             }
         } catch {
             if PhraseOfflineAccess.isNetworkFailure(error),
-               let id = supabase.client.auth.currentSession?.user.id,
-               PhraseOfflineAccess.permits(id) {
+               let id = supabase.client.auth.currentSession?.user.id {
                 offlineLibraryUserID = id
+                syncPhraseScores()
             }
             store.setCurrentUserId(nil)
             self.profile = nil
@@ -359,6 +446,7 @@ final class AppState: ObservableObject {
 
         offlineLibraryUserID = nil
         self.authState = .authenticated(userId)
+        syncPhraseScores()
         store.setCurrentUserId(userId)
         await refreshBillingStatus()
         await store.listenForTransactions()
@@ -618,4 +706,8 @@ private enum ProfileSetupError: LocalizedError {
             return "Profile not found after creation"
         }
     }
+}
+
+extension Notification.Name {
+    static let phraseScoresUpdated = Notification.Name("phraseLibrary.scoresUpdated")
 }

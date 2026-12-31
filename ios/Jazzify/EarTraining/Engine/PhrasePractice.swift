@@ -195,15 +195,46 @@ enum PhraseHighScoreStore {
         return try? JSONDecoder().decode(PhraseHighScore.self, from: data)
     }
 
-    static func write(_ phrase: String, _ score: PhraseHighScore, userId: UUID?) {
+    private static func write(_ phrase: String, _ score: PhraseHighScore, userId: UUID?) {
         if let data = try? JSONEncoder().encode(score) {
             UserDefaults.standard.set(data, forKey: key(phrase, userId: userId))
         }
     }
 
+    static func pendingKey(_ userId: UUID) -> String {
+        "phraseLibrary.pending." + userId.uuidString.lowercased()
+    }
+
+    // 未送信のIDだけを保持し、送信時に必ず最新の自己ベストを読む。
+    static func pending(_ userId: UUID) -> Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: pendingKey(userId)) ?? [])
+    }
+
     static func record(_ phrase: String, _ score: PhraseScore, userId: UUID?) {
         guard let next = PhraseHighScore.from(score) else { return }
-        write(phrase, PhraseHighScore.better(read(phrase, userId: userId), next), userId: userId)
+        let current = read(phrase, userId: userId)
+        let best = PhraseHighScore.better(current, next)
+        guard best != current else { return }
+        write(phrase, best, userId: userId)
+        guard let userId else { return }
+        var ids = pending(userId)
+        if ids.insert(phrase).inserted {
+            UserDefaults.standard.set(Array(ids), forKey: pendingKey(userId))
+        }
+    }
+
+    static func acknowledge(_ phrase: String, sent: PhraseHighScore, userId: UUID, response: Data) {
+        struct Receipt: Decodable {
+            let best_correct: Int
+            let best_rank: String
+        }
+        guard let rows = try? JSONDecoder().decode([Receipt].self, from: response),
+              rows.count == 1, let row = rows.first, row.best_correct >= sent.correct,
+              ["S", "A", "B", "C", "D", "E"].contains(row.best_rank),
+              read(phrase, userId: userId) == sent else { return }
+        var ids = pending(userId)
+        ids.remove(phrase)
+        UserDefaults.standard.set(Array(ids), forKey: pendingKey(userId))
     }
 
     static func label(_ phrase: String, userId: UUID?) -> (score: String, rank: String) {
@@ -211,42 +242,36 @@ enum PhraseHighScoreStore {
         return (String(best.correct), best.rank)
     }
 
-    static func syncRemote(userId: UUID) async {
-        struct Row: Decodable {
-            let phrase_id: String
-            let correct: Int
-            let judged: Int
-            let percent: Int
-            let rank: String
+    /// 旧版で端末にしか残らなかった自己ベストも、初回の取得成功時に一度だけ回収。
+    static func merge(_ remote: [String: PhraseHighScore], userId: UUID) {
+        let defaults = UserDefaults.standard
+        let migrated = pendingKey(userId) + ".migrated"
+        var ids = pending(userId)
+        let needsMigration = !defaults.bool(forKey: migrated)
+        if needsMigration {
+            let prefix = key("", userId: userId)
+            for name in defaults.dictionaryRepresentation().keys where name.hasPrefix(prefix) {
+                let phrase = String(name.dropFirst(prefix.count))
+                if remote[phrase] == nil, LibraryPhrase(rawValue: phrase) != nil,
+                   read(phrase, userId: userId) != nil {
+                    ids.insert(phrase)
+                }
+            }
         }
-        guard (try? await SupabaseService.shared.accessToken()) != nil else { return }
-        guard let rows: [Row] = try? await SupabaseService.shared.client
-            .from("phrase_library_high_scores")
-            .select("phrase_id, correct, judged, percent, rank")
-            .eq("user_id", value: userId.uuidString.lowercased())
-            .execute()
-            .value else { return }
-        for row in rows {
-            let remote = PhraseHighScore(correct: row.correct, judged: row.judged, percent: row.percent, rank: row.rank)
-            write(row.phrase_id, PhraseHighScore.better(read(row.phrase_id, userId: userId), remote), userId: userId)
+        for (phrase, score) in remote {
+            let local = read(phrase, userId: userId)
+            let best = PhraseHighScore.better(score, local ?? score)
+            if best != local { write(phrase, best, userId: userId) }
+            if best == score {
+                ids.remove(phrase)
+            } else {
+                ids.insert(phrase)
+            }
         }
+        defaults.set(Array(ids), forKey: pendingKey(userId))
+        if needsMigration { defaults.set(true, forKey: migrated) }
     }
 
-    static func recordRemote(_ phrase: String, _ score: PhraseScore, userId: UUID?) async {
-        record(phrase, score, userId: userId)
-        guard userId != nil, let next = PhraseHighScore.from(score) else { return }
-        guard (try? await SupabaseService.shared.accessToken()) != nil else { return }
-        struct Params: Encodable {
-            let p_phrase_id: String
-            let p_correct: Int
-            let p_judged: Int
-        }
-        _ = try? await SupabaseService.shared.client
-            .rpc("rpc_upsert_phrase_library_high_score", params: Params(
-                p_phrase_id: phrase, p_correct: next.correct, p_judged: next.judged
-            ))
-            .execute()
-    }
 }
 
 enum PhraseOfferRegion: Equatable {
