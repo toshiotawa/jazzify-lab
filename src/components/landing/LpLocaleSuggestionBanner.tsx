@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { AppLocale } from '@/i18n/locales';
 import {
   persistLpLocaleManualSelection,
@@ -30,6 +30,8 @@ export const LpLocaleSuggestionBanner: React.FC<LpLocaleSuggestionBannerProps> =
   currentLocale,
 }) => {
   const [suggestion, setSuggestion] = useState<LpLocaleSuggestion | null>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const useModal = currentLocale !== 'ja';
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -47,6 +49,26 @@ export const LpLocaleSuggestionBanner: React.FC<LpLocaleSuggestionBannerProps> =
     setSuggestion(next);
   }, [currentLocale]);
 
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!useModal || !suggestion || !dialog) {
+      return undefined;
+    }
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+    const onBackdropClick = (event: MouseEvent): void => {
+      if (event.target === dialog) {
+        persistLpLocaleBannerDismissed();
+        setSuggestion(null);
+      }
+    };
+    dialog.addEventListener('click', onBackdropClick);
+    return () => {
+      dialog.removeEventListener('click', onBackdropClick);
+    };
+  }, [suggestion, useModal]);
+
   if (!suggestion) {
     return null;
   }
@@ -61,6 +83,45 @@ export const LpLocaleSuggestionBanner: React.FC<LpLocaleSuggestionBannerProps> =
     persistLpLocaleBannerDismissed();
     setSuggestion(null);
   };
+
+  if (useModal) {
+    return (
+      <dialog
+        ref={dialogRef}
+        aria-labelledby="lp-locale-suggestion-title"
+        className="lp-locale-modal m-auto w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-white/15 bg-[#101c31] p-5 text-white shadow-2xl backdrop:bg-black/60"
+        onCancel={(event) => {
+          event.preventDefault();
+          handleDismiss();
+        }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <a
+            id="lp-locale-suggestion-title"
+            href={suggestion.url}
+            hrefLang={suggestion.lang}
+            lang={suggestion.lang}
+            dir={suggestion.dir}
+            onClick={handleNavigate}
+            className="min-w-0 text-base leading-snug text-white"
+          >
+            <strong className="font-semibold underline underline-offset-2">{suggestion.message}</strong>
+            <span dir="ltr" className="ml-1 text-sm text-slate-300">
+              ({suggestion.label})
+            </span>
+          </a>
+          <button
+            type="button"
+            onClick={handleDismiss}
+            aria-label={suggestion.dismissLabel}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg leading-none text-slate-300 hover:bg-white/10 hover:text-white"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+      </dialog>
+    );
+  }
 
   return (
     <div

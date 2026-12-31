@@ -47,7 +47,6 @@ describe('English landing page', () => {
     openPage();
     const main = within(screen.getByRole('main'));
     const faq = main.getByText('FAQ');
-    const library = main.getByText('333 jazz licks × 12 keys');
     const answer = main.getByText(/Your built-in mic works/);
     const guitar = main.getByText('Guitar');
     expect(guitar).not.toBeVisible();
@@ -59,10 +58,13 @@ describe('English landing page', () => {
     expect(main.getByText('Voice')).toBeVisible();
     const category = main.getByText('II-V (H/W Dim)');
     expect(answer).not.toBeVisible();
-    expect(category).not.toBeVisible();
-    fireEvent.click(library);
     expect(category).toBeVisible();
     expect(main.getByText('20 categories')).toBeVisible();
+    expect(main.getByRole('button', { name: 'Play Major 7th' })).toBeVisible();
+    expect(main.queryByRole('button', { name: 'Play II-V (H/W Dim)' })).toBeNull();
+    const html = readFileSync('index-en.html', 'utf8');
+    expect(html).toContain('Major 7th');
+    expect(html).toContain('II-V (H/W Dim)');
     fireEvent.click(faq);
     expect(answer).toBeVisible();
     fireEvent.click(faq);

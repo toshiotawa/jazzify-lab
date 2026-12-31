@@ -40,6 +40,9 @@
     "play": "Abspielen",
     "stop": "Stopp",
     "error": "Wiedergabe fehlgeschlagen. Bitte erneut versuchen.",
+    "close": "Schließen",
+    "retry": "Erneut versuchen",
+    "loading": "Wird geladen...",
     "artAlt": "Keyboard, Gitarre, Kontrabass, Saxofon, Trompete und Gesang",
     "learnMore": "So funktioniert’s",
     "acoustic": "Akustikgitarre"

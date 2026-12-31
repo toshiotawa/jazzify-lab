@@ -94,19 +94,20 @@ function buildLocaleBannerScript(suggestionCopy) {
   var entry = Object.prototype.hasOwnProperty.call(COPY, targetKey) ? COPY[targetKey] : null;
   if (!entry) return;
 
-  var header = document.querySelector('.site-header');
-  if (!header) return;
+  var style = document.createElement('style');
+  style.textContent = '.locale-modal{margin:auto;width:min(22rem,calc(100vw - 2rem));border:1px solid rgba(255,255,255,.15);border-radius:1rem;background:#101c31;color:#fff;padding:1.25rem;box-shadow:0 20px 50px rgba(0,0,0,.45)}.locale-modal::backdrop{background:rgba(0,0,0,.6)}.locale-modal__row{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem}.locale-modal__link{min-width:0;color:#fff;text-decoration:none;line-height:1.4}.locale-modal__message{font-weight:700;text-decoration:underline;text-underline-offset:.16em}.locale-modal__host{margin-left:.35rem;color:#cbd5e1;font-size:.875rem}.locale-modal__close{flex-shrink:0;width:2rem;height:2rem;border:0;border-radius:999px;background:transparent;color:#cbd5e1;font-size:1.25rem;line-height:1;cursor:pointer}.locale-modal__close:hover{background:rgba(255,255,255,.1);color:#fff}';
+  document.head.appendChild(style);
 
-  var bar = document.createElement('div');
-  bar.className = 'locale-banner';
-  bar.setAttribute('role', 'region');
-  bar.setAttribute('aria-label', entry.message);
+  var dialog = document.createElement('dialog');
+  dialog.className = 'locale-modal';
+  dialog.setAttribute('aria-labelledby', 'locale-modal-title');
 
-  var inner = document.createElement('div');
-  inner.className = 'shell locale-banner__inner';
+  var row = document.createElement('div');
+  row.className = 'locale-modal__row';
 
   var link = document.createElement('a');
-  link.className = 'locale-banner__link';
+  link.id = 'locale-modal-title';
+  link.className = 'locale-modal__link';
   link.href = entry.url;
   link.setAttribute('hreflang', entry.lang);
   link.setAttribute('lang', entry.lang);
@@ -117,12 +118,12 @@ function buildLocaleBannerScript(suggestionCopy) {
     document.cookie = 'jazzify_lp_locale_manual=1; Max-Age=31536000; Path=/' + domainAttr + '; SameSite=Lax';
   });
 
-  var msg = document.createElement('span');
-  msg.className = 'locale-banner__message';
+  var msg = document.createElement('strong');
+  msg.className = 'locale-modal__message';
   msg.textContent = entry.message;
 
   var hostLabel = document.createElement('span');
-  hostLabel.className = 'locale-banner__host';
+  hostLabel.className = 'locale-modal__host';
   hostLabel.setAttribute('dir', 'ltr');
   hostLabel.textContent = '(' + entry.label + ')';
 
@@ -131,20 +132,31 @@ function buildLocaleBannerScript(suggestionCopy) {
 
   var closeBtn = document.createElement('button');
   closeBtn.type = 'button';
-  closeBtn.className = 'locale-banner__close';
+  closeBtn.className = 'locale-modal__close';
   closeBtn.setAttribute('aria-label', entry.dismissLabel);
   closeBtn.innerHTML = '<span aria-hidden="true">×</span>';
-  closeBtn.addEventListener('click', function () {
+
+  var dismiss = function () {
     try {
       if (window.localStorage) window.localStorage.setItem('lp_locale_banner_dismissed', '1');
     } catch (_) {}
-    bar.remove();
+    if (dialog.open) dialog.close();
+    dialog.remove();
+  };
+  closeBtn.addEventListener('click', dismiss);
+  dialog.addEventListener('cancel', function (event) {
+    event.preventDefault();
+    dismiss();
+  });
+  dialog.addEventListener('click', function (event) {
+    if (event.target === dialog) dismiss();
   });
 
-  inner.appendChild(link);
-  inner.appendChild(closeBtn);
-  bar.appendChild(inner);
-  header.insertBefore(bar, header.firstChild);
+  row.appendChild(link);
+  row.appendChild(closeBtn);
+  dialog.appendChild(row);
+  document.body.appendChild(dialog);
+  if (typeof dialog.showModal === 'function') dialog.showModal();
 })();
 `;
 }
@@ -283,6 +295,7 @@ function main() {
       posts,
       alternates: blogIndexAlternates,
       cssHref: CSS_HREF,
+      bannerScriptHref: BANNER_SCRIPT_HREF,
     });
     writeFileSync(resolve(blogOutDir, 'index.html'), blogIndexHtml, 'utf8');
     sitemapUrls.push(`${SITE_ORIGIN}/${localeMeta.pathSlug}/blog/`);
@@ -301,6 +314,7 @@ function main() {
         relatedPosts,
         alternates: articleAlternates,
         cssHref: CSS_HREF,
+        bannerScriptHref: BANNER_SCRIPT_HREF,
       });
       writeFileSync(resolve(articleOutDir, 'index.html'), articleHtml, 'utf8');
       sitemapUrls.push(`${SITE_ORIGIN}/${localeMeta.pathSlug}/blog/${post.slug}/`);

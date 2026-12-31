@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { PATH_LOCALES } from '../../../../seo-locales/registry.mjs';
 import { renderLandingHtml, renderCtaBox } from '../../../../seo-locales/templates/renderLanding.mjs';
+import { renderBlogIndexHtml } from '../../../../seo-locales/templates/renderBlogIndex.mjs';
+import { renderBlogArticleHtml } from '../../../../seo-locales/templates/renderBlogArticle.mjs';
 
 describe('path-based international pages', () => {
   for (const localeMeta of PATH_LOCALES) {
@@ -16,6 +18,25 @@ describe('path-based international pages', () => {
       expect(lp.querySelectorAll('footer a[href="/login"], footer a[href="/signup"]')).toHaveLength(2);
       expect(lp.querySelector('main a[href="/signup"], #pricing, video, details[open]')).toBeNull();
       expect(lp.body.textContent).not.toContain(data.disclosures.billingBody);
+      const blogIndex = parse(renderBlogIndexHtml({
+        localeMeta,
+        landingData: data,
+        posts: [],
+        alternates: [],
+        cssHref: '/styles.css',
+        bannerScriptHref: '/seo-locales/locale-banner.js',
+      }));
+      expect(blogIndex.querySelector('script[data-current-locale]')?.getAttribute('data-current-locale')).toBe(localeMeta.code);
+      const article = parse(renderBlogArticleHtml({
+        localeMeta,
+        landingData: data,
+        post: { slug: 'practice', title: 'Practice', description: 'Practice', categoryLabel: 'Guides', toc: [] },
+        relatedPosts: [],
+        alternates: [],
+        cssHref: '/styles.css',
+        bannerScriptHref: '/seo-locales/locale-banner.js',
+      }));
+      expect(article.querySelector('script[src="/seo-locales/locale-banner.js"]')).not.toBeNull();
       for (const position of ['top', 'bottom']) {
         const card = parse(renderCtaBox({ localeMeta, landingData: data, slug: 'practice', position }));
         expect(card.querySelector('h3')?.textContent).toEqual(heading);

@@ -40,6 +40,9 @@
     "play": "Écouter",
     "stop": "Arrêter",
     "error": "Lecture impossible. Réessayez.",
+    "close": "Fermer",
+    "retry": "Réessayer",
+    "loading": "Chargement…",
     "artAlt": "Clavier, guitare, contrebasse, saxophone, trompette et voix",
     "learnMore": "Découvrir Jazzify",
     "acoustic": "Guitare acoustique"

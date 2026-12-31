@@ -1,7 +1,7 @@
 import { DEFAULT_OG_IMAGE, SITE_ORIGIN } from '../registry.mjs';
 import { escapeHtml, renderCtaBox, renderHreflangTags } from './renderLanding.mjs';
 
-export function renderBlogIndexHtml({ localeMeta, landingData, posts, alternates, cssHref }) {
+export function renderBlogIndexHtml({ localeMeta, landingData, posts, alternates, cssHref, bannerScriptHref }) {
   const canonical = `${SITE_ORIGIN}/${localeMeta.pathSlug}/blog/`;
 
   return `<!doctype html>
@@ -22,6 +22,7 @@ ${renderHreflangTags(alternates)}
   <meta property="og:url" content="${escapeHtml(canonical)}" />
   <meta property="og:image" content="${DEFAULT_OG_IMAGE}" />
   <link rel="stylesheet" href="${escapeHtml(cssHref)}" />
+  ${bannerScriptHref ? `<script src="${escapeHtml(bannerScriptHref)}" data-current-locale="${escapeHtml(localeMeta.code)}" defer></script>` : ''}
 </head>
 <body>
   <header class="site-header">

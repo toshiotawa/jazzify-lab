@@ -40,6 +40,9 @@
     "play": "Riproduci",
     "stop": "Ferma",
     "error": "Riproduzione non riuscita. Riprova.",
+    "close": "Chiudi",
+    "retry": "Riprova",
+    "loading": "Caricamento…",
     "artAlt": "Tastiera, chitarra, contrabbasso, sassofono, tromba e voce",
     "learnMore": "Come funziona",
     "acoustic": "Chitarra acustica"

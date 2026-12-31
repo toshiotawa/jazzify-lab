@@ -8,6 +8,7 @@ export function renderBlogArticleHtml({
   relatedPosts,
   alternates,
   cssHref,
+  bannerScriptHref,
 }) {
   const canonical = `${SITE_ORIGIN}/${localeMeta.pathSlug}/blog/${post.slug}/`;
   const blogUrl = `/${localeMeta.pathSlug}/blog/`;
@@ -75,6 +76,7 @@ ${renderHreflangTags(alternates)}
   <meta name="twitter:description" content="${escapeHtml(post.description)}" />
   <meta name="twitter:image" content="${DEFAULT_OG_IMAGE}" />
   <link rel="stylesheet" href="${escapeHtml(cssHref)}" />
+  ${bannerScriptHref ? `<script src="${escapeHtml(bannerScriptHref)}" data-current-locale="${escapeHtml(localeMeta.code)}" defer></script>` : ''}
   <script type="application/ld+json">${serializedJsonLd}</script>
 </head>
 <body>
