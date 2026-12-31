@@ -63,7 +63,6 @@
   "accountBilling.updating": "업데이트 중…",
   "accountBilling.upgradeCta": "상위 플랜 상세 · 업그레이드 →",
   "accountBilling.upgradeProratedJpy": "라이브러리 + 레슨(월 5,980엔, 세금 포함)으로 즉시 업그레이드할 수 있으며, 남은 기간의 차액만 일할 청구됩니다.",
-  "accountBilling.upgradeProratedUsd": "라이브러리 + 레슨(월 $39.99)으로 즉시 업그레이드할 수 있으며, 남은 기간의 차액만 일할 청구됩니다.",
   "accountBilling.viewInvoices": "청구 내역 보기",
   "accountBilling.webBillingLemon": "웹 결제 (Lemon Squeezy)",
   "accountBilling.webBillingStripe": "웹 결제 (Stripe)",

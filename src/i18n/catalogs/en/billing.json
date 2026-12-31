@@ -63,7 +63,6 @@
   "accountBilling.updating": "Updating…",
   "accountBilling.upgradeCta": "Upgrade to Library + Lesson →",
   "accountBilling.upgradeProratedJpy": "Upgrade immediately to Library + Lesson (¥5,980/mo, tax incl.). Only the prorated difference for the remaining period is charged now.",
-  "accountBilling.upgradeProratedUsd": "Upgrade immediately to Library + Lesson ($39.99/mo). Only the prorated difference for the remaining period is charged now.",
   "accountBilling.viewInvoices": "View billing history",
   "accountBilling.webBillingLemon": "Web billing (Lemon Squeezy)",
   "accountBilling.webBillingStripe": "Web billing (Stripe)",
