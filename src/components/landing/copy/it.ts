@@ -353,7 +353,7 @@ export const COPY_IT: LandingCopy = {
       ],
       cta: 'Avvia la prova di 7 giorni',
     },
-    premiumNote: 'Solo Premium costa $19.99/mese.',
+    premiumNote: 'Solo Premium costa $12.99/mese.',
     notes: [
       'La fatturazione avviene in dollari statunitensi (USD).',
     ],

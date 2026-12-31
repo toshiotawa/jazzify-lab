@@ -353,7 +353,7 @@ export const COPY_DE: LandingCopy = {
       ],
       cta: '7 Tage kostenlos testen',
     },
-    premiumNote: 'Nur Premium kostet $19.99/Monat.',
+    premiumNote: 'Nur Premium kostet $12.99/Monat.',
     notes: [
       'Die Abrechnung erfolgt in US-Dollar (USD).',
     ],

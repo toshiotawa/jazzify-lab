@@ -14,10 +14,10 @@ export const PREMIUM_PRICING_JPY = {
 } as const;
 
 export const PREMIUM_PRICING_USD = {
-  monthly: 19.99,
-  yearly: 199,
-  yearlyPerMonth: 16.58,
-  yearlySavings: 100.88,
+  monthly: 12.99,
+  yearly: 99.99,
+  yearlyPerMonth: 8.33,
+  yearlySavings: 55.89,
 } as const;
 
 export const COACHING_PRICING_JPY = {

@@ -166,7 +166,7 @@ describe('normalizeBillingStatusPayload', () => {
 
     expect(payload.next_billing_amount_jpy).toBeNull();
 
-    expect(payload.next_billing_amount_usd).toBe(19.99);
+    expect(payload.next_billing_amount_usd).toBe(12.99);
 
     expect(payload.billing_currency).toBe('USD');
   });

@@ -36,7 +36,7 @@ export const STRIPE_CHECKOUT_PRICE_IDS = {
   ),
   premiumMonthlyUsd: envPriceId(
     'STRIPE_PRICE_ID_PREMIUM_MONTHLY_USD',
-    'price_1UrnlWA1EYnM1hyVg3Vrzqzu',
+    'price_1UsjtfA1EYnM1hyVdJiW3PvH',
   ),
   coachingPlanMonthlyJpy: envPriceId(
     'STRIPE_PRICE_ID_COACHING_PLAN_MONTHLY_JPY',
@@ -87,6 +87,14 @@ const CATALOG: readonly StripePriceCatalogEntry[] = [
     checkout: false,
   },
   {
+    // Previous USD monthly checkout Price ($19.99). Existing subscribers stay on it.
+    priceId: 'price_1UrnlWA1EYnM1hyVg3Vrzqzu',
+    lookupKey: 'jazzify_premium_monthly_usd',
+    productKind: 'premium',
+    planCode: 'core_monthly',
+    checkout: false,
+  },
+  {
     priceId: 'price_1UipwyA1EYnM1hyVXPtgZYjv',
     lookupKey: 'jazzify_premium_monthly_usd',
     productKind: 'premium',
@@ -116,6 +124,14 @@ const CATALOG: readonly StripePriceCatalogEntry[] = [
   },
   {
     priceId: STRIPE_CHECKOUT_PRICE_IDS.premiumYearlyUsd,
+    lookupKey: 'jazzify_premium_yearly_usd',
+    productKind: 'premium',
+    planCode: 'core_yearly',
+    checkout: false,
+  },
+  {
+    // USD yearly Price at $99.99 (lookup key jazzify_premium_yearly_usd is moved here at switch).
+    priceId: 'price_1UsjtgA1EYnM1hyV176q2C1K',
     lookupKey: 'jazzify_premium_yearly_usd',
     productKind: 'premium',
     planCode: 'core_yearly',
