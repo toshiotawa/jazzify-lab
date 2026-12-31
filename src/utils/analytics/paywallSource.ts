@@ -9,6 +9,7 @@ export type PaywallSource =
   | 'code_run'
   | 'phrase_defense'
   | 'training'
+  | 'phrase_library'
   | 'pricing_table'
   | 'account_modal';
 
