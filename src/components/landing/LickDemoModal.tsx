@@ -55,6 +55,7 @@ interface LickDemoLabels {
   readonly retry: string;
   readonly loading: string;
   readonly error: string;
+  readonly demoNote: string;
 }
 
 interface LickDemoModalProps {
@@ -525,6 +526,7 @@ const LickDemoModal: React.FC<LickDemoModalProps> = ({ demo, locale, labels, onC
           <div className="min-w-0">
             <p className="truncate text-base font-semibold">{demo.category}</p>
             <p className="text-xs text-slate-300">{demo.bpm} BPM · {demo.keyLabel}</p>
+            <p className="mt-1 text-xs leading-snug text-slate-300">{labels.demoNote}</p>
           </div>
           <button
             type="button"

@@ -194,6 +194,7 @@ export const PracticeLanding: React.FC<{ copy: LandingCopy; locale: PracticeLoca
               retry: shell.retry,
               loading: shell.loading,
               error: shell.error,
+              demoNote: shell.demoNote,
             }}
             onClose={() => setActiveDemo(null)}
           />
