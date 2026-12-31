@@ -135,7 +135,7 @@ export const STRIPE_PRICE_LOOKUP_KEYS = {
 /** Expected unit_amount for new monthly Checkout prices (JPY yen / USD cents). */
 export const EXPECTED_MONTHLY_PRICE_UNIT_AMOUNT: Readonly<Record<string, number>> = {
   jazzify_premium_monthly_jpy: 2980,
-  jazzify_premium_monthly_usd: 1999,
+  jazzify_premium_monthly_usd: 1299,
   jazzify_coaching_plan_monthly_jpy: 5980,
   jazzify_coaching_plan_monthly_usd: 3999,
 };

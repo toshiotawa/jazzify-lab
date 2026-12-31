@@ -353,7 +353,7 @@ export const COPY_KO: LandingCopy = {
       ],
       cta: '7일 무료 체험 시작하기',
     },
-    premiumNote: '라이브러리 단독은 월 $19.99입니다.',
+    premiumNote: '라이브러리 단독은 월 $12.99입니다.',
     notes: [
       '청구는 미국 달러(USD)로 이루어집니다.',
     ],

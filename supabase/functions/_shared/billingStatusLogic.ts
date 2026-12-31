@@ -89,8 +89,8 @@ export function deriveBillingCapabilities(
 }
 
 function billingAmountUsdForPlanCode(planCode: string): number | null {
-  if (planCode === 'core_monthly') return 19.99;
-  if (planCode === 'core_yearly') return 199;
+  if (planCode === 'core_monthly') return 12.99;
+  if (planCode === 'core_yearly') return 99.99;
   if (planCode === 'coaching_plan_monthly') return 39.99;
   return null;
 }

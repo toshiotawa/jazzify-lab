@@ -353,7 +353,7 @@ export const COPY_DE: LandingCopy = {
       ],
       cta: '7 Tage kostenlos testen',
     },
-    premiumNote: 'Nur Bibliothek kostet $19.99/Monat.',
+    premiumNote: 'Nur Bibliothek kostet $12.99/Monat.',
     notes: [
       'Die Abrechnung erfolgt in US-Dollar (USD).',
     ],

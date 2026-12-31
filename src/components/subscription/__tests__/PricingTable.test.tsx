@@ -224,7 +224,7 @@ describe('PricingTable', () => {
     renderPricing();
 
     expect(screen.getAllByText(/\$39\.99|\$4\.99/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/\$19\.99/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/\$12\.99/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/¥5,980/)).toBeNull();
     expect(screen.queryByText(/¥2,980/)).toBeNull();
   });

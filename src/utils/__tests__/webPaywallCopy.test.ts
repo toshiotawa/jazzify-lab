@@ -18,7 +18,7 @@ describe('resolveWebPaywallCopy', () => {
 
     const usdMonthly = resolveWebPaywallCopy('lesson_list', true, false, 'USD', 'monthly');
     expect(usdMonthly.ctaLabel).toBe('View plans');
-    expect(usdMonthly.ctaFootnote).toBe('Billed at $19.99/month. Cancel anytime.');
+    expect(usdMonthly.ctaFootnote).toBe('Billed at $12.99/month. Cancel anytime.');
   });
 
   it('applies 7-day free trial copy only to bundle_monthly when trial is unused', () => {

@@ -1196,7 +1196,7 @@ const COPY_EN: LandingCopy = {
       ],
       cta: 'Start 7-day free trial',
     },
-    premiumNote: 'Library only is $19.99/month.',
+    premiumNote: 'Library only is $12.99/month.',
     notes: [
       'Prices are charged in US dollars (USD).',
     ],

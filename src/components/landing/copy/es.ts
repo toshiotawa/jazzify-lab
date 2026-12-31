@@ -353,7 +353,7 @@ export const COPY_ES: LandingCopy = {
       ],
       cta: 'Iniciar prueba de 7 días',
     },
-    premiumNote: 'Solo Biblioteca cuesta $19.99/mes.',
+    premiumNote: 'Solo Biblioteca cuesta $12.99/mes.',
     notes: [
       'La facturación es en dólares estadounidenses (USD).',
     ],

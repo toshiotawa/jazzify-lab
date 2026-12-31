@@ -19,7 +19,7 @@ describe('Step 2 de pilot integration', () => {
   it('returns German landing copy when locale=de while preserving English fallback for other locales', () => {
     const de = getLandingCopy(true, { locale: 'de', inJapan: false });
     expect(de.header.signup).toBe('Registrieren');
-    expect(de.pricing.premiumNote).toContain('$19.99');
+    expect(de.pricing.premiumNote).toContain('$12.99');
     expect(de.seo.title).toContain('Jazzify');
 
     const en = getLandingCopy(true, { locale: 'en', inJapan: false });

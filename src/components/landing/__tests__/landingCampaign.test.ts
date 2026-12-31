@@ -31,7 +31,7 @@ describe('landing marketing campaign copy', () => {
 
     expect(en.campaign).toBeNull();
     expect(en.pricing.coachingBundle.price).toBe('$39.99');
-    expect(en.pricing.premiumNote).toContain('$19.99');
+    expect(en.pricing.premiumNote).toContain('$12.99');
     expect(en.community.heading.toLowerCase()).toContain('practice');
     expect(en.community.communities).toEqual([]);
     expect(en.community.body.join(' ')).not.toContain('Jazzify Japan');

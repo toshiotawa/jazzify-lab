@@ -353,7 +353,7 @@ export const COPY_ZH_HANT: LandingCopy = {
       ],
       cta: '開始 7 天免費試用',
     },
-    premiumNote: '僅資料庫為每月 $19.99。',
+    premiumNote: '僅資料庫為每月 $12.99。',
     notes: [
       '結帳幣別為美元（USD）。',
     ],

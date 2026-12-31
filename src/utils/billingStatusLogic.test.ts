@@ -44,7 +44,7 @@ describe('billing-status production Edge Function logic', () => {
     expect(response.coaching_subscription?.next_billing_amount_jpy).toBe(5980);
   });
 
-  it('aggregates USD bundled Stripe subscriptions to 58.99 USD', () => {
+  it('aggregates USD bundled Stripe subscriptions to 51.99 USD', () => {
     const coaching = buildCoachingBillingStatus(
       {
         provider: 'stripe',
@@ -75,7 +75,7 @@ describe('billing-status production Edge Function logic', () => {
       coaching,
     );
 
-    expect(response.next_billing_amount_usd).toBe(58.99);
+    expect(response.next_billing_amount_usd).toBe(51.99);
     expect(response.next_billing_amount_jpy).toBeNull();
   });
 
@@ -354,7 +354,7 @@ describe('billing-status production Edge Function logic', () => {
     expect(usdRes.coaching_subscription?.next_billing_amount_usd).toBe(39.99);
   });
 
-  it('reverts next billing amount to 19.99 USD when single coaching_plan_monthly has scheduled downgrade to core_monthly', () => {
+  it('reverts next billing amount to 12.99 USD when single coaching_plan_monthly has scheduled downgrade to core_monthly', () => {
     const usdCoaching = buildCoachingBillingStatus(
       {
         provider: 'stripe',
@@ -385,7 +385,7 @@ describe('billing-status production Edge Function logic', () => {
       'USD',
       usdCoaching,
     );
-    expect(res.next_billing_amount_usd).toBe(19.99);
+    expect(res.next_billing_amount_usd).toBe(12.99);
     expect(res.coaching_subscription?.next_billing_amount_usd).toBeNull();
   });
 
