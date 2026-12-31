@@ -520,6 +520,7 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
   const audienceLocale = resolveAudienceLocale({ rank: profile?.rank, country: profile?.country ?? geoCountry, preferredLocale: profile?.preferred_locale });
   const { t } = useTranslation(audienceLocale, 'game');
   const settings = useGameStore(state => state.settings);
+  const voiceEchoCancellation = useGameStore(state => state.voiceEchoCancellation);
   
   // ステージ1 / 第一ブロックボス のタイムドセリフ（本番のみ。両者は同時に走らせない）
   const [stageIntroCharacterLine, setStageIntroCharacterLine] = useState('');
@@ -1635,7 +1636,8 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
       if (cancelled) return;
       const poly = voiceControllerRef.current ?? new GameVoiceInput();
       voiceControllerRef.current = poly;
-      const latest = useGameStore.getState().settings;
+      const latestState = useGameStore.getState();
+      const latest = latestState.settings;
       const deviceId = latest.selectedAudioDevice && latest.selectedAudioDevice !== 'default'
         ? latest.selectedAudioDevice
         : undefined;
@@ -1648,13 +1650,13 @@ const SurvivalGameScreen: React.FC<SurvivalGameScreenProps> = ({
         onNoteOff: (note) => {
           pixiRendererRef.current?.highlightKey(note, false);
         },
-      }, deviceId, latest.voiceInputChannel ?? 1, latest.voiceSensitivity ?? 3, normalizeVoiceRecognitionMode(latest.voiceRecognitionMode));
+      }, deviceId, latest.voiceInputChannel ?? 1, latest.voiceSensitivity ?? 3, normalizeVoiceRecognitionMode(latest.voiceRecognitionMode), latestState.voiceEchoCancellation);
     };
     void initVoiceInput();
     return () => {
       cancelled = true;
     };
-  }, [settings.inputMethod, settings.selectedAudioDevice, settings.voiceInputChannel, settings.voiceRecognitionMode, settings.voiceLowRegister, survivalMidi]);
+  }, [settings.inputMethod, settings.selectedAudioDevice, settings.voiceInputChannel, settings.voiceRecognitionMode, settings.voiceLowRegister, voiceEchoCancellation, survivalMidi]);
 
   useEffect(() => {
     if (survivalMidi || settings.inputMethod !== 'voice') return;

@@ -230,6 +230,32 @@ describe('PolyPitchVoiceInput', () => {
     });
     const fallbackAudio = getUserMedia.mock.calls[1]?.[0]?.audio as MediaTrackConstraints;
     expect(fallbackAudio.deviceId).toBeUndefined();
+    expect(fallbackAudio.echoCancellation).toBe(false);
+    pendingMics[0]?.(createStream(2).stream);
+    await expect(pending).resolves.toBe(true);
+    await input.disconnect();
+  });
+
+  it('指定マイクが見つからない場合はエコーキャンセルONを既定入力へ引き継がない', async () => {
+    const { useGameStore } = await import('@/stores/gameStore');
+    useGameStore.getState().resetSettings();
+    useGameStore.getState().updateSettings({ inputMethod: 'voice' });
+    useGameStore.getState().setVoiceEchoCancellation(true);
+    getUserMedia.mockRejectedValueOnce(
+      Object.assign(new DOMException('device not found', 'OverconstrainedError'), { constraint: 'deviceId' }),
+    );
+    const input = new PolyPitchVoiceInput();
+    const hooks = callbacks();
+    const pending = input.connect(hooks, 'disconnected-usb-if', 1, 3, true);
+    await vi.waitFor(() => {
+      expect(getUserMedia).toHaveBeenCalledTimes(2);
+    });
+    const requestedAudio = getUserMedia.mock.calls[0]?.[0]?.audio as MediaTrackConstraints;
+    const fallbackAudio = getUserMedia.mock.calls[1]?.[0]?.audio as MediaTrackConstraints;
+    expect(requestedAudio.echoCancellation).toBe(true);
+    expect(fallbackAudio.deviceId).toBeUndefined();
+    expect(fallbackAudio.echoCancellation).toBe(false);
+    expect(useGameStore.getState().voiceEchoCancellation).toBe(false);
     pendingMics[0]?.(createStream(2).stream);
     await expect(pending).resolves.toBe(true);
     await input.disconnect();

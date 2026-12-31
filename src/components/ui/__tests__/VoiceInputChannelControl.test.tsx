@@ -67,17 +67,17 @@ describe('VoiceInputChannelControl with a microphone session', () => {
   it('reconnects on channel selection and keeps Input 2 on remount', async () => {
     const view = render(<InputSession />);
     await act(async () => { await Promise.resolve(); });
-    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', 1, 3, 'chord'));
+    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', 1, 3, 'chord', false));
     await act(async () => {
       fireEvent.change(screen.getByRole('combobox', { name: 'マイク入力チャンネル' }), { target: { value: '2' } });
     });
-    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', 2, 3, 'chord'));
+    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', 2, 3, 'chord', false));
     expect(connect).toHaveBeenCalledTimes(2);
     view.unmount();
     render(<InputSession />);
     await act(async () => { await Promise.resolve(); });
     await waitFor(() => expect(connect).toHaveBeenCalledTimes(3));
-    expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', 2, 3, 'chord');
+    expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', 2, 3, 'chord', false);
     expect(screen.getByRole('combobox', { name: 'マイク入力チャンネル' })).toHaveValue('2');
   });
 
@@ -109,6 +109,26 @@ describe('VoiceInputChannelControl with a microphone session', () => {
     useGameStore.getState().updateSettings({ selectedAudioDevice: 'saved-mic', voiceInputChannel: 2 });
     render(<SessionWithOverride />);
     await act(async () => { await Promise.resolve(); });
-    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'demo-mic', 1, 3, 'chord'));
+    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'demo-mic', 1, 3, 'chord', false));
+  });
+
+  it('reconnects when speaker echo cancellation is toggled and blocks it on Input 2', async () => {
+    render(<InputSession />);
+    await act(async () => { await Promise.resolve(); });
+    await waitFor(() => expect(connect).toHaveBeenCalledTimes(1));
+    const toggle = screen.getByRole('checkbox', { name: 'エコーキャンセル（本体スピーカー使用時）' });
+    expect(toggle).not.toBeChecked();
+    await act(async () => {
+      fireEvent.click(toggle);
+    });
+    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', 1, 3, 'chord', true));
+    expect(useGameStore.getState().voiceEchoCancellation).toBe(true);
+
+    await act(async () => {
+      fireEvent.change(screen.getByRole('combobox', { name: 'マイク入力チャンネル' }), { target: { value: '2' } });
+    });
+    await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', 2, 3, 'chord', false));
+    expect(useGameStore.getState().voiceEchoCancellation).toBe(false);
+    expect(screen.getByRole('checkbox', { name: 'エコーキャンセル（本体スピーカー使用時）' })).toBeDisabled();
   });
 });

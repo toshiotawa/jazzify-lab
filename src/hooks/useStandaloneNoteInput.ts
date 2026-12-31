@@ -88,6 +88,7 @@ export const useStandaloneNoteInput = ({
   shouldRetainVoiceStream,
 }: UseStandaloneNoteInputOptions): UseStandaloneNoteInputResult => {
   const settings = useGameStore((state) => state.settings);
+  const voiceEchoCancellation = useGameStore((state) => state.voiceEchoCancellation);
   const effectiveMethod = inputMethodOverride ?? settings.inputMethod;
   const selectedMidiDevice = midiDeviceIdOverride !== undefined
     ? midiDeviceIdOverride
@@ -230,7 +231,8 @@ export const useStandaloneNoteInput = ({
         return;
       }
       setConnectionStatus('requesting');
-      const latest = useGameStore.getState().settings;
+      const latestState = useGameStore.getState();
+      const latest = latestState.settings;
       const selectedDevice = audioDeviceIdOverride !== undefined
         ? audioDeviceIdOverride
         : latest.selectedAudioDevice;
@@ -238,6 +240,7 @@ export const useStandaloneNoteInput = ({
         ? selectedDevice
         : undefined;
       const inputChannel = voiceInputChannelOverride ?? latest.voiceInputChannel ?? 1;
+      const echoCancellation = latestState.voiceEchoCancellation;
       poly.setLowRegister(voiceLowRegisterOverrideRef.current ?? Boolean(latest.voiceLowRegister));
       const ok = await poly.connect({
         onNoteOn: (note, domTimeStampMs) => {
@@ -273,7 +276,7 @@ export const useStandaloneNoteInput = ({
           setIsConnected(false);
           setConnectionStatus('error');
         },
-      }, deviceId, inputChannel, voiceSensitivityOverrideRef.current ?? latest.voiceSensitivity ?? 3, voiceRecognitionModeOverrideRef.current ?? normalizeVoiceRecognitionMode(latest.voiceRecognitionMode));
+      }, deviceId, inputChannel, voiceSensitivityOverrideRef.current ?? latest.voiceSensitivity ?? 3, voiceRecognitionModeOverrideRef.current ?? normalizeVoiceRecognitionMode(latest.voiceRecognitionMode), echoCancellation);
       if (connectGenerationRef.current !== generation) return;
       poly.setExpectedPitchCandidates(expectedPitchCandidatesRef.current);
       poly.setInstrumentFamily(instrumentFamilyRef.current);
@@ -309,6 +312,7 @@ export const useStandaloneNoteInput = ({
     trackDetectedNoteLabel,
     voiceRecognitionModeOverride,
     voiceLowRegisterOverride,
+    voiceEchoCancellation,
   ]);
 
   useEffect(() => {

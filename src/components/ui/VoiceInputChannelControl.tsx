@@ -20,7 +20,10 @@ export const VoiceInputChannelControl = ({
   const inputChannel = normalizeVoiceInputChannel(
     useGameStore((state) => state.settings.voiceInputChannel ?? 1),
   );
+  const echoCancellation = useGameStore((state) => state.voiceEchoCancellation);
+  const setVoiceEchoCancellation = useGameStore((state) => state.setVoiceEchoCancellation);
   const updateSettings = useGameStore((state) => state.updateSettings);
+  const canEnableEchoCancellation = inputChannel <= 1;
   const runtimeStatus = useSyncExternalStore(
     subscribeVoiceInputRuntimeStatus,
     getVoiceInputRuntimeStatus,
@@ -79,6 +82,21 @@ export const VoiceInputChannelControl = ({
       )}
       <p className="text-xs text-gray-400">
         {t('voice.chHint')}
+      </p>
+      <label className="flex items-start gap-2 text-sm text-purple-200">
+        <input
+          type="checkbox"
+          className="mt-1"
+          checked={echoCancellation && canEnableEchoCancellation}
+          disabled={!canEnableEchoCancellation}
+          onChange={(event) => {
+            setVoiceEchoCancellation(event.target.checked);
+          }}
+        />
+        <span>{t('voice.echoCancelLabel')}</span>
+      </label>
+      <p className="text-xs text-gray-400">
+        {t('voice.echoCancelHint')}
       </p>
     </div>
   );

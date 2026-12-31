@@ -25,6 +25,7 @@ import {
   normalizeVoiceInputChannel,
   voiceMicrophoneConstraints,
 } from '@/utils/pitchInput/voiceMicrophoneSupport';
+import { useGameStore } from '@/stores/gameStore';
 import { updateVoiceInputRuntimeStatus } from '@/utils/pitchInput/voiceInputRuntimeStatus';
 import {
   normalizePolyOnsetInstrumentFamily,
@@ -182,20 +183,28 @@ const releaseActivePolyNotes = (
 const acquireMicrophoneStream = async (
   deviceId: string | undefined,
   inputChannel: number,
-): Promise<MediaStream> => {
+  echoCancellation: boolean,
+): Promise<{ stream: MediaStream; echoCancellation: boolean }> => {
   try {
-    return await navigator.mediaDevices.getUserMedia({
-      audio: voiceMicrophoneConstraints(deviceId, inputChannel),
-      video: false,
-    });
+    return {
+      stream: await navigator.mediaDevices.getUserMedia({
+        audio: voiceMicrophoneConstraints(deviceId, inputChannel, echoCancellation),
+        video: false,
+      }),
+      echoCancellation,
+    };
   } catch (error) {
     // 保存済みデバイス ID（取り外したオーディオ I/F やローテーション後の古い ID）が
     // 見つからない場合はシステム既定デバイスへフォールバックする。
     if (deviceId && isVoiceDeviceNotFoundConstraintError(error)) {
-      return navigator.mediaDevices.getUserMedia({
-        audio: voiceMicrophoneConstraints(undefined, inputChannel),
-        video: false,
-      });
+      useGameStore.getState().setVoiceEchoCancellation(false);
+      return {
+        stream: await navigator.mediaDevices.getUserMedia({
+          audio: voiceMicrophoneConstraints(undefined, inputChannel, false),
+          video: false,
+        }),
+        echoCancellation: false,
+      };
     }
     throw error;
   }
@@ -220,7 +229,7 @@ export class PolyPitchVoiceInput {
   private readySampleRate = 0;
   private callbacks: PolyPitchVoiceCallbacks | null = null;
   private inputChannel = 1;
-  private readonly echoCancellation = false;
+  private echoCancellation = false;
   private voiceSensitivity = 3;
   private instrumentFamily: PolyOnsetInstrumentFamily = 'piano';
   private expectedPitchClassMask = 0;
@@ -267,17 +276,20 @@ export class PolyPitchVoiceInput {
     deviceId?: string,
     inputChannel = 1,
     voiceSensitivity = 3,
+    echoCancellation = false,
   ): Promise<boolean> {
     const sessionId = this.sessionId + 1;
     this.sessionId = sessionId;
     const safe = Number.isFinite(voiceSensitivity) ? voiceSensitivity : 3;
     this.voiceSensitivity = Math.max(1, Math.min(5, Math.round(safe)));
     const normalizedChannel = normalizeVoiceInputChannel(inputChannel);
+    const requestedEchoCancellation = echoCancellation && normalizedChannel <= 1;
     return this.enqueue(() => this.connectSession(
       sessionId,
       callbacks,
       deviceId,
       normalizedChannel,
+      requestedEchoCancellation,
     ));
   }
 
@@ -354,6 +366,7 @@ export class PolyPitchVoiceInput {
 
   private readonly onTrackEnded = (): void => {
     const message = 'マイク入力が切断されました。デバイス接続を確認してください。';
+    useGameStore.getState().setVoiceEchoCancellation(false);
     updateVoiceInputRuntimeStatus({ connected: false, lastError: message });
     this.callbacks?.onError?.(message);
     void this.disconnect();
@@ -477,6 +490,7 @@ export class PolyPitchVoiceInput {
     callbacks: PolyPitchVoiceCallbacks,
     deviceId: string | undefined,
     inputChannel: number,
+    echoCancellation: boolean,
   ): Promise<boolean> {
     await this.release();
     this.latencyTracker.reset();
@@ -484,6 +498,7 @@ export class PolyPitchVoiceInput {
 
     this.activeNotes.fill(0);
     this.inputChannel = inputChannel;
+    this.echoCancellation = echoCancellation;
     this.diagFrameBatch.length = 0;
     this.diagInputDbBatch.length = 0;
     this.diagConnectRecorded = false;
@@ -495,7 +510,9 @@ export class PolyPitchVoiceInput {
     let committed = false;
 
     try {
-      const stream = await acquireMicrophoneStream(deviceId, inputChannel);
+      const acquired = await acquireMicrophoneStream(deviceId, inputChannel, echoCancellation);
+      const stream = acquired.stream;
+      this.echoCancellation = acquired.echoCancellation;
       owned.stream = stream;
       owned.ownsStream = true;
       if (sessionId !== this.sessionId) {

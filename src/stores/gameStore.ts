@@ -144,9 +144,23 @@ const validateSettings = (
   };
 };
 
+const shouldClearVoiceEchoCancellation = (
+  previous: GameSettings,
+  next: GameSettings,
+): boolean => (
+  previous.selectedAudioDevice !== next.selectedAudioDevice
+  || previous.selectedAudioOutputDevice !== next.selectedAudioOutputDevice
+  || (previous.voiceInputChannel ?? 1) !== (next.voiceInputChannel ?? 1)
+  || (previous.inputMethod === 'voice' && next.inputMethod !== 'voice')
+  || (next.voiceInputChannel ?? 1) > 1
+);
+
 interface GameStoreState {
   settings: GameSettings;
   settingsErrors: string[];
+  /** 本体スピーカー使用時の手動エコーキャンセル。永続化しない。 */
+  voiceEchoCancellation: boolean;
+  setVoiceEchoCancellation: (enabled: boolean) => void;
   updateSettings: (settings: Partial<GameSettings>) => void;
   updateSettingsSafe: (settings: Partial<GameSettings>) => { success: boolean; errors: string[] };
   resetSettings: () => void;
@@ -158,11 +172,25 @@ export const useGameStore = createWithEqualityFn<GameStoreState>()(
     immer((set) => ({
       settings: defaultSettings,
       settingsErrors: [],
+      voiceEchoCancellation: false,
+
+      setVoiceEchoCancellation: (enabled) => {
+        set((state) => {
+          const channel = state.settings.voiceInputChannel ?? 1;
+          state.voiceEchoCancellation = enabled
+            && channel <= 1
+            && state.settings.inputMethod === 'voice';
+        });
+      },
 
       updateSettings: (newSettings) => {
         set((state) => {
+          const previous = state.settings;
           const validation = validateSettings({ ...state.settings, ...newSettings });
           state.settings = validation.normalized;
+          if (shouldClearVoiceEchoCancellation(previous, validation.normalized)) {
+            state.voiceEchoCancellation = false;
+          }
           if (!validation.valid) {
             state.settingsErrors.push(...validation.errors);
           }
@@ -188,6 +216,7 @@ export const useGameStore = createWithEqualityFn<GameStoreState>()(
         set((state) => {
           state.settings = { ...defaultSettings };
           state.settingsErrors = [];
+          state.voiceEchoCancellation = false;
         });
       },
 

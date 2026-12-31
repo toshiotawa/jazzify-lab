@@ -40,6 +40,7 @@ import {
   voiceMicrophoneConstraints,
 } from '@/utils/pitchInput/voiceMicrophoneSupport';
 import { updateVoiceInputRuntimeStatus } from '@/utils/pitchInput/voiceInputRuntimeStatus';
+import { useGameStore } from '@/stores/gameStore';
 
 const voiceUserMessage = (ja: string, en: string): string =>
   shouldUseEnglishCopy() ? en : ja;
@@ -162,12 +163,14 @@ export class PitchInputController {
       PitchInputController._cachedStream.getTracks().forEach((track) => track.stop());
     }
     PitchInputController._cachedStream = this.mediaStream;
+    PitchInputController._cachedEchoCancellation = this.echoCancellation;
     PitchInputController._permissionGranted = true;
     this.mediaStream = null;
   }
 
   private static _permissionGranted = false;
   private static _cachedStream: MediaStream | null = null;
+  private static _cachedEchoCancellation = false;
   private static sharedPestoWorker: Worker | null = null;
   private static sharedPestoReady: Promise<void> | null = null;
   private static sharedPestoPrepareToken = 0;
@@ -194,6 +197,7 @@ export class PitchInputController {
     if (PitchInputController._cachedStream) {
       PitchInputController._cachedStream.getTracks().forEach((track) => track.stop());
       PitchInputController._cachedStream = null;
+      PitchInputController._cachedEchoCancellation = false;
     }
   }
 
@@ -251,6 +255,7 @@ export class PitchInputController {
       PitchInputController._cachedStream.getTracks().forEach((t) => t.stop());
       PitchInputController._cachedStream = null;
     }
+    PitchInputController._cachedEchoCancellation = false;
     PitchInputController._permissionGranted = false;
   }
 
@@ -335,7 +340,7 @@ export class PitchInputController {
   private sabBuffer: SharedArrayBuffer | null = null;
   private currentDeviceId: string | null = null;
   private isProcessing = false;
-  private readonly echoCancellation = false;
+  private echoCancellation = false;
   private inputChannel = 1;
   private usingSharedWorker = false;
   private workerMessageHandler: ((event: MessageEvent) => void) | null = null;
@@ -498,6 +503,7 @@ export class PitchInputController {
         PitchInputController._cachedStream.getTracks().forEach((t) => t.stop());
       }
       PitchInputController._cachedStream = stream;
+      PitchInputController._cachedEchoCancellation = false;
       PitchInputController._permissionGranted = true;
       return true;
     } catch (error) {
@@ -515,11 +521,21 @@ export class PitchInputController {
     return result;
   }
 
-  async connect(deviceId?: string, inputChannel = 1, pitchEngine: PitchEngine = 'pesto'): Promise<boolean> {
-    return this.enqueue(() => this.connectInternal(deviceId, inputChannel, pitchEngine));
+  async connect(
+    deviceId?: string,
+    inputChannel = 1,
+    pitchEngine: PitchEngine = 'pesto',
+    echoCancellation = false,
+  ): Promise<boolean> {
+    return this.enqueue(() => this.connectInternal(deviceId, inputChannel, pitchEngine, echoCancellation));
   }
 
-  private async connectInternal(deviceId: string | undefined, inputChannel: number, pitchEngine: PitchEngine): Promise<boolean> {
+  private async connectInternal(
+    deviceId: string | undefined,
+    inputChannel: number,
+    pitchEngine: PitchEngine,
+    echoCancellation: boolean,
+  ): Promise<boolean> {
     if (this.destroyed) {
       return false;
     }
@@ -539,6 +555,7 @@ export class PitchInputController {
       this.pitchEngine = pitchEngine;
       const normalizedChannel = normalizeVoiceInputChannel(inputChannel);
       this.inputChannel = normalizedChannel;
+      this.echoCancellation = echoCancellation && normalizedChannel <= 1;
       this.captureChannelCount = null;
       PitchInputController.activeControllers.add(this);
       this.recordDiagnostic('connectStarted');
@@ -549,26 +566,32 @@ export class PitchInputController {
         const cachedDeviceId = tracks[0]?.getSettings().deviceId;
         const isAlive = tracks.length > 0 && tracks[0].readyState === 'live';
         const deviceMatch = !deviceId || cachedDeviceId === deviceId;
-        if (isAlive && deviceMatch) {
+        const echoMatch = PitchInputController._cachedEchoCancellation === this.echoCancellation;
+        if (isAlive && deviceMatch && echoMatch) {
           this.mediaStream = cached;
           PitchInputController._cachedStream = null;
-          await tracks[0].applyConstraints(voiceMicrophoneConstraints(deviceId, this.inputChannel));
+          await tracks[0].applyConstraints(
+            voiceMicrophoneConstraints(deviceId, this.inputChannel, this.echoCancellation),
+          );
         } else {
           cached.getTracks().forEach((t) => t.stop());
           PitchInputController._cachedStream = null;
+          PitchInputController._cachedEchoCancellation = false;
         }
       }
 
       if (!this.mediaStream) {
         try {
           this.mediaStream = await navigator.mediaDevices.getUserMedia({
-            audio: voiceMicrophoneConstraints(deviceId, this.inputChannel),
+            audio: voiceMicrophoneConstraints(deviceId, this.inputChannel, this.echoCancellation),
             video: false,
           });
         } catch (error) {
           if (deviceId && isVoiceDeviceNotFoundConstraintError(error)) {
+            this.echoCancellation = false;
+            useGameStore.getState().setVoiceEchoCancellation(false);
             this.mediaStream = await navigator.mediaDevices.getUserMedia({
-              audio: voiceMicrophoneConstraints(undefined, this.inputChannel),
+              audio: voiceMicrophoneConstraints(undefined, this.inputChannel, false),
               video: false,
             });
           } else {
@@ -684,6 +707,7 @@ export class PitchInputController {
       'マイク入力が切断されました。デバイス接続を確認してください。',
       'The microphone was disconnected. Check the device connection.',
     );
+    useGameStore.getState().setVoiceEchoCancellation(false);
     updateVoiceInputRuntimeStatus({ connected: false, lastError: message });
     this.onError?.(message);
     void this.disconnect();

@@ -10,6 +10,7 @@ import {
   normalizePathname,
 } from '@/utils/appPaths';
 import { useGaPageViews } from '@/hooks/useGaPageViews';
+import { useGameStore } from '@/stores/gameStore';
 import { useAppStylesheets } from '@/hooks/useAppStylesheets';
 import {
   resolveAppRouteKind,
@@ -38,6 +39,23 @@ const PageFallback: React.FC = () => <LoadingScreen compact />;
 const App: React.FC = () => {
   const location = useLocation();
   useGaPageViews();
+  const voiceEchoCancellation = useGameStore((state) => state.voiceEchoCancellation);
+  useEffect(() => {
+    if (!voiceEchoCancellation) {
+      return undefined;
+    }
+    const mediaDevices = navigator.mediaDevices;
+    if (!mediaDevices) {
+      return undefined;
+    }
+    const handleDeviceChange = () => {
+      useGameStore.getState().setVoiceEchoCancellation(false);
+    };
+    mediaDevices.addEventListener('devicechange', handleDeviceChange);
+    return () => {
+      mediaDevices.removeEventListener('devicechange', handleDeviceChange);
+    };
+  }, [voiceEchoCancellation]);
   const [authReady, setAuthReady] = useState(false);
   const authBootstrapStartedRef = useRef(false);
   const pathname = normalizePathname(location.pathname);

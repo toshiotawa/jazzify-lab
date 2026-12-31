@@ -8,14 +8,20 @@ export const normalizeVoiceInputChannel = (value: unknown): number => {
   return floored;
 };
 
+const resolveVoiceEchoCancellation = (
+  requested: boolean,
+  inputChannel = 1,
+): boolean => requested && normalizeVoiceInputChannel(inputChannel) <= 1;
+
 const microphoneConstraints = (
   deviceId?: string,
   inputChannel = 1,
+  echoCancellation = false,
 ): MediaTrackConstraints => {
   const channel = normalizeVoiceInputChannel(inputChannel);
   const base: MediaTrackConstraints = {
     deviceId: deviceId ? { exact: deviceId } : undefined,
-    echoCancellation: false,
+    echoCancellation: resolveVoiceEchoCancellation(echoCancellation, channel),
     noiseSuppression: false,
     autoGainControl: false,
   };

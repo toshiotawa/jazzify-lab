@@ -2,6 +2,7 @@ import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import App from './App';
+import { useGameStore } from '@/stores/gameStore';
 
 vi.mock('@/app-extra.css', () => ({}));
 vi.mock('@/hooks/useGaPageViews', () => ({ useGaPageViews: () => {} }));
@@ -41,6 +42,22 @@ it.each(['/main/dashboard', '/login', '/main/play/training'])('reloads only acro
     expect(replace).toHaveBeenCalledWith('/main/play/fantasy?lessonId=123#run');
     expect(screen.getByText('loading')).toBeInTheDocument();
   }
+});
+
+it('turns speaker echo cancellation off when devices change after the settings panel is closed', () => {
+  const mediaDevices = new EventTarget();
+  vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { mediaDevices }));
+  useGameStore.getState().resetSettings();
+  useGameStore.getState().updateSettings({ inputMethod: 'voice' });
+  useGameStore.getState().setVoiceEchoCancellation(true);
+  const view = render(<MemoryRouter initialEntries={['/main/dashboard']}><App /></MemoryRouter>);
+  expect(useGameStore.getState().voiceEchoCancellation).toBe(true);
+  act(() => {
+    mediaDevices.dispatchEvent(new Event('devicechange'));
+  });
+  expect(useGameStore.getState().voiceEchoCancellation).toBe(false);
+  view.unmount();
+  useGameStore.getState().resetSettings();
 });
 
 it('reloads on leaving games so public pages receive their own document policy', () => {

@@ -46,4 +46,44 @@ describe('useGameStore updateSettings', () => {
     stripRetiredVoiceSettings(saved);
     expect(saved).toEqual({ voiceSensitivity: 4 });
   });
+
+  it('keeps speaker echo cancellation off by default and out of persisted settings', () => {
+    expect(useGameStore.getState().voiceEchoCancellation).toBe(false);
+    useGameStore.getState().updateSettings({ inputMethod: 'voice' });
+    useGameStore.getState().setVoiceEchoCancellation(true);
+    expect(useGameStore.getState().voiceEchoCancellation).toBe(true);
+    expect(useGameStore.getState().settings).not.toHaveProperty('voiceEchoCancellation');
+  });
+
+  it('turns echo cancellation off when the microphone, output, channel, or voice input changes', () => {
+    useGameStore.getState().updateSettings({
+      inputMethod: 'voice',
+      selectedAudioDevice: 'mic-1',
+      selectedAudioOutputDevice: 'default',
+      voiceInputChannel: 1,
+    });
+    useGameStore.getState().setVoiceEchoCancellation(true);
+    useGameStore.getState().updateSettings({ selectedAudioDevice: 'mic-2' });
+    expect(useGameStore.getState().voiceEchoCancellation).toBe(false);
+
+    useGameStore.getState().setVoiceEchoCancellation(true);
+    useGameStore.getState().updateSettings({ selectedAudioOutputDevice: 'headphones' });
+    expect(useGameStore.getState().voiceEchoCancellation).toBe(false);
+
+    useGameStore.getState().setVoiceEchoCancellation(true);
+    useGameStore.getState().updateSettings({ voiceInputChannel: 2 });
+    expect(useGameStore.getState().voiceEchoCancellation).toBe(false);
+    useGameStore.getState().setVoiceEchoCancellation(true);
+    expect(useGameStore.getState().voiceEchoCancellation).toBe(false);
+
+    useGameStore.getState().updateSettings({ voiceInputChannel: 1 });
+    useGameStore.getState().setVoiceEchoCancellation(true);
+    useGameStore.getState().updateSettings({ inputMethod: 'midi' });
+    expect(useGameStore.getState().voiceEchoCancellation).toBe(false);
+
+    useGameStore.getState().updateSettings({ inputMethod: 'voice' });
+    useGameStore.getState().setVoiceEchoCancellation(true);
+    useGameStore.getState().resetSettings();
+    expect(useGameStore.getState().voiceEchoCancellation).toBe(false);
+  });
 });

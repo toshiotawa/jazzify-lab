@@ -184,6 +184,38 @@ describe('PitchInputController microphone setup', () => {
     });
   });
 
+  it('requests echo cancellation when enabled and reacquires the cached microphone after a toggle', async () => {
+    await PitchInputController.requestMicrophonePermission('external-mic');
+    expect(await controller.connect('external-mic', 1, 'pesto', true)).toBe(true);
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
+    expect(getUserMedia).toHaveBeenLastCalledWith({
+      audio: { ...constraints, echoCancellation: true },
+      video: false,
+    });
+    expect(stop).toHaveBeenCalled();
+    expect(await controller.connect('external-mic', 1, 'pesto', true)).toBe(true);
+    expect(applyConstraints).toHaveBeenLastCalledWith({ ...constraints, echoCancellation: true });
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
+    expect(await controller.connect('external-mic')).toBe(true);
+    expect(getUserMedia).toHaveBeenLastCalledWith({ audio: constraints, video: false });
+  });
+
+  it('does not keep echo cancellation when a saved microphone falls back to the default input', async () => {
+    const { useGameStore } = await import('@/stores/gameStore');
+    useGameStore.getState().resetSettings();
+    useGameStore.getState().updateSettings({ inputMethod: 'voice' });
+    useGameStore.getState().setVoiceEchoCancellation(true);
+    getUserMedia.mockRejectedValueOnce(
+      Object.assign(new DOMException('device not found', 'OverconstrainedError'), { constraint: 'deviceId' }),
+    );
+    expect(await controller.connect('missing-mic', 1, 'pesto', true)).toBe(true);
+    expect(getUserMedia).toHaveBeenLastCalledWith({
+      audio: { ...constraints, deviceId: undefined, echoCancellation: false },
+      video: false,
+    });
+    expect(useGameStore.getState().voiceEchoCancellation).toBe(false);
+  });
+
   it('records requested and actual echo cancellation separately, including after recording starts', async () => {
     getSettings.mockReturnValue({ deviceId: 'external-mic', echoCancellation: true });
     await controller.connect('external-mic');
@@ -193,13 +225,13 @@ describe('PitchInputController microphone setup', () => {
       config: expect.objectContaining({ requestedEchoCancellation: false, actualEchoCancellation: true }),
     });
     getSettings.mockReturnValue({ deviceId: 'external-mic', echoCancellation: false });
-    await controller.connect('external-mic');
+    await controller.connect('external-mic', 1, 'pesto', true);
     expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({
       type: 'init',
-      diagnostics: expect.objectContaining({ requestedEchoCancellation: false, actualEchoCancellation: false }),
+      diagnostics: expect.objectContaining({ requestedEchoCancellation: true, actualEchoCancellation: false }),
     }));
     expect(pitchDiagnosticRecording.snapshot().entries.filter((entry) => entry.event === 'connected').at(-1)?.details).toMatchObject({
-      echoCancellation: false, trackSettings: { echoCancellation: false },
+      echoCancellation: true, trackSettings: { echoCancellation: false },
     });
   });
 

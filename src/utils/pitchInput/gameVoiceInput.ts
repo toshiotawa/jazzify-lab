@@ -19,6 +19,7 @@ interface VoiceEngineHandle {
     deviceId: string | undefined,
     inputChannel: number,
     voiceSensitivity: number,
+    echoCancellation: boolean,
   ) => Promise<boolean>;
   disconnect: (options?: { retainStream?: boolean }) => Promise<void>;
   setSensitivity: (level: number) => void;
@@ -31,7 +32,7 @@ const createPestoEngine = async (): Promise<VoiceEngineHandle> => {
   const { PitchInputController } = await import('@/utils/PitchInputController');
   let controller: InstanceType<typeof PitchInputController> | null = null;
   return {
-    connect: async (callbacks, deviceId, inputChannel, voiceSensitivity) => {
+    connect: async (callbacks, deviceId, inputChannel, voiceSensitivity, echoCancellation) => {
       const previous = controller;
       controller = null;
       await previous?.disconnect();
@@ -42,7 +43,7 @@ const createPestoEngine = async (): Promise<VoiceEngineHandle> => {
         onError: callbacks.onError,
       });
       controller.setSensitivity(voiceSensitivity);
-      return controller.connect(deviceId, inputChannel);
+      return controller.connect(deviceId, inputChannel, 'pesto', echoCancellation);
     },
     disconnect: async (options) => {
       const current = controller;
@@ -68,8 +69,8 @@ const createPitchPleaseEngine = async (): Promise<VoiceEngineHandle> => {
   const { PolyPitchVoiceInput } = await import('@/utils/pitchInput/polyPitchVoiceInput');
   const input = new PolyPitchVoiceInput();
   return {
-    connect: (callbacks, deviceId, inputChannel, voiceSensitivity) => (
-      input.connect(callbacks, deviceId, inputChannel, voiceSensitivity)
+    connect: (callbacks, deviceId, inputChannel, voiceSensitivity, echoCancellation) => (
+      input.connect(callbacks, deviceId, inputChannel, voiceSensitivity, echoCancellation)
     ),
     disconnect: (_options) => input.disconnect(),
     setSensitivity: (level) => {
@@ -102,12 +103,14 @@ export class GameVoiceInput {
     inputChannel: number,
     voiceSensitivity: number,
     mode: VoiceRecognitionMode,
+    echoCancellation = false,
   ): Promise<boolean> {
     const sessionId = this.sessionId + 1;
     this.sessionId = sessionId;
     const nextMode = normalizeVoiceRecognitionMode(mode);
     const safe = Number.isFinite(voiceSensitivity) ? voiceSensitivity : 3;
     this.sensitivity = Math.max(1, Math.min(5, Math.round(safe)));
+    const requestedEchoCancellation = echoCancellation && inputChannel <= 1;
     return this.enqueue(async () => {
       if (sessionId !== this.sessionId) return false;
       if (this.engine && this.mode !== nextMode) {
@@ -131,6 +134,7 @@ export class GameVoiceInput {
         deviceId,
         inputChannel,
         this.sensitivity,
+        requestedEchoCancellation,
       );
       if (sessionId !== this.sessionId) {
         await this.engine.disconnect();

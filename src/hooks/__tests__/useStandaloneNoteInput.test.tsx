@@ -58,6 +58,7 @@ vi.mock('@/utils/MidiController', () => ({
 describe('useStandaloneNoteInput imperative expectedPitchCandidates', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    useGameStore.getState().resetSettings();
     useGameStore.setState((state) => ({
       settings: {
         ...state.settings,
@@ -177,5 +178,24 @@ describe('useStandaloneNoteInput imperative expectedPitchCandidates', () => {
     await waitFor(() => {
       expect(ensureBattlePianoAudioMock).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('reconnects the microphone when speaker echo cancellation changes', async () => {
+    renderHook(() => useStandaloneNoteInput({
+      onNoteOn: vi.fn(),
+      inputMethod: 'voice',
+    }));
+    await waitFor(() => expect(voiceMocks.connect).toHaveBeenCalledTimes(1));
+    expect(voiceMocks.connect).toHaveBeenLastCalledWith(
+      expect.any(Object), undefined, 1, 3, 'single', false,
+    );
+
+    act(() => {
+      useGameStore.getState().setVoiceEchoCancellation(true);
+    });
+    await waitFor(() => expect(voiceMocks.connect).toHaveBeenCalledTimes(2));
+    expect(voiceMocks.connect).toHaveBeenLastCalledWith(
+      expect.any(Object), undefined, 1, 3, 'single', true,
+    );
   });
 });
