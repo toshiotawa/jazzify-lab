@@ -7,7 +7,14 @@ const previews = Object.keys(files).sort().slice(0, 3).map((path) => ({
   src: files[path],
 }));
 
-export const LickPreviews: React.FC = () => {
+interface PreviewLabels {
+  listen: string;
+  play: string;
+  stop: string;
+  error: string;
+}
+
+export const LickPreviews: React.FC<{ labels: PreviewLabels }> = ({ labels }) => {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -32,12 +39,12 @@ export const LickPreviews: React.FC = () => {
   };
 
   return (
-    <section aria-label="Listen to jazz licks" className="border-t border-white/15 py-3">
+    <section aria-label={labels.listen} className="border-t border-white/15 py-3">
       <audio ref={audio} preload="none" onEnded={() => setPlaying(null)} />
       <div className="flex flex-wrap gap-x-6">
         {previews.map(({ title, src }) => (
           <button key={src} type="button" onClick={() => toggle(src)} className="flex min-h-11 items-center gap-2 text-sm"
-            aria-label={`${playing === src ? 'Stop' : 'Play'} ${title}`}>
+            aria-label={`${playing === src ? labels.stop : labels.play} ${title}`}>
             <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full bg-[#18333e] text-[#60d5c1]">
               {playing === src ? '■' : '▶'}
             </span>
@@ -45,7 +52,7 @@ export const LickPreviews: React.FC = () => {
           </button>
         ))}
       </div>
-      {failed && <p role="alert">Couldn’t play this clip. Please try again.</p>}
+      {failed && <p role="alert">{labels.error}</p>}
     </section>
   );
 };

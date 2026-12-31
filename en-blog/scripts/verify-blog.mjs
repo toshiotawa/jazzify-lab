@@ -165,6 +165,9 @@ for (const slug of slugs) {
   assert(occurrences(html, /<h1(?:\s[^>]*)?>/g) === 1, `${slug}: built HTML must contain one h1`);
   assert(occurrences(html, /data-blog-cta="top"/g) === 1, `${slug}: built top CTA count is not 1`);
   assert(occurrences(html, /data-blog-cta="bottom"/g) === 1, `${slug}: built bottom CTA count is not 1`);
+  assert(!html.includes('data-promo-video'), `${slug}: promotional video still present`);
+  assert(html.includes('Get real-time feedback.'), `${slug}: missing feedback CTA`);
+  assert(!html.includes('data-cta-variant="campaign"'), `${slug}: campaign still present`);
   assert(html.includes(`<link rel="canonical" href="${canonical}"`), `${slug}: canonical is missing`);
   assert(html.includes('application/ld+json'), `${slug}: JSON-LD is missing`);
   canonicals.add(canonical);
@@ -186,35 +189,6 @@ const analyticsSource = await readFile(
   'utf8',
 );
 assert(analyticsSource.includes("window.gtag('event', 'blog_cta_click'"), 'CTA analytics event is missing');
-assert(
-  analyticsSource.includes("window.gtag('event', 'blog_promo_video_play'"),
-  'Promo video play analytics event is missing',
-);
-assert(
-  analyticsSource.includes("window.gtag('event', 'blog_promo_video_complete'"),
-  'Promo video complete analytics event is missing',
-);
-assert(
-  analyticsSource.includes("window.gtag('event', 'blog_promo_video_abandon'"),
-  'Promo video abandon analytics event is missing',
-);
-
-const promoVideoSource = await readFile(
-  resolve(import.meta.dirname, '../src/components/PromoVideo.astro'),
-  'utf8',
-);
-const promoVideoCss = await readFile(resolve(import.meta.dirname, '../src/styles/global.css'), 'utf8');
-assert(promoVideoSource.includes('video.src = src'), 'Promo video must set video.src on play');
-assert(
-  promoVideoSource.includes("container.getAttribute('data-src-1080')") &&
-    promoVideoSource.includes("container.getAttribute('data-src-720')"),
-  'Promo video must read data-src-1080/data-src-720 via getAttribute',
-);
-assert(
-  promoVideoCss.includes('.promo-video__player[hidden]') &&
-    promoVideoCss.includes('display: none !important'),
-  'Promo video CSS must keep [hidden] players collapsed',
-);
 if (expectedMeasurementId) {
   const indexHtml = await readFile(resolve(outputRoot, 'index.html'), 'utf8');
   assert(indexHtml.includes(expectedMeasurementId), 'Built blog is missing VITE_GA_MEASUREMENT_ID');

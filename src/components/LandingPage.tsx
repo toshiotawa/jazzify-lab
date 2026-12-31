@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useLandingCopy } from '@/components/landing/useLandingCopy';
 import PublicPageHelmet from '@/components/seo/PublicPageHelmet';
-import { EnglishLanding } from '@/components/landing/EnglishLanding';
+import { PracticeLanding } from '@/components/landing/PracticeLanding';
 import { LpHeader } from '@/components/landing/sections/LpHeader';
 import { LpHero } from '@/components/landing/sections/LpHero';
 import { LpCampaignBanner } from '@/components/landing/sections/LpCampaignBanner';
@@ -64,8 +64,8 @@ const LandingPage: React.FC = () => {
     };
   }, [locale]);
 
-  if (locale === 'en') {
-    return <EnglishLanding copy={copy} />;
+  if (locale !== 'ja') {
+    return <PracticeLanding locale={locale} copy={copy} />;
   }
 
   return (

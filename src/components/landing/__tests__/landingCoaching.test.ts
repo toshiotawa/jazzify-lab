@@ -10,7 +10,7 @@ describe('landing coaching copy', () => {
     expect(ja.hero.titleLines.join('')).toBe('独学にも、コーチがいていい。');
     expect(ja.hero.subtitle).toEqual(['毎日のジャズコーチングで、今日の課題がわかる。あなたの楽器でゲームに挑戦。つまずいたら、メッセージで相談できます。']);
     expect(ja.solution.highlights[1]?.paragraphs.join(' ')).toContain('実際のゲーム');
-    expect(en.hero.titleLines.join(' ')).toBe('Hear a jazz lick. Play it back.');
+    expect(en.hero.titleLines.join(' ')).toBe('Play your instrument. Get real-time feedback.');
     expect(en.hero.subtitle.join(' ')).toContain('MIDI keyboard');
     expect(en.hero.subtitle.join(' ')).toContain('your mic');
     expect(en.solution.highlights[1]?.paragraphs.join(' ').toLowerCase()).toContain('playing the game');
@@ -27,7 +27,7 @@ describe('landing coaching copy', () => {
     expect(ja.faq.items[0]?.answer.join(' ')).toContain('誤認識');
     expect(ja.faq.items[1]?.answer.join(' ')).toContain('オーディオインターフェース');
     expect(en.faq.items[0]?.answer.join(' ').toLowerCase()).toContain('play it back');
-    expect(en.faq.items[1]?.answer.join(' ').toLowerCase()).toContain('midi keyboard');
+    expect(en.faq.items[2]?.answer.join(' ').toLowerCase()).toContain('midi keyboard');
   });
 
   it('explains when headphones are needed and links to wired EarPods in each language', () => {

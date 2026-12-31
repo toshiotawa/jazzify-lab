@@ -1,3 +1,4 @@
+import { practiceCopy } from '@/components/landing/copy/practice';
 import type { AppLocale } from '@/i18n/locales';
 import { LANDING_COPY_BY_LOCALE } from '@/components/landing/copy/registry';
 import {
@@ -872,13 +873,13 @@ const COPY_JA: LandingCopy = {
 
 const COPY_EN: LandingCopy = {
   seo: {
-    title: 'Jazzify | Practice Jazz Licks in All 12 Keys',
-    description: 'Practice 333 jazz licks in all 12 keys with Jazzify. Play on a MIDI keyboard or use your mic for real-time feedback on each note.',
+    title: practiceCopy.en.title,
+    description: practiceCopy.en.description,
   },
   header: { nav: NAV_EN, login: 'Log in', signup: 'Sign up', logoAlt: 'Jazzify logo' },
   hero: {
-    titleLines: ['Hear a jazz lick.', 'Play it back.'],
-    subtitle: ['Get instant feedback as you play on a MIDI keyboard or through your mic.'],
+    titleLines: practiceCopy.en.shell.lines,
+    subtitle: [practiceCopy.en.shell.sub],
     demoCta: 'Try it', signupCta: 'Sign up', appStoreCta: 'App Store',
     note: 'No credit card required for free signup / Use on-screen keys or connect a MIDI keyboard',
     videoAlt: 'Jazzify Battle mode showing a jazz lick on the staff above a piano keyboard', videoBadge: 'Your playing judged in real time',
@@ -1217,26 +1218,8 @@ const COPY_EN: LandingCopy = {
     ],
   },
   faq: {
-    heading: 'Frequently asked questions',
-    items: [
-      {
-        question: 'How do I practice a lick?',
-        answer: ['Pick a lick and a key. Listen to the phrase, then play it back. Jazzify checks your notes as you play.'],
-      },
-      {
-        question: 'Which instruments can I use?',
-        answer: ['Use a MIDI keyboard or digital piano, or play one note at a time into your mic on guitar, bass, sax, flute, or acoustic piano. You can also sing.'],
-      },
-      {
-        question: 'Do I need a separate microphone?',
-        answer: ['Your built-in mic works. Use wired headphones to keep the backing track out of the mic. Some exercises require them.'],
-      },
-      {
-        question: 'Can I use MIDI on iPhone or iPad?',
-        answer: ['Yes. Connect your MIDI keyboard via USB and open the Jazzify app.'],
-        inlineLink: { to: HELP_IOS_MIDI_PATH, label: 'MIDI setup guide' },
-      },
-    ],
+    heading: practiceCopy.en.shell.faqHeading,
+    items: practiceCopy.en.faqs.map(({ question, answer }) => ({ question, answer: [answer] })),
   },
   finalCta: {
     heading: 'Start with today’s practice.',
@@ -1390,7 +1373,19 @@ export const getLandingCopy = (english: boolean, options?: LandingCopyOptions): 
       : (options?.inJapan === true ? JA_JAPAN_COACHING : JA_OVERSEAS_COACHING);
   const withCoaching = applyCoachingRegion(base, lines);
   // Promotions on the LP follow the display language, independent of billing country.
-  if (isNonJa) return { ...withCoaching, campaign: null };
+  if (effectiveLocale !== 'ja') {
+    const { title, description, shell, faqs } = practiceCopy[effectiveLocale];
+    return {
+      ...withCoaching,
+      campaign: null,
+      seo: { title, description },
+      hero: { ...base.hero, titleLines: shell.lines, subtitle: [shell.sub], videoAlt: shell.heroAlt },
+      faq: {
+        heading: shell.faqHeading,
+        items: faqs.map(({ question, answer }) => ({ question, answer: [answer] })),
+      },
+    };
+  }
   const audience = options?.campaignAudience ?? 'domestic';
   return applyMarketingCampaign(
     withCoaching,
