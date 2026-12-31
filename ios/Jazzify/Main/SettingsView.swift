@@ -50,7 +50,9 @@ struct SettingsView: View {
                     }
                     accountSection
                     languageSection
-                    timezoneSection
+                    if coachingStatusActive {
+                        timezoneSection
+                    }
                     displaySection
                     midiSection
                     subscriptionSection

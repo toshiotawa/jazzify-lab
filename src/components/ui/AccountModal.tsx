@@ -31,6 +31,10 @@ import {
   resolveUserTimezone,
 } from '@/utils/trainingActivity';
 
+import { canAccessCoaching } from '@/utils/coachingAccess';
+import { takeCheckoutReturn } from '@/utils/checkoutReturn';
+import { resolveSalesPlan } from '@/utils/salesPlan';
+
 import { useBillingAwareMembership } from '@/utils/useBillingAwareMembership';
 
 import { hasLemonBillingHistory, hasNonExpiredBillingProvider } from '@/utils/membershipDisplay';
@@ -627,6 +631,12 @@ const AccountPage: React.FC = () => {
     coachingEntitlementState === 'payment_issue_with_access' ||
     coachingEntitlementState === 'cancelled_but_active_until_end';
 
+  const showTimezone = canAccessCoaching({
+    isAdmin: profile?.isAdmin,
+    rank: profile?.rank,
+    coachingEntitlementState,
+  });
+
   const displayPlanLabel =
     hasBundledCoaching && isCoachingEntitlementActive && billingPayload?.plan_code !== 'core_yearly'
       ? tBilling('accountBilling.bundleMonthlyLabel')
@@ -635,6 +645,12 @@ const AccountPage: React.FC = () => {
   const showChangeToMonthly = canChangePlan && billingPayload?.plan_code === 'core_yearly';
 
   const coachingCheckoutEnabled = import.meta.env.VITE_ENABLE_STRIPE_COACHING_CHECKOUT === 'true';
+
+  const salesPlan = resolveSalesPlan({
+    country: profile?.country,
+    geoCountry,
+    billing_currency: profile?.billing_currency,
+  });
 
   const normalizedGeoCountry = normalizeIsoCountryCode(geoCountry);
   const normalizedProfileCountry = normalizeIsoCountryCode(profile?.country);
@@ -662,6 +678,7 @@ const AccountPage: React.FC = () => {
     billingPayload &&
       (billingPayload.coaching_subscription ||
         (coachingCheckoutEnabled &&
+          billingCurrency !== 'USD' &&
           !isIOSWebView() &&
           !showAppleBillingNotice &&
           isPremiumMember)),
@@ -729,6 +746,10 @@ const AccountPage: React.FC = () => {
 
         const currentRank = useAuthStore.getState().profile?.rank;
 
+        // 利用権が付いたことを確認してから、購入前に開いていたフレーズへ戻す。
+        const returnPath =
+          currentRank !== undefined && currentRank !== 'free' ? takeCheckoutReturn() : null;
+
         if (currentRank && currentRank !== initialRank) {
           setCheckoutRejection(null);
           if (!browserConversionFired) {
@@ -740,6 +761,12 @@ const AccountPage: React.FC = () => {
               trackMetaStartTrial(userId);
             }
           }
+          if (returnPath) window.location.assign(returnPath);
+          break;
+        }
+
+        if (returnPath) {
+          window.location.assign(returnPath);
           break;
         }
 
@@ -960,6 +987,7 @@ const AccountPage: React.FC = () => {
                   </div>
                 </div>
 
+                {showTimezone ? (
                 <div className="space-y-2 pt-3 border-t border-slate-700/50">
                   <label htmlFor="profileTimezone" className="text-xs text-gray-400">
                     {tAccount('account.timezone')}
@@ -1042,6 +1070,7 @@ const AccountPage: React.FC = () => {
                     </button>
                   </div>
                 </div>
+                ) : null}
 
                 {/* メールアドレス */}
 
@@ -1424,13 +1453,13 @@ const AccountPage: React.FC = () => {
 
                       onClick={() =>
                         navigateToInAppPricing({
-                          plan: 'bundle_monthly',
+                          plan: salesPlan === 'lesson' ? 'bundle_monthly' : undefined,
                           source: 'account_modal',
                           returnTo: '/main/account',
                         })
                       }
                     >
-                      {tBilling('accountBilling.subscribeCoaching')}
+                      {tBilling(salesPlan === 'lesson' ? 'accountBilling.subscribeCoaching' : 'accountBilling.subscribePremium')}
                     </button>
                   )}
 
@@ -1441,7 +1470,7 @@ const AccountPage: React.FC = () => {
                       </p>
 
                       <p className="text-xs text-gray-300 leading-relaxed">
-                        {tBilling('pricing.iosSubscribedBody')}
+                        {tBilling(billingCurrency === 'USD' ? 'pricing.iosManageNote' : 'pricing.iosSubscribedBody')}
                       </p>
                     </div>
                   )}
@@ -1712,7 +1741,7 @@ const AccountPage: React.FC = () => {
                         ) : (
                           <>
                             <p className="text-xs text-gray-300 leading-relaxed">
-                              {billingCurrency === 'USD' ? tBilling('accountBilling.upgradeProratedUsd') : tBilling('accountBilling.upgradeProratedJpy')}
+                              {tBilling('accountBilling.upgradeProratedJpy')}
                             </p>
 
                             {!isIOSWebView() ? (

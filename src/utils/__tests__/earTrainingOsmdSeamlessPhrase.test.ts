@@ -7,10 +7,14 @@ import {
   computeOsmdSeamlessPhraseStartCtxTime,
   osmdSeamlessCountInBeatsForPhrase,
   resolveOsmdPhraseSafeLoopDurationSec,
+  libraryJudgmentTimelineSec,
   shouldBeginOsmdSeamlessPreSchedule,
+  shouldFinalizeLibraryPendingGrade,
   shouldRestartOsmdPhraseAfterFinish,
+  shouldSkipPhraseLeadInOnRestart,
   shouldUseOsmdMultiPhraseSeamlessPlayback,
 } from '@/utils/earTrainingOsmdSeamlessPhrase';
+import { nextIndex } from '@/components/phraseLibrary/practice';
 
 describe('shouldUseOsmdMultiPhraseSeamlessPlayback', () => {
   it('enables for multi-phrase tempo-sync battle', () => {
@@ -89,6 +93,27 @@ describe('shouldRestartOsmdPhraseAfterFinish', () => {
     expect(shouldRestartOsmdPhraseAfterFinish(true, true)).toBe(false);
     expect(shouldRestartOsmdPhraseAfterFinish(true, false)).toBe(true);
     expect(shouldRestartOsmdPhraseAfterFinish(false, true)).toBe(true);
+  });
+});
+
+describe('library chain judgment', () => {
+  it('keeps the previous phrase timeline until the grace window ends', () => {
+    expect(libraryJudgmentTimelineSec(0.1, 6)).toBeCloseTo(6.1);
+    expect(shouldFinalizeLibraryPendingGrade(6.24, 6.25)).toBe(false);
+    expect(shouldFinalizeLibraryPendingGrade(6.25, 6.25)).toBe(true);
+  });
+
+  it('selects the next library phrase across laps and stops after the last lap', () => {
+    expect(nextIndex(1, 3, 2)).toBe(1);
+    expect(nextIndex(3, 3, 2)).toBe(0);
+    expect(nextIndex(6, 3, 2)).toBeNull();
+    expect(nextIndex(4, 1, Number.POSITIVE_INFINITY)).toBe(0);
+  });
+
+  it('skips the restart lead-in after the first phrase', () => {
+    expect(shouldSkipPhraseLeadInOnRestart(0, 0)).toBe(false);
+    expect(shouldSkipPhraseLeadInOnRestart(1, 0)).toBe(true);
+    expect(shouldSkipPhraseLeadInOnRestart(0, 1)).toBe(true);
   });
 });
 

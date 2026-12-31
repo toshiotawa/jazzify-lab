@@ -124,17 +124,17 @@ describe('PricingTable coaching bundle copy by region', () => {
     expect(screen.getByText('講師とのメッセージ相談')).toBeDefined();
   });
 
-  it('drops instructor / 講師 wording for overseas users in both languages', () => {
+  it('does not show the lesson plan overseas in either language', () => {
     mockState.country = 'US';
     mockState.english = true;
     renderPricing();
-    expect(screen.getByText('Practice messaging')).toBeDefined();
-    expect(screen.queryByText(/instructor/i)).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Library' })).toBeDefined();
+    expect(screen.queryByText(/instructor|lesson|messaging/i)).toBeNull();
     cleanup();
 
     mockState.english = false;
     renderPricing();
-    expect(screen.getByText('メッセージ相談')).toBeDefined();
-    expect(screen.queryByText(/講師/)).toBeNull();
+    expect(screen.getByRole('heading', { name: 'ライブラリ' })).toBeDefined();
+    expect(screen.queryByText(/講師|レッスン|メッセージ/)).toBeNull();
   });
 });

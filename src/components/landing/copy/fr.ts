@@ -15,11 +15,6 @@ const AMS_22_FR: AudioInterfaceCopy = {
   url: 'https://zoomcorp.com/fr/fr/interfaces-audio/interfaces-audio/ams-series/',
 };
 
-export const FR_OVERSEAS_COACHING = {
-  seo: 'Obtenez un programme de 14 jours et des exercices quotidiens adaptés à votre questionnaire, avec des réponses au jour le jour.',
-  solution: 'Des réponses quotidiennes vous accompagnent à chaque bloc de travail.',
-};
-
 export const FR_JAPAN_COACHING = {
   seo: 'Obtenez un programme de 14 jours, des exercices quotidiens et un retour complet tous les 14 jours.',
   solution: 'Réponses aux messages environ une fois par jour. Un bilan et l’objectif suivant tous les 14 jours.',
@@ -27,8 +22,8 @@ export const FR_JAPAN_COACHING = {
 
 export const COPY_FR: LandingCopy = {
   seo: {
-    title: 'Jazzify | Un coaching jazz au quotidien',
-    description: FR_OVERSEAS_COACHING.seo,
+    title: 'Jazzify | Des leçons de jazz au quotidien',
+    description: FR_JAPAN_COACHING.seo,
   },
   header: {
     nav: [
@@ -41,7 +36,7 @@ export const COPY_FR: LandingCopy = {
     logoAlt: 'Logo Jazzify',
   },
   hero: {
-    titleLines: ['Un coaching jazz', 'au quotidien'],
+    titleLines: ['Un leçons jazz', 'au quotidien'],
     subtitle: ['Relevez le défi du jour sur votre instrument avec un programme personnalisé de 14 jours. Posez vos questions par message.'],
     demoCta: 'Essayer',
     signupCta: 'S’inscrire',
@@ -61,7 +56,7 @@ export const COPY_FR: LandingCopy = {
     communities: ['Global Discord Community'],
     imageAlt: 'Communauté Discord Jazzify',
     cta: 'Commencer gratuitement',
-    note: 'L’accès à la communauté Discord est inclus dans Premium et Premium + Coaching.',
+    note: 'L’accès à la communauté Discord est inclus dans les abonnements payants.',
   },
   promoVideo: {
     eyebrow: 'VIDÉO DE PRÉSENTATION',
@@ -322,7 +317,7 @@ export const COPY_FR: LandingCopy = {
   pricing: {
     eyebrow: 'TARIFS',
     heading: 'Tarifs',
-    lead: 'Essayez gratuitement. Ajoutez le coaching quand vous voulez un plan quotidien.',
+    lead: 'Essayez gratuitement. Ajoutez le leçons quand vous voulez un plan quotidien.',
     freeIntro: [
       'Créez un compte gratuit, branchez votre instrument et découvrez Jazzify immédiatement.',
       'Aucune carte bancaire requise.',
@@ -337,15 +332,15 @@ export const COPY_FR: LandingCopy = {
       features: ['Expérience de base', 'Test de connexion MIDI', 'Essai partiel au clavier à l’écran'],
       cta: 'Commencer gratuitement',
     },
-    coachingBundle: {
-      name: 'Premium + Coaching',
-      price: '$39.99',
-      jpyAmount: null,
-      priceSuffix: '/mois',
+    paidPlan: {
+      name: 'Bibliothèque + Leçons',
+      price: '¥5,980',
+      jpyAmount: 5980,
+      priceSuffix: '/mois (TTC)',
       badge: '7 jours gratuits · Nouveau depuis Free',
       highlights: [{ text: 'Essai gratuit de 7 jours pour la première souscription depuis Free', jpyAmount: null }],
       features: [
-        'Toutes les fonctionnalités Premium',
+        'Toutes les fonctionnalités Bibliothèque',
         'Communauté Discord (abonnements payants)',
         'Programme de 14 jours',
         'Leçons sur diapositives dédiées',
@@ -353,10 +348,7 @@ export const COPY_FR: LandingCopy = {
       ],
       cta: 'Démarrer l’essai de 7 jours',
     },
-    premiumNote: 'Premium seul coûte $12.99/mois.',
-    notes: [
-      'La facturation est effectuée en dollars américains (USD).',
-    ],
+    notes: [],
   },
   fit: {
     heading: 'Jazzify est-il fait pour vous ?',
@@ -410,7 +402,7 @@ export const COPY_FR: LandingCopy = {
       },
       {
         question: 'Qui peut rejoindre la communauté Discord ?',
-        answer: ['Uniquement les membres payants (Premium ou Premium + Coaching).'],
+        answer: ['Uniquement les membres payants.'],
       },
       {
         question: 'Puis-je utiliser le même compte sur le Web et iOS ?',
@@ -431,8 +423,8 @@ export const COPY_FR: LandingCopy = {
   finalCta: {
     heading: 'Commencez votre séance d’aujourd’hui.',
     body: ['Franchissez un cap avec un programme de 14 jours adapté à vos objectifs.'],
-    cta: 'Découvrir le coaching',
-    note: 'Disponible en mise à niveau ou directement dans le forfait Coaching.',
+    cta: 'Découvrir le leçons',
+    note: 'Disponible en mise à niveau ou directement dans le forfait Leçons.',
   },
   footer: {
     blurb: 'Apprenez le jazz avec un programme adapté à vos objectifs.',

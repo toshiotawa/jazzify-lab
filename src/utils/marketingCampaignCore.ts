@@ -64,7 +64,7 @@ export const MARKETING_CAMPAIGN = {
    */
   plannedBillingRows: [
     {
-      name: 'Coaching plan first-month JPY Jan 2027',
+      name: 'Lesson plan first-month JPY Jan 2027',
       stripe_coupon_id: 'jazzify_2027_coaching_first1_500_jpy_20270131',
       billing_currency: 'JPY',
       target_plans: ['bundle_monthly'],
@@ -76,15 +76,15 @@ export const MARKETING_CAMPAIGN = {
       badge_text_ja: '期間限定キャンペーン',
       badge_text_en: 'Limited-time campaign',
       copy_ja:
-        '期間限定。7日間無料のあと、初月は¥500。コーチングプラン（月額）の新規申し込み向け。プレミアム単体は対象外。',
+        '期間限定。7日間無料のあと、初月は¥500。レッスンプラン（月額）の新規申し込み向け。ライブラリ単体は対象外。',
       copy_en:
-        'Limited-time. 7-day free trial, then ¥500 for your first month. For new Coaching plan monthly signups. Standalone Premium is not eligible.',
+        'Limited-time. 7-day free trial, then ¥500 for your first month. For new Lesson plan monthly signups. Standalone Library is not eligible.',
       discounted_price_label_ja: '¥500（初月）',
       discounted_price_label_en: '¥500 for the first month',
       promotion_code_note: 'COACHING2027JP',
     },
     {
-      name: 'Coaching plan first-month USD Jan 2027',
+      name: 'Lesson plan first-month USD Jan 2027',
       stripe_coupon_id: 'jazzify_2027_coaching_first1_499_usd_20270131',
       billing_currency: 'USD',
       target_plans: ['bundle_monthly'],
@@ -96,9 +96,9 @@ export const MARKETING_CAMPAIGN = {
       badge_text_ja: '期間限定キャンペーン',
       badge_text_en: 'Limited-time campaign',
       copy_ja:
-        '期間限定。7日間無料のあと、初月は$4.99。コーチングプラン（月額）の新規申し込み向け。プレミアム単体は対象外。',
+        '期間限定。7日間無料のあと、初月は$4.99。レッスンプラン（月額）の新規申し込み向け。ライブラリ単体は対象外。',
       copy_en:
-        'Limited-time. 7-day free trial, then $4.99 for your first month. For new Coaching plan monthly signups. Standalone Premium is not eligible.',
+        'Limited-time. 7-day free trial, then $4.99 for your first month. For new Lesson plan monthly signups. Standalone Library is not eligible.',
       discounted_price_label_ja: '$4.99（初月）',
       discounted_price_label_en: '$4.99 for the first month',
       promotion_code_note: 'COACHING2027US',

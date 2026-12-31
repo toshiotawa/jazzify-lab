@@ -113,7 +113,7 @@
   "community": {
     "badge": "Betaalde leden",
     "heading": "Internationale Discord-community",
-    "body": "Wissel oefentips uit en blijf gemotiveerd in onze internationale Discord-community. Toegang is exclusief voor leden met een betaald abonnement (Premium of Premium + Coaching) en niet inbegrepen in het gratis abonnement.",
+    "body": "Wissel oefentips uit en blijf gemotiveerd in onze internationale Discord-community. Toegang is exclusief voor leden met een betaald abonnement (Library of Library + Lesson) en niet inbegrepen in het gratis abonnement.",
     "separationNote": "Let op: de internationale Discord-community is uitsluitend voor betalende leden en staat volledig los van de Japanse community."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Gratis starten"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/maand",
         "badge": "7 dagen gratis proefperiode (Web)",
         "highlight": true,
         "summary": "Inclusief persoonlijk 14-dagen oefenplan en coachberichten. Web-campagneaanbiedingen gelden alleen via Web-checkout.",
         "features": [
-          "Alle Premium-functies inbegrepen",
+          "Alle Library-functies inbegrepen",
           "Persoonlijk 14-dagen oefenplan",
           "Coachberichten en speciale les-slides",
           "Internationale Discord-community (alleen betaalde plannen)"
@@ -150,7 +150,7 @@
         "cta": "Start op Web"
       }
     ],
-    "premiumNote": "Premium Maandelijks: $12.99/maand"
+    "premiumNote": "Library Maandelijks: $12.99/maand"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Nederlands) — Jazzpiano, theorie en luistergidsen",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Wie heeft toegang tot de Discord-community?",
-        "a": "De Discord-community is alleen beschikbaar voor betalende leden (Premium of Premium + Coaching). De internationale community wordt gescheiden gehouden van de Japanse community."
+        "a": "De Discord-community is alleen beschikbaar voor betalende leden (Library of Library + Lesson). De internationale community wordt gescheiden gehouden van de Japanse community."
       },
       {
         "q": "Kan ik hetzelfde account op Web en iOS gebruiken?",

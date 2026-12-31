@@ -113,7 +113,7 @@
   "community": {
     "badge": "Yalnızca ücretli planlar",
     "heading": "Uluslararası Discord topluluğu",
-    "body": "Diğer caz müzisyenleriyle çalışma ipuçları paylaşın ve motivasyonunuzu koruyun. Discord erişimi yalnızca ücretli plan abonelerine (Premium veya Premium + Coaching) özeldir ve ücretsiz planda yer almaz.",
+    "body": "Diğer caz müzisyenleriyle çalışma ipuçları paylaşın ve motivasyonunuzu koruyun. Discord erişimi yalnızca ücretli plan abonelerine (Library veya Library + Lesson) özeldir ve ücretsiz planda yer almaz.",
     "separationNote": "Not: Uluslararası Discord topluluğu yalnızca ücretli üyelere açıktır ve Japonca topluluktan ayrı olarak yönetilir."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Ücretsiz başla"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/ay",
         "badge": "7 gün ücretsiz (Web)",
         "highlight": true,
         "summary": "14 günlük kişisel çalışma planı ve koçla mesajlaşma dahil. Kampanya indirimleri yalnızca Web ödemelerinde geçerlidir.",
         "features": [
-          "Tüm Premium özellikleri",
+          "Tüm Library özellikleri",
           "Kişisel 14 günlük çalışma planı",
           "Koçla mesajlaşma ve özel çalışma slaytları",
           "Uluslararası Discord (yalnızca ücretli planlar)"
@@ -150,7 +150,7 @@
         "cta": "Web'de başla"
       }
     ],
-    "premiumNote": "Premium Aylık: $12.99/ay"
+    "premiumNote": "Library Aylık: $12.99/ay"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Türkçe) — Caz piyano, teori ve dinleme rehberleri",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Discord topluluğuna kimler katılabilir?",
-        "a": "Discord topluluğu yalnızca ücretli plan abonelerine (Premium veya Premium + Coaching) özeldir ve Japonca topluluktan ayrı tutulur."
+        "a": "Discord topluluğu yalnızca ücretli plan abonelerine (Library veya Library + Lesson) özeldir ve Japonca topluluktan ayrı tutulur."
       },
       {
         "q": "Aynı hesabı hem Web hem de iOS'ta kullanabilir miyim?",

@@ -81,6 +81,24 @@ enum EarTrainingOsmdSeamlessPhrase {
         !(seamless && didChainHandoff)
     }
 
+    /// ライブラリ連結中は、音の時間軸に前フレーズの音楽尺を足して判定する。
+    static func libraryJudgmentTimelineSec(audioTimelineSec: Double, judgmentOffsetSec: Double) -> Double {
+        audioTimelineSec + max(0, judgmentOffsetSec)
+    }
+
+    static func shouldFinalizeLibraryPendingGrade(
+        judgmentTimeSec: Double,
+        pendingJudgmentEndSec: Double
+    ) -> Bool {
+        judgmentTimeSec.isFinite
+            && pendingJudgmentEndSec.isFinite
+            && judgmentTimeSec + 1e-9 >= pendingJudgmentEndSec
+    }
+
+    static func shouldSkipPhraseLeadInOnRestart(phraseIndex: Int, libraryLap: Int) -> Bool {
+        phraseIndex > 0 || libraryLap > 1
+    }
+
     static func shouldBeginPreSchedule(
         phraseTimelineSec: Double,
         musicalDurationSec: Double,

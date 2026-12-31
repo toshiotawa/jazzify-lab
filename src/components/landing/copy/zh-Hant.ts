@@ -15,11 +15,6 @@ const AMS_22_ZH_HANT: AudioInterfaceCopy = {
   url: 'https://zoomcorp.com/tw/interfaces-audio/interfaces-audio/ams-series/',
 };
 
-export const ZH_HANT_OVERSEAS_COACHING = {
-  seo: '依問卷量身打造的 14 天計畫、每日練習，並可獲得每日回覆。',
-  solution: '每個學習區塊都有每日回覆陪伴你。',
-};
-
 export const ZH_HANT_JAPAN_COACHING = {
   seo: '14 天計畫、每日練習，並每 14 天獲得一次完整回饋。',
   solution: '訊息大約每天回覆一次；每 14 天檢視進度並設定下一個目標。',
@@ -27,8 +22,8 @@ export const ZH_HANT_JAPAN_COACHING = {
 
 export const COPY_ZH_HANT: LandingCopy = {
   seo: {
-    title: 'Jazzify | 自學爵士，每天都有教練陪你。',
-    description: ZH_HANT_OVERSEAS_COACHING.seo,
+    title: 'Jazzify | 自學爵士，每天都有課程陪你。',
+    description: ZH_HANT_JAPAN_COACHING.seo,
   },
   header: {
     nav: [
@@ -41,7 +36,7 @@ export const COPY_ZH_HANT: LandingCopy = {
     logoAlt: 'Jazzify 標誌',
   },
   hero: {
-    titleLines: ['自學爵士，', '每天都有教練陪你。'],
+    titleLines: ['自學爵士，', '每天都有課程陪你。'],
     subtitle: ['跟著專屬的 14 天練習計畫，用自己的樂器挑戰每日遊戲。練習遇到困難，隨時可以傳訊息提問。'],
     demoCta: '立即試玩',
     signupCta: '免費註冊',
@@ -61,7 +56,7 @@ export const COPY_ZH_HANT: LandingCopy = {
     communities: ['Global Discord Community'],
     imageAlt: 'Jazzify Discord 社群',
     cta: '免費開始',
-    note: 'Premium 與 Premium + Coaching 皆包含 Discord 社群權限。',
+    note: '付費方案皆包含 Discord 社群權限。',
   },
   promoVideo: {
     eyebrow: '介紹影片',
@@ -322,7 +317,7 @@ export const COPY_ZH_HANT: LandingCopy = {
   pricing: {
     eyebrow: '方案價格',
     heading: '方案價格',
-    lead: '先免費體驗，想要每天的練習計畫時再加入教練。',
+    lead: '先免費體驗，想要每天的練習計畫時再加入課程。',
     freeIntro: [
       '建立免費帳號、接上樂器，馬上開始體驗 Jazzify。',
       '無需填寫信用卡。',
@@ -337,15 +332,15 @@ export const COPY_ZH_HANT: LandingCopy = {
       features: ['基礎體驗', 'MIDI 連線測試', '部分練習支援螢幕鍵盤試玩'],
       cta: '免費開始',
     },
-    coachingBundle: {
-      name: 'Premium + Coaching',
-      price: '$39.99',
-      jpyAmount: null,
-      priceSuffix: '/月',
+    paidPlan: {
+      name: '資料庫 + 課程',
+      price: '¥5,980',
+      jpyAmount: 5980,
+      priceSuffix: '/月（含稅）',
       badge: '7 天免費 · Free 首次訂閱',
       highlights: [{ text: '從 Free 首次訂閱享 7 天免費試用', jpyAmount: null }],
       features: [
-        '包含所有 Premium 功能',
+        '包含所有資料庫功能',
         'Discord 社群（付費會員）',
         '14 天專屬練習計畫',
         '專屬投影片課程',
@@ -353,10 +348,7 @@ export const COPY_ZH_HANT: LandingCopy = {
       ],
       cta: '開始 7 天免費試用',
     },
-    premiumNote: '僅 Premium 為每月 $12.99。',
-    notes: [
-      '結帳幣別為美元（USD）。',
-    ],
+    notes: [],
   },
   fit: {
     heading: 'Jazzify 適合你嗎？',
@@ -410,7 +402,7 @@ export const COPY_ZH_HANT: LandingCopy = {
       },
       {
         question: '誰可以加入 Discord 社群？',
-        answer: ['僅限付費會員（Premium 或 Premium + Coaching）。'],
+        answer: ['僅限付費會員。'],
       },
       {
         question: '網頁版與 iOS 可以使用同一個帳號嗎？',
@@ -431,8 +423,8 @@ export const COPY_ZH_HANT: LandingCopy = {
   finalCta: {
     heading: '開始今天的練習吧。',
     body: ['用為你目標量身打造的 14 天練習計畫，突破下一個關卡。'],
-    cta: '認識個人教練方案',
-    note: '可從現有方案升級，或直接訂閱 Coaching 方案。',
+    cta: '認識課程方案',
+    note: '可從現有方案升級，或直接訂閱 課程 方案。',
   },
   footer: {
     blurb: '用為你目標量身打造的練習計畫學習爵士。',

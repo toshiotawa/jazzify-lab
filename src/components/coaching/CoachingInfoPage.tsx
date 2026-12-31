@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { FaTag } from 'react-icons/fa';
 import GameHeader from '@/components/ui/GameHeader';
 import { useAppRouteOpen } from '@/hooks/useAppRouteOpen';
@@ -38,6 +38,8 @@ import {
   formatJpyAmount,
   formatUsdAmount,
 } from '@/utils/premiumPricing';
+import { isGeoBillingContextPending } from '@/utils/geoBillingContext';
+import { resolveSalesPlan, salesPlanCurrency } from '@/utils/salesPlan';
 import {
   changeStripePlan,
   createStripeCheckoutSession,
@@ -59,6 +61,7 @@ const CoachingInfoPage: React.FC = () => {
   const navigate = useNavigate();
   const { profile } = useAuthStore();
   const geoCountry = useGeoStore((s) => s.country);
+  const geoStatus = useGeoStore((s) => s.status);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [syncingRegion, setSyncingRegion] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
@@ -91,8 +94,16 @@ const CoachingInfoPage: React.FC = () => {
   );
   const { isPremiumMember, billingPayload, refetchBilling } =
     useBillingAwareMembership(uiLocale);
-  const billingCurrency = resolveDisplayBillingCurrency({
-    profileBillingCurrency: profile?.billing_currency ?? billingPayload?.billing_currency ?? null,
+  const contractCurrency = profile?.billing_currency ?? billingPayload?.billing_currency ?? null;
+  const salesPlan = resolveSalesPlan({
+    country: profile?.country,
+    geoCountry,
+    billing_currency: profile?.billing_currency,
+  });
+  /** レッスンの新規申込は国内だけ。ライブラリ契約からの変更は円建ての契約だけ。 */
+  const lessonAvailable = isPremiumMember ? contractCurrency !== 'USD' : salesPlan === 'lesson';
+  const billingCurrency = salesPlanCurrency(salesPlan) ?? resolveDisplayBillingCurrency({
+    profileBillingCurrency: contractCurrency,
     isEnglishCopy,
   });
 
@@ -137,9 +148,11 @@ const CoachingInfoPage: React.FC = () => {
     (coachingCheckoutFlagEnabled || profile?.isAdmin === true) &&
     !inAppBrowserOnly &&
     !showAppleBillingNotice;
-  const showWebCoachingAddonCheckout = canStartCoachingCheckout && canStartCoaching;
+  const showWebCoachingAddonCheckout =
+    canStartCoachingCheckout && canStartCoaching && lessonAvailable;
   const showWebBundleCheckout =
     canStartCoachingCheckout &&
+    lessonAvailable &&
     !isPremiumMember &&
     useStripeCheckout &&
     billingPayload?.coaching_subscription == null;
@@ -209,8 +222,16 @@ const CoachingInfoPage: React.FC = () => {
     [audienceLocale, isEnglishCopy, matchedBundleCampaign],
   );
 
-  if (!open || !redirectChecked) {
+  if (
+    !open ||
+    !redirectChecked ||
+    isGeoBillingContextPending(geoCountry, profile?.country, geoStatus)
+  ) {
     return null;
+  }
+
+  if (!lessonAvailable && billingPayload?.coaching_subscription == null) {
+    return <Navigate to="/main/pricing" replace />;
   }
 
   const handleSyncRegion = async (): Promise<void> => {

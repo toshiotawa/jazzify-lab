@@ -291,10 +291,10 @@ export const CourseManager: React.FC = () => {
               <th>コースタイトル</th>
               <th>レッスン数</th>
               <th>対象地域</th>
-              <th>プレミアム限定</th>
+              <th>ライブラリ限定</th>
               <th>一覧表示</th>
               <th>開発者専用</th>
-              <th>コーチング</th>
+              <th>レッスン</th>
               <th>SL順</th>
               <th className="text-right">アクション</th>
             </tr>
@@ -459,7 +459,7 @@ export const CourseManager: React.FC = () => {
             </div>
             <div className="form-control">
               <label className="label cursor-pointer">
-                <span className="label-text">プレミアム限定</span> 
+                <span className="label-text">ライブラリ限定</span> 
                 <input type="checkbox" {...register('premium_only')} className="toggle toggle-primary" />
               </label>
             </div>
@@ -490,7 +490,7 @@ export const CourseManager: React.FC = () => {
             </div>
             <div className="form-control">
               <label className="label cursor-pointer">
-                <span className="label-text">コーチング専用（日本在住のコーチング会員と管理者だけ）</span>
+                <span className="label-text">レッスン専用（日本在住のレッスン会員と管理者だけ）</span>
                 <input type="checkbox" {...register('coaching_only', { setValueAs: v => v === true || v === 'on' })} className="toggle toggle-primary" />
               </label>
             </div>

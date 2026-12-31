@@ -113,7 +113,7 @@
   "community": {
     "badge": "Tikai maksas plāniem",
     "heading": "Starptautiskā Discord kopiena",
-    "body": "Dalieties prakses padomos un saglabājiet motivāciju kopā ar citiem džeza mūziķiem. Piekļuve Discord ir pieejama tikai maksas plānu (Premium vai Premium + Coaching) abonentiem un nav iekļauta bezmaksas plānā.",
+    "body": "Dalieties prakses padomos un saglabājiet motivāciju kopā ar citiem džeza mūziķiem. Piekļuve Discord ir pieejama tikai maksas plānu (Library vai Library + Lesson) abonentiem un nav iekļauta bezmaksas plānā.",
     "separationNote": "Piezīme: Starptautiskā Discord kopiena ir paredzēta tikai maksas dalībniekiem un darbojas atsevišķi no Japānas kopienas."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Sākt bez maksas"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/mēn.",
         "badge": "7 dienas bez maksas (Web)",
         "highlight": true,
         "summary": "Ietver personīgu 14 dienu plānu un saraksti ar treneri. Kampaņu atlaides attiecas tikai uz Web maksājumiem.",
         "features": [
-          "Visas Premium funkcijas",
+          "Visas Library funkcijas",
           "Personīgs 14 dienu prakses plāns",
           "Sarakste ar treneri un pielāgoti slaidi",
           "Starptautiskais Discord (tikai maksas plāni)"
@@ -150,7 +150,7 @@
         "cta": "Sākt tīmeklī"
       }
     ],
-    "premiumNote": "Premium Mēneša: $12.99/mēn."
+    "premiumNote": "Library Mēneša: $12.99/mēn."
   },
   "blogSection": {
     "pageTitle": "Jazzify Blogs (Latviešu) — Džeza klavieres, teorija un klausīšanās ceļveži",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Kas var pievienoties Discord kopienai?",
-        "a": "Discord kopiena ir pieejama tikai maksas plānu dalībniekiem (Premium vai Premium + Coaching) un ir nošķirta no Japānas kopienas."
+        "a": "Discord kopiena ir pieejama tikai maksas plānu dalībniekiem (Library vai Library + Lesson) un ir nošķirta no Japānas kopienas."
       },
       {
         "q": "Vai varu izmantot vienu kontu Web un iOS?",

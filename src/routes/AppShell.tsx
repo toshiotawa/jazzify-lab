@@ -14,8 +14,10 @@ import { useAppInitialization } from '@/hooks/useAppInitialization';
 import { useAppIdlePrefetch } from '@/hooks/useAppIdlePrefetch';
 import { isFantasyRouteAllowedForLimitedUser } from '@/utils/lessonPlayRouteAccess';
 import { getHashBase, useHashMonitor } from '@/hooks/useHashMonitor';
-import { appNavigatePath, dashboardPath } from '@/utils/appNavigation';
+import { appNavigatePath } from '@/utils/appNavigation';
+import { appHomePath, resolveInJapan } from '@/utils/appShell';
 import AppHashRedirect from '@/routes/AppHashRedirect';
+import DashboardRedirect from '@/routes/DashboardRedirect';
 import GameRoutes from '@/routes/GameRoutes';
 
 const LazyAdminDashboard = React.lazy(() => import('@/components/admin/AdminDashboard'));
@@ -52,6 +54,10 @@ const AppShell: React.FC = () => {
     geoCountryHint: geoCountry,
     preferredLocale: profile?.preferred_locale,
   });
+  const homePath = appHomePath({
+    locale: audienceLocale,
+    inJapan: resolveInJapan(profile?.country ?? geoCountry),
+  });
   const { isPremiumMember } = useBillingAwareMembership(audienceLocale);
   const isFreeRank = profile?.rank === 'free';
   const forceLogin = hash === '#login';
@@ -60,10 +66,10 @@ const AppShell: React.FC = () => {
     if (isIOSWebView()) return;
     if (window.location.hash === '' || window.location.hash === '#') {
       if (location.pathname === '/main' || location.pathname === '/main/') {
-        appNavigatePath(navigate, dashboardPath(), { replace: true });
+        appNavigatePath(navigate, homePath, { replace: true });
       }
     }
-  }, [location.pathname, navigate]);
+  }, [homePath, location.pathname, navigate]);
 
   useEffect(() => {
     const ensureHeaderVisible = (): void => {
@@ -85,8 +91,8 @@ const AppShell: React.FC = () => {
       && baseHash !== '#practice' && baseHash !== '#performance') {
       return;
     }
-    appNavigatePath(navigate, dashboardPath(), { replace: true });
-  }, [hash, navigate]);
+    appNavigatePath(navigate, homePath, { replace: true });
+  }, [hash, homePath, navigate]);
 
   useEffect(() => {
     if (isIOSWebView()) return;
@@ -154,10 +160,10 @@ const AppShell: React.FC = () => {
       const fantasyPathLessonContextAllowed = location.pathname.startsWith('/main/play/fantasy')
         && isFantasyRouteAllowedForLimitedUser({ search: location.search, hash });
       if (!allowedForLimited.has(baseHash) && !pathAllowed && !fantasyLessonContextAllowed && !fantasyPathLessonContextAllowed) {
-        appNavigatePath(navigate, dashboardPath(), { replace: true });
+        appNavigatePath(navigate, homePath, { replace: true });
       }
     }
-  }, [hash, isAdmin, isPremiumMember, location.pathname, navigate]);
+  }, [hash, homePath, isAdmin, isPremiumMember, location.pathname, navigate]);
 
   useAppIdlePrefetch({
     hash,
@@ -191,7 +197,7 @@ const AppShell: React.FC = () => {
   const adminHashBase = getHashBase(hash);
   if (adminHashBase.startsWith('#admin-')) {
     if (!isAdmin) {
-      return <Navigate to="/main/dashboard" replace />;
+      return <Navigate to={homePath} replace />;
     }
     return (
       <ErrorBoundary>
@@ -218,8 +224,8 @@ const AppShell: React.FC = () => {
           {user && <ProfileWizard />}
           <MidiWarningModal />
           <Routes>
-            <Route index element={<Navigate to="dashboard" replace />} />
-            <Route path="dashboard" element={renderDashboard()} />
+            <Route index element={<Navigate to={homePath} replace />} />
+            <Route path="dashboard" element={<DashboardRedirect homePath={homePath} locale={audienceLocale} />} />
             <Route path="lessons" element={<Navigate to="/main/courses" replace />} />
             <Route
               path="lessons/:lessonId"
@@ -305,7 +311,7 @@ const AppShell: React.FC = () => {
               path="mypage"
               element={
                 isFreeRank ? (
-                  <Navigate to="/main/dashboard" replace />
+                  <Navigate to={homePath} replace />
                 ) : (
                   <React.Suspense fallback={<LoadingScreen compact />}>
                     <MypagePage />
@@ -322,7 +328,7 @@ const AppShell: React.FC = () => {
                 />
               }
             />
-            <Route path="*" element={<Navigate to="/main/dashboard" replace />} />
+            <Route path="*" element={<Navigate to={homePath} replace />} />
           </Routes>
           <ToastContainer />
         </div>

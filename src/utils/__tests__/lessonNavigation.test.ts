@@ -181,7 +181,7 @@ describe('getNavigationErrorMessage', () => {
     expect(getNavigationErrorMessage('next', info, false)).toContain('現在のクエストを完了');
   });
 
-  it('無料ロック時はプレミアムメッセージを返す', () => {
+  it('無料ロック時はライブラリメッセージを返す', () => {
     const block1Last = lesson('b1-last', 1, 1);
     const block2First = lesson('b2-first', 2, 2);
     const info = computeLessonNavigationInfo(

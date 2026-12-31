@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { LpAppStoreButton } from '@/components/landing/LpAppStoreButton';
 import { LpLanguageSwitcher } from '@/components/landing/LpLanguageSwitcher';
 import { useLandingCopy } from '@/components/landing/useLandingCopy';
+import { appHomePath, guestAuthHref } from '@/utils/appShell';
 import { useTranslation } from '@/i18n/useTranslation';
 import {
   HELP_IOS_MIDI_PATH,
@@ -18,7 +19,8 @@ const scrollToSection = (event: React.MouseEvent<HTMLAnchorElement>, id: string)
 };
 
 export const LpFooter: React.FC = () => {
-  const { copy, locale, isEnglish: isEnglishCopy } = useLandingCopy();
+  const { copy, locale, isEnglish: isEnglishCopy, inJapan } = useLandingCopy();
+  const loginHref = guestAuthHref('login', appHomePath({ locale, inJapan }));
   const { t } = useTranslation(locale, 'common');
 
   return (
@@ -106,7 +108,7 @@ export const LpFooter: React.FC = () => {
                 {copy.footer.signupLink}
               </Link>
               <Link
-                to="/login"
+                to={loginHref}
                 className="block transition-colors hover:text-[var(--lp-gold-deep)]"
               >
                 {copy.footer.loginLink}

@@ -12,6 +12,7 @@ enum SubscriptionEntry {
     case softLanding
     case phraseDefense
     case coaching
+    case phraseLibrary
 
     var analyticsSource: String {
         switch self {
@@ -35,6 +36,8 @@ enum SubscriptionEntry {
             return "phrase_defense"
         case .coaching:
             return "coaching"
+        case .phraseLibrary:
+            return "phrase_library"
         }
     }
 }
@@ -46,9 +49,8 @@ struct SubscriptionView: View {
     @EnvironmentObject var appState: AppState
     @StateObject private var store = StoreManager.shared
     @Environment(\.dismiss) private var dismiss
-    @State private var introEligibleProductIDs: Set<String> = []
+    @State private var introEligible = false
     @State private var introEligibilityChecked = false
-    @State private var selectedPlanID: String?
     @State private var didTrackPaywallView = false
     @State private var didTrackPaywallDismiss = false
 
@@ -69,28 +71,20 @@ struct SubscriptionView: View {
         appState.isCoachingSubscribed
     }
 
-    private var selectedProduct: Product? {
-        if let id = selectedPlanID {
-            if id == Config.iapCoachingProductID { return store.coachingProduct }
-            if id == Config.iapProductID { return store.monthlyProduct }
+    /// ストアの国で新規販売している商品（日本はレッスン、海外はライブラリ）
+    private var saleProduct: Product? {
+        switch SalesPlan.productID(for: appState.offerRegion) {
+        case Config.iapCoachingProductID: return store.coachingProduct
+        case Config.iapProductID: return store.monthlyProduct
+        default: return nil
         }
-        if CoachingPaywallSelection.fallbackProductID(
-            coachingProductID: store.coachingProduct?.id
-        ) == Config.iapCoachingProductID {
-            return store.coachingProduct
-        }
-        return nil
     }
 
-    private var hasAnyProduct: Bool {
+    private var hasLoadedProducts: Bool {
         store.monthlyProduct != nil || store.coachingProduct != nil
     }
 
-    private var loadedProducts: [Product] {
-        [store.monthlyProduct, store.coachingProduct].compactMap { $0 }
-    }
-
-    /// 選択プラン向けにトライアルUIを出すか（コーチング上位プラン限定 × intro offer × StoreKit 資格 × 初回未利用）
+    /// トライアルUIを出すか（コーチング上位プラン限定 × intro offer × StoreKit 資格 × 初回未利用）
     private func showsIntroPaywallDetails(for product: Product) -> Bool {
         guard appState.billingStatus != nil,
               appState.canShowIAP,
@@ -98,48 +92,45 @@ struct SubscriptionView: View {
               !hasAnyActivePlan,
               product.id == Config.iapCoachingProductID,
               product.subscription?.introductoryOffer != nil,
-              introEligibleProductIDs.contains(product.id)
+              introEligible
         else { return false }
         return true
     }
 
     /// 購入ブロックでトライアル説明を出すか（フッター文言の切替にも使用）
     private var showIntroPaywallDetails: Bool {
-        guard let product = selectedProduct else { return false }
+        guard let product = saleProduct else { return false }
         return showsIntroPaywallDetails(for: product)
     }
 
-    private var introEligibilityTaskID: String {
-        "\(store.monthlyProduct?.id ?? "")|\(store.coachingProduct?.id ?? "")"
-    }
-
     private var isCheckingIntroEligibility: Bool {
-        hasAnyProduct && selectedProduct != nil && !introEligibilityChecked
+        saleProduct != nil && !introEligibilityChecked
     }
 
     private var showsStickyPurchaseBar: Bool {
         appState.billingStatus != nil
             && appState.canShowIAP
             && !hasAnyActivePlan
-            && hasAnyProduct
-            && selectedProduct != nil
+            && saleProduct != nil
+    }
+
+    private func isEligibleForIntro(_ product: Product) async -> Bool {
+        guard product.id == Config.iapCoachingProductID,
+              let sub = product.subscription,
+              sub.introductoryOffer != nil
+        else { return false }
+        if await sub.isEligibleForIntroOffer { return true }
+        // isEligibleForIntroOffer の偽陰性対策: グループ履歴ゼロかつサーバー未利用なら eligible
+        guard appState.billingStatus?.trialUsed != true else { return false }
+        return !(await hasTransactionHistory(inGroup: sub.subscriptionGroupID))
     }
 
     /// サブスクリプショングループ内に検証済みトランザクションが存在するか
-    private func hasTransactionHistory(inGroup groupID: String, cache: inout [String: Bool]) async -> Bool {
-        if let cached = cache[groupID] {
-            return cached
-        }
-        var found = false
+    private func hasTransactionHistory(inGroup groupID: String) async -> Bool {
         for await result in Transaction.all {
-            guard case .verified(let txn) = result else { continue }
-            if txn.subscriptionGroupID == groupID {
-                found = true
-                break
-            }
+            if case .verified(let txn) = result, txn.subscriptionGroupID == groupID { return true }
         }
-        cache[groupID] = found
-        return found
+        return false
     }
 
     private func trackPaywallDismissIfNeeded() {
@@ -185,7 +176,7 @@ struct SubscriptionView: View {
                     .jazzifyPadReadableWidth()
                 }
                 .safeAreaInset(edge: .bottom) {
-                    if showsStickyPurchaseBar, let product = selectedProduct {
+                    if showsStickyPurchaseBar, let product = saleProduct {
                         stickyPurchaseBar(for: product)
                     }
                 }
@@ -219,36 +210,17 @@ struct SubscriptionView: View {
             .onDisappear {
                 trackPaywallDismissIfNeeded()
             }
-            .task(id: introEligibilityTaskID) {
+            .task(id: saleProduct?.id) {
                 introEligibilityChecked = false
-                introEligibleProductIDs = []
+                introEligible = false
                 await appState.refreshBillingIfNeeded()
-                guard !loadedProducts.isEmpty else {
-                    introEligibilityChecked = true
-                    ensureDefaultPlanSelection()
-                    return
+                var eligible = false
+                if let product = saleProduct {
+                    eligible = await isEligibleForIntro(product)
                 }
-                var groupHistoryCache: [String: Bool] = [:]
-                var eligibleIDs: Set<String> = []
-                for product in loadedProducts {
-                    guard product.id == Config.iapCoachingProductID,
-                          let sub = product.subscription,
-                          sub.introductoryOffer != nil
-                    else { continue }
-                    var eligible = await sub.isEligibleForIntroOffer
-                    if !eligible, appState.billingStatus?.trialUsed != true {
-                        // isEligibleForIntroOffer の偽陰性対策: グループ履歴ゼロかつサーバー未利用なら eligible
-                        eligible = !(await hasTransactionHistory(
-                            inGroup: sub.subscriptionGroupID,
-                            cache: &groupHistoryCache
-                        ))
-                    }
-                    guard eligible else { continue }
-                    eligibleIDs.insert(product.id)
-                }
-                introEligibleProductIDs = eligibleIDs
+                guard !Task.isCancelled else { return }
+                introEligible = eligible
                 introEligibilityChecked = true
-                ensureDefaultPlanSelection()
             }
         }
     }
@@ -263,7 +235,7 @@ struct SubscriptionView: View {
                     LinearGradient(colors: [.purple, .pink], startPoint: .leading, endPoint: .trailing)
                 )
 
-            Text("Jazzify Premium")
+            Text("Jazzify Library")
                 .font(.title.bold())
                 .foregroundStyle(.white)
 
@@ -289,12 +261,10 @@ struct SubscriptionView: View {
 
     @ViewBuilder
     private var premiumBenefitRows: some View {
-        featureRow(
-            icon: "shield.fill",
-            text: L10n.t("sub.featDefenseBlock2", locale: locale, namespace: "billing")
-        )
-        featureRow(icon: "music.note.list", text: L10n.t("sub.featQuests", locale: locale, namespace: "billing"))
-        featureRow(icon: "dumbbell.fill", text: L10n.t("sub.featTraining", locale: locale, namespace: "billing"))
+        featureRow(icon: "square.grid.2x2.fill", text: L10n.t("pricing.libraryFeature1", locale: locale, namespace: "billing"))
+        featureRow(icon: "metronome.fill", text: L10n.t("pricing.libraryFeature2", locale: locale, namespace: "billing"))
+        featureRow(icon: "music.note.list", text: L10n.t("pricing.libraryFeature3", locale: locale, namespace: "billing"))
+        featureRow(icon: "star.fill", text: L10n.t("pricing.libraryFeature4", locale: locale, namespace: "billing"))
     }
 
     @ViewBuilder
@@ -338,7 +308,7 @@ struct SubscriptionView: View {
 
                 Text(hasCoaching
                      ? (L10n.t("sub.activeBundleDesc", locale: locale, namespace: "billing"))
-                     : (L10n.t("sub.activePremiumDesc", locale: locale, namespace: "billing")))
+                     : (L10n.t("pricing.libraryLead", locale: locale, namespace: "billing")))
                     .font(.subheadline)
                     .foregroundStyle(.gray)
                     .multilineTextAlignment(.center)
@@ -347,7 +317,7 @@ struct SubscriptionView: View {
 
             activePlanCard
 
-            if !hasCoaching {
+            if !hasCoaching && appState.offerRegion == .japan {
                 if let coachingProduct = store.coachingProduct {
                     coachingUpgradeCard(product: coachingProduct)
                 } else if entry == .coaching && !store.isLoadingProduct {
@@ -545,10 +515,7 @@ struct SubscriptionView: View {
                 Spacer()
             }
             Button {
-                Task {
-                    await store.loadProducts()
-                    ensureDefaultPlanSelection()
-                }
+                Task { await store.loadProducts() }
             } label: {
                 Text(L10n.t("sub.reloadPlans", locale: locale, namespace: "billing"))
                     .font(.caption.bold())
@@ -773,90 +740,100 @@ struct SubscriptionView: View {
                 appleLinkedToOtherAccountSection
             }
 
-            if hasAnyProduct {
-                planSelectionSection
+            if appState.offerRegion == .unknown {
+                salesUnavailableNotice(L10n.t("pricing.salesRegionUnconfirmed", locale: locale, namespace: "billing"))
+            } else if let product = saleProduct {
+                planCard(product: product)
+            } else if store.isLoadingProduct {
+                loadingPlanNotice
+            } else if let failure = store.productFetchFailure {
+                salesUnavailableNotice(productFetchFailureMessage(failure))
+            } else if hasLoadedProducts {
+                salesUnavailableNotice(productFetchFailureMessage(.noProducts))
+            } else {
+                loadingPlanNotice
+            }
 
-                Button {
-                    Task {
-                        let restored = await store.restorePurchases()
-                        await appState.refreshBillingStatus()
-                        if restored && appState.isCoachingSubscribed {
-                            onCoachingPurchased?()
-                        }
+            Button {
+                Task {
+                    let restored = await store.restorePurchases()
+                    await appState.refreshBillingStatus()
+                    if restored && appState.isCoachingSubscribed {
+                        onCoachingPurchased?()
                     }
-                } label: {
-                    Text(L10n.t("sub.restorePurchases", locale: locale, namespace: "billing"))
+                }
+            } label: {
+                Text(L10n.t("sub.restorePurchases", locale: locale, namespace: "billing"))
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.white)
+            .background(Color.white.opacity(0.14))
+            .cornerRadius(10)
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(Color.white.opacity(0.38), lineWidth: 1)
+            )
+
+            if case .failed(let message) = store.purchaseState {
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
+
+            if store.purchaseState == .pending {
+                Text(L10n.t("sub.pendingApproval", locale: locale, namespace: "billing"))
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
+
+            if let onContinueFree {
+                Button(action: onContinueFree) {
+                    Text(L10n.t("sub.continueCodeRunFree", locale: locale, namespace: "billing"))
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.white)
-                .background(Color.white.opacity(0.14))
-                .cornerRadius(10)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(Color.white.opacity(0.38), lineWidth: 1)
-                )
-
-                if case .failed(let message) = store.purchaseState {
-                    Text(message)
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                }
-
-                if store.purchaseState == .pending {
-                    Text(L10n.t("sub.pendingApproval", locale: locale, namespace: "billing"))
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                }
-
-                if let onContinueFree {
-                    Button(action: onContinueFree) {
-                        Text(L10n.t("sub.continueCodeRunFree", locale: locale, namespace: "billing"))
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Color(hex: "6ee7b7"))
-                }
-            } else if store.isLoadingProduct {
-                ProgressView()
-                    .tint(Self.paywallAccent)
-                Text(L10n.t("sub.loading", locale: locale, namespace: "billing"))
-                    .font(.subheadline)
-                    .foregroundStyle(.gray)
-            } else if let failure = store.productFetchFailure {
-                VStack(spacing: 12) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
-                    Text(productFetchFailureMessage(failure))
-                        .font(.subheadline)
-                        .foregroundStyle(.gray)
-                        .multilineTextAlignment(.center)
-
-                    Button {
-                        Task { await store.loadProducts() }
-                    } label: {
-                        Text(L10n.t("sub.tryAgain", locale: locale, namespace: "billing"))
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 48)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(Self.paywallAccent)
-                }
-            } else {
-                ProgressView()
-                    .tint(Self.paywallAccent)
-                Text(L10n.t("sub.loading", locale: locale, namespace: "billing"))
-                    .font(.subheadline)
-                    .foregroundStyle(.gray)
+                .foregroundStyle(Color(hex: "6ee7b7"))
             }
         }
-        .onAppear {
-            ensureDefaultPlanSelection()
+    }
+
+    private var loadingPlanNotice: some View {
+        VStack(spacing: 8) {
+            ProgressView()
+                .tint(Self.paywallAccent)
+            Text(L10n.t("sub.loading", locale: locale, namespace: "billing"))
+                .font(.subheadline)
+                .foregroundStyle(.gray)
+        }
+    }
+
+    private func salesUnavailableNotice(_ message: String) -> some View {
+        VStack(spacing: 12) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+            Text(message)
+                .font(.subheadline)
+                .foregroundStyle(.gray)
+                .multilineTextAlignment(.center)
+
+            Button {
+                Task {
+                    await appState.refreshOfferRegion()
+                    await store.loadProducts()
+                }
+            } label: {
+                Text(L10n.t("sub.tryAgain", locale: locale, namespace: "billing"))
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 48)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Self.paywallAccent)
         }
     }
 
@@ -942,7 +919,7 @@ struct SubscriptionView: View {
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
 
-            Text(L10n.t("sub.heroSub", locale: locale, namespace: "billing"))
+            Text(L10n.t("pricing.libraryLead", locale: locale, namespace: "billing"))
                 .font(.subheadline)
                 .foregroundStyle(.gray)
                 .multilineTextAlignment(.center)
@@ -960,122 +937,71 @@ struct SubscriptionView: View {
         .cornerRadius(12)
     }
 
-    private var planSelectionSection: some View {
-        VStack(spacing: 12) {
-            if store.coachingProduct == nil && !store.isLoadingProduct {
-                coachingPreparingNotice
-            }
-            if let coaching = store.coachingProduct {
-                planCard(product: coaching, isSelected: selectedPlanID == coaching.id)
-            }
-            if let monthly = store.monthlyProduct {
-                Button {
-                    selectedPlanID = monthly.id
-                } label: {
-                    Text(
-                        L10n.t(
-                            "sub.premiumOnlyLink",
-                            locale: locale,
-                            namespace: "billing",
-                            params: ["price": monthly.displayPrice]
-                        )
-                    )
-                    .font(.caption)
-                    .underline()
-                    .foregroundStyle(.gray)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
-    private func planCard(
-        product: Product,
-        isSelected: Bool
-    ) -> some View {
+    private func planCard(product: Product) -> some View {
         let isCoaching = product.id == Config.iapCoachingProductID
-        return Button {
-            selectedPlanID = product.id
-        } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    if isCoaching {
-                        Text(L10n.t("sub.fullPlan", locale: locale, namespace: "billing"))
-                            .font(.caption2.bold())
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(Color(hex: "a78bfa").opacity(0.25))
-                            .foregroundStyle(Color(hex: "ddd6fe"))
-                            .cornerRadius(4)
-                    }
-                    if showsIntroPaywallDetails(for: product),
-                       let offer = product.subscription?.introductoryOffer {
-                        Text(introTrialBadge(offer))
-                            .font(.caption2.bold())
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(Color.green.opacity(0.2))
-                            .foregroundStyle(.green)
-                            .cornerRadius(4)
-                    }
-                    Spacer()
-                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .font(.title3)
-                        .foregroundStyle(isSelected ? Self.paywallAccent : .gray)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                if isCoaching {
+                    Text(L10n.t("sub.fullPlan", locale: locale, namespace: "billing"))
+                        .font(.caption2.bold())
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Color(hex: "a78bfa").opacity(0.25))
+                        .foregroundStyle(Color(hex: "ddd6fe"))
+                        .cornerRadius(4)
                 }
+                if showsIntroPaywallDetails(for: product),
+                   let offer = product.subscription?.introductoryOffer {
+                    Text(introTrialBadge(offer))
+                        .font(.caption2.bold())
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Color.green.opacity(0.2))
+                        .foregroundStyle(.green)
+                        .cornerRadius(4)
+                }
+            }
 
-                HStack(alignment: .firstTextBaseline) {
-                    Text(planName(for: product))
-                        .font(.headline)
+            HStack(alignment: .firstTextBaseline) {
+                Text(planName(for: product))
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                Spacer()
+                HStack(alignment: .firstTextBaseline, spacing: 2) {
+                    Text(product.displayPrice)
+                        .font(.jazzifySystem(size: 20, weight: .bold))
                         .foregroundStyle(.white)
-                    Spacer()
-                    HStack(alignment: .firstTextBaseline, spacing: 2) {
-                        Text(product.displayPrice)
-                            .font(.jazzifySystem(size: 20, weight: .bold))
-                            .foregroundStyle(.white)
-                        Text(pricePeriodSuffix(for: product))
-                            .font(.caption)
-                            .foregroundStyle(.gray)
-                    }
-                }
-
-                Text(isCoaching
-                     ? (coachingInJapan
-                        ? L10n.t("sub.bundleFeaturesJp", locale: locale, namespace: "billing")
-                        : L10n.t("sub.bundleFeaturesGlobal", locale: locale, namespace: "billing"))
-                     : L10n.t("sub.premiumFeaturesShort", locale: locale, namespace: "billing"))
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.8))
-                    .multilineTextAlignment(.leading)
-
-                if !showsIntroPaywallDetails(for: product) {
-                    Text(L10n.t("sub.cancelAnytime", locale: locale, namespace: "billing"))
-                        .font(.caption2)
+                    Text(pricePeriodSuffix(for: product))
+                        .font(.caption)
                         .foregroundStyle(.gray)
                 }
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .background(Color.white.opacity(isSelected ? 0.1 : 0.06))
-            .cornerRadius(12)
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(
-                        isSelected ? Self.paywallAccent : Color.white.opacity(0.12),
-                        lineWidth: isSelected ? 2 : 1
-                    )
-            )
-        }
-        .buttonStyle(.plain)
-    }
 
-    private func ensureDefaultPlanSelection() {
-        if let id = selectedPlanID {
-            if id == Config.iapCoachingProductID, store.coachingProduct != nil { return }
-            if id == Config.iapProductID, store.monthlyProduct != nil { return }
-            selectedPlanID = nil
+            if isCoaching {
+                Text(L10n.t(
+                    coachingInJapan ? "sub.bundleFeaturesJp" : "sub.bundleFeaturesGlobal",
+                    locale: locale,
+                    namespace: "billing"
+                ))
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.8))
+                .multilineTextAlignment(.leading)
+            }
+
+            if !showsIntroPaywallDetails(for: product) {
+                Text(L10n.t("sub.cancelAnytime", locale: locale, namespace: "billing"))
+                    .font(.caption2)
+                    .foregroundStyle(.gray)
+            }
         }
-        selectedPlanID = store.coachingProduct?.id
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .background(Color.white.opacity(0.1))
+        .cornerRadius(12)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Self.paywallAccent, lineWidth: 2)
+        )
     }
 
     private func planName(for product: Product) -> String {
@@ -1191,20 +1117,9 @@ struct SubscriptionView: View {
             return introTrialCTA(offer)
         }
 
-        if locale == .ja {
-            switch periodUnit {
-            case .year:
-                L10n.t("sub.startYearly", locale: locale, namespace: "billing", params: ["price": displayPrice])
-            default:
-                L10n.t("sub.startMonthly", locale: locale, namespace: "billing", params: ["price": displayPrice])
-            }
-        }
-        switch periodUnit {
-        case .year:
-            return "Start for \(displayPrice)/year"
-        default:
-            return "Start for \(displayPrice)/month"
-        }
+        return periodUnit == .year
+            ? L10n.t("sub.startYearly", locale: locale, namespace: "billing", params: ["price": displayPrice])
+            : L10n.t("sub.startMonthly", locale: locale, namespace: "billing", params: ["price": displayPrice])
     }
 
     private func purchaseSubtitle(for product: Product) -> String {
@@ -1226,151 +1141,49 @@ struct SubscriptionView: View {
         if entry == .chapterComplete && showIntroPaywallDetails {
             let periodLabel = product.subscription?.introductoryOffer.map { introTrialDurationText($0) }
                 ?? (L10n.t("sub.days7", locale: locale, namespace: "billing"))
-            if locale == .ja {
-                switch periodUnit {
-                case .year:
-                    L10n.t("sub.ctaNoteTrialZeroYearly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])
-                default:
-                    L10n.t("sub.ctaNoteTrialZeroMonthly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])
-                }
-            }
-            switch periodUnit {
-            case .year:
-                return "First-time subscribers only · No charge today. \(displayPrice)/year after \(periodLabel). Cancel anytime in the App Store."
-            default:
-                return "First-time subscribers only · No charge today. \(displayPrice)/month after \(periodLabel). Cancel anytime in the App Store."
-            }
+            return periodUnit == .year
+                ? L10n.t("sub.ctaNoteTrialZeroYearly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])
+                : L10n.t("sub.ctaNoteTrialZeroMonthly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])
         }
 
         if showIntroPaywallDetails {
             let periodLabel = product.subscription?.introductoryOffer.map { introTrialDurationText($0) }
                 ?? (L10n.t("sub.days7", locale: locale, namespace: "billing"))
-            if locale == .ja {
-                switch periodUnit {
-                case .year:
-                    L10n.t("sub.ctaNoteTrialYearly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])
-                default:
-                    L10n.t("sub.ctaNoteTrialMonthly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])
-                }
-            }
-            switch periodUnit {
-            case .year:
-                return "First-time subscribers only (\(periodLabel) free). After the free period, \(displayPrice)/year. Cancel anytime in the App Store."
-            default:
-                return "First-time subscribers only (\(periodLabel) free). After the free period, \(displayPrice)/month. Cancel anytime in the App Store."
-            }
+            return periodUnit == .year
+                ? L10n.t("sub.ctaNoteTrialYearly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])
+                : L10n.t("sub.ctaNoteTrialMonthly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])
         }
 
-        if locale == .ja {
-            switch periodUnit {
-            case .year:
-                L10n.t("sub.ctaNoteYearly", locale: locale, namespace: "billing", params: ["price": displayPrice])
-            default:
-                L10n.t("sub.ctaNoteMonthly", locale: locale, namespace: "billing", params: ["price": displayPrice])
-            }
-        }
-        switch periodUnit {
-        case .year:
-            return "\(displayPrice)/year. Cancel anytime in the App Store."
-        default:
-            return "\(displayPrice)/month. Cancel anytime in the App Store."
-        }
+        return periodUnit == .year
+            ? L10n.t("sub.ctaNoteYearly", locale: locale, namespace: "billing", params: ["price": displayPrice])
+            : L10n.t("sub.ctaNoteMonthly", locale: locale, namespace: "billing", params: ["price": displayPrice])
     }
 
     /// トライアル期間の表記（例: 7日間 / 7 days）
     private func introTrialDurationText(_ offer: Product.SubscriptionOffer) -> String {
-        let unit = offer.period.unit
         let value = offer.period.value
-        if locale == .ja {
-            switch unit {
-            case .day:
-                L10n.t("sub.periodDays", locale: locale, namespace: "billing", params: ["val": String(value)])
-            case .week:
-                return value == 1 ? L10n.t("sub.periodWeek1", locale: locale, namespace: "billing") : L10n.t("sub.periodWeeks", locale: locale, namespace: "billing", params: ["val": String(value)])
-            case .month:
-                return value == 1 ? L10n.t("sub.periodMonth1", locale: locale, namespace: "billing") : L10n.t("sub.periodMonths", locale: locale, namespace: "billing", params: ["val": String(value)])
-            case .year:
-                return value == 1 ? L10n.t("sub.periodYear1", locale: locale, namespace: "billing") : L10n.t("sub.periodYears", locale: locale, namespace: "billing", params: ["val": String(value)])
-            @unknown default:
-                L10n.t("sub.freePeriod", locale: locale, namespace: "billing")
-            }
-        }
-        switch unit {
+        switch offer.period.unit {
         case .day:
-            return value == 1 ? "1 day" : "\(value) days"
+            return L10n.t("sub.periodDays", locale: locale, namespace: "billing", params: ["val": String(value)])
         case .week:
-            return value == 1 ? "1 week" : "\(value) weeks"
+            return value == 1 ? L10n.t("sub.periodWeek1", locale: locale, namespace: "billing") : L10n.t("sub.periodWeeks", locale: locale, namespace: "billing", params: ["val": String(value)])
         case .month:
-            return value == 1 ? "1 month" : "\(value) months"
+            return value == 1 ? L10n.t("sub.periodMonth1", locale: locale, namespace: "billing") : L10n.t("sub.periodMonths", locale: locale, namespace: "billing", params: ["val": String(value)])
         case .year:
-            return value == 1 ? "1 year" : "\(value) years"
+            return value == 1 ? L10n.t("sub.periodYear1", locale: locale, namespace: "billing") : L10n.t("sub.periodYears", locale: locale, namespace: "billing", params: ["val": String(value)])
         @unknown default:
-            return "the trial period"
+            return L10n.t("sub.freePeriod", locale: locale, namespace: "billing")
         }
     }
 
     /// プランカード用の短いトライアル表記（例: 7日間無料）
     private func introTrialBadge(_ offer: Product.SubscriptionOffer) -> String {
-        let unit = offer.period.unit
-        let value = offer.period.value
-        if locale == .ja {
-            switch unit {
-            case .day:
-                L10n.t("sub.freeSuffix", locale: locale, namespace: "billing", params: ["period": L10n.t("sub.periodDays", locale: locale, namespace: "billing", params: ["val": String(value)])])
-            case .week:
-                L10n.t("sub.freeSuffix", locale: locale, namespace: "billing", params: ["period": (value == 1 ? L10n.t("sub.periodWeek1", locale: locale, namespace: "billing") : L10n.t("sub.periodWeeks", locale: locale, namespace: "billing", params: ["val": String(value)]))])
-            case .month:
-                L10n.t("sub.freeSuffix", locale: locale, namespace: "billing", params: ["period": (value == 1 ? L10n.t("sub.periodMonth1", locale: locale, namespace: "billing") : L10n.t("sub.periodMonths", locale: locale, namespace: "billing", params: ["val": String(value)]))])
-            case .year:
-                L10n.t("sub.freeSuffix", locale: locale, namespace: "billing", params: ["period": (value == 1 ? L10n.t("sub.periodYear1", locale: locale, namespace: "billing") : L10n.t("sub.periodYears", locale: locale, namespace: "billing", params: ["val": String(value)]))])
-            @unknown default:
-                L10n.t("sub.freeTrialFallback", locale: locale, namespace: "billing")
-            }
-        }
-        switch unit {
-        case .day:
-            return value == 1 ? "1-day free" : "\(value)-day free"
-        case .week:
-            return value == 1 ? "1-week free" : "\(value)-week free"
-        case .month:
-            return value == 1 ? "1-month free" : "\(value)-month free"
-        case .year:
-            return value == 1 ? "1-year free" : "\(value)-year free"
-        @unknown default:
-            return "Free trial"
-        }
+        L10n.t("sub.freeSuffix", locale: locale, namespace: "billing", params: ["period": introTrialDurationText(offer)])
     }
 
     /// トライアル対象者向けCTA（例: 7日間無料で始める）
     private func introTrialCTA(_ offer: Product.SubscriptionOffer) -> String {
-        let unit = offer.period.unit
-        let value = offer.period.value
-        if locale == .ja {
-            switch unit {
-            case .day:
-                L10n.t("sub.startFreePeriod", locale: locale, namespace: "billing", params: ["period": L10n.t("sub.periodDays", locale: locale, namespace: "billing", params: ["val": String(value)])])
-            case .week:
-                L10n.t("sub.startFreePeriod", locale: locale, namespace: "billing", params: ["period": (value == 1 ? L10n.t("sub.periodWeek1", locale: locale, namespace: "billing") : L10n.t("sub.periodWeeks", locale: locale, namespace: "billing", params: ["val": String(value)]))])
-            case .month:
-                L10n.t("sub.startFreePeriod", locale: locale, namespace: "billing", params: ["period": (value == 1 ? L10n.t("sub.periodMonth1", locale: locale, namespace: "billing") : L10n.t("sub.periodMonths", locale: locale, namespace: "billing", params: ["val": String(value)]))])
-            case .year:
-                L10n.t("sub.startFreePeriod", locale: locale, namespace: "billing", params: ["period": (value == 1 ? L10n.t("sub.periodYear1", locale: locale, namespace: "billing") : L10n.t("sub.periodYears", locale: locale, namespace: "billing", params: ["val": String(value)]))])
-            @unknown default:
-                L10n.t("sub.startFree", locale: locale, namespace: "billing")
-            }
-        }
-        switch unit {
-        case .day:
-            return value == 1 ? "Start free for 1 day" : "Start free for \(value) days"
-        case .week:
-            return value == 1 ? "Start free for 1 week" : "Start free for \(value) weeks"
-        case .month:
-            return value == 1 ? "Start free for 1 month" : "Start free for \(value) months"
-        case .year:
-            return value == 1 ? "Start free for 1 year" : "Start free for \(value) years"
-        @unknown default:
-            return "Start for free"
-        }
+        L10n.t("sub.startFreePeriod", locale: locale, namespace: "billing", params: ["period": introTrialDurationText(offer)])
     }
 }
 

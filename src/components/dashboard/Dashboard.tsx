@@ -123,6 +123,9 @@ const Dashboard: React.FC = () => {
       <div className="flex-1 overflow-y-auto p-4 sm:p-6">
         <div className="max-w-6xl mx-auto space-y-6">
           <CoachingTodayCard />
+          <a href="/main/play/phrases" className="flex items-center justify-between rounded-xl border border-teal-300/30 bg-slate-900 px-5 py-4 font-bold text-teal-200 hover:bg-slate-800">
+            {t('library.title')} <span aria-hidden="true">→</span>
+          </a>
           <DashboardNoticeSection />
           <CoachingLaunchModal />
           {profile && (

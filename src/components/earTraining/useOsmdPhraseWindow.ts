@@ -11,6 +11,7 @@ import { fetchEarTrainingMidi, fetchEarTrainingMusicXml } from '@/utils/prefetch
 interface WindowOptions {
   phrases: readonly EarTrainingPhrase[];
   activeIndex: number;
+  waitOnlyForActive?: boolean;
   transpose: number;
   speed: number;
   selfPaced: boolean;
@@ -30,7 +31,7 @@ interface RenderState {
 }
 
 export const useOsmdPhraseWindow = ({
-  phrases, activeIndex, transpose, speed, selfPaced, countIn, getPlayer,
+  phrases, activeIndex, waitOnlyForActive = false, transpose, speed, selfPaced, countIn, getPlayer,
 }: WindowOptions) => {
   const [attempt, setAttempt] = useState(0);
   const indices = useMemo(
@@ -41,6 +42,7 @@ export const useOsmdPhraseWindow = ({
   const [renders, setRenders] = useState<Map<number, RenderState>>(new Map());
   const [assetState, setAssetState] = useState<'loading' | 'ready' | 'error'>('loading');
   const scoreCache = useRef(new Map<string, { source: string; base: string; offset: number; xml: string }>());
+  const previousWindowIndices = useRef<readonly number[]>([]);
   const prepareScore = useCallback((url: string, source: string, offset: number) => {
     const cached = scoreCache.current.get(url);
     if (cached?.source === source && cached.offset === offset) return cached;
@@ -60,6 +62,18 @@ export const useOsmdPhraseWindow = ({
     const player = getPlayer();
     player.setPitchShiftSemitones(transpose);
     player.setPlaybackSpeedPercent(speed);
+    const previousIndices = previousWindowIndices.current;
+    previousWindowIndices.current = indices;
+    const shouldDeferScoreCommit = (index: number): boolean => (
+      previousIndices.length > 0
+      && !previousIndices.includes(index)
+      && index !== activeIndex
+    );
+    const waitForSwitchPaint = (): Promise<void> => new Promise(resolve => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => resolve());
+      });
+    });
     const prepare = async (index: number): Promise<void> => {
       const phrase = phrases[index];
       const url = selfPaced
@@ -67,10 +81,14 @@ export const useOsmdPhraseWindow = ({
         : phrase.audio_url?.trim();
       if (!url) throw new Error('Missing phrase audio');
       const scoreUrl = phrase.music_xml_url?.trim() ?? '';
-      const score = fetchEarTrainingMusicXml(scoreUrl).then(text => {
+      const score = fetchEarTrainingMusicXml(scoreUrl).then(async text => {
         if (!text) throw new Error('Missing MusicXML');
         if (cancelled) return;
         const { xml } = prepareScore(scoreUrl, text, transpose);
+        if (shouldDeferScoreCommit(index)) {
+          await waitForSwitchPaint();
+          if (cancelled) return;
+        }
         setScores(previous => {
           if (previous.get(index) === xml) return previous;
           return new Map(previous).set(index, xml);
@@ -83,7 +101,14 @@ export const useOsmdPhraseWindow = ({
       ]);
     };
     void Promise.all([
-      ...indices.map(prepare),
+      ...indices.map(index => {
+        const loading = prepare(index);
+        // A speculative failure must not block the current library response.
+        if (!waitOnlyForActive || index === activeIndex) return loading;
+        // Prefetch the next key, but do not treat a speculative miss as the current-key failure.
+        void loading.catch(() => undefined);
+        return undefined;
+      }),
       countIn && !selfPaced ? player.prepareCountIn() : null,
     ]).then(() => {
       if (!cancelled) setAssetState('ready');
@@ -91,7 +116,7 @@ export const useOsmdPhraseWindow = ({
       if (!cancelled) setAssetState('error');
     });
     return () => { cancelled = true; };
-  }, [attempt, countIn, getPlayer, indices, phrases, prepareScore, selfPaced, speed, transpose]);
+  }, [activeIndex, attempt, countIn, getPlayer, indices, phrases, prepareScore, selfPaced, speed, transpose, waitOnlyForActive]);
 
   const onRenderState = useCallback((index: number, xml: string, status: RenderState['status']) => {
     setRenders(previous => {
@@ -147,8 +172,9 @@ export const useOsmdPhraseWindow = ({
     setScores(new Map());
     setAttempt(value => value + 1);
   }, []);
-  const failed = assetState === 'error' || indices.some(index => renders.get(index)?.status === 'error');
-  const ready = assetState === 'ready' && indices.length > 0 && indices.every(index => {
+  const required = waitOnlyForActive ? [activeIndex] : indices;
+  const failed = assetState === 'error' || required.some(index => renders.get(index)?.status === 'error');
+  const ready = assetState === 'ready' && indices.length > 0 && required.every(index => {
     const rendered = renders.get(index);
     return rendered?.status === 'ready' && rendered.xml === scores.get(index);
   });

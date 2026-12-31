@@ -61,6 +61,7 @@ interface ScheduleChordVoicingCountInParams {
 }
 
 interface PlayPreparedChordVoicingPhraseParams {
+  immediate?: boolean;
   prepared: PreparedChordVoicingPhrase;
   /** フレーズ MP3 のゲイン係数（0..1、既定 1） */
   phraseGain?: number;
@@ -710,7 +711,7 @@ export class EarTrainingChordVoicingPhrasePlayer {
         return;
       }
       phraseOut.gain.value = phraseGainLinear;
-      const when = ctx.currentTime + CHORD_VOICING_PHRASE_PLAYER_LEAD_IN_SEC;
+      const when = ctx.currentTime + (params.immediate ? 0 : CHORD_VOICING_PHRASE_PLAYER_LEAD_IN_SEC);
       this.startPhraseBufferAt(
         ctx,
         phraseOut,

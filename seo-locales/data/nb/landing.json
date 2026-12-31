@@ -113,7 +113,7 @@
   "community": {
     "badge": "Kun betalende medlemmer",
     "heading": "Internasjonalt Discord-fellesskap",
-    "body": "Del øvingstips og hold motivasjonen oppe sammen med andre jazzmusikere. Tilgang til Discord-fellesskapet er kun for betalende abonnenter (Premium eller Premium + Coaching) og inngår ikke i gratisplanen.",
+    "body": "Del øvingstips og hold motivasjonen oppe sammen med andre jazzmusikere. Tilgang til Discord-fellesskapet er kun for betalende abonnenter (Library eller Library + Lesson) og inngår ikke i gratisplanen.",
     "separationNote": "Merk: Det internasjonale Discord-fellesskapet er forbeholdt betalende medlemmer og holdes helt atskilt fra det japanske fellesskapet."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Start gratis"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/måned",
         "badge": "7 dagers gratis prøve (Web)",
         "highlight": true,
         "summary": "Inkluderer personlig 14-dagers øvingsplan og meldinger med coach. Nettkampanjer gjelder kun ved betaling på nett.",
         "features": [
-          "Alle Premium-funksjoner",
+          "Alle Library-funksjoner",
           "Personlig 14-dagers øvingsplan",
           "Coachmeldinger og dedikerte leksjonsslides",
           "Internasjonal Discord (kun betalende planer)"
@@ -150,7 +150,7 @@
         "cta": "Start på nett"
       }
     ],
-    "premiumNote": "Premium Månedlig: $12.99/måned"
+    "premiumNote": "Library Månedlig: $12.99/måned"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blogg (Norsk) — Jazzpiano, teori og lytteguider",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Hvem kan bli med i Discord-fellesskapet?",
-        "a": "Discord-fellesskapet er kun for betalende medlemmer (Premium eller Premium + Coaching). Det internasjonale fellesskapet er helt atskilt fra det japanske."
+        "a": "Discord-fellesskapet er kun for betalende medlemmer (Library eller Library + Lesson). Det internasjonale fellesskapet er helt atskilt fra det japanske."
       },
       {
         "q": "Kan jeg bruke samme konto på Web og iOS?",

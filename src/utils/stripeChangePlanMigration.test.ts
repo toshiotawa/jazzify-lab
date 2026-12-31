@@ -23,7 +23,7 @@ vi.mock('../../netlify/functions/lib/stripeBilling', async importOriginal => ({
     provider_subscription_id: 'sub',
     entitlement_state: 'active',
     plan_code: 'core_monthly',
-    billing_currency: 'USD',
+    billing_currency: 'JPY',
   }),
   getStripeClient: () => ({
     invoices: { retrieveUpcoming: mocks.preview },
@@ -32,7 +32,6 @@ vi.mock('../../netlify/functions/lib/stripeBilling', async importOriginal => ({
   retrieveExpandedStripeSubscription: mocks.subscription,
   resolveExpectedStripeLivemode: () => true,
   userHasCurrentCoaching: async () => false,
-  assertUsdPriceEligibleForManagedPayments: vi.fn(),
   resolveStripePriceByLookupKey: async () => ({ id: 'price_coaching', unit_amount: 5000 }),
   mirrorStripeSubscription: async () => ({ kind: 'applied' }),
 }));
@@ -61,7 +60,7 @@ const subscription = (price = {}) => ({
   id: 'sub', customer: { id: 'cus' }, status: 'active', livemode: true,
   current_period_end: 1900000000,
   items: { data: [{ id: 'si', price: {
-    id: 'old', lookup_key: null, currency: 'usd', product: 'prod',
+    id: 'old', lookup_key: null, currency: 'jpy', product: 'prod',
     recurring: { interval: 'month' }, ...price,
   } }] },
 });
@@ -97,14 +96,14 @@ describe('Stripe plan changes for migrated Premium subscriptions', () => {
     expect(mocks.update).not.toHaveBeenCalled();
   });
 
-  it.each([{ currency: 'jpy' }, { recurring: { interval: 'year' } }])('blocks price mismatch %j', async price => {
+  it.each([{ currency: 'usd' }, { recurring: { interval: 'year' } }])('blocks price mismatch %j', async price => {
     mocks.subscription.mockResolvedValue(subscription(price));
     expect((await request('confirm'))?.statusCode).toBe(409);
     expect(mocks.update).not.toHaveBeenCalled();
   });
 
   it('skips the mapping read for a standard lookup key', async () => {
-    mocks.subscription.mockResolvedValue(subscription({ lookup_key: 'jazzify_premium_monthly_usd' }));
+    mocks.subscription.mockResolvedValue(subscription({ lookup_key: 'jazzify_premium_monthly_jpy' }));
     expect((await request('preview'))?.statusCode).toBe(200);
     expect(mocks.mapping).not.toHaveBeenCalled();
   });

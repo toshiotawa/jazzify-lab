@@ -1,4 +1,5 @@
 import Foundation
+import StoreKit
 import SwiftUI
 import Supabase
 
@@ -10,7 +11,12 @@ final class AppState: ObservableObject {
     @Published var profileSetupError: String?
     @Published var appUpdateNotice: AppUpdateNotice?
     @Published var locale: AppLocale
+    @Published var phraseEntry: PhraseEntry?
+    var phraseAfterLogin: LibraryPhrase?
     @Published var requestedTab: Tab?
+    @Published var requestedGuestTab: GuestTab?
+    @Published var presentLogin = false
+    @Published var offerRegion: PhraseOfferRegion = .unknown
     @Published var requestedHomePush: HomePush?
     @Published var pendingDefenseNodeId: UUID?
     @Published var pendingMainQuestCourseId: UUID?
@@ -297,7 +303,28 @@ final class AppState: ObservableObject {
         self.profileSetupError = nil
         UserDefaults.standard.removeObject(forKey: "preferred_locale")
         self.locale = Config.appLocale
+        self.requestedTab = nil
+        self.requestedGuestTab = nil
+        self.presentLogin = false
+        self.phraseEntry = nil
         self.authState = .unauthenticated
+    }
+
+    func refreshOfferRegion() async {
+        updateOfferRegion(storefrontCountryCode: await Storefront.current?.countryCode)
+    }
+
+    /// App Store の国の変更に追従する（変更時だけ通知される）。
+    func observeStorefront() async {
+        await refreshOfferRegion()
+        for await storefront in Storefront.updates {
+            updateOfferRegion(storefrontCountryCode: storefront.countryCode)
+        }
+    }
+
+    private func updateOfferRegion(storefrontCountryCode: String?) {
+        let region = PhraseOfferRegion.fromStorefront(storefrontCountryCode)
+        if offerRegion != region { offerRegion = region }
     }
 
     private func activateAuthenticatedState(userId: UUID, profile: Profile) async {

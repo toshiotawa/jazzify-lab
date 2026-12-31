@@ -113,7 +113,7 @@
   "community": {
     "badge": "Samo za plačljive pakete",
     "heading": "Mednarodna Discord skupnost",
-    "body": "Delite nasvete za vadbo in ohranjajte motivacijo z drugimi jazz glasbeniki. Dostop do Discorda je namenjen izključno naročnikom plačljivih paketov (Premium ali Premium + Coaching) in ni vključen v brezplačni paket.",
+    "body": "Delite nasvete za vadbo in ohranjajte motivacijo z drugimi jazz glasbeniki. Dostop do Discorda je namenjen izključno naročnikom plačljivih paketov (Library ali Library + Lesson) in ni vključen v brezplačni paket.",
     "separationNote": "Opomba: Mednarodna Discord skupnost je namenjena samo plačljivim članom in deluje ločeno od japonske skupnosti."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Začnite brezplačno"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/mes.",
         "badge": "7 dni brezplačno (Web)",
         "highlight": true,
         "summary": "Vključuje osebni 14-dnevni načrt in sporočila s trenerjem. Promocijski popusti veljajo le za spletna plačila.",
         "features": [
-          "Vse funkcije Premium paketa",
+          "Vse funkcije Library paketa",
           "Osebni 14-dnevni načrt vadbe",
           "Sporočila s trenerjem in prilagojeni diapozitivi",
           "Mednarodni Discord (samo plačljivi paketi)"
@@ -150,7 +150,7 @@
         "cta": "Začnite na spletu"
       }
     ],
-    "premiumNote": "Premium Mesečno: $12.99/mes."
+    "premiumNote": "Library Mesečno: $12.99/mes."
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Slovenščina) — Jazz klavir, teorija in vodniki za poslušanje",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Kdo se lahko pridruži Discord skupnosti?",
-        "a": "Discord skupnost je namenjena izključno plačljivim članom (Premium ali Premium + Coaching) in je ločena od japonske skupnosti."
+        "a": "Discord skupnost je namenjena izključno plačljivim članom (Library ali Library + Lesson) in je ločena od japonske skupnosti."
       },
       {
         "q": "Ali lahko uporabljam isti račun na spletu in iOS?",

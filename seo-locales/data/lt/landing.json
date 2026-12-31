@@ -113,7 +113,7 @@
   "community": {
     "badge": "Tik mokamiems planams",
     "heading": "Tarptautinė Discord bendruomenė",
-    "body": "Dalinkitės praktikos patarimais ir išlaikykite motyvaciją su kitais džiazo muzikantais. Prieiga prie Discord skirta tik mokamų planų (Premium arba Premium + Coaching) prenumeratoriams ir neįtraukta į nemokamą planą.",
+    "body": "Dalinkitės praktikos patarimais ir išlaikykite motyvaciją su kitais džiazo muzikantais. Prieiga prie Discord skirta tik mokamų planų (Library arba Library + Lesson) prenumeratoriams ir neįtraukta į nemokamą planą.",
     "separationNote": "Pastaba: Tarptautinė Discord bendruomenė skirta tik mokamiems nariams ir veikia atskirai nuo Japonijos bendruomenės."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Pradėti nemokamai"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/mėn.",
         "badge": "7 dienos nemokamai (Web)",
         "highlight": true,
         "summary": "Apima asmeninį 14 dienų planą ir susirašinėjimą su treneriu. Akcijų nuolaidos galioja tik Web mokėjimams.",
         "features": [
-          "Visos Premium funkcijos",
+          "Visos Library funkcijos",
           "Asmeninis 14 dienų praktikos planas",
           "Žinutės su treneriu ir individualios skaidrės",
           "Tarptautinis Discord (tik mokami planai)"
@@ -150,7 +150,7 @@
         "cta": "Pradėti Web"
       }
     ],
-    "premiumNote": "Premium Mėnesinis: $12.99/mėn."
+    "premiumNote": "Library Mėnesinis: $12.99/mėn."
   },
   "blogSection": {
     "pageTitle": "Jazzify Tinklaraštis (Lietuvių) — Džiazo fortepijonas, teorija ir klausymosi gidai",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Kas gali prisijungti prie Discord bendruomenės?",
-        "a": "Discord bendruomenė skirta tik mokamų planų nariams (Premium arba Premium + Coaching) ir yra atskirta nuo Japonijos bendruomenės."
+        "a": "Discord bendruomenė skirta tik mokamų planų nariams (Library arba Library + Lesson) ir yra atskirta nuo Japonijos bendruomenės."
       },
       {
         "q": "Ar galiu naudoti tą pačią paskyrą Web ir iOS?",

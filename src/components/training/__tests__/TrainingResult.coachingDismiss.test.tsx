@@ -8,7 +8,7 @@ import type { TrainingGoalSet, TrainingScoreSummary } from '@/game/training/trai
 /**
  * 再検証レポート（2026-12-12）優先1:
  * スコア保存後、成績一覧の取得が保留中に結果画面を閉じても、
- * コーチング目標セットの達成（クリア）/未達（condition_failed）が 1 プレイにつき 1 回だけ記録されること。
+ * レッスン目標セットの達成（クリア）/未達（condition_failed）が 1 プレイにつき 1 回だけ記録されること。
  * 実際の TrainingResult と実際の coachingTaskClearBridge を使い、Supabase 呼び出しだけを模擬する。
  */
 
@@ -84,7 +84,7 @@ const createDeferred = <T,>(): Deferred<T> => {
 
 type CloseAction = 'wait' | 'retry' | 'exit' | 'weakReview';
 
-/** 結果画面の親。ボタンで結果画面をアンマウントし、終了時は実アプリ同様に hash をコーチングへ戻す。 */
+/** 結果画面の親。ボタンで結果画面をアンマウントし、終了時は実アプリ同様に hash をレッスンへ戻す。 */
 const ResultHost = ({ onClosed }: { readonly onClosed: (action: CloseAction) => void }) => {
   const [open, setOpen] = useState(true);
   if (!open) {

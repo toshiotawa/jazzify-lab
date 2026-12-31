@@ -113,7 +113,7 @@
   "community": {
     "badge": "Samo za plaćene planove",
     "heading": "Međunarodna Discord zajednica",
-    "body": "Razmjenjujte savjete za vježbanje i održavajte motivaciju s drugim jazz glazbenicima. Pristup Discordu rezerviran je isključivo za pretplatnike plaćenih planova (Premium ili Premium + Coaching) i nije uključen u besplatni plan.",
+    "body": "Razmjenjujte savjete za vježbanje i održavajte motivaciju s drugim jazz glazbenicima. Pristup Discordu rezerviran je isključivo za pretplatnike plaćenih planova (Library ili Library + Lesson) i nije uključen u besplatni plan.",
     "separationNote": "Napomena: Međunarodna Discord zajednica namijenjena je isključivo plaćenim članovima i odvojena je od japanske zajednice."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Započni besplatno"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/mj.",
         "badge": "7 dana besplatno (Web)",
         "highlight": true,
         "summary": "Uključuje osobni 14-dnevni plan i poruke s trenerom. Promotivni popusti vrijede samo za Web plaćanja.",
         "features": [
-          "Sve značajke Premium plana",
+          "Sve značajke Library plana",
           "Osobni 14-dnevni plan vježbanja",
           "Poruke s trenerom i prilagođeni slajdovi",
           "Međunarodni Discord (samo plaćeni planovi)"
@@ -150,7 +150,7 @@
         "cta": "Započni na Webu"
       }
     ],
-    "premiumNote": "Premium Mjesečno: $12.99/mj."
+    "premiumNote": "Library Mjesečno: $12.99/mj."
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Hrvatski) — Jazz klavir, teorija i vodiči za slušanje",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Tko se može pridružiti Discord zajednici?",
-        "a": "Discord zajednica namijenjena je isključivo plaćenim članovima (Premium ili Premium + Coaching) i odvojena je od japanske zajednice."
+        "a": "Discord zajednica namijenjena je isključivo plaćenim članovima (Library ili Library + Lesson) i odvojena je od japanske zajednice."
       },
       {
         "q": "Mogu li koristiti isti račun na Webu i iOS-u?",

@@ -21,10 +21,10 @@ export const CAMPAIGN_TARGET_PLANS: readonly CampaignTargetPlan[] = [
 ] as const;
 
 export const CAMPAIGN_TARGET_PLAN_LABELS: Record<CampaignTargetPlan, string> = {
-  bundle_monthly: 'Premium＋コーチング（月額）',
-  premium_monthly: 'Premium 月額',
-  premium_yearly: 'Premium 年額',
-  coaching_monthly: 'コーチング単体（月額）',
+  bundle_monthly: 'ライブラリ＋レッスン（月額）',
+  premium_monthly: 'ライブラリ 月額',
+  premium_yearly: 'ライブラリ 年額',
+  coaching_monthly: 'レッスン単体（月額）',
 };
 
 export interface ActiveBillingCampaign {

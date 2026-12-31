@@ -15,11 +15,6 @@ const AMS_22_DE: AudioInterfaceCopy = {
   url: 'https://zoomcorp.com/de/de/audio-interface/audio-interfaces/ams-series/',
 };
 
-export const DE_OVERSEAS_COACHING = {
-  seo: 'Erhalte anhand deines Fragebogens einen 14-Tage-Übungsplan und tägliche Aufgaben mit täglichen Antworten.',
-  solution: 'Tägliche Antworten begleiten dich beim Üben durch jeden Block.',
-};
-
 export const DE_JAPAN_COACHING = {
   seo: 'Erhalte anhand deines Fragebogens einen 14-Tage-Übungsplan, tägliche Aufgaben und alle 14 Tage Feedback.',
   solution: 'Nachrichten werden etwa einmal täglich beantwortet. Alle 14 Tage gibt es Feedback und das nächste Ziel.',
@@ -27,8 +22,8 @@ export const DE_JAPAN_COACHING = {
 
 export const COPY_DE: LandingCopy = {
   seo: {
-    title: 'Jazzify | Jazz-Coaching für jeden Tag',
-    description: DE_OVERSEAS_COACHING.seo,
+    title: 'Jazzify | Jazz-Lektionen für jeden Tag',
+    description: DE_JAPAN_COACHING.seo,
   },
   header: {
     nav: [
@@ -41,7 +36,7 @@ export const COPY_DE: LandingCopy = {
     logoAlt: 'Jazzify Logo',
   },
   hero: {
-    titleLines: ['Jazz-Coaching', 'für jeden Tag'],
+    titleLines: ['Jazz-Lektionen', 'für jeden Tag'],
     subtitle: ['Übe mit deinem persönlichen 14-Tage-Plan auf deinem Instrument. Spiele die Tagesaufgabe und stelle Fragen per Nachricht.'],
     demoCta: 'Ausprobieren',
     signupCta: 'Registrieren',
@@ -61,7 +56,7 @@ export const COPY_DE: LandingCopy = {
     communities: ['Global Discord Community'],
     imageAlt: 'Jazzify Discord-Community',
     cta: 'Kostenlos starten',
-    note: 'Der Zugang zur Discord-Community ist in Premium und Premium + Coaching enthalten.',
+    note: 'Die Discord-Community ist in den bezahlten Tarifen enthalten.',
   },
   promoVideo: {
     eyebrow: 'PROMO-VIDEO',
@@ -322,7 +317,7 @@ export const COPY_DE: LandingCopy = {
   pricing: {
     eyebrow: 'PREISE',
     heading: 'Preise',
-    lead: 'Kostenlos testen. Coaching dazunehmen, wenn du einen täglichen Plan möchtest.',
+    lead: 'Kostenlos testen. Lektionen dazunehmen, wenn du einen täglichen Plan möchtest.',
     freeIntro: [
       'Registriere dich kostenlos, verbinde dein Instrument und probiere Jazzify direkt aus.',
       'Keine Kreditkarte erforderlich.',
@@ -337,15 +332,15 @@ export const COPY_DE: LandingCopy = {
       features: ['Kern-Übungserfahrung', 'MIDI-Verbindungstest', 'Teilweise mit Bildschirmtasten'],
       cta: 'Kostenlos starten',
     },
-    coachingBundle: {
-      name: 'Premium + Coaching',
-      price: '$39.99',
-      jpyAmount: null,
-      priceSuffix: '/Monat',
+    paidPlan: {
+      name: 'Bibliothek + Lektionen',
+      price: '¥5,980',
+      jpyAmount: 5980,
+      priceSuffix: '/Monat (inkl. Steuern)',
       badge: '7 Tage gratis · Neu ab Free',
       highlights: [{ text: '7 Tage kostenlos testen für Erst-Abonnenten ab Free', jpyAmount: null }],
       features: [
-        'Alle Premium-Funktionen',
+        'Alle Bibliothek-Funktionen',
         'Discord-Community (bezahlte Tarife)',
         '14-Tage-Übungsplan',
         'Eigene Slide-Lektionen',
@@ -353,10 +348,7 @@ export const COPY_DE: LandingCopy = {
       ],
       cta: '7 Tage kostenlos testen',
     },
-    premiumNote: 'Nur Premium kostet $12.99/Monat.',
-    notes: [
-      'Die Abrechnung erfolgt in US-Dollar (USD).',
-    ],
+    notes: [],
   },
   fit: {
     heading: 'Passt Jazzify zu dir?',
@@ -410,7 +402,7 @@ export const COPY_DE: LandingCopy = {
       },
       {
         question: 'Wer darf in die Discord-Community?',
-        answer: ['Nur bezahlte Tarife (Premium oder Premium + Coaching).'],
+        answer: ['Nur Mitglieder mit bezahltem Tarif.'],
       },
       {
         question: 'Kann ich dasselbe Konto im Web und auf iOS nutzen?',
@@ -431,8 +423,8 @@ export const COPY_DE: LandingCopy = {
   finalCta: {
     heading: 'Starte mit deinem heutigen Training.',
     body: ['Mach den nächsten Schritt mit einem 14-Tage-Plan passend zu deinen Zielen.'],
-    cta: 'Coaching entdecken',
-    note: 'Verfügbar als Upgrade oder direkt im Coaching-Tarif.',
+    cta: 'Lektionen entdecken',
+    note: 'Verfügbar als Upgrade oder direkt im Lektionen-Tarif.',
   },
   footer: {
     blurb: 'Lerne Jazz mit einem Übungsplan passend zu deinen Zielen.',

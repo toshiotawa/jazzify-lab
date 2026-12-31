@@ -157,7 +157,7 @@ export const handler: Handler = async (event, _context) => {
         headers,
         body: JSON.stringify({
           error:
-            '有効なサブスクリプションがあるため退会できません。先にPremiumまたはコーチングの解約を完了してください。',
+            '有効なサブスクリプションがあるため退会できません。先にライブラリまたはレッスンの解約を完了してください。',
         }),
       };
     }

@@ -60,6 +60,15 @@ struct TopView: View {
                                 openCoaching(todayCardKind == .trialBefore)
                             }
                         }
+                        Button { appState.requestedTab = .library } label: {
+                            HStack {
+                                Label(locale == .ja ? "フレーズ" : "Phrases", systemImage: "music.note.list")
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.caption)
+                            }
+                            .font(.headline).padding().foregroundStyle(.mint)
+                            .background(.mint.opacity(0.1), in: RoundedRectangle(cornerRadius: 14))
+                        }
                         dashboardNoticeCard
                         profileCard
                         if let userId = profile?.id {

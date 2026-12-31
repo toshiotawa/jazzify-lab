@@ -113,7 +113,7 @@
   "community": {
     "badge": "Tylko plany płatne",
     "heading": "Międzynarodowa społeczność Discord",
-    "body": "Dziel się postępami i inspiracjami z innymi muzykami. Dostęp do serwera Discord przysługuje wyłącznie użytkownikom planów płatnych (Premium lub Premium + Coaching) i nie jest dostępny w planie darmowym.",
+    "body": "Dziel się postępami i inspiracjami z innymi muzykami. Dostęp do serwera Discord przysługuje wyłącznie użytkownikom planów płatnych (Library lub Library + Lesson) i nie jest dostępny w planie darmowym.",
     "separationNote": "Uwaga: Międzynarodowa społeczność Discord jest przeznaczona wyłącznie dla płatnych członków i działa oddzielnie od społeczności japońskiej."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Zacznij za darmo"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/miesiąc",
         "badge": "7 dni za darmo (Web)",
         "highlight": true,
         "summary": "Zawiera 14-dniowy indywidualny plan ćwiczeń i wsparcie wiadomości z coachem. Oferty promocyjne dotyczą wyłącznie płatności Web.",
         "features": [
-          "Wszystkie funkcje Premium",
+          "Wszystkie funkcje Library",
           "14-dniowy indywidualny plan ćwiczeń",
           "Wiadomości z coachem i dedykowane slajdy",
           "Międzynarodowy Discord (tylko plany płatne)"
@@ -150,7 +150,7 @@
         "cta": "Zacznij przez Web"
       }
     ],
-    "premiumNote": "Premium Miesięczny: $12.99/miesiąc"
+    "premiumNote": "Library Miesięczny: $12.99/miesiąc"
   },
   "blogSection": {
     "pageTitle": "Blog Jazzify (Polski) — Pianino jazzowe, teoria i poradniki odsłuchowe",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Kto może dołączyć do społeczności Discord?",
-        "a": "Społeczność Discord jest dostępna wyłącznie dla członków planów płatnych (Premium lub Premium + Coaching). Społeczność międzynarodowa jest oddzielona od społeczności japońskiej."
+        "a": "Społeczność Discord jest dostępna wyłącznie dla członków planów płatnych (Library lub Library + Lesson). Społeczność międzynarodowa jest oddzielona od społeczności japońskiej."
       },
       {
         "q": "Czy mogę używać tego samego konta na Web i iOS?",

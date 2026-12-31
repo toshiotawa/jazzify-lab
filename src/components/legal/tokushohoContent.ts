@@ -46,7 +46,7 @@ const WEB_TOKUSHOHO_JA: TokushohoPageCopy = {
     {
       label: '販売価格',
       value:
-        'プレミアム：月額2,980円（税込） / プレミアム＋コーチング：月額5,980円（税込）（既存のStripe月額プレミアム会員からの即時アップグレード時は残期間分の差額を日割り請求）※年額プラン（34,800円（税込））は新規受付を終了しており、既存契約者のみ継続・月額プランへの変更が可能です。',
+        'ライブラリ：月額2,980円（税込） / ライブラリ＋レッスン：月額5,980円（税込）（既存のStripe月額ライブラリ会員からの即時アップグレード時は残期間分の差額を日割り請求）※年額プラン（34,800円（税込））は新規受付を終了しており、既存契約者のみ継続・月額プランへの変更が可能です。新規のお申込みは、日本国内ではライブラリ＋レッスンプラン、日本国外ではライブラリプランのみ受け付けます。',
     },
     {
       label: '商品代金以外の必要料金',
@@ -59,7 +59,7 @@ const WEB_TOKUSHOHO_JA: TokushohoPageCopy = {
     {
       label: '支払時期',
       value:
-        'プレミアム単体および既存プレミアム会員によるコーチング追加申込は申込完了日に初回料金が課金され、以降は1か月ごとに自動更新されます。無料プラン（Free会員）からのプレミアム＋コーチング初回同時申込時は、当社所定の条件に該当する場合（過去の無料トライアル未利用等）に7日間の無料トライアル期間が付与され、トライアル終了日の翌日に初回料金が課金されます（期間中の解約で料金は発生しません）。',
+        'ライブラリ単体および既存ライブラリ会員によるレッスン追加申込は申込完了日に初回料金が課金され、以降は1か月ごとに自動更新されます。無料プラン（Free会員）からのライブラリ＋レッスン初回同時申込時は、当社所定の条件に該当する場合（過去の無料トライアル未利用等）に7日間の無料トライアル期間が付与され、トライアル終了日の翌日に初回料金が課金されます（期間中の解約で料金は発生しません）。',
     },
     {
       label: '引渡し時期',
@@ -120,7 +120,7 @@ const WEB_TOKUSHOHO_EN: TokushohoPageCopy = {
     {
       label: 'Price',
       value:
-        'Premium: ¥2,980/month (tax included) or $12.99/month. Premium + Coaching: ¥5,980/month (tax included) or $39.99/month (existing monthly Stripe Premium members can upgrade immediately with the prorated difference billed at the time of upgrade). Billing currency depends on your account region. Annual plans (¥34,800/year or $99.99/year) are closed to new signups; existing annual subscribers continue until cancelled or switched to monthly.',
+        'Library: ¥2,980/month (tax included) or $12.99/month. Library + Lesson: ¥5,980/month (tax included) (existing monthly Stripe Library members can upgrade immediately with the prorated difference billed at the time of upgrade). Billing currency depends on your account region. Annual plans (¥34,800/year or $99.99/year) are closed to new signups; existing annual subscribers continue until cancelled or switched to monthly. New signups are limited to Library + Lesson in Japan and to Library outside Japan.',
     },
     {
       label: 'Fees other than product price',
@@ -133,7 +133,7 @@ const WEB_TOKUSHOHO_EN: TokushohoPageCopy = {
     {
       label: 'Payment timing',
       value:
-        'Standalone Premium signups are billed on the date of signup and renew monthly. Upgrades from an existing monthly Stripe Premium plan to Premium + Coaching are billed immediately for the prorated difference and renew monthly. Eligible first-time Premium + Coaching signups from a Free account (who have not previously used a free trial) may receive a 7-day free trial; if you cancel before the trial ends, no charge applies. After the trial, billing starts on the next day and renews monthly.',
+        'Standalone Library signups are billed on the date of signup and renew monthly. Upgrades from an existing monthly Stripe Library plan to Library + Lesson are billed immediately for the prorated difference and renew monthly. Eligible first-time Library + Lesson signups from a Free account (who have not previously used a free trial) may receive a 7-day free trial; if you cancel before the trial ends, no charge applies. After the trial, billing starts on the next day and renews monthly.',
     },
     {
       label: 'Service delivery',
@@ -192,12 +192,12 @@ const IOS_TOKUSHOHO_JA: TokushohoPageCopy = {
     {
       label: '販売方法',
       value:
-        '本アプリの有料プランは、プレミアムプラン（月額）および上位プランであるプレミアム＋コーチングプラン（月額）の2種類で、いずれもApple Inc.が運営するApp Storeを通じたアプリ内課金（In-App Purchase）の自動更新サブスクリプションにより提供されます。なお、年額プレミアムプランは新規受付を終了しており、既存の年額契約者のみ継続および月額プランへの変更が可能です。価格は利用時点のApp Store上の表示に従います。',
+        '本アプリの有料プランは、ライブラリプラン（月額）および上位プランであるライブラリ＋レッスンプラン（月額）の2種類で、いずれもApple Inc.が運営するApp Storeを通じたアプリ内課金（In-App Purchase）の自動更新サブスクリプションにより提供されます。なお、年額ライブラリプランは新規受付を終了しており、既存の年額契約者のみ継続および月額プランへの変更が可能です。価格は利用時点のApp Store上の表示に従います。新規のお申込みは、日本国内ではライブラリ＋レッスンプラン、日本国外ではライブラリプランのみ受け付けます。',
     },
     {
       label: '無料トライアル',
       value:
-        '7日間の無料トライアルは、プレミアム＋コーチングプランを初回お申し込みの場合に限り対象となります。同一サブスクリプショングループで過去に有料プラン・無料体験を利用済みの場合は対象外となり、実際の資格判定および内容はAppleの判定ならびに利用時点のApp Store上の表示に従います。',
+        '7日間の無料トライアルは、ライブラリ＋レッスンプランを初回お申し込みの場合に限り対象となります。同一サブスクリプショングループで過去に有料プラン・無料体験を利用済みの場合は対象外となり、実際の資格判定および内容はAppleの判定ならびに利用時点のApp Store上の表示に従います。',
     },
     {
       label: '支払方法',
@@ -256,12 +256,12 @@ const IOS_TOKUSHOHO_EN: TokushohoPageCopy = {
     {
       label: 'Sales method',
       value:
-        'Paid plans in the App are the Premium Plan (monthly) and the higher-tier Premium + Coaching Plan (monthly), both sold as auto-renewing subscriptions through In-App Purchase on the App Store operated by Apple Inc. The annual Premium Plan is closed to new signups; only existing annual subscribers may continue it or switch to a monthly plan. Displayed prices and billing currency follow the App Store display at the time of purchase.',
+        'Paid plans in the App are the Library Plan (monthly) and the higher-tier Library + Lesson Plan (monthly), both sold as auto-renewing subscriptions through In-App Purchase on the App Store operated by Apple Inc. The annual Library Plan is closed to new signups; only existing annual subscribers may continue it or switch to a monthly plan. Displayed prices and billing currency follow the App Store display at the time of purchase. New signups are limited to Library + Lesson in Japan and to Library outside Japan.',
     },
     {
       label: 'Free trial',
       value:
-        'A 7-day free trial is available only for eligible first-time signups to the Premium + Coaching Plan. Users who have previously used a paid plan or free trial in the same subscription group are not eligible. Eligibility and terms follow Apple’s determination and the App Store display at the time of purchase.',
+        'A 7-day free trial is available only for eligible first-time signups to the Library + Lesson Plan. Users who have previously used a paid plan or free trial in the same subscription group are not eligible. Eligibility and terms follow Apple’s determination and the App Store display at the time of purchase.',
     },
     {
       label: 'Payment method',
@@ -320,12 +320,12 @@ const IOS_TOKUSHOHO_DE: TokushohoPageCopy = {
     {
       label: 'Vertriebsweg',
       value:
-        'Kostenpflichtige Pläne in der App sind Premium (monatlich) und Premium + Coaching (monatlich), jeweils als automatisch verlängerndes Abo über Apple In-App Purchase im App Store. Der jährliche Premium-Plan ist für Neuanmeldungen geschlossen; bestehende Jahresabonnenten können ihn fortführen oder auf monatlich wechseln. Preise und Währung richten sich nach der Anzeige im App Store zum Kaufzeitpunkt.',
+        'Kostenpflichtige Pläne in der App sind Bibliothek (monatlich) und Bibliothek + Lektionen (monatlich), jeweils als automatisch verlängerndes Abo über Apple In-App Purchase im App Store. Der jährliche Bibliothek-Plan ist für Neuanmeldungen geschlossen; bestehende Jahresabonnenten können ihn fortführen oder auf monatlich wechseln. Preise und Währung richten sich nach der Anzeige im App Store zum Kaufzeitpunkt.',
     },
     {
       label: 'Kostenlose Testphase',
       value:
-        'Eine 7-tägige kostenlose Testphase gilt nur für berechtigte Erst-Anmeldungen für Premium + Coaching. Wer bereits ein kostenpflichtiges Abo oder eine Testphase in derselben Abo-Gruppe genutzt hat, ist nicht berechtigt. Berechtigung und Bedingungen richten sich nach der Entscheidung von Apple und der Anzeige im App Store.',
+        'Eine 7-tägige kostenlose Testphase gilt nur für berechtigte Erst-Anmeldungen für Bibliothek + Lektionen. Wer bereits ein kostenpflichtiges Abo oder eine Testphase in derselben Abo-Gruppe genutzt hat, ist nicht berechtigt. Berechtigung und Bedingungen richten sich nach der Entscheidung von Apple und der Anzeige im App Store.',
     },
     {
       label: 'Zahlungsmethode',
@@ -386,7 +386,7 @@ const WEB_TOKUSHOHO_DE: TokushohoPageCopy = {
     {
       label: 'Preis',
       value:
-        'Premium: ¥2,980/Monat (inkl. Steuer) oder $12.99/Monat. Premium + Coaching: ¥5,980/Monat (inkl. Steuer) oder $39.99/Monat (bestehende monatliche Stripe Premium-Mitglieder können sofort gegen anteilige Berechnung upgraden). Die Abrechnungswährung richtet sich nach Ihrer Kontoregion. Jahrespläne (¥34,800/Jahr oder $99.99/Jahr) sind für Neuanmeldungen geschlossen.',
+        'Bibliothek: ¥2,980/Monat (inkl. Steuer) oder $12.99/Monat. Bibliothek + Lektionen: ¥5,980/Monat (inkl. Steuer) (bestehende monatliche Stripe Bibliothek-Mitglieder können sofort gegen anteilige Berechnung upgraden). Die Abrechnungswährung richtet sich nach Ihrer Kontoregion. Jahrespläne (¥34,800/Jahr oder $99.99/Jahr) sind für Neuanmeldungen geschlossen. Neuanmeldungen sind in Japan nur für Bibliothek + Lektionen und außerhalb Japans nur für Bibliothek möglich.',
     },
     {
       label: 'Zusätzliche Kosten',
@@ -399,7 +399,7 @@ const WEB_TOKUSHOHO_DE: TokushohoPageCopy = {
     {
       label: 'Zahlungszeitpunkt',
       value:
-        'Einzelne Premium-Abos werden am Anmeldetag berechnet und monatlich verlängert. Upgrades von Stripe Premium auf Premium + Coaching werden sofort anteilig berechnet. Berechtigte Erst-Anmeldungen für Premium + Coaching über ein Free-Konto erhalten eine 7-tägige kostenlose Testphase; bei Kündigung vor Ablauf fällt keine Gebühr an.',
+        'Einzelne Bibliothek-Abos werden am Anmeldetag berechnet und monatlich verlängert. Upgrades von Stripe Bibliothek auf Bibliothek + Lektionen werden sofort anteilig berechnet. Berechtigte Erst-Anmeldungen für Bibliothek + Lektionen über ein Free-Konto erhalten eine 7-tägige kostenlose Testphase; bei Kündigung vor Ablauf fällt keine Gebühr an.',
     },
     {
       label: 'Bereitstellung',
@@ -456,11 +456,11 @@ const IOS_TOKUSHOHO_FR: TokushohoPageCopy = {
     { label: 'URL', value: 'https://fr.jazzify.jp/', href: 'https://fr.jazzify.jp/' },
     {
       label: 'Offres et paiement',
-      value: 'Premium (mensuel) et Premium + Coaching (mensuel) via Apple In-App Purchase. Les prix et devises suivent l’affichage de l’App Store. La gestion et la résiliation se font dans vos réglages Apple Account ; supprimer l’app ne résilie pas l’abonnement.',
+      value: 'Bibliothèque (mensuel) et Bibliothèque + Leçons (mensuel) via Apple In-App Purchase. Les prix et devises suivent l’affichage de l’App Store. La gestion et la résiliation se font dans vos réglages Apple Account ; supprimer l’app ne résilie pas l’abonnement.',
     },
     {
       label: 'Essai gratuit',
-      value: '7 jours gratuits uniquement pour la première souscription éligible à Premium + Coaching, selon les règles d’Apple.',
+      value: '7 jours gratuits uniquement pour la première souscription éligible à Bibliothèque + Leçons, selon les règles d’Apple.',
     },
     {
       label: 'Remboursements',
@@ -492,11 +492,11 @@ const IOS_TOKUSHOHO_KO: TokushohoPageCopy = {
     { label: 'URL', value: 'https://ko.jazzify.jp/', href: 'https://ko.jazzify.jp/' },
     {
       label: '요금 및 결제',
-      value: 'Premium(월간) 및 Premium + Coaching(월간)은 Apple 인앱 결제로 이용합니다. 가격·통화는 App Store 표시를 따릅니다. 관리·해지는 Apple 계정 설정에서 하며, 앱 삭제만으로는 구독이 해지되지 않습니다.',
+      value: '라이브러리(월간) 및 라이브러리 + 레슨(월간)은 Apple 인앱 결제로 이용합니다. 가격·통화는 App Store 표시를 따릅니다. 관리·해지는 Apple 계정 설정에서 하며, 앱 삭제만으로는 구독이 해지되지 않습니다.',
     },
     {
       label: '무료 체험',
-      value: 'Premium + Coaching 첫 가입 중 Apple 규칙상 자격이 되는 경우에만 7일 무료 체험이 적용됩니다.',
+      value: '라이브러리 + 레슨 첫 가입 중 Apple 규칙상 자격이 되는 경우에만 7일 무료 체험이 적용됩니다.',
     },
     {
       label: '환불',
@@ -528,11 +528,11 @@ const WEB_TOKUSHOHO_FR: TokushohoPageCopy = {
     { label: 'URL', value: 'https://fr.jazzify.jp/', href: 'https://fr.jazzify.jp/' },
     {
       label: 'Tarifs',
-      value: 'Premium : ¥2,980/mois ou $12.99/mois. Premium + Coaching : ¥5,980/mois ou $39.99/mois (selon la devise du compte). Plans annuels fermés aux nouvelles inscriptions.',
+      value: 'Bibliothèque : ¥2,980/mois ou $12.99/mois. Bibliothèque + Leçons : ¥5,980/mois (selon la devise du compte). Plans annuels fermés aux nouvelles inscriptions. Les nouvelles souscriptions sont limitées à Bibliothèque + Leçons au Japon et à Bibliothèque hors du Japon.',
     },
     {
       label: 'Paiement',
-      value: 'Carte bancaire et autres moyens via Stripe ou Lemon Squeezy (renouvellement automatique). Essai gratuit de 7 jours réservé aux nouvelles souscriptions Premium + Coaching depuis Free.',
+      value: 'Carte bancaire et autres moyens via Stripe ou Lemon Squeezy (renouvellement automatique). Essai gratuit de 7 jours réservé aux nouvelles souscriptions Bibliothèque + Leçons depuis Free.',
     },
     {
       label: 'Résiliation et remboursements',
@@ -570,11 +570,11 @@ const WEB_TOKUSHOHO_ZH_HANT: TokushohoPageCopy = {
     { label: 'URL', value: 'https://zh-hant.jazzify.jp/', href: 'https://zh-hant.jazzify.jp/' },
     {
       label: '價格',
-      value: 'Premium：¥2,980/月或 $12.99/月。Premium + Coaching：¥5,980/月或 $39.99/月（依帳戶幣別）。年度方案已停止新訂閱。',
+      value: '資料庫：¥2,980/月或 $12.99/月。資料庫＋課程：¥5,980/月（依帳戶幣別）。年度方案已停止新訂閱。新訂閱在日本僅限資料庫＋課程方案，在日本以外地區僅限資料庫方案。',
     },
     {
       label: '付款',
-      value: '透過 Stripe 或 Lemon Squeezy 以信用卡等方式付款（自動續訂）。從 Free 首次訂閱 Premium + Coaching 可享 7 天免費試用。',
+      value: '透過 Stripe 或 Lemon Squeezy 以信用卡等方式付款（自動續訂）。從 Free 首次訂閱資料庫＋課程 可享 7 天免費試用。',
     },
     {
       label: '取消與退款',
@@ -608,11 +608,11 @@ const IOS_TOKUSHOHO_ZH_HANT: TokushohoPageCopy = {
     { label: 'URL', value: 'https://zh-hant.jazzify.jp/', href: 'https://zh-hant.jazzify.jp/' },
     {
       label: '價格與付款',
-      value: 'Premium（月付）與 Premium + Coaching（月付）透過 Apple 應用程式內購買。價格與幣別以 App Store 顯示為準。刪除 App 不會自動取消訂閱。',
+      value: '資料庫（月付）與資料庫＋課程（月付）透過 Apple 應用程式內購買。價格與幣別以 App Store 顯示為準。刪除 App 不會自動取消訂閱。',
     },
     {
       label: '免費試用',
-      value: '符合 Apple 規則之 Premium + Coaching 首次訂閱可享 7 天免費試用。',
+      value: '符合 Apple 規則之資料庫＋課程 首次訂閱可享 7 天免費試用。',
     },
     {
       label: '退款',
@@ -644,7 +644,7 @@ const WEB_TOKUSHOHO_KO: TokushohoPageCopy = {
     { label: 'URL', value: 'https://ko.jazzify.jp/', href: 'https://ko.jazzify.jp/' },
     {
       label: '요금',
-      value: 'Premium: ¥2,980/월 또는 $12.99/월. Premium + Coaching: ¥5,980/월 또는 $39.99/월(계정 통화 기준). 연간 플랜은 신규 가입 종료.',
+      value: '라이브러리: ¥2,980/월 또는 $12.99/월. 라이브러리 + 레슨: ¥5,980/월(계정 통화 기준). 연간 플랜은 신규 가입 종료. 신규 가입은 일본에서는 라이브러리 + 레슨, 일본 외 지역에서는 라이브러리만 가능합니다.',
     },
     {
       label: '해지 및 환불',
@@ -682,11 +682,11 @@ const WEB_TOKUSHOHO_IT: TokushohoPageCopy = {
     { label: 'URL', value: 'https://it.jazzify.jp/', href: 'https://it.jazzify.jp/' },
     {
       label: 'Tarifs',
-      value: 'Premium : ¥2,980/mois ou $12.99/mois. Premium + Coaching : ¥5,980/mois ou $39.99/mois (selon la devise du compte). Plans annuels fermés aux nouvelles inscriptions.',
+      value: 'Libreria : ¥2,980/mois ou $12.99/mois. Libreria + Lezioni : ¥5,980/mois (selon la devise du compte). Plans annuels fermés aux nouvelles inscriptions. Le nuove iscrizioni sono limitate a Libreria + Lezioni in Giappone e a Libreria fuori dal Giappone.',
     },
     {
       label: 'Paiement',
-      value: 'Carte bancaire et autres moyens via Stripe ou Lemon Squeezy (renouvellement automatique). Essai gratuit de 7 jours réservé aux nouvelles souscriptions Premium + Coaching depuis Free.',
+      value: 'Carte bancaire et autres moyens via Stripe ou Lemon Squeezy (renouvellement automatique). Essai gratuit de 7 jours réservé aux nouvelles souscriptions Libreria + Lezioni depuis Free.',
     },
     {
       label: 'Résiliation et remboursements',
@@ -724,11 +724,11 @@ const IOS_TOKUSHOHO_IT: TokushohoPageCopy = {
     { label: 'URL', value: 'https://it.jazzify.jp/', href: 'https://it.jazzify.jp/' },
     {
       label: 'Offres et paiement',
-      value: 'Premium (mensuel) et Premium + Coaching (mensuel) via Apple In-App Purchase. Les prix et devises suivent l’affichage de l’App Store. La gestion et la résiliation se font dans vos réglages Apple Account ; supprimer l’app ne résilie pas l’abonnement.',
+      value: 'Libreria (mensuel) et Libreria + Lezioni (mensuel) via Apple In-App Purchase. Les prix et devises suivent l’affichage de l’App Store. La gestion et la résiliation se font dans vos réglages Apple Account ; supprimer l’app ne résilie pas l’abonnement.',
     },
     {
       label: 'Essai gratuit',
-      value: '7 jours gratuits uniquement pour la première souscription éligible à Premium + Coaching, selon les règles d’Apple.',
+      value: '7 jours gratuits uniquement pour la première souscription éligible à Libreria + Lezioni, selon les règles d’Apple.',
     },
     {
       label: 'Remboursements',
@@ -760,11 +760,11 @@ const WEB_TOKUSHOHO_ES: TokushohoPageCopy = {
     { label: 'URL', value: 'https://es.jazzify.jp/', href: 'https://es.jazzify.jp/' },
     {
       label: 'Precios',
-      value: 'Premium: ¥2,980/mes o $12.99/mes. Premium + Coaching: ¥5,980/mes o $39.99/mes (según moneda de la cuenta). Planes anuales cerrados a nuevas altas.',
+      value: 'Biblioteca: ¥2,980/mes o $12.99/mes. Biblioteca + Lecciones: ¥5,980/mes (según moneda de la cuenta). Planes anuales cerrados a nuevas altas. Las nuevas altas se limitan a Biblioteca + Lecciones en Japón y a Biblioteca fuera de Japón.',
     },
     {
       label: 'Pago',
-      value: 'Tarjeta y otros medios vía Stripe o Lemon Squeezy (renovación automática). Prueba gratis de 7 días solo para nuevas altas a Premium + Coaching desde Free.',
+      value: 'Tarjeta y otros medios vía Stripe o Lemon Squeezy (renovación automática). Prueba gratis de 7 días solo para nuevas altas a Biblioteca + Lecciones desde Free.',
     },
     {
       label: 'Cancelación y reembolsos',
@@ -802,11 +802,11 @@ const IOS_TOKUSHOHO_ES: TokushohoPageCopy = {
     { label: 'URL', value: 'https://es.jazzify.jp/', href: 'https://es.jazzify.jp/' },
     {
       label: 'Ofertas y pago',
-      value: 'Premium (mensual) y Premium + Coaching (mensual) mediante compras integradas de Apple. Precios y moneda según App Store. Gestión y cancelación en ajustes de Apple ID; borrar la app no cancela la suscripción.',
+      value: 'Biblioteca (mensual) y Biblioteca + Lecciones (mensual) mediante compras integradas de Apple. Precios y moneda según App Store. Gestión y cancelación en ajustes de Apple ID; borrar la app no cancela la suscripción.',
     },
     {
       label: 'Prueba gratis',
-      value: '7 días gratis solo en la primera alta elegible a Premium + Coaching según las reglas de Apple.',
+      value: '7 días gratis solo en la primera alta elegible a Biblioteca + Lecciones según las reglas de Apple.',
     },
     {
       label: 'Reembolsos',

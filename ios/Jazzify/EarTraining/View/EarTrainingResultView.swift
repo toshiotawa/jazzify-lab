@@ -3,6 +3,7 @@ import SwiftUI
 /// ロビー / 結果モーダル。Web `drawLobbyOverlay` と等価のレイアウトで表示する。
 struct EarTrainingResultView<Host: EarTrainingLobbyPresentable>: View {
     @ObservedObject var host: Host
+    var showsMode = true
     @State private var voicePreparing = false
 
     var body: some View {
@@ -52,7 +53,7 @@ struct EarTrainingResultView<Host: EarTrainingLobbyPresentable>: View {
 
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 10) {
-                    practiceToggle
+                    if showsMode { practiceToggle }
                     practiceDescriptionView
                     if host.gameState == .idle {
                         GameStartInputSection(
@@ -89,7 +90,7 @@ struct EarTrainingResultView<Host: EarTrainingLobbyPresentable>: View {
             rulesView
             rankLineView
             gameOverStatusView
-            practiceToggle
+            if showsMode { practiceToggle }
             practiceDescriptionView
             if host.gameState == .idle {
                 GameStartInputSection(

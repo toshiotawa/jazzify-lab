@@ -61,4 +61,28 @@ describe('GameStartPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'START' }));
     expect(onStart).not.toHaveBeenCalled();
   });
+
+  it('keeps the start panel scrollable from the top', () => {
+    const { container } = render(
+      <GameStartPanel
+        title="Stage"
+        practiceMode={false}
+        canChangePracticeMode
+        onPracticeModeChange={() => undefined}
+        startLabel="START"
+        onStart={() => undefined}
+        midiDeviceId={null}
+        onMidiDeviceChange={() => undefined}
+        isMidiConnected={false}
+        isEnglishCopy={false}
+        locale="ja"
+      />,
+    );
+
+    const overlay = container.firstElementChild;
+    expect(overlay?.className).toContain('overflow-y-auto');
+    expect(overlay?.className).not.toContain('items-center');
+    expect(overlay?.querySelector('.min-h-full')).not.toBeNull();
+    expect(overlay?.querySelector('.my-auto')).not.toBeNull();
+  });
 });

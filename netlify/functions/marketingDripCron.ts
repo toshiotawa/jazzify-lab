@@ -22,6 +22,7 @@ import {
   resolveMarketingPlatform,
 } from './lib/marketingEmailDelivery';
 import type { MarketingEmailKey } from './lib/marketingEmails';
+import { resolveSalesPlan } from '../../src/utils/salesPlan';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
@@ -242,7 +243,9 @@ export const handler = async () => {
       userId: profile.id,
       email: profile.email,
       locale: resolveMarketingLocale(profile.preferred_locale, profile.country),
-      includeTrialCta: !trialStarted.has(profile.id),
+      // 無料体験はレッスン専用で、レッスンは国内だけで販売している。
+      includeTrialCta:
+        resolveSalesPlan({ country: profile.country }) === 'lesson' && !trialStarted.has(profile.id),
       platform: resolveMarketingPlatform(profile.signup_platform),
     });
     results[`${profile.id}:${key}`] = result;

@@ -7,6 +7,7 @@ import { useTranslation } from '@/i18n/useTranslation';
 import { useGeoStore } from '@/stores/geoStore';
 import { safeAuthRedirect } from '@/utils/authRedirect';
 import { navigateToDashboardPath } from '@/utils/appNavigation';
+import { resolveCurrentGuestAuthHref } from '@/utils/appShell';
 import { trackEvent } from '@/utils/analytics/ga';
 
 const VerifyOtpPage: React.FC = () => {
@@ -35,7 +36,7 @@ const VerifyOtpPage: React.FC = () => {
       setEmail(emailFromQuery);
     } else {
       toast.error(t('auth.invalidAccess'));
-      navigate('/login', { replace: true });
+      navigate(resolveCurrentGuestAuthHref('login'), { replace: true });
     }
   }, [location.search]);
 
@@ -56,8 +57,7 @@ const VerifyOtpPage: React.FC = () => {
   };
 
   const handleBack = () => {
-    const to = redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : '/login';
-    navigate(to);
+    navigate(resolveCurrentGuestAuthHref(authMode, redirect || null));
   };
 
   if (!email) {

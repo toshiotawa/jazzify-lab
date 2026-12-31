@@ -1,3 +1,5 @@
+import { resolveCurrentAppHomePath } from '@/utils/appShell';
+
 export type DashboardNoticeTabTarget = 'account' | 'quest' | 'play' | 'training' | 'top';
 
 export type DashboardNoticeActionKind = 'external' | 'tab';
@@ -28,7 +30,7 @@ export const dashboardNoticeWebPathForTab = (target: DashboardNoticeTabTarget): 
     case 'training':
       return '/main/play/training';
     case 'top':
-      return '/main/dashboard';
+      return resolveCurrentAppHomePath();
     default: {
       const _exhaustive: never = target;
       return _exhaustive;

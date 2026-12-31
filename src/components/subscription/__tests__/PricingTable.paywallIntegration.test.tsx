@@ -252,11 +252,25 @@ describe('PricingTable inline checkout integration', () => {
     expect(assignedHref).toBe('https://checkout.stripe.com/c/pay/cs_test_1');
   });
 
-  it('starts premium checkout when the premium-only link is clicked', async () => {
+  it('hides the Japan library-only checkout link', async () => {
     mockState.fetchBillingStatusPayload.mockResolvedValueOnce(freeBillingPayload);
     renderPricing();
 
-    const cta = await screen.findByRole('button', { name: /プレミアム単体/ });
+    await screen.findByRole('button', { name: '7日間無料で始める' });
+    expect(screen.queryByRole('button', { name: /ライブラリ単体/ })).toBeNull();
+    expect(mockState.createStripeCheckoutSession).not.toHaveBeenCalled();
+  });
+
+  it('starts premium checkout when an overseas user picks the library plan', async () => {
+    vi.stubEnv('VITE_ENABLE_STRIPE_GLOBAL_PREMIUM_CHECKOUT', 'true');
+    mockState.profile.country = 'US';
+    mockState.profile.preferred_locale = 'en';
+    mockState.profile.billing_currency = 'USD';
+    mockState.geoCountry = 'US';
+    mockState.fetchBillingStatusPayload.mockResolvedValueOnce(freeBillingPayload);
+    renderPricing();
+
+    const cta = await screen.findByRole('button', { name: 'ライブラリを始める' });
     await waitFor(() => {
       expect(cta).toBeEnabled();
     });
@@ -284,7 +298,7 @@ describe('PricingTable inline checkout integration', () => {
         ends_at: '2099-01-01T00:00:00Z',
         priority: 1,
         allow_with_trial: true,
-        badge_text_ja: 'キャンペーン・コーチングプラン',
+        badge_text_ja: 'キャンペーン・レッスンプラン',
         badge_text_en: 'Campaign',
         copy_ja: '7日間無料のあと、初月は月額¥500。',
         copy_en: 'After 7 days free, the first month is $4.99.',
@@ -316,6 +330,6 @@ describe('PricingTable inline checkout integration', () => {
     renderPricing();
     expect(screen.getByText('App Store でお支払い再試行中')).toBeVisible();
     expect(screen.queryByRole('button', { name: '7日間無料で始める' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /プレミアム単体/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /ライブラリ単体/ })).toBeNull();
   });
 });

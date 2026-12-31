@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { FaArrowLeft, FaCheck, FaTag } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -29,6 +29,8 @@ import {
   shouldUseStripePremiumWebCheckout,
   type BillingCurrency,
 } from '@/utils/billingCurrency';
+import { rememberCheckoutReturn } from '@/utils/checkoutReturn';
+import { resolveSalesPlan, salesPlanCurrency } from '@/utils/salesPlan';
 import {
   BUNDLE_PRICING_JPY,
   BUNDLE_PRICING_USD,
@@ -37,10 +39,7 @@ import {
   formatAmountForCurrency,
   formatUsdAmount,
 } from '@/utils/premiumPricing';
-import {
-  FREE_TIER_PHRASE_DEFENSE_LABEL,
-  type WebPaywallSelectedPlan,
-} from '@/utils/webPaywallCopy';
+import { FREE_TIER_PHRASE_DEFENSE_LABEL } from '@/utils/webPaywallCopy';
 import {
   getAppRouteSearchParams,
 } from '@/utils/appPaths';
@@ -116,8 +115,6 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     ? querySourceRaw
     : 'pricing_table';
 
-  const [selectedPlan, setSelectedPlan] = useState<WebPaywallSelectedPlan>('bundle_monthly');
-
   const audienceLocale = resolveAudienceLocale({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
@@ -134,9 +131,14 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
   const { t: tAccount } = useTranslation(audienceLocale, 'account');
   const { billingPayload: membershipPayload } = useBillingAwareMembership(audienceLocale);
 
-  const billingCurrencyPreview = resolveDisplayBillingCurrency({
-    profileBillingCurrency:
-      profile?.billing_currency ?? membershipPayload?.billing_currency ?? null,
+  const contractCurrency = profile?.billing_currency ?? membershipPayload?.billing_currency ?? null;
+  const salesPlan = resolveSalesPlan({
+    country: profile?.country,
+    geoCountry,
+    billing_currency: profile?.billing_currency,
+  });
+  const billingCurrencyPreview = salesPlanCurrency(salesPlan) ?? resolveDisplayBillingCurrency({
+    profileBillingCurrency: contractCurrency,
     isEnglishCopy,
   });
 
@@ -163,13 +165,21 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     profile?.rank === 'coaching';
   const isPaidPremiumOnly =
     !hasActiveCoachingSub && isPremiumForDisplay(profile?.rank, membershipPayload);
-  const canStartCoachingAddon = membershipPayload?.can_start_coaching === true;
+  const canStartCoachingAddon =
+    membershipPayload?.can_start_coaching === true && contractCurrency !== 'USD';
+  // 契約中の人には契約中のプラン（国内のライブラリ会員には変更先のレッスン）を、それ以外の人には地域で販売中のプランを出す。
+  const displayedPlan = hasActiveCoachingSub
+    ? 'lesson'
+    : isPaidPremiumOnly
+      ? (contractCurrency === 'USD' ? 'library' : 'lesson')
+      : salesPlan;
   const trialUsedPreview =
     profile?.lemon_trial_used === true ||
     profile?.stripe_trial_start != null ||
     membershipPayload?.trial_used === true;
   const canCheckoutCoaching = coachingCheckoutFlagEnabled || profile?.isAdmin === true;
   const canCheckoutBundle =
+    salesPlan === 'lesson' &&
     useStripeCheckoutPreview &&
     !isIOS &&
     membershipPayload?.coaching_subscription == null &&
@@ -185,7 +195,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
   const checkout = useInAppCheckout({
     isEnglishCopy,
     source: paywallSource,
-    selectedPlan,
+    selectedPlan: displayedPlan === 'library' ? 'monthly' : 'bundle_monthly',
     enabled: checkoutEnabled,
   });
 
@@ -214,11 +224,13 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
   );
 
   const freeFeatures = useMemo(
-    () => [
-      resolveLocaleMapValue(FREE_TIER_PHRASE_DEFENSE_LABEL, audienceLocale),
-      tBilling('pricing.freeCoachingPreview'),
-    ],
-    [audienceLocale, tBilling],
+    () => displayedPlan === 'library'
+      ? [tBilling('pricing.freePhrase')]
+      : [
+          resolveLocaleMapValue(FREE_TIER_PHRASE_DEFENSE_LABEL, audienceLocale),
+          tBilling('pricing.freeCoachingPreview'),
+        ],
+    [audienceLocale, displayedPlan, tBilling],
   );
 
   const coachingInJapan = resolveCoachingCopyInJapan(
@@ -226,7 +238,6 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     geoCountry,
     readCoachingCopyHostname(),
   );
-
   const bundleFeatures = useMemo(
     () => [
       tBilling('pricing.bundleFeature1'),
@@ -235,6 +246,16 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
       tBilling('pricing.bundleFeature4'),
     ],
     [coachingInJapan, tBilling],
+  );
+
+  const libraryFeatures = useMemo(
+    () => [
+      tBilling('pricing.libraryFeature1'),
+      tBilling('pricing.libraryFeature2'),
+      tBilling('pricing.libraryFeature3'),
+      tBilling('pricing.libraryFeature4'),
+    ],
+    [tBilling],
   );
 
   const handleBack = (): void => {
@@ -249,17 +270,13 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     navigate('/main/account');
   };
 
-  const startPremiumFlow = (): void => {
+  const startLibraryFlow = (): void => {
     if (!profile) {
       alert(tAccount('mypage.loginRequired'));
       return;
     }
-    if (profile.rank === 'free' && !isPaidPremiumOnly && !hasActiveCoachingSub) {
-      setSelectedPlan('monthly');
-      void checkout.handleCheckout('monthly');
-      return;
-    }
-    navigate('/main/account');
+    rememberCheckoutReturn(queryReturn);
+    void checkout.handleCheckout('monthly');
   };
 
   const startBundleFlow = (): void => {
@@ -280,7 +297,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
       return;
     }
     if (canCheckoutBundle) {
-      setSelectedPlan('bundle_monthly');
+      rememberCheckoutReturn(null);
       void checkout.handleCheckout('bundle_monthly');
       return;
     }
@@ -311,7 +328,9 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
           <p className="text-gray-300 text-sm leading-relaxed">
             {isApplePaymentRetry
               ? tBilling('pricing.appStoreRetryBody')
-              : tBilling('pricing.iosSubscribedBody')}
+              : displayedPlan === 'lesson'
+                ? tBilling('pricing.iosSubscribedBody')
+                : tBilling('pricing.iosManageNote')}
           </p>
         </div>
       </div>
@@ -323,7 +342,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
       ? tBilling('pricing.choosePlan')
       : tBilling('pricing.planComparison');
 
-  const leadCopy = tBilling('pricing.leadCopy');
+  const leadCopy = tBilling(displayedPlan === 'library' ? 'pricing.libraryLead' : 'pricing.leadCopy');
 
   const bundlePriceDetail = canStartCoachingAddon
     ? tBilling('pricing.upgradeImmediateNote')
@@ -341,12 +360,14 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
         });
 
   const campaignAudience = resolveInAppPricingCampaignAudience(billingCurrency);
-  const campaignHero = buildInAppPricingCampaignHero(
-    campaignAudience,
-    isEnglishCopy,
-    Date.now(),
-    audienceLocale,
-  );
+  const campaignHero = displayedPlan === 'lesson'
+    ? buildInAppPricingCampaignHero(
+        campaignAudience,
+        isEnglishCopy,
+        Date.now(),
+        audienceLocale,
+      )
+    : null;
 
   const bundleCampaignCard =
     checkout.bundleCampaign != null
@@ -374,9 +395,8 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     </ul>
   );
 
-  const premiumCtaDisabled =
+  const libraryCtaDisabled =
     isPaidPremiumOnly ||
-    hasActiveCoachingSub ||
     isTaxUnsupportedRegion ||
     checkout.checkoutBusy ||
     (checkoutEnabled && (checkout.billingPending || checkout.billingUnavailable));
@@ -403,6 +423,16 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
                 ? tBilling('pricing.startFreeTrial7')
                 : tBilling('pricing.startBundle')
         : tBilling('pricing.viewCoaching');
+
+  const libraryCtaLabel = isPaidPremiumOnly
+    ? tBilling('pricing.currentPlan')
+    : isTaxUnsupportedRegion
+      ? tBilling('pricing.unavailableWebRegion')
+      : checkout.redirecting
+        ? tBilling('pricing.redirectingCheckout')
+        : checkout.loading
+          ? tCommon('common.processing')
+          : tBilling('pricing.startPremium');
 
   return (
     <div className="w-full h-full flex flex-col overflow-hidden text-white">
@@ -449,21 +479,25 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
             ) : (
               <h1 className="iap-display text-3xl sm:text-4xl mb-3">{pageTitle}</h1>
             )}
-            <p
-              className="text-sm sm:text-base max-w-2xl mx-auto leading-relaxed"
-              style={{ color: 'var(--lp-ink-muted)' }}
-            >
-              {leadCopy}
-            </p>
-            <p
-              className="mt-3 text-xs max-w-xl mx-auto"
-              style={{ color: 'var(--lp-ink-muted)' }}
-            >
-              {tBilling('pricing.freeIncludes', { features: freeFeatures.join(audienceLocale === 'ja' ? '・' : ' · ') })}
-            </p>
+            {displayedPlan !== null ? (
+              <>
+                <p
+                  className="text-sm sm:text-base max-w-2xl mx-auto leading-relaxed"
+                  style={{ color: 'var(--lp-ink-muted)' }}
+                >
+                  {leadCopy}
+                </p>
+                <p
+                  className="mt-3 text-xs max-w-xl mx-auto"
+                  style={{ color: 'var(--lp-ink-muted)' }}
+                >
+                  {tBilling('pricing.freeIncludes', { features: freeFeatures.join(audienceLocale === 'ja' ? '・' : ' · ') })}
+                </p>
+              </>
+            ) : null}
           </div>
 
-          {!canCheckoutCoaching && !isPaidPremiumOnly && !hasActiveCoachingSub ? (
+          {displayedPlan === 'lesson' && !canCheckoutCoaching && !isPaidPremiumOnly && !hasActiveCoachingSub ? (
             <p
               role="status"
               className="mb-6 rounded-xl border border-amber-500/45 bg-amber-950/35 px-4 py-3 text-xs text-amber-100 max-w-2xl mx-auto text-center"
@@ -472,6 +506,38 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
             </p>
           ) : null}
 
+          {displayedPlan === null ? (
+            <p role="status" className="max-w-xl mx-auto text-center text-sm" style={{ color: 'var(--lp-ink-muted)' }}>
+              {tBilling(geoBillingPending ? 'pricing.checkingStatus' : 'pricing.salesRegionUnconfirmed')}
+            </p>
+          ) : null}
+
+          {displayedPlan === 'library' ? (
+            <article className="iap-card iap-card-recommended max-w-xl mx-auto p-6 sm:p-8 flex flex-col">
+              <h2 className="text-lg font-bold" style={{ color: 'var(--lp-gold-deep)' }}>
+                {tBilling('pricing.premiumName')}
+              </h2>
+              <p className="mt-3 iap-price text-4xl" style={{ color: 'var(--lp-ink)' }}>
+                {premiumPrices.monthly}
+                <span className="text-sm font-normal ml-1" style={{ color: 'var(--lp-ink-muted)' }}>
+                  {premiumPrices.monthlySuffix}
+                </span>
+              </p>
+              {renderFeatures(libraryFeatures)}
+              {mode === 'checkout' && (
+                <button
+                  type="button"
+                  className="iap-btn-gold mt-auto"
+                  disabled={libraryCtaDisabled}
+                  onClick={startLibraryFlow}
+                >
+                  {libraryCtaLabel}
+                </button>
+              )}
+            </article>
+          ) : null}
+
+          {displayedPlan === 'lesson' ? (
           <div className="grid grid-cols-1 max-w-xl mx-auto gap-6 items-stretch">
             {/* Coaching bundle — recommended */}
             <article className="iap-card iap-card-recommended p-6 sm:p-8 flex flex-col relative">
@@ -540,10 +606,11 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
               )}
             </article>
           </div>
+          ) : null}
 
           {mode === 'checkout' && checkoutEnabled && (
             <div className="mt-8 max-w-2xl mx-auto space-y-4">
-              {campaignTexts && selectedPlan === 'bundle_monthly' && canCheckoutBundle && (
+              {campaignTexts && canCheckoutBundle && (
                 <div className="iap-campaign px-5 py-3 space-y-1.5">
                   <p
                     className="inline-flex items-center gap-2 text-xs font-semibold iap-keep"
@@ -621,7 +688,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
                 </p>
               ) : null}
 
-              {checkout.copy.ctaFootnote && canCheckoutBundle && selectedPlan === 'bundle_monthly' ? (
+              {checkout.copy.ctaFootnote && canCheckoutBundle ? (
                 <p
                   className="text-xs text-center leading-relaxed iap-keep"
                   style={{ color: 'var(--lp-ink-muted)' }}
@@ -646,36 +713,14 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
             </div>
           )}
 
-          {mode === 'checkout' && !isPaidPremiumOnly && !hasActiveCoachingSub ? (
-            <p className="text-center mt-8">
-              <button
-                type="button"
-                className="text-xs underline underline-offset-2"
-                style={{ color: 'var(--lp-ink-muted)' }}
-                disabled={premiumCtaDisabled}
-                onClick={startPremiumFlow}
-              >
-                {tBilling('pricing.premiumOnlyLink', {
-                  price: `${premiumPrices.monthly}${premiumPrices.monthlySuffix}`,
-                })}
-              </button>
+          {displayedPlan !== null ? (
+            <p
+              className="text-xs text-center mt-6 max-w-3xl mx-auto leading-relaxed iap-keep"
+              style={{ color: 'var(--lp-ink-muted)' }}
+            >
+              {tBilling(billingCurrency === 'USD' ? 'pricing.footerUsd' : 'pricing.footerJpy')}
             </p>
           ) : null}
-
-          <p
-            className="text-xs text-center mt-6 max-w-3xl mx-auto leading-relaxed iap-keep"
-            style={{ color: 'var(--lp-ink-muted)' }}
-          >
-            {billingCurrency === 'USD'
-              ? tBilling('pricing.footerUsd', {
-                  premium: formatUsdAmount(PREMIUM_PRICING_USD.monthly),
-                  bundle: formatUsdAmount(BUNDLE_PRICING_USD.monthly),
-                })
-              : tBilling('pricing.footerJpy', {
-                  premium: PREMIUM_PRICING_JPY.monthly.toLocaleString(getIntlLocale(audienceLocale)),
-                  bundle: BUNDLE_PRICING_JPY.monthly.toLocaleString(getIntlLocale(audienceLocale)),
-                })}
-          </p>
 
           {mode === 'view' && (
             <div className="text-center mt-8">

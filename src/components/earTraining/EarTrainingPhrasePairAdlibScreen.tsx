@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuestCompleteJingleOnStageClear, useGameOverJingleOnGameOver } from '@/hooks/useQuestCompleteJingle';
 import EarTrainingSettingsModal from './EarTrainingSettingsModal';
+import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import EarTrainingBattleRenderer from './EarTrainingBattleRenderer';
 import DeferredEarTrainingPianoOverlay, { type EarTrainingPianoOverlayHandle } from './DeferredEarTrainingPianoOverlay';
 import ChordVoicingStaff, {
@@ -1107,6 +1108,7 @@ const EarTrainingPhrasePairAdlibScreen: React.FC<EarTrainingPhrasePairAdlibScree
       feedback === 'miss' && 'bg-red-950',
       feedback === 'clear' && 'bg-white text-slate-950',
     )}>
+      <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} locale={audienceLocale} />
       <div
         ref={phaserContainerRef}
         className={cn('relative h-full w-full', showLobbyControls ? 'z-30' : 'z-0')}

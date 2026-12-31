@@ -30,6 +30,9 @@ struct JazzifyApp: App {
             .task {
                 await appState.bootstrap()
             }
+            .task {
+                await appState.observeStorefront()
+            }
             .onChange(of: scenePhase) { phase in
                 guard phase == .active else { return }
                 Task { await appState.forceRefreshBilling() }
@@ -49,7 +52,7 @@ struct RootView: View {
             case .loading:
                 LaunchScreenView()
             case .unauthenticated:
-                LoginView()
+                GuestTabView()
             case .profileSetupRequired(_, let email):
                 ProfileSetupView(email: email)
             case .authenticated:
@@ -57,6 +60,23 @@ struct RootView: View {
             }
         }
         .animation(.easeInOut(duration: 0.3), value: appState.authState)
+        .onOpenURL { url in
+            guard let phrase = LibraryPhrase(url: url) else { return }
+            if appState.authState == .loading { appState.phraseAfterLogin = phrase }
+            else { appState.phraseEntry = .practice(phrase) }
+        }
+        .onChange(of: appState.authState) { state in
+            guard let phrase = appState.phraseAfterLogin else { return }
+            switch state {
+            case .authenticated, .unauthenticated:
+                appState.phraseAfterLogin = nil
+                appState.phraseEntry = .practice(phrase)
+            default: break
+            }
+        }
+        .fullScreenCover(item: $appState.phraseEntry) { entry in
+            PhraseLibraryView(entry: entry)
+        }
         .onChange(of: appState.appUpdateNotice) { notice in
             presentedAppUpdateNotice = notice
         }

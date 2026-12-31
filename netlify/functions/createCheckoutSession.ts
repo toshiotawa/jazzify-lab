@@ -19,6 +19,7 @@ import {
   resolveCampaignTargetPlan,
   resolveCheckoutRegionDecision,
   resolveStripePriceByLookupKey,
+  salesBlockForCheckout,
   shouldApplyCoachingPlanCampaignCoupon,
   stripeCoachingPlanLookupKeyForCurrency,
   stripeLookupKeyForPlan,
@@ -30,6 +31,7 @@ import {
 } from './lib/stripeBilling';
 import { fetchMigrationMappingForUser } from './lib/billingMigration';
 import { isMarketingCampaignActive } from '../../src/utils/marketingCampaignCore';
+import { resolveSalesPlan } from '../../src/utils/salesPlan';
 
 type CheckoutRequestBody = {
   product?: unknown;
@@ -290,6 +292,29 @@ export const handler: Handler = async (event, _context) => {
         statusCode: 409,
         headers: billingCorsHeaders,
         body: JSON.stringify({ error: 'Coaching subscription is already active' }),
+      };
+    }
+
+    const salesPlan = resolveSalesPlan({
+      country: profile.country,
+      geoCountry,
+      billing_currency: profile.billing_currency,
+    });
+    const salesBlock = salesBlockForCheckout(
+      salesPlan,
+      isCoachingPlanCheckout ? 'lesson' : 'library',
+      checkoutKind === 'global_usd_managed_payments',
+    );
+    if (salesBlock) {
+      return {
+        statusCode: 403,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({
+          error: salesBlock.messageEn,
+          error_code: salesBlock.code,
+          message_ja: salesBlock.messageJa,
+          message_en: salesBlock.messageEn,
+        }),
       };
     }
 

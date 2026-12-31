@@ -13,6 +13,8 @@ import { getAuthLandingSeo } from '@/components/auth/authSeo';
 
 interface AuthLandingProps {
   mode: 'signup' | 'login';
+  embedded?: boolean;
+  onClose?: () => void;
 }
 
 const PASSWORD_LOGIN_EMAILS = new Set([
@@ -22,7 +24,7 @@ const PASSWORD_LOGIN_EMAILS = new Set([
   'sawachi@test.com',
 ]);
 
-const AuthLanding: React.FC<AuthLandingProps> = ({ mode }) => {
+const AuthLanding: React.FC<AuthLandingProps> = ({ mode, embedded = false, onClose }) => {
   const { sendOtp, signInWithPassword, loading, error, user, profile } = useAuthStore();
   const geoCountry = useGeoStore(state => state.country);
   const toast = useToast();
@@ -48,7 +50,7 @@ const AuthLanding: React.FC<AuthLandingProps> = ({ mode }) => {
   const emailLabel = t('auth.emailLabel');
   const submitButtonLabel = t('auth.sendCode');
   const verificationNote = t('auth.verificationNote');
-  const backButtonLabel = t('auth.backToTop');
+  const backButtonLabel = embedded ? t('common.close') : t('auth.backToTop');
   const signupDisabledTitle = t('auth.signupDisabledTitle');
   const signupDisabledBody = t('auth.signupDisabledBody');
   const troubleshootingLines = [
@@ -143,13 +145,15 @@ const AuthLanding: React.FC<AuthLandingProps> = ({ mode }) => {
   }
 
   return (
-    <div className="min-h-screen overflow-y-auto bg-gradient-to-br from-slate-900 to-black text-white">
-      <PublicPageHelmet
-        title={authSeo.title}
-        description={authSeo.description}
-        htmlLang={locale}
-      />
-      <div className="flex items-center justify-center min-h-screen p-4">
+    <div className={embedded ? 'text-white' : 'min-h-screen overflow-y-auto bg-gradient-to-br from-slate-900 to-black text-white'}>
+      {!embedded && (
+        <PublicPageHelmet
+          title={authSeo.title}
+          description={authSeo.description}
+          htmlLang={locale}
+        />
+      )}
+      <div className={embedded ? 'p-4 pt-0' : 'flex items-center justify-center min-h-screen p-4'}>
         <div className="max-w-md w-full space-y-8">
           {/* タブ切り替え */}
           <div className="flex justify-center">
@@ -158,7 +162,15 @@ const AuthLanding: React.FC<AuthLandingProps> = ({ mode }) => {
                 role="tab"
                 aria-selected={mode === 'signup'}
                 className={`tab ${mode === 'signup' ? 'tab-active' : ''}`}
-                onClick={() => navigate(`/signup${location.search}`)}
+                onClick={() => {
+                  if (embedded) {
+                    const next = new URLSearchParams(location.search);
+                    next.set('auth', 'signup');
+                    navigate({ pathname: location.pathname, search: `?${next.toString()}` });
+                    return;
+                  }
+                  navigate(`/signup${location.search}`);
+                }}
               >
                 {tabSignupLabel}
               </button>
@@ -166,13 +178,21 @@ const AuthLanding: React.FC<AuthLandingProps> = ({ mode }) => {
                 role="tab"
                 aria-selected={mode === 'login'}
                 className={`tab ${mode === 'login' ? 'tab-active' : ''}`}
-                onClick={() => navigate(`/login${location.search}`)}
+                onClick={() => {
+                  if (embedded) {
+                    const next = new URLSearchParams(location.search);
+                    next.set('auth', 'login');
+                    navigate({ pathname: location.pathname, search: `?${next.toString()}` });
+                    return;
+                  }
+                  navigate(`/login${location.search}`);
+                }}
               >
                 {tabLoginLabel}
               </button>
             </div>
           </div>
-          <div className="text-center"><h2 className="text-xl mb-6">{headingText}</h2></div>
+          <div className="text-center"><h2 id="auth-modal-title" className="text-xl mb-6">{headingText}</h2></div>
 
           <div className="bg-gray-800 p-8 rounded-lg shadow-lg space-y-6">
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -249,7 +269,19 @@ const AuthLanding: React.FC<AuthLandingProps> = ({ mode }) => {
           </div>
 
           <div className="flex items-center justify-center gap-3">
-            <button type="button" className="btn btn-ghost" onClick={() => navigate('/')}>{backButtonLabel}</button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => {
+                if (embedded) {
+                  onClose?.();
+                  return;
+                }
+                navigate('/');
+              }}
+            >
+              {backButtonLabel}
+            </button>
           </div>
         </div>
       </div>

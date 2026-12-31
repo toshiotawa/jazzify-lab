@@ -5,7 +5,7 @@ import { useTranslation } from '@/i18n/useTranslation';
 import { resolveAudienceLocale } from '@/utils/globalAudience';
 
 const CoachingPublicPage = React.lazy(() => import('@/components/coaching/CoachingPublicPage'));
-const AuthLanding = React.lazy(() => import('@/components/auth/AuthLanding'));
+const GuestAuthRedirect = React.lazy(() => import('@/components/auth/GuestAuthRedirect'));
 const VerifyOtpPage = React.lazy(() => import('@/components/auth/VerifyOtpPage'));
 const HelpIosMidi = React.lazy(() => import('@/components/help/HelpIosMidi'));
 const HelpMidiKeyboardChoice = React.lazy(() => import('@/components/help/HelpMidiKeyboardChoice'));
@@ -39,8 +39,8 @@ const PublicInfoRoutes: React.FC = () => (
       <Route path="/legal/tokushoho" element={<TokushohoPage />} />
       <Route path="/legal/tokushoho/ios" element={<TokushohoIosPage />} />
       <Route path="/withdrawal-complete" element={<WithdrawalCompletePage />} />
-      <Route path="/login" element={<AuthLanding mode="login" />} />
-      <Route path="/signup" element={<AuthLanding mode="signup" />} />
+      <Route path="/login" element={<GuestAuthRedirect mode="login" />} />
+      <Route path="/signup" element={<GuestAuthRedirect mode="signup" />} />
       <Route path="/login/verify-otp" element={<VerifyOtpPage />} />
       <Route path="*" element={<Navigate to={navigateToDashboardPath()} replace />} />
     </Routes>

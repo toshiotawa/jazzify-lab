@@ -8,7 +8,7 @@ describe('landing coaching copy', () => {
     const ja = getLandingCopy(false, { inJapan: true, nowMs: afterDomestic });
     const en = getLandingCopy(true, { inJapan: false, nowMs: afterOverseas });
     expect(ja.hero.titleLines.join('')).toBe('独学にも、コーチがいていい。');
-    expect(ja.hero.subtitle).toEqual(['毎日のジャズコーチングで、今日の課題がわかる。あなたの楽器でゲームに挑戦。つまずいたら、メッセージで相談できます。']);
+    expect(ja.hero.subtitle).toEqual(['毎日のジャズレッスンで、今日の課題がわかる。あなたの楽器でゲームに挑戦。つまずいたら、メッセージで相談できます。']);
     expect(ja.solution.highlights[1]?.paragraphs.join(' ')).toContain('実際のゲーム');
     expect(en.hero.titleLines.join(' ')).toBe('Play your instrument. Get real-time feedback.');
     expect(en.hero.subtitle.join(' ')).toContain('MIDI keyboard');
@@ -18,8 +18,8 @@ describe('landing coaching copy', () => {
     expect(en.hero.videoAlt).toContain('Battle');
     expect(ja.modes.chordRunVideo?.heading).toContain('コードラン');
     expect(ja.courses.sixNoteScaleVideo?.heading).toContain('6音');
-    expect(ja.pricing.coachingBundle.price).toBe('¥5,980');
-    expect(en.pricing.coachingBundle.price).toBe('$39.99');
+    expect(ja.pricing.paidPlan.price).toBe('¥5,980');
+    expect(en.pricing.paidPlan.price).toBe('$12.99');
     expect(ja.pricing.notes).toEqual([]);
     expect(en.pricing.notes).toEqual(['Prices are charged in US dollars (USD).']);
     expect(ja.solution.highlights[2]?.paragraphs.join(' ')).toContain('サックス');
@@ -73,6 +73,24 @@ describe('landing coaching copy', () => {
     expect(enJapan.solution.highlights[0]?.paragraphs.join(' ').toLowerCase()).toContain('instructor');
     expect(enOverseas.seo.description.toLowerCase()).not.toContain('instructor');
     expect(enOverseas.hero.subtitle.join(' ').toLowerCase()).not.toContain('instructor');
+  });
+
+  it('never advertises lessons overseas or dollar prices in Japan, in every language', () => {
+    const lesson = /レッスン|Lesson|Lektionen|Leçons|Lecciones|Lezioni|레슨|課程|\$39\.99|\$4\.99|14/;
+    for (const locale of ['ja', 'en', 'de', 'fr', 'es', 'it', 'ko', 'zh-Hant'] as const) {
+      const nowMs = Date.parse('2027-01-10T12:00:00+09:00');
+      const overseas = getLandingCopy(locale !== 'ja', { locale, inJapan: false, nowMs });
+      const sales = JSON.stringify([
+        overseas.seo, overseas.hero, overseas.solution, overseas.pricing, overseas.finalCta, overseas.community,
+      ]);
+      expect(sales, locale).not.toMatch(lesson);
+      expect(overseas.campaign, locale).toBeNull();
+      expect(overseas.pricing.paidPlan.price, locale).toBe('$12.99');
+
+      const japan = getLandingCopy(locale !== 'ja', { locale, inJapan: true, nowMs });
+      expect(japan.pricing.paidPlan.price, locale).toBe(locale === 'ja' ? '¥500' : '¥5,980');
+      expect(JSON.stringify([japan.pricing.paidPlan, japan.pricing.notes, japan.campaign]), locale).not.toContain('$');
+    }
   });
 
   it('uses residence when known and the public host only as a fallback', () => {

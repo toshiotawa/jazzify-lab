@@ -141,15 +141,8 @@ export const LpPricing: React.FC = () => {
           data-animate="alt-cards"
         >
           <PricingCard plan={copy.pricing.free} emphasized={false} />
-          <PricingCard plan={copy.pricing.coachingBundle} emphasized />
+          <PricingCard plan={copy.pricing.paidPlan} emphasized />
         </div>
-
-        <p
-          className="lp-note text-center mb-6"
-          style={{ color: 'var(--lp-ink-muted)' }}
-        >
-          {copy.pricing.premiumNote}
-        </p>
 
         {isTaxUnsupportedRegion && (
           <div

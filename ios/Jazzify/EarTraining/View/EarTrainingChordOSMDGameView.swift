@@ -6,7 +6,9 @@ import os.log
 
 /// OSMD リズム判定バトル（`mode == chord_osmd`）ネイティブ画面。
 struct EarTrainingChordOSMDGameView: View {
+    @Environment(\.scenePhase) private var scenePhase
     let source: EarTrainingStageSource
+    var library: PhraseLibraryRun?
     let lessonContext: EarTrainingLessonContext?
     let locale: AppLocale
     var initialPracticeMode: Bool = false
@@ -52,6 +54,9 @@ struct EarTrainingChordOSMDGameView: View {
         .background(Color.black)
         .onAppear { OrientationManager.shared.lockDefault() }
         .task { await bootstrap() }
+        .onChange(of: scenePhase) { phase in
+            if phase == .background { controller?.pauseLibrary() }
+        }
         .onDisappear {
             OrientationManager.shared.lockDefault()
             midiSubscriptionHolder.cancel()
@@ -111,7 +116,7 @@ struct EarTrainingChordOSMDGameView: View {
                 stageDetail = embedded
             }
             bootstrapProgress = EarTrainingLoadProgress.stageLoaded
-            let phrases = stageDetail.sortedPhrases()
+            let phrases = library?.phrases ?? stageDetail.sortedPhrases()
             guard !phrases.isEmpty else {
                 loadError = L10n.t("earTraining.noPhrases", locale: locale, namespace: "game")
                 showPreparingOverlay = false
@@ -140,6 +145,7 @@ struct EarTrainingChordOSMDGameView: View {
                 initialPracticeMode: initialPracticeMode,
                 onExit: onClose
             )
+            createdController.library = library
             if let tutorialHooks {
                 createdController.tutorialNoCombat = tutorialHooks.noCombat
                 createdController.tutorialHooks = tutorialHooks
@@ -271,7 +277,7 @@ private struct EarTrainingChordOSMDContent: View {
                         }
                     )
                 },
-                practiceTranspose: isTutorialSettings ? nil : (
+                practiceTranspose: isTutorialSettings || controller.library != nil ? nil : (
                     controller.stage.resolvedPracticeTranspose
                         ? EarTrainingPracticeTransposeConfig(
                             enabled: true,
@@ -282,7 +288,7 @@ private struct EarTrainingChordOSMDContent: View {
                         )
                         : nil
                 ),
-                practiceSpeed: isTutorialSettings ? nil : EarTrainingPracticeSpeedConfig(
+                practiceSpeed: isTutorialSettings || controller.library != nil ? nil : EarTrainingPracticeSpeedConfig(
                     practiceMode: controller.practiceMode,
                     appliedSpeedPercent: controller.practiceSpeedPercent,
                     onApplyAndRestart: { offset, speedPercent in
@@ -293,7 +299,7 @@ private struct EarTrainingChordOSMDContent: View {
                     appliedOffsetMs: controller.timingAdjustmentMs,
                     onChange: { controller.applyTimingAdjustmentMs($0) }
                 ),
-                onLaunchTimingAdjustment: timingCalibrationMode ? nil : {
+                onLaunchTimingAdjustment: timingCalibrationMode || controller.library != nil ? nil : {
                     controller.suspendForOverlay()
                     pendingTimingLaunch = EarTrainingTimingAdjustmentReturnLaunch(
                         stageId: controller.stage.id,
@@ -408,7 +414,7 @@ private struct EarTrainingChordOSMDContent: View {
                 loopConfirmOverlay
             }
 
-            EarTrainingResultView(host: controller)
+            EarTrainingResultView(host: controller, showsMode: controller.library == nil)
         }
     }
 
@@ -482,8 +488,9 @@ private struct EarTrainingChordOSMDContent: View {
             return min(size.height * 0.72, max(size.height * 0.26, baseHeight))
         }()
 
+        let libraryScore = controller.library != nil
         let tableIndex = min(max(scoreSizeStep + 2, 0), Self.containerScaleTable.count - 1)
-        let containerScale = Self.containerScaleTable[tableIndex]
+        let containerScale = libraryScore ? 1.0 : Self.containerScaleTable[tableIndex]
         let shrinkDisabled = scoreSizeStep <= -2
         let enlargeDisabled = scoreSizeStep >= 2
 
@@ -558,12 +565,14 @@ private struct EarTrainingChordOSMDContent: View {
             .clipped()
             .allowsHitTesting(false)
 
-            scoreZoomControlsOuter(
-                enlargeDisabled: enlargeDisabled,
-                shrinkDisabled: shrinkDisabled,
-                outerWidth: outerWidth,
-                outerHeight: outerHeight
-            )
+            if !libraryScore {
+                scoreZoomControlsOuter(
+                    enlargeDisabled: enlargeDisabled,
+                    shrinkDisabled: shrinkDisabled,
+                    outerWidth: outerWidth,
+                    outerHeight: outerHeight
+                )
+            }
         }
         .position(x: leftInset + outerWidth / 2, y: centerY)
     }

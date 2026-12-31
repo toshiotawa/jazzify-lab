@@ -189,14 +189,6 @@ final class CoachingTrialTests: XCTestCase {
         XCTAssertFalse(presentation.showIntro)
     }
 
-    func testDefaultPaywallProductDoesNotFallBackToPremiumOnly() {
-        XCTAssertEqual(
-            CoachingPaywallSelection.fallbackProductID(coachingProductID: "coaching.monthly"),
-            "coaching.monthly"
-        )
-        XCTAssertNil(CoachingPaywallSelection.fallbackProductID(coachingProductID: nil))
-    }
-
     func testPendingStoreKeepsFailedEventsPerUser() {
         let userId = UUID()
         CoachingTrialPendingStore.clear(userId: userId, event: .introSeen)

@@ -42,6 +42,9 @@ targets:
       - path: Jazzify/Resources/pitchplease
         type: folder
         buildPhase: resources
+      - path: Jazzify/Resources/PhraseLibraryBundle
+        type: folder
+        buildPhase: resources
       # QuestStageCards は ~120MB のため Asset Catalog ではなく Web と共有の PNG を folder reference で bundle 直置き
       # (Bundle.main.url(..., subdirectory:) で読むため階層を保持する folder 指定が必須)
       - path: ../public/stage_cards_collection

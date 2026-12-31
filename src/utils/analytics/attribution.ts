@@ -114,8 +114,11 @@ const shouldReplaceStoredTouch = (stored: FirstTouchData, incoming: FirstTouchDa
   return false;
 };
 
+const canUseLocalStorage = (): boolean =>
+  typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function';
+
 export const captureFirstTouch = (): void => {
-  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+  if (typeof window === 'undefined' || !canUseLocalStorage()) {
     return;
   }
 
@@ -149,7 +152,7 @@ export const captureFirstTouch = (): void => {
 };
 
 export const getStoredFirstTouch = (): FirstTouchData | null => {
-  if (typeof localStorage === 'undefined') {
+  if (!canUseLocalStorage()) {
     return null;
   }
 

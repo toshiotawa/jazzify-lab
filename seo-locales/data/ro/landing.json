@@ -113,7 +113,7 @@
   "community": {
     "badge": "Doar abonamente plătite",
     "heading": "Comunitatea internațională Discord",
-    "body": "Schimbă sfaturi de studiu și rămâi motivat alături de alți muzicieni de jazz. Accesul pe Discord este rezervat abonaților cu plan plătit (Premium sau Premium + Coaching) și nu este inclus în planul gratuit.",
+    "body": "Schimbă sfaturi de studiu și rămâi motivat alături de alți muzicieni de jazz. Accesul pe Discord este rezervat abonaților cu plan plătit (Library sau Library + Lesson) și nu este inclus în planul gratuit.",
     "separationNote": "Notă: Comunitatea internațională Discord este exclusivă membrilor plătitori și este separată de comunitatea japoneză."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Începe gratuit"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/lună",
         "badge": "7 zile gratuit (Web)",
         "highlight": true,
         "summary": "Include plan personalizat de 14 zile și mesaje cu un coach. Ofertele promoționale Web sunt valabile doar la plata pe Web.",
         "features": [
-          "Toate funcțiile Premium",
+          "Toate funcțiile Library",
           "Plan personalizat de 14 zile",
           "Mesaje cu coach și lecții dedicate",
           "Discord internațional (doar planuri plătite)"
@@ -150,7 +150,7 @@
         "cta": "Începe pe Web"
       }
     ],
-    "premiumNote": "Premium Lunar: $12.99/lună"
+    "premiumNote": "Library Lunar: $12.99/lună"
   },
   "blogSection": {
     "pageTitle": "Blog Jazzify (Română) — Pian jazz, teorie și ghiduri de audiție",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Cine poate intra în comunitatea Discord?",
-        "a": "Comunitatea Discord este destinată exclusiv membrilor cu abonament plătit (Premium sau Premium + Coaching) și este separată de comunitatea japoneză."
+        "a": "Comunitatea Discord este destinată exclusiv membrilor cu abonament plătit (Library sau Library + Lesson) și este separată de comunitatea japoneză."
       },
       {
         "q": "Pot folosi același cont pe Web și iOS?",

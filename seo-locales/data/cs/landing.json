@@ -113,7 +113,7 @@
   "community": {
     "badge": "Pouze placené tarify",
     "heading": "Mezinárodní Discord komunita",
-    "body": "Sdílejte tipy ke cvičení a zůstaňte motivovaní s dalšími jazzovými hudebníky. Přístup na Discord je vyhrazen pouze předplatitelům placených tarifů (Premium nebo Premium + Coaching) a není součástí bezplatného tarifu.",
+    "body": "Sdílejte tipy ke cvičení a zůstaňte motivovaní s dalšími jazzovými hudebníky. Přístup na Discord je vyhrazen pouze předplatitelům placených tarifů (Library nebo Library + Lesson) a není součástí bezplatného tarifu.",
     "separationNote": "Upozornění: Mezinárodní Discord komunita je určena výhradně platícím členům a je oddělena od japonské komunity."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Začít zdarma"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/měsíc",
         "badge": "7 dní zdarma (Web)",
         "highlight": true,
         "summary": "Zahrnuje osobní 14denní plán a zprávy s koučem. Webové akční nabídky platí výhradně při platbě na webu.",
         "features": [
-          "Všechny funkce Premium",
+          "Všechny funkce Library",
           "Osobní 14denní plán cvičení",
           "Zprávy s koučem a speciální lekce",
           "Mezinárodní Discord (pouze placené tarify)"
@@ -150,7 +150,7 @@
         "cta": "Začít na webu"
       }
     ],
-    "premiumNote": "Premium Měsíční: $12.99/měsíc"
+    "premiumNote": "Library Měsíční: $12.99/měsíc"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Čeština) — Jazzový klavír, teorie a poslechové průvodce",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Kdo má přístup do Discord komunity?",
-        "a": "Discord komunita je přístupná pouze členům placených tarifů (Premium nebo Premium + Coaching). Mezinárodní komunita je oddělena od japonské komunity."
+        "a": "Discord komunita je přístupná pouze členům placených tarifů (Library nebo Library + Lesson). Mezinárodní komunita je oddělena od japonské komunity."
       },
       {
         "q": "Mohu používat stejný účet na webu i na iOS?",

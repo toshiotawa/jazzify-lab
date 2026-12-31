@@ -56,9 +56,6 @@ enum MembershipRank: String, Codable, Equatable, Sendable {
     }
 
     func label(locale: AppLocale) -> String {
-        switch locale {
-        case .ja: return isPremium ? "プレミアム" : "フリー"
-        default: return isPremium ? "Premium" : "Free"
-        }
+        L10n.t(isPremium ? "membership.premium" : "membership.free", locale: locale)
     }
 }

@@ -30,6 +30,7 @@ vi.mock('@/platform/supabaseCoachingHub', () => ({
 vi.mock('@/platform/supabaseDiscord', () => ({
   fetchMyPracticeDiaryDestination: io.eligible,
   shareCoachingPracticeNote: io.share,
+  startDiscordLink: vi.fn(),
 }));
 vi.mock('@/components/ui/GameHeader', () => ({ default: () => null }));
 vi.mock('@/components/coaching/trial/CoachingTrialInputMethod', () => ({
@@ -98,11 +99,12 @@ test('unchecking submits only in the app', async () => {
   expect(io.share).not.toHaveBeenCalled();
 });
 
-test('unlinked users have the existing private form with no Discord option', async () => {
+test('unlinked users see a Discord connect button instead of sharing options', async () => {
   io.eligible.mockResolvedValue(null);
   openPlan();
   await typeNote();
   expect(screen.queryByRole('checkbox', { name: /Discord/ })).toBeNull();
+  expect((await screen.findAllByRole('button', { name: /Discordに連携して受講生と交流|Connect Discord/ })).length).toBeGreaterThan(0);
   const [tasks] = await screen.findAllByLabelText('この日の練習課題');
   expect(within(tasks!).getByText('ガイドトーンの課題')).toBeInTheDocument();
   expect(tasks).not.toHaveTextContent(/secret-score-test|○|合格|不合格|ランク/);

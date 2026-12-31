@@ -113,7 +113,7 @@
   "community": {
     "badge": "Samo za plaćene planove",
     "heading": "Međunarodna Discord zajednica",
-    "body": "Razmenjujte savete za vežbanje i održavajte motivaciju sa drugim džez muzičarima. Pristup Discordu rezervisan je isključivo za pretplatnike plaćenih planova (Premium ili Premium + Coaching) i nije uključen u besplatni plan.",
+    "body": "Razmenjujte savete za vežbanje i održavajte motivaciju sa drugim džez muzičarima. Pristup Discordu rezervisan je isključivo za pretplatnike plaćenih planova (Library ili Library + Lesson) i nije uključen u besplatni plan.",
     "separationNote": "Napomena: Međunarodna Discord zajednica namenjena je isključivo plaćenim članovima i odvojena je od japanske zajednice."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Započni besplatno"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/mes.",
         "badge": "7 dana besplatno (Web)",
         "highlight": true,
         "summary": "Uključuje lični 14-dnevni plan i poruke sa trenerom. Promotivni popusti važe samo za Web plaćanja.",
         "features": [
-          "Sve funkcije Premium plana",
+          "Sve funkcije Library plana",
           "Lični 14-dnevni plan vežbanja",
           "Poruke sa trenerom i prilagođeni slajdovi",
           "Međunarodni Discord (samo plaćeni planovi)"
@@ -150,7 +150,7 @@
         "cta": "Započni na Webu"
       }
     ],
-    "premiumNote": "Premium Mesečno: $12.99/mes."
+    "premiumNote": "Library Mesečno: $12.99/mes."
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Srpski) — Džez klavir, teorija i vodiči za slušanje",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Ko može da se pridruži Discord zajednici?",
-        "a": "Discord zajednica je namenjena isključivo plaćenim članovima (Premium ili Premium + Coaching) i odvojena je od japanske zajednice."
+        "a": "Discord zajednica je namenjena isključivo plaćenim članovima (Library ili Library + Lesson) i odvojena je od japanske zajednice."
       },
       {
         "q": "Mogu li da koristim isti nalog na Webu i iOS-u?",

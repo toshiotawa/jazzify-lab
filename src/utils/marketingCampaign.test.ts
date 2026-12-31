@@ -69,7 +69,7 @@ describe('marketingCampaign', () => {
 
   it('builds Coaching-plan-only display copy at $4.99 / ¥500', () => {
     const ja = getMarketingCampaignDisplayCopy('domestic', false);
-    expect(ja.bannerTitle).toContain('コーチングプラン');
+    expect(ja.bannerTitle).toContain('レッスンプラン');
     expect(ja.bannerTitle).toContain('¥500');
     expect(ja.pricingBadge).toBe('期間限定キャンペーン');
     expect(ja.heroTitle).toBe('2027年ジャズ始めようキャンペーン');
@@ -78,7 +78,7 @@ describe('marketingCampaign', () => {
     expect(ja.pricingLeadAddon).toContain('期間限定');
 
     const en = getMarketingCampaignDisplayCopy('overseas', true);
-    expect(en.bannerTitle).toContain('Coaching plan');
+    expect(en.bannerTitle).toContain('Lesson plan');
     expect(en.bannerTitle).toContain('$4.99');
     expect(en.pricingBadge).toBe('Limited-time campaign');
     expect(en.heroTitle).toBe('2027 Start Jazz Campaign');

@@ -113,7 +113,7 @@
   "community": {
     "badge": "Para sa mga bayad na plano lamang",
     "heading": "Pandaigdigang Discord community",
-    "body": "Magbahagi ng tips sa pag-eensayo at manatiling motivated kasama ang ibang musikero ng jazz. Ang access sa Discord ay eksklusibo para sa mga naka-subscribe sa bayad na plano (Premium o Premium + Coaching) at hindi kasama sa libreng plano.",
+    "body": "Magbahagi ng tips sa pag-eensayo at manatiling motivated kasama ang ibang musikero ng jazz. Ang access sa Discord ay eksklusibo para sa mga naka-subscribe sa bayad na plano (Library o Library + Lesson) at hindi kasama sa libreng plano.",
     "separationNote": "Paalala: Ang pandaigdigang Discord community ay para lamang sa mga bayad na miyembro at hiwalay sa Japanese community."
   },
   "pricing": {
@@ -135,14 +135,14 @@
         "cta": "Magsimula nang libre"
       },
       {
-        "name": "Premium + Coaching",
+        "name": "Library + Lesson",
         "price": "$39.99",
         "suffix": "/buwan",
         "badge": "7 araw na libre (Web)",
         "highlight": true,
         "summary": "May kasamang personal na 14-araw na plano at pagmemensahe sa coach. Ang campaign discounts ay sa Web checkout lamang.",
         "features": [
-          "Lahat ng tampok ng Premium",
+          "Lahat ng tampok ng Library",
           "Personal na 14-araw na practice plan",
           "Pagmemensahe sa coach at sariling slides",
           "Pandaigdigang Discord (bayad na plano lamang)"
@@ -150,7 +150,7 @@
         "cta": "Magsimula sa Web"
       }
     ],
-    "premiumNote": "Premium Buwanan: $12.99/buwan"
+    "premiumNote": "Library Buwanan: $12.99/buwan"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Filipino) — Jazz piano, teorya, at mga gabay sa pakikinig",
@@ -174,7 +174,7 @@
       },
       {
         "q": "Sino ang maaaring sumali sa Discord community?",
-        "a": "Ang Discord community ay eksklusibo para sa mga bayad na miyembro (Premium o Premium + Coaching) at hiwalay sa Japanese community."
+        "a": "Ang Discord community ay eksklusibo para sa mga bayad na miyembro (Library o Library + Lesson) at hiwalay sa Japanese community."
       },
       {
         "q": "Maaari ko bang gamitin ang parehong account sa Web at iOS?",

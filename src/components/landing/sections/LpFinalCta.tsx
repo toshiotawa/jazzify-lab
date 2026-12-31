@@ -4,7 +4,7 @@ import { LpAppStoreButton } from '@/components/landing/LpAppStoreButton';
 import { useLandingCopy } from '@/components/landing/useLandingCopy';
 
 export const LpFinalCta: React.FC = () => {
-  const { copy, isTaxUnsupportedRegion } = useLandingCopy();
+  const { copy, inJapan, isTaxUnsupportedRegion } = useLandingCopy();
 
   return (
     <section className="lp-dark lp-cta-night py-24 sm:py-32">
@@ -37,7 +37,7 @@ export const LpFinalCta: React.FC = () => {
             />
           ) : (
             <>
-              <Link to="/coaching" className="lp-btn-gold px-10 py-5 text-lg">
+              <Link to={inJapan ? '/coaching' : '/signup'} className="lp-btn-gold px-10 py-5 text-lg">
                 {copy.finalCta.cta}
               </Link>
               <LpAppStoreButton

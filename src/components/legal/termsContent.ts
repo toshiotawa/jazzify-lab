@@ -36,7 +36,7 @@ const webTermsJa: TermsArticle[] = [
     points: [
       '「利用者」とは、本サービスを閲覧、登録又は利用するすべての者をいいます。',
       '「会員」とは、当社所定の方法で利用登録を行い、当社がこれを承認した者をいいます。',
-      '「プレミアムプラン」とは、本サービスにおいて当社が有料で提供する基本有料プランをいい、「プレミアム＋コーチングプラン」とは、プレミアムプランの機能に加え個別コーチング機能を提供する上位プランをいいます。',
+      '「ライブラリプラン」とは、本サービスにおいて当社が有料で提供する基本有料プランをいい、「ライブラリ＋レッスンプラン」とは、ライブラリプランの機能に加え個別レッスン機能を提供する上位プランをいいます。',
       '「コンテンツ」とは、本サービス上で提供されるテキスト、音声、画像、動画、譜面、データ、教材、判定結果その他一切の情報をいいます。',
     ],
   },
@@ -74,8 +74,8 @@ const webTermsJa: TermsArticle[] = [
     id: 'fees',
     title: '第6条（利用料金）',
     paragraphs: [
-      '本サービスの新規受付対象の有料プランは「プレミアムプラン」および上位プランの「プレミアム＋コーチングプラン」とします。利用料金は、プレミアムプランが月額2,980円（税込）または$12.99/月、プレミアム＋コーチングプランが月額5,980円（税込）または$39.99/月とします（既存のStripe月額プレミアム会員から上位プランへ即時アップグレードする場合は残期間分の差額を日割り請求します）。なお、年額プラン（34,800円（税込）または$99.99/年）は新規受付を終了しており、既存契約者のみ解約または月額プランへ変更するまで現行条件で継続されます。',
-      '当社所定の条件に該当する利用者には、無料プラン（Free会員）からのプレミアム＋コーチングプラン初回申込時に限り、7日間の無料トライアル期間（以下「トライアル」といいます。）を付与することがあります。プレミアムプラン単体への新規申込、既存プレミアムプラン会員からのアップグレード、又は過去に無料トライアルを利用済みの場合はトライアルの対象外となり、その他所定の条件により対象外となる場合があります。',
+      '本サービスの新規受付対象の有料プランは「ライブラリプラン」および上位プランの「ライブラリ＋レッスンプラン」とします。利用料金は、ライブラリプランが月額2,980円（税込）または$12.99/月、ライブラリ＋レッスンプランが月額5,980円（税込）とします（既存のStripe月額ライブラリ会員から上位プランへ即時アップグレードする場合は残期間分の差額を日割り請求します）。なお、年額プラン（34,800円（税込）または$99.99/年）は新規受付を終了しており、既存契約者のみ解約または月額プランへ変更するまで現行条件で継続されます。新規のお申込みは、日本国内ではライブラリ＋レッスンプラン、日本国外ではライブラリプランのみ受け付けます。',
+      '当社所定の条件に該当する利用者には、無料プラン（Free会員）からのライブラリ＋レッスンプラン初回申込時に限り、7日間の無料トライアル期間（以下「トライアル」といいます。）を付与することがあります。ライブラリプラン単体への新規申込、既存ライブラリプラン会員からのアップグレード、又は過去に無料トライアルを利用済みの場合はトライアルの対象外となり、その他所定の条件により対象外となる場合があります。',
       '利用料金は、申込画面、決済画面又は当社が別途表示する方法により明示します。',
       '当社は、必要に応じて利用料金を変更することがあります。この場合、変更後の料金の適用時期及び内容を事前に合理的な方法で周知します。',
     ],
@@ -84,7 +84,7 @@ const webTermsJa: TermsArticle[] = [
     id: 'payment',
     title: '第7条（支払方法、更新、解約）',
     paragraphs: [
-      '有料プラン（プレミアムプランおよびプレミアム＋コーチングプラン。以下同じ。）の支払は、Stripe、Lemon Squeezyその他当社指定の決済事業者を通じて行うものとします。',
+      '有料プラン（ライブラリプランおよびライブラリ＋レッスンプラン。以下同じ。）の支払は、Stripe、Lemon Squeezyその他当社指定の決済事業者を通じて行うものとします。',
       'トライアルが付与された場合、トライアル終了日の翌日に初回の利用料金が課金され、その後は申込み時に選択したプラン（月額プランは1か月単位、年額プランは1年単位）で自動更新されます。トライアル期間中に当社所定の方法で解約手続を完了した場合、料金は発生しません。',
       'トライアルが付与されない場合、利用者が申込みを完了した日を起算日として、申込み時に選択したプラン（月額プランは1か月単位、年額プランは1年単位）で自動更新され、初回の利用料金が課金されます。',
       '利用者が次回更新日前までに当社所定の方法で解約手続を完了しない限り、同一条件で自動更新されます。',
@@ -152,7 +152,7 @@ const webTermsJa: TermsArticle[] = [
     title: '第13条（退会）',
     paragraphs: [
       '会員は、当社所定の方法により退会することができます。',
-      'なお、有料プラン（プレミアムプランおよびプレミアム＋コーチングプラン）の解約とアカウント退会は別途手続が必要となる場合があります。',
+      'なお、有料プラン（ライブラリプランおよびライブラリ＋レッスンプラン）の解約とアカウント退会は別途手続が必要となる場合があります。',
     ],
   },
   {
@@ -197,7 +197,7 @@ const webTermsEn: TermsArticle[] = [
     points: [
       '“User” means any person who views, registers for, or uses the Service.',
       '“Member” means a person who completes registration in the manner prescribed by the Company and is approved by the Company.',
-      '“Premium Plan” means the base paid plan offered by the Company through the Service, and “Premium + Coaching Plan” means the higher-tier paid plan combining Premium features with personal coaching.',
+      '“Library Plan” means the base paid plan offered by the Company through the Service, and “Library + Lesson Plan” means the higher-tier paid plan combining Library features with personal lesson.',
       '“Content” means all information provided on the Service, including text, audio, images, video, scores, data, teaching materials, and evaluation results.',
     ],
   },
@@ -235,8 +235,8 @@ const webTermsEn: TermsArticle[] = [
     id: 'fees',
     title: 'Article 6 (Fees)',
     paragraphs: [
-      'Paid plans open for new signups are the Premium Plan (¥2,980/month tax included or $12.99/month) and the higher-tier Premium + Coaching Plan (¥5,980/month tax included or $39.99/month), depending on your account billing currency (existing monthly Stripe Premium members can upgrade immediately with the prorated difference billed at the time of upgrade). Annual plans (¥34,800/year tax included or $99.99/year) are closed to new signups; existing annual subscribers continue under their current terms until cancelled or switched to monthly.',
-      'Eligible users may be granted a seven-day free trial period (the “Trial”) only upon initial signup for the Premium + Coaching Plan from a Free account. Standalone Premium signups, upgrades from an existing Premium Plan, users who have previously used a free trial, and other ineligible users do not qualify for the Trial.',
+      'Paid plans open for new signups are the Library Plan (¥2,980/month tax included or $12.99/month) and the higher-tier Library + Lesson Plan (¥5,980/month tax included), depending on your account billing currency (existing monthly Stripe Library members can upgrade immediately with the prorated difference billed at the time of upgrade). Annual plans (¥34,800/year tax included or $99.99/year) are closed to new signups; existing annual subscribers continue under their current terms until cancelled or switched to monthly. New signups are limited to Library + Lesson in Japan and to Library outside Japan.',
+      'Eligible users may be granted a seven-day free trial period (the “Trial”) only upon initial signup for the Library + Lesson Plan from a Free account. Standalone Library signups, upgrades from an existing Library Plan, users who have previously used a free trial, and other ineligible users do not qualify for the Trial.',
       'Fees are displayed on the application screen, checkout screen, or by other means specified by the Company.',
       'The Company may change fees when necessary. In such cases, the Company shall notify users in advance by reasonable means of the effective date and content of the change.',
     ],
@@ -245,7 +245,7 @@ const webTermsEn: TermsArticle[] = [
     id: 'payment',
     title: 'Article 7 (Payment, Renewal, and Cancellation)',
     paragraphs: [
-      'Payment for paid plans (the Premium Plan and the Premium + Coaching Plan; hereinafter the same) shall be made through Stripe, Lemon Squeezy, or other payment processors designated by the Company.',
+      'Payment for paid plans (the Library Plan and the Library + Lesson Plan; hereinafter the same) shall be made through Stripe, Lemon Squeezy, or other payment processors designated by the Company.',
       'If a Trial is granted, the first fee is charged on the day after the Trial ends, and the plan renews automatically according to the plan selected at signup (monthly plans renew every month; annual plans renew every year). If the user completes cancellation in the manner prescribed by the Company during the Trial, no fees will be charged.',
       'If no Trial is granted, the paid plan renews automatically from the day the user completes subscription according to the plan selected at signup (monthly plans renew every month; annual plans renew every year), and the first fee is charged accordingly.',
       'Unless the user completes cancellation in the manner prescribed by the Company before the next renewal date, the plan renews under the same conditions.',
@@ -313,7 +313,7 @@ const webTermsEn: TermsArticle[] = [
     title: 'Article 13 (Withdrawal)',
     paragraphs: [
       'Members may withdraw membership in the manner prescribed by the Company.',
-      'Cancellation of a paid plan (the Premium Plan or the Premium + Coaching Plan) and account withdrawal may require separate procedures.',
+      'Cancellation of a paid plan (the Library Plan or the Library + Lesson Plan) and account withdrawal may require separate procedures.',
     ],
   },
   {
@@ -358,7 +358,7 @@ const iosTermsJa: TermsArticle[] = [
     points: [
       '「利用者」とは、本アプリをダウンロード、閲覧又は利用するすべての者をいいます。',
       '「会員」とは、当社所定の方法により利用登録を完了した者をいいます。',
-      '「プレミアムプラン」とは、本アプリ内で提供される基本の有料自動更新サブスクリプションをいい、「プレミアム＋コーチングプラン」とは、プレミアムプランの機能に加え個別コーチング機能を提供する上位の有料自動更新サブスクリプションをいいます。',
+      '「ライブラリプラン」とは、本アプリ内で提供される基本の有料自動更新サブスクリプションをいい、「ライブラリ＋レッスンプラン」とは、ライブラリプランの機能に加え個別レッスン機能を提供する上位の有料自動更新サブスクリプションをいいます。',
       '「コンテンツ」とは、本アプリ上で提供されるテキスト、音声、画像、動画、譜面、データ、教材、判定結果その他一切の情報をいいます。',
     ],
   },
@@ -397,18 +397,18 @@ const iosTermsJa: TermsArticle[] = [
     id: 'fees',
     title: '第6条（利用料金）',
     paragraphs: [
-      '本アプリで新規受付対象の有料プランは、「プレミアムプラン（月額）」および上位プランである「プレミアム＋コーチングプラン（月額）」の2種類です（いずれもApp Storeの自動更新サブスクリプション）。なお、年額プレミアムプランは新規受付を終了しており、既存の年額契約者のみ解約または月額プランへの変更まで継続できます。',
+      '本アプリで新規受付対象の有料プランは、「ライブラリプラン（月額）」および上位プランである「ライブラリ＋レッスンプラン（月額）」の2種類です（いずれもApp Storeの自動更新サブスクリプション）。なお、年額ライブラリプランは新規受付を終了しており、既存の年額契約者のみ解約または月額プランへの変更まで継続できます。新規のお申込みは、日本国内ではライブラリ＋レッスンプラン、日本国外ではライブラリプランのみ受け付けます。',
       '各有料プランの利用料金は、App Store上で利用者に表示される金額とします。',
       '日本のApp Storeを含め、実際に適用される金額は、利用時点のApp Store上の表示に従います（税込表示がある場合はその表示）。',
       '国又は地域、通貨、税制、Appleによる価格設定上の処理その他の事情により、利用者に表示される価格が異なる場合があります。',
-      '7日間の無料トライアル（又はこれに相当する無料お試し期間）は、「プレミアム＋コーチングプラン」を初回お申し込みの場合に限り対象となります。同一サブスクリプショングループで過去に有料プラン又は無料体験を利用済みの場合は対象外となり、実際の資格判定および内容はAppleの判定ならびに利用時点のApp Store上の表示に従います。',
+      '7日間の無料トライアル（又はこれに相当する無料お試し期間）は、「ライブラリ＋レッスンプラン」を初回お申し込みの場合に限り対象となります。同一サブスクリプショングループで過去に有料プラン又は無料体験を利用済みの場合は対象外となり、実際の資格判定および内容はAppleの判定ならびに利用時点のApp Store上の表示に従います。',
     ],
   },
   {
     id: 'iap',
     title: '第7条（課金、更新、解約、返金）',
     paragraphs: [
-      '有料プラン（プレミアムプランおよびプレミアム＋コーチングプラン。以下同じ。）の購入、請求及び決済は、AppleのIn-App Purchase（アプリ内課金）を通じて行われます。',
+      '有料プラン（ライブラリプランおよびライブラリ＋レッスンプラン。以下同じ。）の購入、請求及び決済は、AppleのIn-App Purchase（アプリ内課金）を通じて行われます。',
       '無料トライアルが付与された場合、トライアル終了後の取扱い（初回課金のタイミング、解約方法等）は、App Storeの表示及びAppleの定める条件に従います。トライアル期間中の解約により料金が発生しない場合があります。',
       '有料プランは、利用者が解約しない限り、App Store上で選択したプラン（月額プランは1か月ごと、既存の年額プランは1年ごと）に従い自動更新されます。',
       '有料プランの管理、解約及び請求方法は、利用者のApple Account又はApp Storeのサブスクリプション管理画面に従うものとします。',
@@ -522,7 +522,7 @@ const iosTermsEn: TermsArticle[] = [
     points: [
       '“User” means any person who downloads, views, or uses the App.',
       '“Member” means a person who has completed account registration in the manner prescribed by the Company.',
-      '“Premium Plan” means the base paid auto-renewing subscription offered within the App, and “Premium + Coaching Plan” means the higher-tier paid auto-renewing subscription combining Premium features with personal coaching.',
+      '“Library Plan” means the base paid auto-renewing subscription offered within the App, and “Library + Lesson Plan” means the higher-tier paid auto-renewing subscription combining Library features with personal lesson.',
       '“Content” means all information provided in the App, including text, audio, images, video, scores, data, teaching materials, and evaluation results.',
     ],
   },
@@ -561,18 +561,18 @@ const iosTermsEn: TermsArticle[] = [
     id: 'fees',
     title: 'Article 6 (Fees)',
     paragraphs: [
-      'Paid plans open for new signups in the App are the Premium Plan (monthly) and the higher-tier Premium + Coaching Plan (monthly), both offered as auto-renewing App Store subscriptions. The annual Premium Plan is closed to new signups; only existing annual subscribers may continue it or switch to a monthly plan.',
+      'Paid plans open for new signups in the App are the Library Plan (monthly) and the higher-tier Library + Lesson Plan (monthly), both offered as auto-renewing App Store subscriptions. The annual Library Plan is closed to new signups; only existing annual subscribers may continue it or switch to a monthly plan. New signups are limited to Library + Lesson in Japan and to Library outside Japan.',
       'The fee for each paid plan is the amount displayed to the user on the App Store.',
       'The amount charged follows the App Store display at the time of purchase (including tax where shown).',
       'The price displayed may differ depending on country or region, currency, tax rules, Apple’s pricing, or other factors.',
-      'A seven-day free trial (or equivalent introductory offer) is available only for eligible first-time signups to the Premium + Coaching Plan. Users who have previously used a paid plan or free trial in the same subscription group are not eligible. Eligibility and offer terms follow Apple’s determination and the App Store display at the time of purchase.',
+      'A seven-day free trial (or equivalent introductory offer) is available only for eligible first-time signups to the Library + Lesson Plan. Users who have previously used a paid plan or free trial in the same subscription group are not eligible. Eligibility and offer terms follow Apple’s determination and the App Store display at the time of purchase.',
     ],
   },
   {
     id: 'iap',
     title: 'Article 7 (Billing, Renewal, Cancellation, and Refunds)',
     paragraphs: [
-      'Purchase, billing, and payment for paid plans (the Premium Plan and the Premium + Coaching Plan; hereinafter the same) are made through Apple In-App Purchase.',
+      'Purchase, billing, and payment for paid plans (the Library Plan and the Library + Lesson Plan; hereinafter the same) are made through Apple In-App Purchase.',
       'If a free trial is offered, timing of the first charge, cancellation, and other conditions follow the App Store display and Apple’s terms. Cancelling during the trial may result in no charge, as described by Apple.',
       'Paid plans automatically renew according to the plan selected on the App Store (monthly plans renew every month; existing annual plans renew every year) unless the user cancels.',
       'Management, cancellation, and billing methods for paid plans follow the user’s Apple Account or App Store subscription settings.',
@@ -671,7 +671,7 @@ const iosTermsEn: TermsArticle[] = [
 
 const webHighlightsJa: string[] = [
   '本サービスはジャズ学習支援を目的としたウェブサービスです。',
-  '有料プランはプレミアム（月額2,980円（税込））と上位プランのプレミアム＋コーチング（月額5,980円（税込））です。7日間無料トライアルはFree会員からのプレミアム＋コーチング初回申込時のみ対象となります（既存プレミアム会員からのアップグレード・過去の無料体験利用済みは対象外。年額プランは新規受付終了、既存契約者のみ継続・月額変更可）。',
+  '有料プランはライブラリ（月額2,980円（税込））と上位プランのライブラリ＋レッスン（月額5,980円（税込））です。7日間無料トライアルはFree会員からのライブラリ＋レッスン初回申込時のみ対象となります（既存ライブラリ会員からのアップグレード・過去の無料体験利用済みは対象外。年額プランは新規受付終了、既存契約者のみ継続・月額変更可）。新規のお申込みは、日本国内ではライブラリ＋レッスンプラン、日本国外ではライブラリプランのみ受け付けます。',
   'お支払いはStripeまたはLemon Squeezy等を通じて行い、トライアル終了後は月額プランは1か月単位、年額プランは1年単位で自動更新されます。解約は次回更新前までに所定の手続きが必要です。',
   '実況配信・動画投稿は原則として許可されています（第9条）。有料コンテンツを含む配信も可能です。',
   '禁止事項、免責、個人情報の取扱いは本規約およびプライバシーポリシーに従います。',
@@ -679,7 +679,7 @@ const webHighlightsJa: string[] = [
 
 const webHighlightsEn: string[] = [
   'The Service is a web-based platform for jazz learning support.',
-  'Paid plans are Premium (¥2,980/month tax incl. or $12.99/month) and Premium + Coaching (¥5,980/month tax incl. or $39.99/month). The 7-day free trial applies only to eligible first-time Premium + Coaching signups from a Free account (not available for upgrades from Premium or if previously used). Annual plans are closed to new signups; existing annual subscribers remain active until cancelled or switched to monthly.',
+  'Paid plans are Library (¥2,980/month tax incl. or $12.99/month) and Library + Lesson (¥5,980/month tax incl.). The 7-day free trial applies only to eligible first-time Library + Lesson signups from a Free account (not available for upgrades from Library or if previously used). Annual plans are closed to new signups; existing annual subscribers remain active until cancelled or switched to monthly. New signups are limited to Library + Lesson in Japan and to Library outside Japan.',
   'Payment is processed through Stripe, Lemon Squeezy, or other designated processors; after any trial, monthly plans renew every month and annual plans renew every year. Cancel before the next renewal as instructed.',
   'Live streaming and video uploads are generally permitted (Article 9), including paid plan content.',
   'Prohibited conduct, disclaimers, and personal data handling are governed by these Terms and the Privacy Policy.',
@@ -687,7 +687,7 @@ const webHighlightsEn: string[] = [
 
 const iosHighlightsJa: string[] = [
   '本アプリはジャズ学習支援を目的としたiOSアプリです。',
-  '有料プランはプレミアム（月額）と上位プランのプレミアム＋コーチング（月額）の2種類で、価格は利用時点のApp Storeの表示に従います（年額プレミアムは新規受付終了、既存契約者のみ継続・月額変更可）。7日間無料トライアルはプレミアム＋コーチングの初回申込時のみ対象となります（同一サブスクリプショングループでの利用履歴等により対象外となる場合あり）。',
+  '有料プランはライブラリ（月額）と上位プランのライブラリ＋レッスン（月額）の2種類で、価格は利用時点のApp Storeの表示に従います（年額ライブラリは新規受付終了、既存契約者のみ継続・月額変更可）。7日間無料トライアルはライブラリ＋レッスンの初回申込時のみ対象となります（同一サブスクリプショングループでの利用履歴等により対象外となる場合あり）。新規のお申込みは、日本国内ではライブラリ＋レッスンプラン、日本国外ではライブラリプランのみ受け付けます。',
   '課金・解約・返金はAppleのIn-App PurchaseおよびApp Storeの設定に従います。アプリを削除しただけではサブスクリプションは解約されません。',
   '実況配信・動画投稿は原則として許可されています（第9条）。有料コンテンツを含む配信も可能です。',
   '個人情報はiOS版プライバシーポリシーに従います。',
@@ -695,16 +695,16 @@ const iosHighlightsJa: string[] = [
 
 const iosHighlightsEn: string[] = [
   'The App is an iOS application for jazz learning support.',
-  'Paid plans are Premium (monthly) and the higher-tier Premium + Coaching (monthly); pricing follows the App Store display at the time of purchase (the annual Premium plan is closed to new signups; existing annual subscribers may continue or switch to monthly). A seven-day free trial applies only to eligible first-time Premium + Coaching signups (subject to Apple’s eligibility rules for the subscription group).',
+  'Paid plans are Library (monthly) and the higher-tier Library + Lesson (monthly); pricing follows the App Store display at the time of purchase (the annual Library plan is closed to new signups; existing annual subscribers may continue or switch to monthly). A seven-day free trial applies only to eligible first-time Library + Lesson signups (subject to Apple’s eligibility rules for the subscription group). New signups are limited to Library + Lesson in Japan and to Library outside Japan.',
   'Billing, cancellation, and refunds follow Apple In-App Purchase and App Store settings. Deleting the App does not cancel the subscription.',
   'Live streaming and video uploads are generally permitted (Article 9), including paid plan content.',
   'Personal information is handled under the iOS Privacy Policy.',
 ];
 
-const LAST_UPDATED = '2026年7月5日';
-const LAST_UPDATED_EN = 'July 5, 2026';
+const LAST_UPDATED = '2027年1月1日';
+const LAST_UPDATED_EN = 'January 1, 2027';
 
-const LAST_UPDATED_DE = '5. Juli 2026';
+const LAST_UPDATED_DE = '1. Januar 2027';
 
 const webTermsDe: TermsArticle[] = [
   {
@@ -730,7 +730,7 @@ const webTermsDe: TermsArticle[] = [
     points: [
       '„Nutzer“ bezeichnet jede Person, die den Dienst aufruft, sich registriert oder ihn nutzt.',
       '„Mitglied“ bezeichnet eine Person, die die Registrierung in der vom Unternehmen vorgesehenen Weise abgeschlossen hat und bestätigt wurde.',
-      '„Premium-Plan“ bezeichnet den kostenpflichtigen Basisplan des Unternehmens; „Premium + Coaching-Plan“ bezeichnet den höherwertigen Plan, der Premium-Funktionen mit persönlichem Coaching kombiniert.',
+      '„Bibliothek-Plan“ bezeichnet den kostenpflichtigen Basisplan des Unternehmens; „Bibliothek + Lektionen-Plan“ bezeichnet den höherwertigen Plan, der Bibliothek-Funktionen mit persönlichem Lektionen kombiniert.',
       '„Inhalte“ bezeichnet sämtliche im Dienst bereitgestellten Informationen, einschließlich Text, Audio, Bildern, Videos, Noten, Daten, Lehrmaterialien und Auswertungsergebnissen.',
     ],
   },
@@ -768,8 +768,8 @@ const webTermsDe: TermsArticle[] = [
     id: 'fees',
     title: 'Artikel 6 (Entgelte)',
     paragraphs: [
-      'Für Neuanmeldungen stehen der Premium-Plan (¥2,980/Monat inkl. Steuer oder $12.99/Monat) und der höherwertige Premium + Coaching-Plan (¥5,980/Monat inkl. Steuer oder $39.99/Monat) je nach Kontowährung zur Verfügung (bestehende monatliche Stripe Premium-Mitglieder können sofort gegen anteilige Berechnung upgraden). Jahrespläne (¥34,800/Jahr oder $99.99/Jahr) sind für Neuanmeldungen geschlossen; bestehende Jahresabonnenten laufen zu ihren aktuellen Bedingungen weiter.',
-      'Berechtigte Nutzer können ausschließlich bei der erstmaligen Anmeldung für den Premium + Coaching-Plan von einem Free-Konto eine 7-tägige kostenlose Testphase („Testphase“) erhalten. Einzelne Premium-Anmeldungen, Upgrades von einem bestehenden Premium-Plan sowie Nutzer mit bereits genutzter Testphase sind nicht berechtigt.',
+      'Für Neuanmeldungen stehen der Bibliothek-Plan (¥2,980/Monat inkl. Steuer oder $12.99/Monat) und der höherwertige Bibliothek + Lektionen-Plan (¥5,980/Monat inkl. Steuer) je nach Kontowährung zur Verfügung (bestehende monatliche Stripe Bibliothek-Mitglieder können sofort gegen anteilige Berechnung upgraden). Jahrespläne (¥34,800/Jahr oder $99.99/Jahr) sind für Neuanmeldungen geschlossen; bestehende Jahresabonnenten laufen zu ihren aktuellen Bedingungen weiter. Neuanmeldungen sind in Japan nur für Bibliothek + Lektionen und außerhalb Japans nur für Bibliothek möglich.',
+      'Berechtigte Nutzer können ausschließlich bei der erstmaligen Anmeldung für den Bibliothek + Lektionen-Plan von einem Free-Konto eine 7-tägige kostenlose Testphase („Testphase“) erhalten. Einzelne Bibliothek-Anmeldungen, Upgrades von einem bestehenden Bibliothek-Plan sowie Nutzer mit bereits genutzter Testphase sind nicht berechtigt.',
       'Die Preise werden auf dem Antrags-, Bestell- oder Checkout-Bildschirm angegeben.',
       'Das Unternehmen kann Preise bei Bedarf anpassen und informiert Nutzer vorab in angemessener Weise über Zeitpunkt und Inhalt der Änderung.',
     ],
@@ -898,7 +898,7 @@ const iosTermsDe: TermsArticle[] = [
     points: [
       '„Nutzer“ bezeichnet jede Person, die die App herunterlädt, aufruft oder nutzt.',
       '„Mitglied“ bezeichnet eine Person mit abgeschlossener Kontoregistrierung.',
-      '„Premium-Plan“ bezeichnet das kostenpflichtige Basis-Abo in der App; „Premium + Coaching-Plan“ bezeichnet das höherwertige Abo mit persönlichem Coaching.',
+      '„Bibliothek-Plan“ bezeichnet das kostenpflichtige Basis-Abo in der App; „Bibliothek + Lektionen-Plan“ bezeichnet das höherwertige Abo mit persönlichem Lektionen.',
       '„Inhalte“ bezeichnet sämtliche in der App bereitgestellten Texte, Audiodaten, Bilder, Videos, Noten, Daten, Lehrmaterialien und Auswertungen.',
     ],
   },
@@ -930,9 +930,9 @@ const iosTermsDe: TermsArticle[] = [
     id: 'fees',
     title: 'Artikel 6 (Entgelte)',
     paragraphs: [
-      'Für Neuanmeldungen in der App stehen der Premium-Plan (monatlich) und der höherwertige Premium + Coaching-Plan (monatlich) als automatisch verlängernde App Store-Abos zur Verfügung. Der jährliche Premium-Plan ist für Neuanmeldungen geschlossen.',
+      'Für Neuanmeldungen in der App stehen der Bibliothek-Plan (monatlich) und der höherwertige Bibliothek + Lektionen-Plan (monatlich) als automatisch verlängernde App Store-Abos zur Verfügung. Der jährliche Bibliothek-Plan ist für Neuanmeldungen geschlossen.',
       'Der jeweils gültige Preis richtet sich nach der Anzeige im App Store zum Kaufzeitpunkt (ggf. inkl. Steuer) und kann je nach Land, Währung und Apple-Preisgestaltung variieren.',
-      'Eine 7-tägige kostenlose Testphase gilt ausschließlich für berechtigte Erst-Anmeldungen für Premium + Coaching. Die Berechtigung richtet sich nach den Regeln von Apple für die Abo-Gruppe.',
+      'Eine 7-tägige kostenlose Testphase gilt ausschließlich für berechtigte Erst-Anmeldungen für Bibliothek + Lektionen. Die Berechtigung richtet sich nach den Regeln von Apple für die Abo-Gruppe.',
     ],
   },
   {
@@ -1012,7 +1012,7 @@ const iosTermsDe: TermsArticle[] = [
 const webHighlightsDe: string[] = [
   'Hinweis: Im Zweifel sind die japanische bzw. englische Originalfassung rechtlich maßgeblich.',
   'Der Dienst ist eine webbasierte Plattform zum Jazz-Lernen.',
-  'Kostenpflichtige Pläne sind Premium (¥2,980/Monat oder $12.99/Monat) und Premium + Coaching (¥5,980/Monat oder $39.99/Monat). Die 7-tägige Testphase gilt nur für berechtigte Erst-Anmeldungen für Premium + Coaching von einem Free-Konto.',
+  'Kostenpflichtige Pläne sind Bibliothek (¥2,980/Monat oder $12.99/Monat) und Bibliothek + Lektionen (¥5,980/Monat). Die 7-tägige Testphase gilt nur für berechtigte Erst-Anmeldungen für Bibliothek + Lektionen von einem Free-Konto. Neuanmeldungen sind in Japan nur für Bibliothek + Lektionen und außerhalb Japans nur für Bibliothek möglich.',
   'Die Abrechnung erfolgt über Stripe oder Lemon Squeezy mit automatischer Verlängerung. Kündigung ist jederzeit vor dem nächsten Verlängerungsdatum möglich.',
   'Streaming und Video-Uploads sind grundsätzlich erlaubt (Artikel 9).',
 ];
@@ -1020,12 +1020,12 @@ const webHighlightsDe: string[] = [
 const iosHighlightsDe: string[] = [
   'Hinweis: Im Zweifel sind die japanische bzw. englische Originalfassung rechtlich maßgeblich.',
   'Die App ist eine iOS-Anwendung zum Jazz-Lernen.',
-  'Kostenpflichtige Pläne sind Premium (monatlich) und Premium + Coaching (monatlich) gemäß der Anzeige im App Store.',
+  'Kostenpflichtige Pläne sind Bibliothek (monatlich) und Bibliothek + Lektionen (monatlich) gemäß der Anzeige im App Store.',
   'Abrechnung, Kündigung und Erstattungen erfolgen über Apple In-App Purchase. Das Löschen der App kündigt das Abo nicht.',
   'Streaming und Video-Uploads sind grundsätzlich erlaubt (Artikel 9).',
 ];
 
-const LAST_UPDATED_FR = '5 juillet 2026';
+const LAST_UPDATED_FR = '1er janvier 2027';
 
 const webTermsFr: TermsArticle[] = [
   {
@@ -1051,7 +1051,7 @@ const webTermsFr: TermsArticle[] = [
     points: [
       '« Utilisateur » désigne toute personne qui consulte, s’inscrit ou utilise le Service.',
       '« Membre » désigne toute personne ayant achevé son inscription selon les modalités fixées par la Société.',
-      '« Plan Premium » désigne l’offre payante de base ; « Plan Premium + Coaching » désigne l’offre supérieure incluant un coaching personnalisé.',
+      '« Plan Bibliothèque » désigne l’offre payante de base ; « Plan Bibliothèque + Leçons » désigne l’offre supérieure incluant des leçons personnalisées.',
       '« Contenu » désigne l’ensemble des textes, audios, images, vidéos, partitions, données, supports pédagogiques et résultats d’évaluation.',
     ],
   },
@@ -1083,8 +1083,8 @@ const webTermsFr: TermsArticle[] = [
     id: 'fees',
     title: 'Article 6 (Tarifs)',
     paragraphs: [
-      'Les offres ouvertes aux nouvelles inscriptions sont le Plan Premium (¥2,980/mois ou $12.99/mois) et le Plan Premium + Coaching (¥5,980/mois ou $39.99/mois), selon la devise du compte (mise à niveau immédiate au prorata pour les abonnés mensuels Stripe Premium). Les plans annuels sont fermés aux nouvelles inscriptions.',
-      'Un essai gratuit de 7 jours peut être accordé uniquement lors d’une première souscription à Premium + Coaching depuis un compte Free.',
+      'Les offres ouvertes aux nouvelles inscriptions sont le Plan Bibliothèque (¥2,980/mois ou $12.99/mois) et le Plan Bibliothèque + Leçons (¥5,980/mois), selon la devise du compte (mise à niveau immédiate au prorata pour les abonnés mensuels Stripe Bibliothèque). Les plans annuels sont fermés aux nouvelles inscriptions. Les nouvelles souscriptions sont limitées à Bibliothèque + Leçons au Japon et à Bibliothèque hors du Japon.',
+      'Un essai gratuit de 7 jours peut être accordé uniquement lors d’une première souscription à Bibliothèque + Leçons depuis un compte Free.',
       'Les tarifs sont affichés sur l’écran de souscription ou de paiement.',
     ],
   },
@@ -1159,7 +1159,7 @@ const webTermsFr: TermsArticle[] = [
   },
 ];
 
-const LAST_UPDATED_ZH_HANT = '2026年7月5日';
+const LAST_UPDATED_ZH_HANT = '2027年1月1日';
 
 const webTermsZhHant: TermsArticle[] = [
   {
@@ -1185,7 +1185,7 @@ const webTermsZhHant: TermsArticle[] = [
     points: [
       '「使用者」係指瀏覽、註冊或使用本服務之任何人。',
       '「會員」係指依本公司規定方式完成註冊並經本公司核准之人。',
-      '「Premium 方案」係指本公司透過本服務提供之基礎付費方案；「Premium + Coaching 方案」係指結合 Premium 功能與個人教練之進階付費方案。',
+      '「資料庫方案」係指本公司透過本服務提供之基礎付費方案；「資料庫＋課程方案」係指結合資料庫功能與課程之進階付費方案。',
       '「內容」係指本服務所提供之一切資訊，包括文字、音訊、圖片、影片、樂譜、資料、教材與評分結果。',
     ],
   },
@@ -1223,8 +1223,8 @@ const webTermsZhHant: TermsArticle[] = [
     id: 'fees',
     title: '第 6 條（費用）',
     paragraphs: [
-      '目前開放新訂閱之付費方案為 Premium 方案（含稅 ¥2,980/月 或 $12.99/月）及進階之 Premium + Coaching 方案（含稅 ¥5,980/月 或 $39.99/月），依帳號計費幣別而定（現有 Stripe 月繳 Premium 會員可立即升級，並於升級時依比例補收差額）。年繳方案（含稅 ¥34,800/年 或 $99.99/年）已停止受理新訂閱；現有年繳會員於取消或改為月繳前仍依原條件續約。',
-      '符合資格之使用者僅於自 Free 帳號首次訂閱 Premium + Coaching 方案時，得享有 7 天免費試用期（以下稱「試用」）。單獨訂閱 Premium、自現有 Premium 方案升級、曾使用過免費試用者及其他不符資格者，不適用本試用。',
+      '目前開放新訂閱之付費方案為資料庫方案（含稅 ¥2,980/月 或 $12.99/月）及進階之資料庫＋課程方案（含稅 ¥5,980/月），依帳號計費幣別而定（現有 Stripe 月繳資料庫會員可立即升級，並於升級時依比例補收差額）。年繳方案（含稅 ¥34,800/年 或 $99.99/年）已停止受理新訂閱；現有年繳會員於取消或改為月繳前仍依原條件續約。新訂閱在日本僅限資料庫＋課程方案，在日本以外地區僅限資料庫方案。',
+      '符合資格之使用者僅於自 Free 帳號首次訂閱資料庫＋課程方案時，得享有 7 天免費試用期（以下稱「試用」）。單獨訂閱資料庫、自現有資料庫方案升級、曾使用過免費試用者及其他不符資格者，不適用本試用。',
       '各項費用將顯示於申請畫面、結帳畫面或本公司指定之其他方式。',
       '本公司得於必要時調整費用；調整時將以合理方式事前通知生效日期及變更內容。',
     ],
@@ -1233,7 +1233,7 @@ const webTermsZhHant: TermsArticle[] = [
     id: 'payment',
     title: '第 7 條（付款、自動續約與取消）',
     paragraphs: [
-      '付費方案（Premium 方案及 Premium + Coaching 方案，下同）之付款係透過 Stripe、Lemon Squeezy 或本公司指定之其他金流服務商辦理。',
+      '付費方案（資料庫方案及資料庫＋課程方案，下同）之付款係透過 Stripe、Lemon Squeezy 或本公司指定之其他金流服務商辦理。',
       '若享有試用，首次扣款日為試用期結束之翌日，並依訂閱時所選方案自動續約（月繳方案每月續約、年繳方案每年續約）。若使用者於試用期間依本公司規定方式完成取消，將不予收費。',
       '若未享有試用，付費方案自完成訂閱之日起依所選方案自動續約，並相應收取首期費用。',
       '除非使用者於下次續約日前依本公司規定方式完成取消，否則方案將依相同條件自動續約。',
@@ -1301,7 +1301,7 @@ const webTermsZhHant: TermsArticle[] = [
     title: '第 13 條（退出會員）',
     paragraphs: [
       '會員得依本公司規定方式辦理退會。',
-      '取消付費方案（Premium 方案或 Premium + Coaching 方案）與刪除帳號可能需要分別辦理。',
+      '取消付費方案（資料庫方案或資料庫＋課程方案）與刪除帳號可能需要分別辦理。',
     ],
   },
   {
@@ -1353,7 +1353,7 @@ const iosTermsZhHant: TermsArticle[] = [
     points: [
       '「使用者」係指下載、瀏覽或使用本 App 之任何人。',
       '「會員」係指依本公司規定方式完成帳號註冊之人。',
-      '「Premium 方案」係指本 App 內提供之基礎付費自動續訂方案；「Premium + Coaching 方案」係指結合 Premium 功能與個人教練之進階付費自動續訂方案。',
+      '「資料庫方案」係指本 App 內提供之基礎付費自動續訂方案；「資料庫＋課程方案」係指結合資料庫功能與課程之進階付費自動續訂方案。',
       '「內容」係指本 App 所提供之一切資訊，包括文字、音訊、圖片、影片、樂譜、資料、教材與評分結果。',
     ],
   },
@@ -1392,18 +1392,18 @@ const iosTermsZhHant: TermsArticle[] = [
     id: 'fees',
     title: '第 6 條（費用）',
     paragraphs: [
-      '本 App 內開放新訂閱之付費方案為 Premium 方案（月繳）及進階之 Premium + Coaching 方案（月繳），均為 App Store 自動續訂方案。年繳 Premium 方案已停止受理新訂閱，僅現有年繳會員得繼續使用或改為月繳方案。',
+      '本 App 內開放新訂閱之付費方案為資料庫方案（月繳）及進階之資料庫＋課程方案（月繳），均為 App Store 自動續訂方案。年繳資料庫方案已停止受理新訂閱，僅現有年繳會員得繼續使用或改為月繳方案。',
       '各付費方案之費用以 App Store 顯示予使用者之金額為準。',
       '實際扣款金額依購買當時 App Store 之顯示為準（如有標示含稅亦同）。',
       '顯示價格可能因國家或地區、幣別、稅制、Apple 定價或其他因素而異。',
-      '7 天免費試用（或同等首次優惠）僅適用於符合資格且首次訂閱 Premium + Coaching 方案之使用者。曾於同一訂閱群組使用過付費方案或免費試用者不具資格。資格認定與優惠條件依 Apple 判定及購買當時 App Store 顯示為準。',
+      '7 天免費試用（或同等首次優惠）僅適用於符合資格且首次訂閱資料庫＋課程方案之使用者。曾於同一訂閱群組使用過付費方案或免費試用者不具資格。資格認定與優惠條件依 Apple 判定及購買當時 App Store 顯示為準。',
     ],
   },
   {
     id: 'iap',
     title: '第 7 條（計費、續約、取消與退款）',
     paragraphs: [
-      '付費方案（Premium 方案及 Premium + Coaching 方案，下同）之購買、計費與付款均透過 Apple App 內購買辦理。',
+      '付費方案（資料庫方案及資料庫＋課程方案，下同）之購買、計費與付款均透過 Apple App 內購買辦理。',
       '若提供免費試用，首次扣款時間、取消方式及其他條件均依 App Store 顯示及 Apple 條款為準。',
       '除非使用者主動取消，付費方案將依於 App Store 所選方案自動續約（月繳方案每月續約；現有年繳方案每年續約）。',
       '付費方案之管理、取消與計費方式依使用者之 Apple 帳號或 App Store 訂閱設定辦理。',
@@ -1503,7 +1503,7 @@ const iosTermsZhHant: TermsArticle[] = [
 const webHighlightsZhHant: string[] = [
   '若條文解釋有歧異，以日文或英文原文為法律效力準據。',
   '本服務為支援爵士樂學習的網頁平台。',
-  '付費方案為 Premium（含稅 ¥2,980/月 或 $12.99/月）及 Premium + Coaching（含稅 ¥5,980/月 或 $39.99/月）。7 天免費試用僅限 Free 帳號首次訂閱 Premium + Coaching。',
+  '付費方案為資料庫（含稅 ¥2,980/月 或 $12.99/月）及資料庫＋課程（含稅 ¥5,980/月）。7 天免費試用僅限 Free 帳號首次訂閱資料庫＋課程。新訂閱在日本僅限資料庫＋課程方案，在日本以外地區僅限資料庫方案。',
   '透過 Stripe 或 Lemon Squeezy 付款並自動續約，可於下次續約前依規定方式取消。',
   '原則上允許直播與影片投稿（第 9 條），亦包含付費內容。',
 ];
@@ -1511,13 +1511,13 @@ const webHighlightsZhHant: string[] = [
 const iosHighlightsZhHant: string[] = [
   '若條文解釋有歧異，以日文或英文原文為法律效力準據。',
   '本 App 為支援爵士樂學習的 iOS 應用程式。',
-  '付費方案為 Premium（月繳）與 Premium + Coaching（月繳），價格依購買時 App Store 顯示為準。',
+  '付費方案為資料庫（月繳）與資料庫＋課程（月繳），價格依購買時 App Store 顯示為準。',
   '計費、取消與退款均依 Apple App 內購買與 App Store 設定辦理；僅刪除 App 不會取消訂閱。',
   '原則上允許直播與影片投稿（第 9 條），亦包含付費內容。',
 ];
 
 
-const LAST_UPDATED_IT = '5 luglio 2026';
+const LAST_UPDATED_IT = '1 gennaio 2027';
 
 const webTermsIt: TermsArticle[] = [
   {
@@ -1543,7 +1543,7 @@ const webTermsIt: TermsArticle[] = [
     points: [
       '«Utente» indica chiunque consulti, si registri o utilizzi il Servizio.',
       '«Membro» indica chi ha completato la registrazione secondo le modalità stabilite dalla Società ed è stato approvato dalla stessa.',
-      '«Piano Premium» indica il piano a pagamento base offerto dalla Società tramite il Servizio; «Piano Premium + Coaching» indica il piano superiore che unisce le funzioni Premium al coaching personale.',
+      '«Piano Libreria» indica il piano a pagamento base offerto dalla Società tramite il Servizio; «Piano Libreria + Lezioni» indica il piano superiore che unisce le funzioni Libreria alle lezioni personali.',
       '«Contenuti» indica tutte le informazioni fornite sul Servizio, inclusi testi, audio, immagini, video, spartiti, dati, materiali didattici e risultati di valutazione.',
     ],
   },
@@ -1581,8 +1581,8 @@ const webTermsIt: TermsArticle[] = [
     id: 'fees',
     title: 'Articolo 6 (Tariffe)',
     paragraphs: [
-      'I piani a pagamento aperti alle nuove iscrizioni sono il Piano Premium (¥2,980/mese tasse incluse o $12.99/mese) e il Piano Premium + Coaching (¥5,980/mese tasse incluse o $39.99/mese), in base alla valuta di fatturazione dell’account (gli abbonati mensili Stripe Premium possono effettuare subito l’upgrade pagando la differenza proporzionale). I piani annuali (¥34,800/anno tasse incluse o $99.99/anno) sono chiusi alle nuove iscrizioni; gli abbonati annuali esistenti proseguono alle condizioni attuali fino a disdetta o passaggio al mensile.',
-      'Gli utenti idonei possono usufruire di una prova gratuita di sette giorni (la «Prova») solo alla prima iscrizione al Piano Premium + Coaching da un account Free. Non sono idonei gli abbonamenti al solo Premium, gli upgrade da un Piano Premium esistente e gli utenti che hanno già utilizzato una prova gratuita.',
+      'I piani a pagamento aperti alle nuove iscrizioni sono il Piano Libreria (¥2,980/mese tasse incluse o $12.99/mese) e il Piano Libreria + Lezioni (¥5,980/mese tasse incluse), in base alla valuta di fatturazione dell’account (gli abbonati mensili Stripe Libreria possono effettuare subito l’upgrade pagando la differenza proporzionale). I piani annuali (¥34,800/anno tasse incluse o $99.99/anno) sono chiusi alle nuove iscrizioni; gli abbonati annuali esistenti proseguono alle condizioni attuali fino a disdetta o passaggio al mensile. Le nuove iscrizioni sono limitate a Libreria + Lezioni in Giappone e a Libreria fuori dal Giappone.',
+      'Gli utenti idonei possono usufruire di una prova gratuita di sette giorni (la «Prova») solo alla prima iscrizione al Piano Libreria + Lezioni da un account Free. Non sono idonei gli abbonamenti al solo Libreria, gli upgrade da un Piano Libreria esistente e gli utenti che hanno già utilizzato una prova gratuita.',
       'Le tariffe sono indicate nella schermata di iscrizione, nella schermata di pagamento o tramite altri mezzi stabiliti dalla Società.',
       'La Società può modificare le tariffe quando necessario, informando preventivamente gli utenti con mezzi ragionevoli circa la data di decorrenza e il contenuto della modifica.',
     ],
@@ -1591,7 +1591,7 @@ const webTermsIt: TermsArticle[] = [
     id: 'payment',
     title: 'Articolo 7 (Pagamento, rinnovo e disdetta)',
     paragraphs: [
-      'Il pagamento dei piani a pagamento (Piano Premium e Piano Premium + Coaching; di seguito lo stesso) avviene tramite Stripe, Lemon Squeezy o altri fornitori di pagamento designati dalla Società.',
+      'Il pagamento dei piani a pagamento (Piano Libreria e Piano Libreria + Lezioni; di seguito lo stesso) avviene tramite Stripe, Lemon Squeezy o altri fornitori di pagamento designati dalla Società.',
       'In caso di Prova, il primo addebito avviene il giorno successivo alla scadenza della Prova e il piano si rinnova automaticamente secondo la cadenza scelta (mensile ogni mese; annuale ogni anno). Se l’utente completa la disdetta secondo le modalità previste durante la Prova, non viene addebitato alcun importo.',
       'In assenza di Prova, il piano a pagamento si rinnova automaticamente dal giorno di attivazione secondo la cadenza scelta, con addebito della prima quota.',
       'Salvo disdetta completata prima della data di rinnovo successivo secondo le modalità stabilite dalla Società, il piano si rinnova alle stesse condizioni.',
@@ -1659,7 +1659,7 @@ const webTermsIt: TermsArticle[] = [
     title: 'Articolo 13 (Recesso ed eliminazione account)',
     paragraphs: [
       'I Membri possono chiudere il proprio account secondo la procedura prevista dalla Società.',
-      'La disdetta di un piano a pagamento (Piano Premium o Piano Premium + Coaching) e l’eliminazione dell’account possono richiedere procedure distinte.',
+      'La disdetta di un piano a pagamento (Piano Libreria o Piano Libreria + Lezioni) e l’eliminazione dell’account possono richiedere procedure distinte.',
     ],
   },
   {
@@ -1711,7 +1711,7 @@ const iosTermsIt: TermsArticle[] = [
     points: [
       '«Utente» indica chiunque scarichi, consulti o utilizzi l’App.',
       '«Membro» indica chi ha completato la registrazione dell’account secondo le modalità stabilite dalla Società.',
-      '«Piano Premium» indica l’abbonamento mensile base con rinnovo automatico offerto nell’App; «Piano Premium + Coaching» indica l’abbonamento superiore che combina le funzioni Premium con il coaching personale.',
+      '«Piano Libreria» indica l’abbonamento mensile base con rinnovo automatico offerto nell’App; «Piano Libreria + Lezioni» indica l’abbonamento superiore che combina le funzioni Libreria con le lezioni personali.',
       '«Contenuti» indica tutte le informazioni fornite nell’App, inclusi testi, audio, immagini, video, spartiti, dati, materiali didattici e risultati di valutazione.',
     ],
   },
@@ -1750,11 +1750,11 @@ const iosTermsIt: TermsArticle[] = [
     id: 'fees',
     title: 'Articolo 6 (Tariffe)',
     paragraphs: [
-      'I piani a pagamento aperti alle nuove iscrizioni nell’App sono il Piano Premium (mensile) e il Piano Premium + Coaching (mensile), entrambi offerti come abbonamenti App Store a rinnovo automatico. Il Piano Premium annuale è chiuso alle nuove iscrizioni; solo gli abbonati annuali esistenti possono mantenerlo o passare al piano mensile.',
+      'I piani a pagamento aperti alle nuove iscrizioni nell’App sono il Piano Libreria (mensile) e il Piano Libreria + Lezioni (mensile), entrambi offerti come abbonamenti App Store a rinnovo automatico. Il Piano Libreria annuale è chiuso alle nuove iscrizioni; solo gli abbonati annuali esistenti possono mantenerlo o passare al piano mensile.',
       'Il prezzo di ciascun piano a pagamento è l’importo mostrato all’utente sull’App Store.',
       'L’importo addebitato segue quanto mostrato sull’App Store al momento dell’acquisto (tasse incluse ove indicato).',
       'Il prezzo mostrato può variare in base a Paese o area geografica, valuta, norme fiscali, listini Apple o altri fattori.',
-      'Una prova gratuita di sette giorni (o offerta introduttiva equivalente) è disponibile solo per i primi abbonamenti idonei al Piano Premium + Coaching. Non sono idonei gli utenti che hanno già utilizzato un piano a pagamento o una prova gratuita nello stesso gruppo di abbonamenti. Idoneità e condizioni seguono la valutazione di Apple e quanto indicato sull’App Store al momento dell’acquisto.',
+      'Una prova gratuita di sette giorni (o offerta introduttiva equivalente) è disponibile solo per i primi abbonamenti idonei al Piano Libreria + Lezioni. Non sono idonei gli utenti che hanno già utilizzato un piano a pagamento o una prova gratuita nello stesso gruppo di abbonamenti. Idoneità e condizioni seguono la valutazione di Apple e quanto indicato sull’App Store al momento dell’acquisto.',
     ],
   },
   {
@@ -1861,7 +1861,7 @@ const iosTermsIt: TermsArticle[] = [
 const webHighlightsIt: string[] = [
   'Nota: in caso di discrepanze, fanno legalmente fede le versioni originali in giapponese o inglese.',
   'Il Servizio è una piattaforma web dedicata allo studio del jazz.',
-  'Piani: Premium (¥2,980/mese o $12.99/mese) e Premium + Coaching (¥5,980/mese o $39.99/mese). La prova gratuita di 7 giorni si applica solo alla prima iscrizione a Premium + Coaching da un account Free.',
+  'Piani: Libreria (¥2,980/mese o $12.99/mese) e Libreria + Lezioni (¥5,980/mese). La prova gratuita di 7 giorni si applica solo alla prima iscrizione a Libreria + Lezioni da un account Free. Le nuove iscrizioni sono limitate a Libreria + Lezioni in Giappone e a Libreria fuori dal Giappone.',
   'Pagamento tramite Stripe o Lemon Squeezy con rinnovo automatico. Disdetta possibile prima della scadenza successiva.',
   'Streaming e pubblicazione di video sono in linea di principio consentiti (Articolo 9), anche per contenuti a pagamento.',
 ];
@@ -1869,12 +1869,12 @@ const webHighlightsIt: string[] = [
 const iosHighlightsIt: string[] = [
   'Nota: in caso di discrepanze, fanno legalmente fede le versioni originali in giapponese o inglese.',
   'L’App è un’applicazione iOS dedicata allo studio del jazz.',
-  'Piani: Premium (mensile) e Premium + Coaching (mensile) al prezzo mostrato sull’App Store.',
+  'Piani: Libreria (mensile) e Libreria + Lezioni (mensile) al prezzo mostrato sull’App Store.',
   'Fatturazione, disdetta e rimborsi seguono Apple In-App Purchase. Eliminare l’App non annulla l’abbonamento.',
   'Streaming e pubblicazione di video sono in linea di principio consentiti (Articolo 9), anche per contenuti a pagamento.',
 ];
 
-const LAST_UPDATED_KO = '2026년 7월 5일';
+const LAST_UPDATED_KO = '2027년 1월 1일';
 
 const webTermsKo: TermsArticle[] = [
   {
@@ -1900,7 +1900,7 @@ const webTermsKo: TermsArticle[] = [
     points: [
       '“이용자”란 서비스를 보거나, 등록하거나, 이용하는 자를 의미합니다.',
       '“회원”이라 함은 회사가 정한 방법에 따라 등록을 완료하고 회사의 승인을 받은 자를 말합니다.',
-      '“프리미엄 플랜”이란 회사가 서비스를 통해 제공하는 기본 유료 플랜을 의미하며, “프리미엄+코칭 플랜”은 프리미엄 기능과 개인 코칭을 결합한 상위 유료 플랜을 의미합니다.',
+      '“라이브러리 플랜”이란 회사가 서비스를 통해 제공하는 기본 유료 플랜을 의미하며, “라이브러리+레슨 플랜”은 라이브러리 기능과 개인 레슨을 결합한 상위 유료 플랜을 의미합니다.',
       '“콘텐츠”란 텍스트, 오디오, 이미지, 비디오, 점수, 데이터, 교재, 평가결과 등 서비스에서 제공되는 모든 정보를 의미합니다.',
     ],
   },
@@ -1938,8 +1938,8 @@ const webTermsKo: TermsArticle[] = [
     id: 'fees',
     title: '제6조(수수료)',
     paragraphs: [
-      '신규 가입을 위한 유료 플랜은 계정 청구 통화에 따라 프리미엄 플랜(월 세금 포함 2,980엔 또는 월 $12.99)과 상위 프리미엄 + 코칭 플랜(월 세금 포함 5,980엔 또는 월 $39.99)이 있습니다(기존 월간 Stripe 프리미엄 회원은 업그레이드 시 청구되는 비례 배분 차액으로 즉시 업그레이드할 수 있습니다). 연간 요금제(연간 세금 포함 34,800엔 또는 연 99.99달러)는 신규 가입이 마감됩니다. 기존 연간 구독자는 취소하거나 월간 구독으로 전환할 때까지 현재 기간을 유지합니다.',
-      '적격 사용자는 무료 계정에서 프리미엄 + 코칭 플랜에 처음 가입하는 경우에만 7일 무료 평가판 기간("평가판")을 부여받을 수 있습니다. 독립형 프리미엄 가입, 기존 프리미엄 플랜의 업그레이드, 이전에 무료 평가판을 사용한 사용자 및 기타 자격이 없는 사용자는 평가판을 이용할 수 없습니다.',
+      '신규 가입을 위한 유료 플랜은 계정 청구 통화에 따라 라이브러리 플랜(월 세금 포함 2,980엔 또는 월 $12.99)과 상위 라이브러리 + 레슨 플랜(월 세금 포함 5,980엔)이 있습니다(기존 월간 Stripe 라이브러리 회원은 업그레이드 시 청구되는 비례 배분 차액으로 즉시 업그레이드할 수 있습니다). 연간 요금제(연간 세금 포함 34,800엔 또는 연 99.99달러)는 신규 가입이 마감됩니다. 기존 연간 구독자는 취소하거나 월간 구독으로 전환할 때까지 현재 기간을 유지합니다. 신규 가입은 일본에서는 라이브러리 + 레슨, 일본 외 지역에서는 라이브러리만 가능합니다.',
+      '적격 사용자는 무료 계정에서 라이브러리 + 레슨 플랜에 처음 가입하는 경우에만 7일 무료 평가판 기간("평가판")을 부여받을 수 있습니다. 독립형 라이브러리 가입, 기존 라이브러리 플랜의 업그레이드, 이전에 무료 평가판을 사용한 사용자 및 기타 자격이 없는 사용자는 평가판을 이용할 수 없습니다.',
       '수수료는 애플리케이션 화면, 결제 화면 또는 회사가 지정한 기타 수단에 표시됩니다.',
       '회사는 필요한 경우 수수료를 변경할 수 있습니다. 이 경우 회사는 변경사항의 적용일자 및 내용을 합리적인 방법으로 사전에 이용자에게 공지합니다.',
     ],
@@ -1948,7 +1948,7 @@ const webTermsKo: TermsArticle[] = [
     id: 'payment',
     title: '제7조(결제, 갱신 및 취소)',
     paragraphs: [
-      '유료 플랜(프리미엄 플랜 및 프리미엄+코칭 플랜, 이하 동일)에 대한 결제는 Stripe, Lemon Squeezy 또는 기타 회사가 지정한 결제 대행업체를 통해 이루어집니다.',
+      '유료 플랜(라이브러리 플랜 및 라이브러리+레슨 플랜, 이하 동일)에 대한 결제는 Stripe, Lemon Squeezy 또는 기타 회사가 지정한 결제 대행업체를 통해 이루어집니다.',
       '평가판이 승인되면 평가판이 종료된 다음 날 첫 번째 요금이 청구되며, 가입 시 선택한 요금제에 따라 요금제가 자동으로 갱신됩니다(월간 요금제는 매월 갱신, 연간 요금제는 매년 갱신). 평가판 기간 동안 사용자가 회사가 정한 방식으로 취소를 완료하는 경우에는 수수료가 부과되지 않습니다.',
       '평가판이 부여되지 않은 경우 가입 시 선택한 요금제에 따라 사용자가 구독을 완료한 날부터 유료 요금제가 자동으로 갱신되고(월간 요금제는 매월 갱신, 연간 요금제는 매년 갱신) 그에 따라 첫 번째 요금이 부과됩니다.',
       '이용자가 다음 갱신일 이전에 회사가 정한 방법으로 해지 절차를 완료하지 않는 한, 동일한 조건으로 요금제가 갱신됩니다.',
@@ -2016,7 +2016,7 @@ const webTermsKo: TermsArticle[] = [
     title: '제13조(철회)',
     paragraphs: [
       '회원은 회사가 정한 방법에 따라 회원 탈퇴를 할 수 있습니다.',
-      '유료 플랜(프리미엄 플랜 또는 프리미엄 + 코칭 플랜) 해지 및 계정 탈퇴에는 별도의 절차가 필요할 수 있습니다.',
+      '유료 플랜(라이브러리 플랜 또는 라이브러리 + 레슨 플랜) 해지 및 계정 탈퇴에는 별도의 절차가 필요할 수 있습니다.',
     ],
   },
   {
@@ -2068,7 +2068,7 @@ const iosTermsKo: TermsArticle[] = [
     points: [
       '“사용자”란 앱을 다운로드하거나 보거나 사용하는 모든 사람을 의미합니다.',
       '“회원”이라 함은 회사가 정한 방법에 따라 계정등록을 완료한 자를 말합니다.',
-      '"프리미엄 플랜"은 앱 내에서 제공되는 기본 유료 자동 갱신 구독을 의미하고, "프리미엄 + 코칭 플랜"은 프리미엄 기능과 개인 코칭을 결합한 상위 계층의 유료 자동 갱신 구독을 의미합니다.',
+      '"라이브러리 플랜"은 앱 내에서 제공되는 기본 유료 자동 갱신 구독을 의미하고, "라이브러리 + 레슨 플랜"은 라이브러리 기능과 개인 레슨을 결합한 상위 계층의 유료 자동 갱신 구독을 의미합니다.',
       '“콘텐츠”란 텍스트, 오디오, 이미지, 비디오, 점수, 데이터, 교재, 평가 결과 등 앱에서 제공되는 모든 정보를 의미합니다.',
     ],
   },
@@ -2107,18 +2107,18 @@ const iosTermsKo: TermsArticle[] = [
     id: 'fees',
     title: '제6조(수수료)',
     paragraphs: [
-      '앱에서 신규 가입을 위해 열려 있는 유료 플랜은 프리미엄 플랜(월간)과 더 높은 등급의 프리미엄 + 코칭 플랜(월간)이며, 둘 다 자동 갱신 App Store 구독으로 제공됩니다. 연간 프리미엄 플랜은 신규 가입이 종료됩니다. 기존 연간 가입자만 이를 계속하거나 월간 요금제로 전환할 수 있습니다.',
+      '앱에서 신규 가입을 위해 열려 있는 유료 플랜은 라이브러리 플랜(월간)과 더 높은 등급의 라이브러리 + 레슨 플랜(월간)이며, 둘 다 자동 갱신 App Store 구독으로 제공됩니다. 연간 라이브러리 플랜은 신규 가입이 종료됩니다. 기존 연간 가입자만 이를 계속하거나 월간 요금제로 전환할 수 있습니다.',
       '각 유료 플랜의 수수료는 App Store에서 사용자에게 표시되는 금액입니다.',
       '청구되는 금액은 구매 시 App Store 표시에 따릅니다(표시된 경우 세금 포함).',
       '표시되는 가격은 국가나 지역, 통화, 세금 규정, Apple 가격 또는 기타 요인에 따라 다를 수 있습니다.',
-      '7일 무료 평가판(또는 이에 상응하는 입문 제안)은 프리미엄 + 코칭 플랜에 자격을 갖춘 최초 가입자에게만 제공됩니다. 이전에 동일한 구독 그룹에서 유료 요금제 또는 무료 평가판을 사용한 사용자는 대상에서 제외됩니다. 자격 및 제안 조건은 Apple의 결정과 구매 당시 App Store 디스플레이를 따릅니다.',
+      '7일 무료 평가판(또는 이에 상응하는 입문 제안)은 라이브러리 + 레슨 플랜에 자격을 갖춘 최초 가입자에게만 제공됩니다. 이전에 동일한 구독 그룹에서 유료 요금제 또는 무료 평가판을 사용한 사용자는 대상에서 제외됩니다. 자격 및 제안 조건은 Apple의 결정과 구매 당시 App Store 디스플레이를 따릅니다.',
     ],
   },
   {
     id: 'iap',
     title: '제7조(청구, 갱신, 취소 및 환불)',
     paragraphs: [
-      '유료 플랜(프리미엄 플랜, 프리미엄+코칭 플랜, 이하 동일)의 구매, 청구, 결제는 Apple In-App 구매를 통해 이루어집니다.',
+      '유료 플랜(라이브러리 플랜, 라이브러리+레슨 플랜, 이하 동일)의 구매, 청구, 결제는 Apple In-App 구매를 통해 이루어집니다.',
       '무료 평가판이 제공되는 경우 첫 번째 청구 시점, 취소 및 기타 조건은 App Store 표시 및 Apple 약관을 따릅니다. 평가판 기간 동안 취소하면 Apple의 설명에 따라 요금이 부과되지 않을 수 있습니다.',
       '유료 요금제는 사용자가 취소하지 않는 한 App Store에서 선택한 요금제에 따라 자동으로 갱신됩니다(월간 요금제는 매월 갱신, 기존 연간 요금제는 매년 갱신).',
       '유료 요금제의 관리, 취소, 청구 방법은 사용자의 Apple 계정 또는 App Store 구독 설정을 따릅니다.',
@@ -2217,7 +2217,7 @@ const iosTermsKo: TermsArticle[] = [
 
 const webHighlightsKo: string[] = [
   '서비스는 재즈 학습 지원을 위한 웹 기반 플랫폼입니다.',
-  '유료 플랜은 프리미엄(세금 포함 월 2,980엔 또는 월 $12.99) 및 프리미엄 + 코칭(세금 포함 월 5,980엔 또는 월 $39.99)입니다. 7일 무료 평가판은 무료 계정에서 적격한 최초 Premium + 코칭 등록에만 적용됩니다(Premium에서 업그레이드하거나 이전에 사용한 경우에는 사용할 수 없음). 연간 요금제는 신규 가입이 종료됩니다. 기존 연간 구독자는 취소하거나 월간 구독으로 전환할 때까지 활성 상태로 유지됩니다.',
+  '유료 플랜은 라이브러리(세금 포함 월 2,980엔 또는 월 $12.99) 및 라이브러리 + 레슨(세금 포함 월 5,980엔)입니다. 7일 무료 평가판은 무료 계정에서 적격한 최초 라이브러리 + 레슨 등록에만 적용됩니다(라이브러리에서 업그레이드하거나 이전에 사용한 경우에는 사용할 수 없음). 연간 요금제는 신규 가입이 종료됩니다. 기존 연간 구독자는 취소하거나 월간 구독으로 전환할 때까지 활성 상태로 유지됩니다. 신규 가입은 일본에서는 라이브러리 + 레슨, 일본 외 지역에서는 라이브러리만 가능합니다.',
   '결제는 Stripe, Lemon Squeezy 또는 기타 지정된 프로세서를 통해 처리됩니다. 평가판 사용 후 월간 요금제는 매달 갱신되고 연간 요금제는 매년 갱신됩니다. 지시에 따라 다음 갱신 전에 취소하세요.',
   '유료 플랜 콘텐츠를 포함하여 라이브 스트리밍 및 비디오 업로드는 일반적으로 허용됩니다(9조).',
   '금지된 행위, 면책조항 및 개인 데이터 처리에는 본 약관 및 개인정보 보호정책이 적용됩니다.',
@@ -2225,7 +2225,7 @@ const webHighlightsKo: string[] = [
 
 const iosHighlightsKo: string[] = [
   '해당 앱은 재즈 학습 지원을 위한 iOS 애플리케이션입니다.',
-  '유료 플랜은 프리미엄(월간)과 더 높은 등급의 프리미엄 + 코칭(월간)입니다. 가격은 구매 시점의 App Store 표시를 따릅니다(연간 프리미엄 플랜은 신규 가입 시 종료됩니다. 기존 연간 구독자는 계속하거나 월간 구독으로 전환할 수 있습니다). 7일 무료 평가판은 적격한 최초 Premium + 코칭 등록에만 적용됩니다(구독 그룹에 대한 Apple의 자격 규칙이 적용됨).',
+  '유료 플랜은 라이브러리(월간)과 더 높은 등급의 라이브러리 + 레슨(월간)입니다. 가격은 구매 시점의 App Store 표시를 따릅니다(연간 라이브러리 플랜은 신규 가입 시 종료됩니다. 기존 연간 구독자는 계속하거나 월간 구독으로 전환할 수 있습니다). 7일 무료 평가판은 적격한 최초 라이브러리 + 레슨 등록에만 적용됩니다(구독 그룹에 대한 Apple의 자격 규칙이 적용됨).',
   '청구, 취소 및 환불은 Apple In-App 구매 및 App Store 설정을 따릅니다. 앱을 삭제해도 구독이 취소되지는 않습니다.',
   '유료 플랜 콘텐츠를 포함하여 라이브 스트리밍 및 비디오 업로드는 일반적으로 허용됩니다(9조).',
   '개인정보는 iOS 개인정보 보호정책에 따라 처리됩니다.',
@@ -2248,7 +2248,7 @@ const iosTermsFr: TermsArticle[] = [
   {
     id: 'definitions',
     title: 'Article 2 (Définitions)',
-    paragraphs: ['« Utilisateur », « Membre », « Plan Premium », « Plan Premium + Coaching » et « Contenu » désignent respectivement toute personne utilisant l’app, tout compte inscrit, les deux abonnements mensuels auto-renouvelables et l’ensemble des ressources fournies.'],
+    paragraphs: ['« Utilisateur », « Membre », « Plan Bibliothèque », « Plan Bibliothèque + Leçons » et « Contenu » désignent respectivement toute personne utilisant l’app, tout compte inscrit, les deux abonnements mensuels auto-renouvelables et l’ensemble des ressources fournies.'],
   },
   {
     id: 'registration',
@@ -2269,7 +2269,7 @@ const iosTermsFr: TermsArticle[] = [
     id: 'fees',
     title: 'Article 6 (Tarifs)',
     paragraphs: [
-      'Les abonnements ouverts sont Premium (mensuel) et Premium + Coaching (mensuel), au tarif affiché dans l’App Store lors de l’achat. L’essai gratuit de 7 jours s’applique uniquement à la première souscription éligible à Premium + Coaching selon les règles d’Apple.',
+      'Les abonnements ouverts sont Bibliothèque (mensuel) et Bibliothèque + Leçons (mensuel), au tarif affiché dans l’App Store lors de l’achat. L’essai gratuit de 7 jours s’applique uniquement à la première souscription éligible à Bibliothèque + Leçons selon les règles d’Apple.',
     ],
   },
   {
@@ -2329,7 +2329,7 @@ const iosTermsFr: TermsArticle[] = [
 const webHighlightsFr: string[] = [
   'Note : en cas de divergence, les versions originales japonaise ou anglaise font juridiquement foi.',
   'Le Service est une plateforme web dédiée à l’apprentissage du jazz.',
-  'Offres : Premium (¥2,980/mois ou $12.99/mois) et Premium + Coaching (¥5,980/mois ou $39.99/mois). L’essai de 7 jours concerne uniquement la première souscription à Premium + Coaching depuis Free.',
+  'Offres : Bibliothèque (¥2,980/mois ou $12.99/mois) et Bibliothèque + Leçons (¥5,980/mois). L’essai de 7 jours concerne uniquement la première souscription à Bibliothèque + Leçons depuis Free. Les nouvelles souscriptions sont limitées à Bibliothèque + Leçons au Japon et à Bibliothèque hors du Japon.',
   'Paiement via Stripe ou Lemon Squeezy avec renouvellement automatique. Résiliation possible avant la prochaine échéance.',
   'Streaming et vidéos en principe autorisés (Article 9).',
 ];
@@ -2337,12 +2337,12 @@ const webHighlightsFr: string[] = [
 const iosHighlightsFr: string[] = [
   'Note : en cas de divergence, les versions originales japonaise ou anglaise font juridiquement foi.',
   'L’app est une application iOS pour apprendre le jazz.',
-  'Offres : Premium (mensuel) et Premium + Coaching (mensuel) au prix affiché dans l’App Store.',
+  'Offres : Bibliothèque (mensuel) et Bibliothèque + Leçons (mensuel) au prix affiché dans l’App Store.',
   'Facturation, résiliation et remboursements via Apple In-App Purchase. Supprimer l’app ne résilie pas l’abonnement.',
   'Streaming et vidéos en principe autorisés (Article 9).',
 ];
 
-const LAST_UPDATED_ES = '5 de julio de 2026';
+const LAST_UPDATED_ES = '1 de enero de 2027';
 
 const webTermsEs: TermsArticle[] = [
   {
@@ -2368,7 +2368,7 @@ const webTermsEs: TermsArticle[] = [
     points: [
       '«Usuario» significa cualquier persona que consulte, se registre o utilice el Servicio.',
       '«Miembro» significa quien completa el registro según el procedimiento establecido por la Compañía y obtiene su aprobación.',
-      '«Plan Premium» significa el plan de pago básico ofrecido por la Compañía a través del Servicio, y «Plan Premium + Coaching» significa el plan superior que combina las funciones Premium con coaching personal.',
+      '«Plan Biblioteca» significa el plan de pago básico ofrecido por la Compañía a través del Servicio, y «Plan Biblioteca + Lecciones» significa el plan superior que combina las funciones Biblioteca con lecciones personales.',
       '«Contenido» significa toda la información proporcionada en el Servicio, incluidos textos, audios, imágenes, vídeos, partituras, datos, materiales didácticos y resultados de evaluación.',
     ],
   },
@@ -2406,8 +2406,8 @@ const webTermsEs: TermsArticle[] = [
     id: 'fees',
     title: 'Artículo 6 (Tarifas)',
     paragraphs: [
-      'Los planes de pago abiertos a nuevas altas son el Plan Premium (¥2,980/mes impuestos incluidos o $12.99/mes) y el Plan Premium + Coaching (¥5,980/mes impuestos incluidos o $39.99/mes), según la divisa de facturación de la cuenta (los suscriptores mensuales de Stripe Premium pueden actualizar de inmediato abonando la diferencia prorrateada). Los planes anuales (¥34,800/año impuestos incluidos o $99.99/año) están cerrados a nuevas altas; los suscriptores anuales existentes continúan bajo sus condiciones actuales hasta que cancelen o cambien al plan mensual.',
-      'Los usuarios elegibles pueden recibir una prueba gratuita de siete días (la «Prueba») únicamente al suscribirse por primera vez al Plan Premium + Coaching desde una cuenta Free. No califican las altas al plan Premium individual, las actualizaciones desde un Plan Premium existente ni los usuarios que ya hayan utilizado una prueba gratuita.',
+      'Los planes de pago abiertos a nuevas altas son el Plan Biblioteca (¥2,980/mes impuestos incluidos o $12.99/mes) y el Plan Biblioteca + Lecciones (¥5,980/mes impuestos incluidos), según la divisa de facturación de la cuenta (los suscriptores mensuales de Stripe Biblioteca pueden actualizar de inmediato abonando la diferencia prorrateada). Los planes anuales (¥34,800/año impuestos incluidos o $99.99/año) están cerrados a nuevas altas; los suscriptores anuales existentes continúan bajo sus condiciones actuales hasta que cancelen o cambien al plan mensual. Las nuevas altas se limitan a Biblioteca + Lecciones en Japón y a Biblioteca fuera de Japón.',
+      'Los usuarios elegibles pueden recibir una prueba gratuita de siete días (la «Prueba») únicamente al suscribirse por primera vez al Plan Biblioteca + Lecciones desde una cuenta Free. No califican las altas al plan Biblioteca individual, las actualizaciones desde un Plan Biblioteca existente ni los usuarios que ya hayan utilizado una prueba gratuita.',
       'Las tarifas se muestran en la pantalla de suscripción, en la pantalla de pago o por otros medios indicados por la Compañía.',
       'La Compañía podrá modificar las tarifas cuando sea necesario, notificando previamente a los usuarios por medios razonables la fecha de entrada en vigor y el contenido del cambio.',
     ],
@@ -2416,7 +2416,7 @@ const webTermsEs: TermsArticle[] = [
     id: 'payment',
     title: 'Artículo 7 (Pago, renovación y cancelación)',
     paragraphs: [
-      'El pago de los planes de pago (Plan Premium y Plan Premium + Coaching; en adelante lo mismo) se realizará mediante Stripe, Lemon Squeezy u otros procesadores de pago designados por la Compañía.',
+      'El pago de los planes de pago (Plan Biblioteca y Plan Biblioteca + Lecciones; en adelante lo mismo) se realizará mediante Stripe, Lemon Squeezy u otros procesadores de pago designados por la Compañía.',
       'Si se concede una Prueba, el primer cobro se realiza al día siguiente de finalizar la Prueba y el plan se renueva automáticamente según la modalidad elegida (los planes mensuales cada mes; los anuales cada año). Si el usuario cancela según el procedimiento establecido durante la Prueba, no se realizará ningún cobro.',
       'Si no se concede Prueba, el plan de pago se renueva automáticamente desde el día de la suscripción según el plan elegido, realizándose el primer cobro en consecuencia.',
       'Salvo que el usuario complete la cancelación antes de la siguiente fecha de renovación conforme al procedimiento establecido, el plan se renovará en las mismas condiciones.',
@@ -2484,7 +2484,7 @@ const webTermsEs: TermsArticle[] = [
     title: 'Artículo 13 (Baja de la cuenta)',
     paragraphs: [
       'Los Miembros pueden darse de baja siguiendo el procedimiento establecido por la Compañía.',
-      'La cancelación de un plan de pago (Plan Premium o Plan Premium + Coaching) y la baja de la cuenta pueden requerir trámites separados.',
+      'La cancelación de un plan de pago (Plan Biblioteca o Plan Biblioteca + Lecciones) y la baja de la cuenta pueden requerir trámites separados.',
     ],
   },
   {
@@ -2536,7 +2536,7 @@ const iosTermsEs: TermsArticle[] = [
     points: [
       '«Usuario» significa cualquier persona que descargue, consulte o utilice la App.',
       '«Miembro» significa quien ha completado el registro de cuenta según el procedimiento establecido por la Compañía.',
-      '«Plan Premium» significa la suscripción básica de pago con renovación automática ofrecida en la App, y «Plan Premium + Coaching» significa la suscripción superior que combina las funciones Premium con coaching personal.',
+      '«Plan Biblioteca» significa la suscripción básica de pago con renovación automática ofrecida en la App, y «Plan Biblioteca + Lecciones» significa la suscripción superior que combina las funciones Biblioteca con lecciones personales.',
       '«Contenido» significa toda la información proporcionada en la App, incluidos textos, audios, imágenes, vídeos, partituras, datos, materiales didácticos y resultados de evaluación.',
     ],
   },
@@ -2575,11 +2575,11 @@ const iosTermsEs: TermsArticle[] = [
     id: 'fees',
     title: 'Artículo 6 (Tarifas)',
     paragraphs: [
-      'Los planes de pago abiertos a nuevas suscripciones en la App son el Plan Premium (mensual) y el Plan Premium + Coaching (mensual), ambos ofrecidos como suscripciones de renovación automática de la App Store. El Plan Premium anual está cerrado a nuevas altas; solo los suscriptores anuales existentes pueden mantenerlo o cambiar al plan mensual.',
+      'Los planes de pago abiertos a nuevas suscripciones en la App son el Plan Biblioteca (mensual) y el Plan Biblioteca + Lecciones (mensual), ambos ofrecidos como suscripciones de renovación automática de la App Store. El Plan Biblioteca anual está cerrado a nuevas altas; solo los suscriptores anuales existentes pueden mantenerlo o cambiar al plan mensual.',
       'La tarifa de cada plan de pago es el importe mostrado al usuario en la App Store.',
       'El importe cobrado corresponde a lo mostrado en la App Store en el momento de la compra (impuestos incluidos cuando se indique).',
       'El precio mostrado puede variar según país o región, moneda, normativa fiscal, precios de Apple u otros factores.',
-      'Una prueba gratuita de siete días (u oferta inicial equivalente) solo está disponible para primeras suscripciones elegibles al Plan Premium + Coaching. No son elegibles los usuarios que ya hayan utilizado un plan de pago o una prueba gratuita en el mismo grupo de suscripciones. La elegibilidad y las condiciones siguen la determinación de Apple y lo mostrado en la App Store en el momento de la compra.',
+      'Una prueba gratuita de siete días (u oferta inicial equivalente) solo está disponible para primeras suscripciones elegibles al Plan Biblioteca + Lecciones. No son elegibles los usuarios que ya hayan utilizado un plan de pago o una prueba gratuita en el mismo grupo de suscripciones. La elegibilidad y las condiciones siguen la determinación de Apple y lo mostrado en la App Store en el momento de la compra.',
     ],
   },
   {
@@ -2686,7 +2686,7 @@ const iosTermsEs: TermsArticle[] = [
 const webHighlightsEs: string[] = [
   'Nota: si hay diferencias, prevalecen los originales en japonés o inglés.',
   'El Servicio es una plataforma web dedicada al aprendizaje del jazz.',
-  'Planes: Premium (¥2,980/mes o $12.99/mes) y Premium + Coaching (¥5,980/mes o $39.99/mes). La prueba gratuita de 7 días aplica solo a la primera suscripción a Premium + Coaching desde una cuenta Free.',
+  'Planes: Biblioteca (¥2,980/mes o $12.99/mes) y Biblioteca + Lecciones (¥5,980/mes). La prueba gratuita de 7 días aplica solo a la primera suscripción a Biblioteca + Lecciones desde una cuenta Free. Las nuevas altas se limitan a Biblioteca + Lecciones en Japón y a Biblioteca fuera de Japón.',
   'Pago mediante Stripe o Lemon Squeezy con renovación automática. Puedes cancelar antes de la próxima renovación.',
   'El streaming y la publicación de vídeos están permitidos en principio (Artículo 9), incluso con contenido de pago.',
 ];
@@ -2694,7 +2694,7 @@ const webHighlightsEs: string[] = [
 const iosHighlightsEs: string[] = [
   'Nota: si hay diferencias, prevalecen los originales en japonés o inglés.',
   'La App es una aplicación de iOS para aprender jazz.',
-  'Planes: Premium (mensual) y Premium + Coaching (mensual) al precio mostrado en la App Store.',
+  'Planes: Biblioteca (mensual) y Biblioteca + Lecciones (mensual) al precio mostrado en la App Store.',
   'La facturación, cancelación y reembolsos se rigen por Apple In-App Purchase. Eliminar la App no cancela la suscripción.',
   'El streaming y la publicación de vídeos están permitidos en principio (Artículo 9), incluso con contenido de pago.',
 ];

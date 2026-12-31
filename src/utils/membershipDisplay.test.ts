@@ -96,11 +96,11 @@ describe('membershipDisplay', () => {
   describe('getMembershipDisplayLabel', () => {
     it('returns localized labels from display tier with plan interval when available', () => {
       expect(getMembershipDisplayLabel('free', payload('active'), 'ja')).toBe(
-        'プレミアム（月額プラン）',
+        'ライブラリ（月額プラン）',
       );
 
       expect(getMembershipDisplayLabel('free', payload('active'), 'en')).toBe(
-        'Premium (Monthly plan)',
+        'Library (Monthly plan)',
       );
 
       expect(
@@ -109,7 +109,7 @@ describe('membershipDisplay', () => {
           { ...payload('active'), plan_code: 'coaching_plan_monthly' },
           'ja',
         ),
-      ).toBe('プレミアム（月額プラン）');
+      ).toBe('ライブラリ（月額プラン）');
 
       expect(
         getMembershipDisplayLabel(
@@ -117,7 +117,7 @@ describe('membershipDisplay', () => {
           { ...payload('active'), plan_code: 'coaching_plan_monthly' },
           'en',
         ),
-      ).toBe('Premium (Monthly plan)');
+      ).toBe('Library (Monthly plan)');
 
       expect(getMembershipDisplayLabel('free', null, 'ja')).toBe('フリー');
     });

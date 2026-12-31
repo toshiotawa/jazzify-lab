@@ -110,6 +110,8 @@ interface CoachingPlanPanelProps {
   readonly reportError: string | null;
   readonly reportDiscordNotice?: string | null;
   readonly diaryChannelName?: string | null;
+  readonly onConnectDiscord?: () => void;
+  readonly discordLinking?: boolean;
   readonly appOnlyReports?: Readonly<Record<string, boolean>>;
   readonly sharePracticeTasks?: Readonly<Record<string, boolean>>;
   readonly onSharePracticeTasksChange?: (taskId: string, share: boolean) => void;
@@ -145,6 +147,8 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
   reportError,
   reportDiscordNotice,
   diaryChannelName,
+  onConnectDiscord,
+  discordLinking,
   appOnlyReports,
   sharePracticeTasks,
   onShareToDiscordChange,
@@ -463,6 +467,8 @@ const CoachingPlanPanel: React.FC<CoachingPlanPanelProps> = ({
                     reportBusy={reportBusyId === task.id}
                     onDraftChange={(value) => onReportDraftChange(task.id, value)}
                     diaryChannelName={diaryChannelName}
+                    onConnectDiscord={onConnectDiscord}
+                    discordLinking={discordLinking}
                     shareToDiscord={appOnlyReports?.[task.id] !== true}
                     onShareToDiscordChange={(value) => onShareToDiscordChange?.(task.id, value)}
                     sharePracticeTasks={sharePracticeTasks?.[task.id] === true}
@@ -769,13 +775,15 @@ const TextReportRow: React.FC<{
   readonly reportBusy: boolean;
   readonly onDraftChange: (value: string) => void;
   readonly diaryChannelName?: string | null;
+  readonly onConnectDiscord?: () => void;
+  readonly discordLinking?: boolean;
   readonly shareToDiscord: boolean;
   readonly onShareToDiscordChange: (value: boolean) => void;
   readonly sharePracticeTasks: boolean;
   readonly onSharePracticeTasksChange: (value: boolean) => void;
   readonly onSubmit: (shareToDiscord: boolean, includePracticeTasks: boolean) => void;
 }> = ({ task, practiceTaskNames, locale, disabled, reportDraft, reportBusy, onDraftChange, diaryChannelName,
-  shareToDiscord, onShareToDiscordChange, sharePracticeTasks, onSharePracticeTasksChange, onSubmit }) => {
+  onConnectDiscord, discordLinking, shareToDiscord, onShareToDiscordChange, sharePracticeTasks, onSharePracticeTasksChange, onSubmit }) => {
   const { t } = useTranslation(locale, 'coaching');
   const channel = `#${diaryChannelName ?? ''}`;
   const label = t('report.label');
@@ -841,6 +849,15 @@ const TextReportRow: React.FC<{
           />
           <span>{t('report.shareDiscord', { channel })}</span>
         </label>
+      ) : onConnectDiscord ? (
+        <button
+          type="button"
+          className="w-full rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+          disabled={disabled || reportBusy || discordLinking}
+          onClick={onConnectDiscord}
+        >
+          {discordLinking ? t('report.connectingDiscord') : t('report.connectDiscord')}
+        </button>
       ) : null}
       {diaryChannelName && shareToDiscord && practiceTaskNames.length > 0 ? (
         <label className="flex items-start gap-2 pl-5 text-xs text-slate-300">

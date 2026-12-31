@@ -365,27 +365,27 @@ const campaignBodyOverrideFor = (
   if (!trialUsed) return undefined;
 
   if (variant === 'de') {
-    return `Testphase bereits genutzt — ${campaignLabel} gilt ab heute für den Aktionszeitraum, danach ${regularPrice}. Für neue Premium + Coaching-Anmeldungen (monatlich).`;
+    return `Testphase bereits genutzt — ${campaignLabel} gilt ab heute für den Aktionszeitraum, danach ${regularPrice}. Für neue Bibliothek + Lektionen-Anmeldungen (monatlich).`;
   }
   if (variant === 'fr') {
-    return `Essai déjà utilisé — ${campaignLabel} s’applique dès aujourd’hui pendant la période promotionnelle, puis ${regularPrice}. Pour toute nouvelle inscription Premium + Coaching (mensuel).`;
+    return `Essai déjà utilisé — ${campaignLabel} s’applique dès aujourd’hui pendant la période promotionnelle, puis ${regularPrice}. Pour toute nouvelle inscription Bibliothèque + Leçons (mensuel).`;
   }
   if (variant === 'it') {
-    return `Prova già utilizzata — ${campaignLabel} si applica da oggi per il periodo promozionale, poi ${regularPrice}. Per nuove iscrizioni Premium + Coaching (mensile).`;
+    return `Prova già utilizzata — ${campaignLabel} si applica da oggi per il periodo promozionale, poi ${regularPrice}. Per nuove iscrizioni Libreria + Lezioni (mensile).`;
   }
   if (variant === 'es') {
-    return `Prueba ya utilizada — ${campaignLabel} se aplica desde hoy durante el periodo promocional; después, ${regularPrice}. Para nuevas suscripciones Premium + Coaching (mensual).`;
+    return `Prueba ya utilizada — ${campaignLabel} se aplica desde hoy durante el periodo promocional; después, ${regularPrice}. Para nuevas suscripciones Biblioteca + Lecciones (mensual).`;
   }
   if (variant === 'ko') {
-    return `체험 이용 완료 — 오늘부터 프로모 기간 동안 ${campaignLabel}이 적용되고 이후 ${regularPrice}예요. Premium + Coaching(월간) 신규 가입용이에요.`;
+    return `체험 이용 완료 — 오늘부터 프로모 기간 동안 ${campaignLabel}이 적용되고 이후 ${regularPrice}예요. 라이브러리 + 레슨(월간) 신규 가입용이에요.`;
   }
   if (variant === 'zh-Hant') {
-    return `試用已使用 — 自今天起活動期間適用 ${campaignLabel}，之後 ${regularPrice}。適用於 Premium + Coaching（月付）新訂閱。`;
+    return `試用已使用 — 自今天起活動期間適用 ${campaignLabel}，之後 ${regularPrice}。適用於資料庫＋課程（月付）新訂閱。`;
   }
   if (variant === 'en') {
-    return `Trial already used — ${campaignLabel} starts today for the promo period, then ${regularPrice}. For new Premium + Coaching (Monthly) sign-ups.`;
+    return `Trial already used — ${campaignLabel} starts today for the promo period, then ${regularPrice}. For new Library + Lesson (Monthly) sign-ups.`;
   }
-  return `トライアル利用済みのため、本日からのお申し込みで${campaignLabel}がプロモ期間中適用され、その後は${regularPrice}です。プレミアム＋コーチング（月額）の新規申し込み向け。`;
+  return `トライアル利用済みのため、本日からのお申し込みで${campaignLabel}がプロモ期間中適用され、その後は${regularPrice}です。ライブラリ＋レッスン（月額）の新規申し込み向け。`;
 };
 
 const COPY = {
@@ -393,11 +393,11 @@ const COPY = {
     headline: 'ジャズの練習を、ここから先へ。',
     subheadline:
       '有料プランで、フレーズディフェンス第2ブロック以降・クエスト・トレーニングを開放。',
-    bundleHeadline: 'プレミアム＋個別コーチングで最短上達',
+    bundleHeadline: 'ライブラリ＋個別レッスンで最短上達',
     bundleSubheadlineTrial:
-      'Free会員からの初回申込限定で7日間無料。Premium全機能と個別コーチングを1つの上位プランで始められます。',
+      'Free会員からの初回申込限定で7日間無料。ライブラリ全機能と個別レッスンを1つの上位プランで始められます。',
     bundleSubheadlinePaid:
-      'Premium全機能と個別コーチングを含む上位プランを月額でご利用いただけます。',
+      'ライブラリ全機能と個別レッスンを含む上位プランを月額でご利用いただけます。',
     unlockHeadline: '続きをプレイ',
     unlockSubheadline:
       'フレーズディフェンス第2ブロック以降・クエスト・トレーニングが遊べます。',
@@ -405,7 +405,7 @@ const COPY = {
     softLandingSubheadline:
       '第1ブロックをクリアしました。有料プランで残りのブロックもすべてプレイできます。',
     ctaTrialGeneric: '7日間無料で始める',
-    ctaBundleSubscribe: 'プレミアム＋コーチングを始める',
+    ctaBundleSubscribe: 'ライブラリ＋レッスンを始める',
     ctaSubscribeGeneric: 'プランを見る',
     ctaSubscribeSoftLanding: 'コースの続きへ進む',
     codeRunHeadline: 'コードランの続きをプレイ',
@@ -417,11 +417,11 @@ const COPY = {
     headline: 'Take your jazz practice further.',
     subheadline:
       'Unlock Phrase Defense from Block 2, Quests, and Training with a paid plan.',
-    bundleHeadline: 'Premium + Personal Coaching',
+    bundleHeadline: 'Library + Lesson',
     bundleSubheadlineTrial:
-      'Start the Premium + Coaching plan with a 7-day free trial (first-time signup from Free).',
+      'Start the Library + Lesson plan with a 7-day free trial (first-time signup from Free).',
     bundleSubheadlinePaid:
-      'All Premium features plus Personal Coaching in one monthly plan.',
+      'All Library features plus Lesson in one monthly plan.',
     unlockHeadline: 'Continue playing',
     unlockSubheadline:
       'Play Phrase Defense from Block 2, Quests, and Training.',
@@ -429,7 +429,7 @@ const COPY = {
     softLandingSubheadline:
       'You cleared Block 1. A paid plan unlocks every remaining block.',
     ctaTrialGeneric: 'Start 7-day free trial',
-    ctaBundleSubscribe: 'Start Premium + Coaching',
+    ctaBundleSubscribe: 'Start Library + Lesson',
     ctaSubscribeGeneric: 'View plans',
     ctaSubscribeSoftLanding: 'Continue this course',
     codeRunHeadline: 'Continue Code Run',
@@ -441,11 +441,11 @@ const COPY = {
     headline: 'Bringe dein Jazz-Üben weiter.',
     subheadline:
       'Schalte Phrase Defense ab Block 2, Quests und Training mit einem bezahlten Tarif frei.',
-    bundleHeadline: 'Premium + Persönliches Coaching',
+    bundleHeadline: 'Bibliothek + Lektionen',
     bundleSubheadlineTrial:
-      'Starte Premium + Coaching mit 7 Tagen kostenloser Testphase (Erst-Anmeldung von Free).',
+      'Starte Bibliothek + Lektionen mit 7 Tagen kostenloser Testphase (Erst-Anmeldung von Free).',
     bundleSubheadlinePaid:
-      'Alle Premium-Funktionen plus persönliches Coaching in einem Monatsplan.',
+      'Alle Bibliothek-Funktionen plus Lektionen in einem Monatsplan.',
     unlockHeadline: 'Weiterspielen',
     unlockSubheadline:
       'Spiele Phrase Defense ab Block 2, Quests und Training.',
@@ -453,7 +453,7 @@ const COPY = {
     softLandingSubheadline:
       'Du hast Block 1 abgeschlossen. Mit einem bezahlten Tarif spielst du alle weiteren Blöcke.',
     ctaTrialGeneric: '7 Tage kostenlos testen',
-    ctaBundleSubscribe: 'Premium + Coaching starten',
+    ctaBundleSubscribe: 'Bibliothek + Lektionen starten',
     ctaSubscribeGeneric: 'Tarife ansehen',
     ctaSubscribeSoftLanding: 'Mit dem Kurs fortfahren',
     codeRunHeadline: 'Code Run fortsetzen',
@@ -465,11 +465,11 @@ const COPY = {
     headline: 'Faites passer votre pratique du jazz au niveau supérieur.',
     subheadline:
       'Débloquez Phrase Defense dès le bloc 2, les Quêtes et l’Entraînement avec une offre payante.',
-    bundleHeadline: 'Premium + Coaching personnel',
+    bundleHeadline: 'Bibliothèque + Leçons',
     bundleSubheadlineTrial:
-      'Démarrez Premium + Coaching avec 7 jours d’essai gratuit (première inscription depuis Free).',
+      'Démarrez Bibliothèque + Leçons avec 7 jours d’essai gratuit (première inscription depuis Free).',
     bundleSubheadlinePaid:
-      'Toutes les fonctionnalités Premium plus le coaching personnel dans un seul forfait mensuel.',
+      'Toutes les fonctionnalités Bibliothèque plus les leçons dans un seul forfait mensuel.',
     unlockHeadline: 'Continuer',
     unlockSubheadline:
       'Accédez à Phrase Defense dès le bloc 2, aux Quêtes et à l’Entraînement.',
@@ -477,7 +477,7 @@ const COPY = {
     softLandingSubheadline:
       'Vous avez terminé le bloc 1. Une offre payante débloque tous les blocs suivants.',
     ctaTrialGeneric: 'Essayer 7 jours gratuitement',
-    ctaBundleSubscribe: 'Démarrer Premium + Coaching',
+    ctaBundleSubscribe: 'Démarrer Bibliothèque + Leçons',
     ctaSubscribeGeneric: 'Voir les offres',
     ctaSubscribeSoftLanding: 'Continuer ce cours',
     codeRunHeadline: 'Continuer Code Run',
@@ -489,11 +489,11 @@ const COPY = {
     headline: 'Porta la tua pratica jazz al livello successivo.',
     subheadline:
       'Sblocca Phrase Defense dal blocco 2, le Quest e il Training con un piano a pagamento.',
-    bundleHeadline: 'Premium + Coaching personale',
+    bundleHeadline: 'Libreria + Lezioni',
     bundleSubheadlineTrial:
-      'Inizia Premium + Coaching con 7 giorni di prova gratuita (prima iscrizione da Free).',
+      'Inizia Libreria + Lezioni con 7 giorni di prova gratuita (prima iscrizione da Free).',
     bundleSubheadlinePaid:
-      'Tutte le funzioni Premium più il coaching personale in un unico piano mensile.',
+      'Tutte le funzioni Libreria più le lezioni in un unico piano mensile.',
     unlockHeadline: 'Continua',
     unlockSubheadline:
       'Accedi a Phrase Defense dal blocco 2, alle Quest e al Training.',
@@ -501,7 +501,7 @@ const COPY = {
     softLandingSubheadline:
       'Hai completato il blocco 1. Un piano a pagamento sblocca tutti i blocchi successivi.',
     ctaTrialGeneric: 'Prova 7 giorni gratis',
-    ctaBundleSubscribe: 'Inizia Premium + Coaching',
+    ctaBundleSubscribe: 'Inizia Libreria + Lezioni',
     ctaSubscribeGeneric: 'Vedi i piani',
     ctaSubscribeSoftLanding: 'Continua questo corso',
     codeRunHeadline: 'Continua Code Run',
@@ -513,11 +513,11 @@ const COPY = {
     headline: 'Lleva tu práctica de jazz al siguiente nivel.',
     subheadline:
       'Desbloquea Phrase Defense desde el bloque 2, Misiones y Entrenamiento con un plan de pago.',
-    bundleHeadline: 'Premium + Coaching personal',
+    bundleHeadline: 'Biblioteca + Lecciones',
     bundleSubheadlineTrial:
-      'Empieza Premium + Coaching con 7 días de prueba gratis (primera suscripción desde Free).',
+      'Empieza Biblioteca + Lecciones con 7 días de prueba gratis (primera suscripción desde Free).',
     bundleSubheadlinePaid:
-      'Todas las funciones Premium más coaching personal en un solo plan mensual.',
+      'Todas las funciones Biblioteca más lecciones en un solo plan mensual.',
     unlockHeadline: 'Continuar',
     unlockSubheadline:
       'Accede a Phrase Defense desde el bloque 2, Misiones y Entrenamiento.',
@@ -525,7 +525,7 @@ const COPY = {
     softLandingSubheadline:
       'Completaste el bloque 1. Un plan de pago desbloquea todos los bloques restantes.',
     ctaTrialGeneric: 'Probar 7 días gratis',
-    ctaBundleSubscribe: 'Empezar Premium + Coaching',
+    ctaBundleSubscribe: 'Empezar Biblioteca + Lecciones',
     ctaSubscribeGeneric: 'Ver planes',
     ctaSubscribeSoftLanding: 'Continuar este curso',
     codeRunHeadline: 'Continuar Code Run',
@@ -537,11 +537,11 @@ const COPY = {
     headline: '재즈 연습, 여기서 한 단계 더.',
     subheadline:
       '유료 플랜으로 Phrase Defense 2블록부터, 퀘스트, 트레이닝을 열어보세요.',
-    bundleHeadline: 'Premium + 개인 코칭',
+    bundleHeadline: '라이브러리 + 레슨',
     bundleSubheadlineTrial:
-      'Free에서 처음 가입할 때 Premium + Coaching을 7일 무료 체험으로 시작할 수 있어요.',
+      'Free에서 처음 가입할 때 라이브러리 + 레슨을 7일 무료 체험으로 시작할 수 있어요.',
     bundleSubheadlinePaid:
-      'Premium 전 기능과 개인 코칭이 하나의 월간 플랜에 포함돼요.',
+      '라이브러리 전 기능과 레슨이 하나의 월간 플랜에 포함돼요.',
     unlockHeadline: '이어서 플레이',
     unlockSubheadline:
       'Phrase Defense 2블록부터, 퀘스트, 트레이닝을 즐길 수 있어요.',
@@ -549,7 +549,7 @@ const COPY = {
     softLandingSubheadline:
       '1블록을 클리어했어요. 유료 플랜으로 남은 블록을 모두 플레이하세요.',
     ctaTrialGeneric: '7일 무료 체험 시작',
-    ctaBundleSubscribe: 'Premium + Coaching 시작',
+    ctaBundleSubscribe: '라이브러리 + 레슨 시작',
     ctaSubscribeGeneric: '플랜 보기',
     ctaSubscribeSoftLanding: '코스 이어가기',
     codeRunHeadline: 'Code Run 이어하기',
@@ -560,16 +560,16 @@ const COPY = {
   'zh-Hant': {
     headline: '把爵士練習再推進一步。',
     subheadline: '使用付費方案解鎖 Phrase Defense 第 2 區塊起、任務與訓練。',
-    bundleHeadline: 'Premium + 個人教練',
+    bundleHeadline: '資料庫 + 課程',
     bundleSubheadlineTrial:
-      '從 Free 首次訂閱可享 Premium + Coaching 7 天免費試用。',
-    bundleSubheadlinePaid: 'Premium 全功能加上個人教練，合併為一個月付方案。',
+      '從 Free 首次訂閱可享資料庫 + 課程 7 天免費試用。',
+    bundleSubheadlinePaid: '資料庫全功能加上課程，合併為一個月付方案。',
     unlockHeadline: '繼續遊玩',
     unlockSubheadline: '可暢玩 Phrase Defense 第 2 區塊起、任務與訓練。',
     softLandingHeadline: '解鎖本課程剩餘內容',
     softLandingSubheadline: '你已完成第 1 區塊。付費方案可遊玩所有後續區塊。',
     ctaTrialGeneric: '開始 7 天免費試用',
-    ctaBundleSubscribe: '開始 Premium + Coaching',
+    ctaBundleSubscribe: '開始資料庫 + 課程',
     ctaSubscribeGeneric: '查看方案',
     ctaSubscribeSoftLanding: '繼續本課程',
     codeRunHeadline: '繼續 Code Run',

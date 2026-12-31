@@ -13,6 +13,7 @@ import {
   type BillingCurrency,
 } from '@/utils/billingCurrency';
 import { normalizeIsoCountryCode } from '@/utils/managedPaymentsCountries';
+import { resolveSalesPlan, salesPlanCurrency } from '@/utils/salesPlan';
 import { isIOSWebView } from '@/utils/iosbridge';
 import { trackEvent } from '@/utils/analytics/ga';
 import { recordUserMilestoneFireAndForget } from '@/utils/analytics/milestones';
@@ -140,7 +141,12 @@ export function useInAppCheckout({
 
   const billingPayload = billingError ? null : (localBillingPayload ?? hookBillingPayload);
 
-  const billingCurrency = resolveDisplayBillingCurrency({
+  const salesPlan = resolveSalesPlan({
+    country: profile?.country,
+    geoCountry,
+    billing_currency: profile?.billing_currency,
+  });
+  const billingCurrency = salesPlanCurrency(salesPlan) ?? resolveDisplayBillingCurrency({
     profileBillingCurrency: profile?.billing_currency ?? billingPayload?.billing_currency ?? null,
     isEnglishCopy,
   });
@@ -194,6 +200,7 @@ export function useInAppCheckout({
   });
 
   const canOfferBundle =
+    salesPlan === 'lesson' &&
     useStripeCheckout &&
     !isIOSWebView() &&
     billingPayload?.coaching_subscription == null &&
@@ -422,6 +429,9 @@ export function useInAppCheckout({
     }
 
     const isBundle = useStripeCheckout && planForCheckout === 'bundle_monthly';
+    if (salesPlan !== (isBundle ? 'lesson' : 'library')) {
+      return;
+    }
     const checkoutValue = isBundle
       ? billingCurrency === 'USD'
         ? BUNDLE_PRICING_USD.monthly
@@ -532,6 +542,7 @@ export function useInAppCheckout({
     billingUnavailable,
     isAppleManagedBilling,
     canOfferBundle,
+    salesPlan,
   ]);
 
   const trackPaywallView = useCallback(() => {

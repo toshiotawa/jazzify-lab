@@ -357,7 +357,7 @@ struct TrainingListView: View {
                             .font(.headline)
                             .foregroundStyle(.primary)
                         if !category.category.isFree, !appState.isPremium {
-                            Text("Premium").font(.caption2).foregroundStyle(.orange)
+                            Text(L10n.t("membership.premium", locale: locale)).font(.caption2).foregroundStyle(.orange)
                         }
                     }
                 }
