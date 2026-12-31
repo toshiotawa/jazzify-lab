@@ -41,7 +41,7 @@ private struct PhraseMaterial: Decodable {
     }
 
     private static func fetchRemote(_ phrase: LibraryPhrase, bpm: Int, preview: Bool) async throws -> Self {
-        let url = Config.phraseLibraryBaseURL.appendingPathComponent(".netlify/functions/phraseLibrary")
+        let url = Config.webAppBaseURL.appendingPathComponent(".netlify/functions/phraseLibrary")
             .appending(queryItems: [
                 URLQueryItem(name: "phrase", value: phrase.rawValue),
                 URLQueryItem(name: "bpm", value: String(bpm)),
@@ -75,7 +75,7 @@ private struct PhraseMaterial: Decodable {
               })
         else { throw URLError(.cannotParseResponse) }
         if !preview {
-            PhraseLibraryOfflineStore.shared.storeMaterialData(data, phrase: phrase.rawValue, bpm: bpm)
+            await PhraseLibraryDownloadManager.shared.noteMaterial(phrase: phrase, bpm: bpm, practiceData: data)
         }
         return material
     }
@@ -101,7 +101,7 @@ private struct PhraseLibraryCatalog {
     }
 
     private static func getData(_ query: [URLQueryItem]) async throws -> Data {
-        let url = Config.phraseLibraryBaseURL.appendingPathComponent(".netlify/functions/phraseLibrary")
+        let url = Config.webAppBaseURL.appendingPathComponent(".netlify/functions/phraseLibrary")
             .appending(queryItems: query)
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
         let (data, response) = try await URLSession.shared.data(for: request)
@@ -298,7 +298,6 @@ struct PhraseLibraryView: View {
     @State private var pendingScoreAfterListen: LibraryPhrase?
     @State private var listenMeasureDurationSec = 1.5
     @State private var listenLoopMeasures = 4
-    @State private var scoreZoom = 0.8
     @StateObject private var scorePlayhead = PhraseLibraryScorePlayhead()
     @State private var run: PhraseLibraryRun?
     @State private var stage: EarTrainingStageDetail?
@@ -306,7 +305,7 @@ struct PhraseLibraryView: View {
     @State private var score = PhraseScore()
     @State private var prior = PhraseScore()
     @State private var completed = false
-    @State private var offerRegion = PhraseOfferRegion.unknown
+    @State private var showPlans = false
     @StateObject private var downloads = PhraseLibraryDownloadManager.shared
     @State private var deleteTarget: LibraryPhrase?
     @State private var categoryDownloadTarget: PhraseLibraryCatalog.Category?
@@ -365,24 +364,22 @@ struct PhraseLibraryView: View {
             case .list: break
             }
         }
-        .task {
-            let country = await Storefront.current?.countryCode
-            offerRegion = PhraseOfferRegion.fromStorefront(country)
-            app.updateOfferRegion(storefrontCountryCode: country)
-        }
-        .task {
-            await PhraseHighScoreStore.syncRemote()
+        .task(id: app.profile?.id) {
+            guard let userId = app.profile?.id else { return }
+            await PhraseHighScoreStore.syncRemote(userId: userId)
             highScoreTick += 1
         }
         .task(id: catalogAttempt) {
             guard !isDemoEntry else { return }
             if catalog == nil, let offline = PhraseLibraryCatalog.offlineCategories() {
+                await loadOfflinePhrases(for: offline)
                 catalog = offline
             }
             guard catalogAttempt > 0 || catalog == nil || !catalogRefreshed else { return }
             catalogFailed = false
             do {
                 let result = try await PhraseLibraryCatalog.categories()
+                await loadOfflinePhrases(for: result)
                 if !Task.isCancelled {
                     catalog = result
                     catalogRefreshed = true
@@ -409,6 +406,7 @@ struct PhraseLibraryView: View {
             if phase == .background {
                 if action == .listen { action = nil }
                 stopPreview()
+                PhraseLibraryOfflineStore.shared.flushManifest()
             }
         }
         .modifier(PhraseLibraryDownloadDialogs(
@@ -452,7 +450,7 @@ struct PhraseLibraryView: View {
                             ForEach(catalog) { category in
                                 Section {
                                     if expanded.contains(category.id) {
-                                        if let phrases = categoryPhrases[category.id] ?? PhraseLibraryCatalog.offlinePhrases(category: category.id) {
+                                        if let phrases = categoryPhrases[category.id] {
                                             Group {
                                                 ForEach(phrases) { phrase in row(phrase) }
                                             }
@@ -536,8 +534,19 @@ struct PhraseLibraryView: View {
     }
 
     private func regularPhrases(in category: String) -> [LibraryPhrase] {
-        (categoryPhrases[category] ?? PhraseLibraryCatalog.offlinePhrases(category: category) ?? [])
-            .filter { !$0.isAll }
+        (categoryPhrases[category] ?? []).filter { !$0.isAll }
+    }
+
+    /// 保存済みの一覧をまとめて読み、描画のたびにファイルを読まないようにする。
+    private func loadOfflinePhrases(for categories: [PhraseLibraryCatalog.Category]) async {
+        let missing = categories.map(\.id).filter { categoryPhrases[$0] == nil }
+        guard !missing.isEmpty else { return }
+        let loaded = await Task.detached(priority: .userInitiated) {
+            var result: [String: [LibraryPhrase]] = [:]
+            for id in missing { result[id] = PhraseLibraryCatalog.offlinePhrases(category: id) }
+            return result
+        }.value
+        categoryPhrases.merge(loaded) { current, _ in current }
     }
 
     // MARK: ダウンロード
@@ -661,7 +670,7 @@ struct PhraseLibraryView: View {
                             Text(phrase.title).font(.headline)
                             if phrase.requiresSubscription && locked { Image(systemName: "lock.fill").font(.caption) }
                         }
-                        let best = PhraseHighScoreStore.label(phrase.rawValue)
+                        let best = PhraseHighScoreStore.label(phrase.rawValue, userId: app.profile?.id)
                         Text((ja ? "ハイスコア " : "High score ") + best.score + " · " + (ja ? "ランク " : "Rank ") + best.rank)
                             .font(.caption).foregroundStyle(.secondary)
                             .id(highScoreTick)
@@ -781,22 +790,6 @@ struct PhraseLibraryView: View {
                     }
                     .accessibilityLabel(playing == selected ? (ja ? "停止" : "Stop") : (ja ? "再生" : "Play"))
                     Spacer()
-                    Button {
-                        scoreZoom = max(0.5, (scoreZoom * 10 - 1).rounded() / 10)
-                    } label: {
-                        Image(systemName: "minus.magnifyingglass")
-                            .frame(width: 36, height: 36)
-                    }
-                    .disabled(scoreZoom <= 0.5)
-                    .accessibilityLabel(L10n.t("earTraining.zoomOutScoreAria", locale: app.locale, namespace: "game"))
-                    Button {
-                        scoreZoom = min(1.6, (scoreZoom * 10 + 1).rounded() / 10)
-                    } label: {
-                        Image(systemName: "plus.magnifyingglass")
-                            .frame(width: 36, height: 36)
-                    }
-                    .disabled(scoreZoom >= 1.6)
-                    .accessibilityLabel(L10n.t("earTraining.zoomInScoreAria", locale: app.locale, namespace: "game"))
                 }
                 EarTrainingOSMDScoreWebView(
                     scoreScrollActive: playing != nil,
@@ -804,7 +797,7 @@ struct PhraseLibraryView: View {
                     measureDurationSec: listenMeasureDurationSec,
                     musicXMLText: xml, renderKey: 1, playheadAnimating: playing != nil,
                     playheadController: playing != nil ? scorePlayhead : nil,
-                    zoom: scoreZoom, scrollLayout: .precision,
+                    zoom: 0.8, scrollLayout: .precision,
                     maxOsmdMeasure: listenLoopMeasures,
                     manualScrollEnabled: playing == nil
                 )
@@ -814,8 +807,10 @@ struct PhraseLibraryView: View {
             accessPrompt(login: true)
         case .offer:
             accessPrompt(login: false)
-                .task {
-                    offerRegion = PhraseOfferRegion.fromStorefront(await Storefront.current?.countryCode)
+                .task { await app.refreshOfferRegion() }
+                .sheet(isPresented: $showPlans, onDismiss: resumeAfterPlans) {
+                    SubscriptionView(entry: .phraseLibrary)
+                        .environmentObject(app)
                 }
         case .result:
             VStack(spacing: 20) {
@@ -841,7 +836,7 @@ struct PhraseLibraryView: View {
                     begin(challenge: settings.challenge)
                 }.buttonStyle(.bordered)
                 Button(ja ? "フレーズ一覧" : "Browse phrases") { panel = nil }
-                if completed && PhraseShell.showsLessonIntro(region: offerRegion, locale: app.locale) {
+                if completed && PhraseShell.showsLessonIntro(region: app.offerRegion, locale: app.locale) {
                     Button(ja ? "レッスンを見る" : "View lessons") {
                         panel = nil
                         if guest { app.requestedGuestTab = .lesson }
@@ -866,17 +861,41 @@ struct PhraseLibraryView: View {
                 }
             } else {
                 Text(offerText)
-                primary(ja ? "利用権を再確認" : "Check access again") {
-                    panel = nil
-                    choose(selected)
+                if canOfferPlans {
+                    primary(L10n.t("library.viewPlans", locale: app.locale, namespace: "game")) { showPlans = true }
+                    Button(ja ? "利用権を再確認" : "Check access again", action: recheckAccess)
+                } else {
+                    primary(ja ? "利用権を再確認" : "Check access again", recheckAccess)
                 }
             }
         }
         .multilineTextAlignment(.center)
     }
 
+    private var canOfferPlans: Bool {
+        SalesPlan.offersLibrary(
+            signedIn: !guest,
+            billing: app.billingStatus,
+            billingLoadFailed: app.billingStatusLoadFailed,
+            region: app.offerRegion
+        )
+    }
+
+    private func recheckAccess() {
+        panel = nil
+        choose(selected)
+    }
+
+    /// 購入画面を閉じた後、利用権があれば元のフレーズへ戻す。
+    private func resumeAfterPlans() {
+        Task {
+            await app.refreshBillingStatus()
+            if !locked { recheckAccess() }
+        }
+    }
+
     private var offerText: String {
-        switch offerRegion {
+        switch app.offerRegion {
         case .japan:
             return ja ? "レッスンの月額プランで練習できます。" : "Practice with a monthly Lesson plan."
         case .overseas:
@@ -1036,7 +1055,12 @@ struct PhraseLibraryView: View {
                     }
                     if finished && settings.challenge && settings.bpm == 120
                         && (selected.isAll || settings.keys.count == 12) {
-                        Task { await PhraseHighScoreStore.recordRemote(selected.rawValue, combined) }
+                        let phrase = selected.rawValue
+                        let userId = app.profile?.id
+                        Task {
+                            await PhraseHighScoreStore.recordRemote(phrase, combined, userId: userId)
+                            highScoreTick += 1
+                        }
                     }
                     panel = .result
                 }

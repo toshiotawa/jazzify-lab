@@ -63,6 +63,167 @@ final class PhrasePracticeTests: XCTestCase {
         XCTAssertTrue(PhraseShell.showsLessonTab(region: .overseas, locale: .en, hasLessonAccess: true))
     }
 
+    func testSalesPlanSellsOneProductPerRegion() {
+        XCTAssertEqual(SalesPlan.productID(for: .japan), Config.iapCoachingProductID)
+        XCTAssertEqual(SalesPlan.productID(for: .overseas), Config.iapProductID)
+        XCTAssertNil(SalesPlan.productID(for: .unknown))
+    }
+
+    func testLibraryOfferRequiresSignedInOverseasUserWithoutContract() {
+        func billing(
+            _ state: EntitlementState,
+            provider: BillingProvider = .apple,
+            coaching: CoachingBillingStatus? = nil
+        ) -> BillingStatusResponse {
+            BillingStatusResponse(
+                provider: provider, status: .expired, entitlementState: state, planCode: "",
+                trialUsed: false, currentPeriodEndsAt: nil, coachingSubscription: coaching
+            )
+        }
+        func offers(
+            _ billing: BillingStatusResponse?,
+            signedIn: Bool = true,
+            failed: Bool = false,
+            region: PhraseOfferRegion = .overseas
+        ) -> Bool {
+            SalesPlan.offersLibrary(signedIn: signedIn, billing: billing, billingLoadFailed: failed, region: region)
+        }
+        let lesson = CoachingBillingStatus(
+            provider: .apple, status: .active, entitlementState: .active,
+            currentPeriodEndsAt: nil, pendingCancelEffectiveAt: nil
+        )
+
+        XCTAssertTrue(offers(billing(.expired)))
+        XCTAssertFalse(offers(billing(.expired), signedIn: false))
+        XCTAssertFalse(offers(billing(.expired), failed: true))
+        XCTAssertFalse(offers(nil))
+        XCTAssertFalse(offers(billing(.expired), region: .japan))
+        XCTAssertFalse(offers(billing(.expired), region: .unknown))
+        XCTAssertFalse(offers(billing(.active)))
+        XCTAssertFalse(offers(billing(.paymentIssueNoAccess)))
+        XCTAssertFalse(offers(billing(.expired, coaching: lesson)))
+    }
+
+    @MainActor
+    func testPauseDuringJudgmentGraceSettlesOnceAndKeepsNextKey() {
+        let stageId = UUID()
+        let phraseId = UUID()
+        let stage = EarTrainingStageDetail(
+            id: stageId,
+            slug: "library-pause",
+            title: "Library Pause",
+            titleEn: nil,
+            description: nil,
+            descriptionEn: nil,
+            bpm: 160,
+            beatsPerMeasure: 4,
+            beatType: 4,
+            loopMeasures: 4,
+            maxLoopsPerPhrase: 1,
+            countInBeats: 0,
+            timeLimitSec: 120,
+            playerHp: 100,
+            enemyHp: 100,
+            perCorrectNoteDamage: 10,
+            goodCompletionDamage: 20,
+            greatCompletionDamage: 30,
+            perfectCompletionDamage: 40,
+            missDamage: 5,
+            failDamage: 10,
+            perfectMaxMisses: 0,
+            greatMaxMisses: 2,
+            backgroundTheme: nil,
+            isActive: true,
+            mode: .chordOSMD,
+            keyFifths: 0,
+            phrases: nil,
+            chordVoicingSelfPaced: nil,
+            quizDurationSeconds: nil,
+            quizQuestionOrder: nil,
+            quizShowNotationInBattle: nil,
+            hideChordNamesInBattle: nil,
+            quizRequiredCorrectCount: nil,
+            showKeyboardHintsInBattle: nil,
+            chordQuizItems: nil,
+            chordVoicingCompositePhrase: nil,
+            compositePhraseBootstrap: nil,
+            phrasePairAdlibBootstrap: nil
+        )
+        let phrase = EarTrainingPhraseDetail(
+            id: phraseId,
+            stageId: stageId,
+            orderIndex: 0,
+            keyFifths: nil,
+            title: nil,
+            titleEn: nil,
+            musicXmlUrl: nil,
+            midiUrl: nil,
+            audioUrl: "https://example.com/a.mp3",
+            loopDurationSec: 4,
+            audioDurationSec: 4,
+            noteCount: 1,
+            audioAnchorMs: nil,
+            notes: nil,
+            chords: nil,
+            demoLoops: nil
+        )
+        let controller = EarTrainingChordOSMDBattleController(
+            stage: stage,
+            phrases: [phrase, phrase],
+            lessonContext: nil,
+            isEnglishCopy: false,
+            enemyId: "library",
+            enemyName: "library",
+            audio: EarTrainingAudio(),
+            initialPracticeMode: true,
+            onExit: {}
+        )
+        controller.library = PhraseLibraryRun(
+            phrase: .first,
+            settings: PhrasePractice(),
+            phrases: [phrase, phrase],
+            onResult: { _, _ in }
+        )
+        controller.prepareLibraryJudgmentPauseForTesting(hits: 6, misses: 2, nextIndex: 1)
+        controller.pauseLibrary()
+        let paused = controller.libraryPauseResultForTesting
+        XCTAssertEqual(paused.hits, 6)
+        XCTAssertEqual(paused.judged, 8)
+        XCTAssertEqual(paused.phraseIndex, 1)
+        XCTAssertTrue(paused.canResume)
+        controller.pauseLibrary()
+        XCTAssertEqual(controller.libraryPauseResultForTesting.judged, 8)
+    }
+
+    func testProgressSettlesOnceAndAdvancesLapAtFirstKey() {
+        var progress = PhraseLibraryProgress()
+        progress.settle(hits: 6, misses: 2, nextIndex: 1)
+        XCTAssertEqual(progress.lap, 1)
+        progress.settle(hits: 8, misses: 0, nextIndex: 0)
+        XCTAssertEqual(progress.lap, 2)
+        progress.settle(hits: 1, misses: 7, nextIndex: nil)
+        XCTAssertEqual(progress.lap, 2)
+        XCTAssertEqual(progress.score.hits, 15)
+        XCTAssertEqual(progress.score.judged, 24)
+    }
+
+    func testHighScoresAreSeparatedByAccount() {
+        let phrase = "test-" + UUID().uuidString
+        let first = UUID()
+        let second = UUID()
+        defer {
+            for user in [nil, first] as [UUID?] {
+                UserDefaults.standard.removeObject(forKey: PhraseHighScoreStore.key(phrase, userId: user))
+            }
+        }
+        var score = PhraseScore()
+        score.add(hits: 8, misses: 0)
+        PhraseHighScoreStore.record(phrase, score, userId: first)
+        XCTAssertEqual(PhraseHighScoreStore.read(phrase, userId: first)?.correct, 8)
+        XCTAssertNil(PhraseHighScoreStore.read(phrase, userId: second))
+        XCTAssertNil(PhraseHighScoreStore.read(phrase, userId: nil))
+    }
+
     func testLink() throws {
         XCTAssertEqual(LibraryPhrase(url: try XCTUnwrap(URL(string: "jazzify://phrases/02"))), .second)
         XCTAssertNil(LibraryPhrase(url: try XCTUnwrap(URL(string: "jazzify://other/01"))))
@@ -72,6 +233,8 @@ final class PhrasePracticeTests: XCTestCase {
         XCTAssertEqual(all.title, "All")
         XCTAssertTrue(all.requiresSubscription)
         XCTAssertNil(LibraryPhrase(rawValue: "13-unknown-all"))
+        XCTAssertNotNil(LibraryPhrase(rawValue: "21-sample-p01"))
+        XCTAssertNil(LibraryPhrase(rawValue: "22-unknown-p01"))
         XCTAssertFalse(PhrasePractice.inResponse(measure: 5, measures: 64, sectionMeasures: 4))
         XCTAssertFalse(PhrasePractice.inResponse(measure: 6, measures: 64, sectionMeasures: 4))
         XCTAssertTrue(PhrasePractice.inResponse(measure: 7, measures: 64, sectionMeasures: 4))

@@ -488,8 +488,9 @@ private struct EarTrainingChordOSMDContent: View {
             return min(size.height * 0.72, max(size.height * 0.26, baseHeight))
         }()
 
+        let libraryScore = controller.library != nil
         let tableIndex = min(max(scoreSizeStep + 2, 0), Self.containerScaleTable.count - 1)
-        let containerScale = Self.containerScaleTable[tableIndex]
+        let containerScale = libraryScore ? 1.0 : Self.containerScaleTable[tableIndex]
         let shrinkDisabled = scoreSizeStep <= -2
         let enlargeDisabled = scoreSizeStep >= 2
 
@@ -564,12 +565,14 @@ private struct EarTrainingChordOSMDContent: View {
             .clipped()
             .allowsHitTesting(false)
 
-            scoreZoomControlsOuter(
-                enlargeDisabled: enlargeDisabled,
-                shrinkDisabled: shrinkDisabled,
-                outerWidth: outerWidth,
-                outerHeight: outerHeight
-            )
+            if !libraryScore {
+                scoreZoomControlsOuter(
+                    enlargeDisabled: enlargeDisabled,
+                    shrinkDisabled: shrinkDisabled,
+                    outerWidth: outerWidth,
+                    outerHeight: outerHeight
+                )
+            }
         }
         .position(x: leftInset + outerWidth / 2, y: centerY)
     }

@@ -149,7 +149,7 @@ describe('phrase library catalog', () => {
     '04-minor-7th-dorian', '06-im6', '07-m7b5', '08-v7-alt', '09-v7-mixo',
     '10-7-hw-dim', '11-short-251', '12-iv-ivm-i', '14-1625-4bar',
     '15-2536-4bar', '16-dom-2beat-maj', '17-dom-2beat-min',
-    '18-dom-1bar-maj', '19-dom-1bar-min', '20-condim-2536',
+    '18-dom-1bar-maj', '19-dom-1bar-min', '20-condim-2536', '21-ii-v-hw-dim',
   ];
   const catalogStage = (category: string, number: number, bpm = '160') => ({
     slug: 'defense-osmd-' + bpm + '-' + category + '-p' + String(number).padStart(2, '0'),
@@ -167,7 +167,7 @@ describe('phrase library catalog', () => {
     return handler({ httpMethod: 'GET', headers: {}, queryStringParameters: query });
   }
 
-  it('returns 19 category headers with Major 7th first using one small query', async () => {
+  it('returns 20 category headers with Major 7th first using one small query', async () => {
     catalogResponse([...categories].reverse().map(category => catalogStage(category, 1)));
     const result = await catalogRequest({ mode: 'catalog' });
     expect(result.statusCode).toBe(200);
@@ -187,7 +187,10 @@ describe('phrase library catalog', () => {
     expect(body.phrases).toHaveLength(24);
     expect(body.phrases[0]).toEqual({ id: '16-dom-2beat-maj-p01', number: 1 });
     expect(body.phrases[23]).toEqual({ id: '16-dom-2beat-maj-p24', number: 24 });
-    expect(params(0).get('slug')).toBe('like.defense-osmd-' + bpm + '-' + category + '-p%');
+    expect(body.all).toBeUndefined();
+    expect(params(0).get('or')).toBe(
+      '(slug.like.defense-osmd-' + bpm + '-' + category + '-p%,slug.eq.phrase-library-all-v1-' + bpm + '-' + category + ')',
+    );
     expect(params(0).get('bpm')).toBe('eq.' + bpm);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -259,7 +262,10 @@ describe('phrase library catalog', () => {
   });
 
   it('publishes All separately from phrases so older clients stay compatible', async () => {
-    catalogResponse([1, 2].map(number => catalogStage('05-major-7th', number)));
+    catalogResponse([
+      ...[1, 2].map(number => catalogStage('05-major-7th', number)),
+      { ...catalogStage('05-major-7th', 1), slug: 'phrase-library-all-v1-160-05-major-7th', loop_measures: 64 },
+    ]);
     const result = await catalogRequest({ mode: 'category', category: '05-major-7th' });
     expect(result.statusCode).toBe(200);
     const body = JSON.parse(result.body);

@@ -18,6 +18,8 @@ final class PhraseLibraryOfflineStore: @unchecked Sendable {
     private var bundledMaterials: [String: [String: Data]] = [:]
     private var manifest = Manifest()
     private var manifestLoaded = false
+    private var manifestSavePending = false
+    private let manifestQueue = DispatchQueue(label: "jp.jazzify.phrase-library.manifest", qos: .utility)
 
     struct Manifest: Codable {
         /// phrase id -> ダウンロード時に API が返した URL 一覧（4テンポ × 12キー × 音源/譜面）
@@ -80,9 +82,30 @@ final class PhraseLibraryOfflineStore: @unchecked Sendable {
         }
     }
 
-    private func saveManifestLocked() {
-        guard let data = try? JSONEncoder().encode(manifest) else { return }
+    /// 続けて届く変更を 1 回の書き込みにまとめ、呼び出し元のスレッドでは書かない。
+    private func scheduleManifestSaveLocked() {
+        guard !manifestSavePending else { return }
+        manifestSavePending = true
+        manifestQueue.asyncAfter(deadline: .now() + 0.5) { [self] in writePendingManifest() }
+    }
+
+    private func writePendingManifest() {
+        lock.lock()
+        guard manifestSavePending else {
+            lock.unlock()
+            return
+        }
+        manifestSavePending = false
+        let snapshot = manifest
+        lock.unlock()
+        guard let data = try? JSONEncoder().encode(snapshot) else { return }
+        try? prepareDownloadsDirectory()
         try? data.write(to: manifestURL, options: .atomic)
+    }
+
+    /// 未保存の変更をすぐに書き出す。
+    func flushManifest() {
+        manifestQueue.sync { writePendingManifest() }
     }
 
     // MARK: - Catalog cache (最後に取得した一覧。オフライン時に同梱インデックスの代わりに使う)
@@ -175,8 +198,7 @@ final class PhraseLibraryOfflineStore: @unchecked Sendable {
         loadManifestLocked()
         if manifest.materials[phrase]?[String(bpm)] == data { return }
         manifest.materials[phrase, default: [:]][String(bpm)] = data
-        try? prepareDownloadsDirectory()
-        saveManifestLocked()
+        scheduleManifestSaveLocked()
     }
 
     /// 素材 JSON から audio_url / music_xml_url を取り出す。
@@ -205,7 +227,7 @@ final class PhraseLibraryOfflineStore: @unchecked Sendable {
         defer { lock.unlock() }
         loadManifestLocked()
         manifest.phrases[phrase] = urls
-        saveManifestLocked()
+        scheduleManifestSaveLocked()
     }
 
     /// 記録を消し、他のフレーズが使っていないファイルだけ削除する。同梱ファイルは消さない。
@@ -218,7 +240,7 @@ final class PhraseLibraryOfflineStore: @unchecked Sendable {
         for url in urls where !stillUsed.contains(url) && bundledFiles[url] == nil {
             try? FileManager.default.removeItem(at: filesDirectory.appendingPathComponent(Self.fileName(for: url)))
         }
-        saveManifestLocked()
+        scheduleManifestSaveLocked()
     }
 
     func writeDownloadedFile(_ data: Data, for urlString: String) throws {
@@ -275,6 +297,8 @@ final class PhraseLibraryDownloadManager: ObservableObject {
     @Published var accessDenied: PhraseDownloadError?
 
     let store: PhraseLibraryOfflineStore
+    /// 端末内のファイル確認の結果。素材、ダウンロード、削除のときだけ捨てる。
+    private var availability: [String: PhraseDownloadState] = [:]
     private var phraseTasks: [String: Task<Void, Never>] = [:]
     private var categoryTasks: [String: Task<Void, Never>] = [:]
 
@@ -288,16 +312,22 @@ final class PhraseLibraryDownloadManager: ObservableObject {
         _ = revision
         let id = phrase.rawValue
         if let progress = phraseProgress[id] { return .downloading(progress: progress) }
+        let available = availability[id] ?? resolveAvailability(id)
+        availability[id] = available
+        return available == .notDownloaded && failedPhrases.contains(id) ? .failed : available
+    }
+
+    private func resolveAvailability(_ id: String) -> PhraseDownloadState {
         // 4テンポ分の最新の素材情報があれば、その URL と照合する（URL が変わっていれば未ダウンロード扱い）。
         if let urls = knownURLs[id] ?? currentURLs(phrase: id) {
             if store.allBundled(urls) { return .bundled }
             if store.allAvailable(urls) { return .downloaded }
-            return failedPhrases.contains(id) ? .failed : .notDownloaded
+            return .notDownloaded
         }
         if let recorded = store.downloadedURLs(phrase: id), store.allAvailable(recorded) {
             return store.allBundled(recorded) ? .bundled : .downloaded
         }
-        return failedPhrases.contains(id) ? .failed : .notDownloaded
+        return .notDownloaded
     }
 
     /// 保存済み素材（同梱または以前の取得）から 4 テンポ分の URL 一覧。そろっていなければ nil。
@@ -322,6 +352,7 @@ final class PhraseLibraryDownloadManager: ObservableObject {
             urls += PhraseLibraryOfflineStore.assetURLs(inMaterial: data)
         }
         if !urls.isEmpty, knownURLs[id] != urls {
+            availability[id] = nil
             knownURLs[id] = urls
         }
     }
@@ -329,7 +360,7 @@ final class PhraseLibraryDownloadManager: ObservableObject {
     // MARK: fetching
 
     nonisolated static func fetchMaterialData(_ phrase: LibraryPhrase, bpm: Int) async throws -> Data {
-        let url = Config.phraseLibraryBaseURL.appendingPathComponent(".netlify/functions/phraseLibrary")
+        let url = Config.webAppBaseURL.appendingPathComponent(".netlify/functions/phraseLibrary")
             .appending(queryItems: [
                 URLQueryItem(name: "phrase", value: phrase.rawValue),
                 URLQueryItem(name: "bpm", value: String(bpm)),
@@ -381,7 +412,7 @@ final class PhraseLibraryDownloadManager: ObservableObject {
         let id = phrase.rawValue
         failedPhrases.remove(id)
         phraseProgress[id] = 0
-        defer { phraseProgress[id] = nil; revision += 1 }
+        defer { availability[id] = nil; phraseProgress[id] = nil; revision += 1 }
         do {
             let urls = try await resolveURLs(phrase)
             let missing = urls.filter { !store.isAvailableLocally(urlString: $0) }
@@ -428,6 +459,7 @@ final class PhraseLibraryDownloadManager: ObservableObject {
     func delete(_ phrase: LibraryPhrase) {
         store.removeDownload(phrase: phrase.rawValue)
         failedPhrases.remove(phrase.rawValue)
+        availability.removeAll()
         revision += 1
     }
 

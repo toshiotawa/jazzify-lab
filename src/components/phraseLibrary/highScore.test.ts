@@ -18,9 +18,17 @@ describe('phrase library high scores', () => {
       phraseId: '01', correct: 8, judged: 8, percent: 100, rank: 'S',
     });
     expect(highScoreLabel(null)).toEqual({ score: '-', rank: '-' });
-    expect(recordLocalHighScore('01', { correct: 6, judged: 8 })?.correct).toBe(6);
-    expect(recordLocalHighScore('01', { correct: 5, judged: 8 })?.correct).toBe(6);
-    expect(readLocalHighScore('01')?.rank).toBe('B');
+    expect(recordLocalHighScore('01', { correct: 6, judged: 8 }, undefined)?.correct).toBe(6);
+    expect(recordLocalHighScore('01', { correct: 5, judged: 8 }, undefined)?.correct).toBe(6);
+    expect(readLocalHighScore('01', undefined)?.rank).toBe('B');
+  });
+
+  it('keeps accounts and signed-out scores apart on one device', () => {
+    recordLocalHighScore('01', { correct: 8, judged: 8 }, 'user-a');
+    recordLocalHighScore('01', { correct: 2, judged: 8 }, undefined);
+    expect(readLocalHighScore('01', 'user-a')?.correct).toBe(8);
+    expect(readLocalHighScore('01', 'user-b')).toBeNull();
+    expect(readLocalHighScore('01', undefined)?.correct).toBe(2);
   });
 
   it('keeps the higher correct count when merging scores', () => {

@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Info } from 'lucide-react';
 import GameHeader from '@/components/ui/GameHeader';
@@ -8,11 +8,14 @@ import { resolveAudienceLocale } from '@/utils/globalAudience';
 import { useTranslation } from '@/i18n/useTranslation';
 import { trackEvent } from '@/utils/analytics/ga';
 import { fetchBillingStatusPayload, type BillingStatusPayload } from '@/utils/billingStatusClient';
+import { navigateToInAppPricing } from '@/utils/inAppPricingPath';
+import { isIOSWebView } from '@/utils/iosbridge';
 import { isBillingEntitlementPremium } from '@/utils/membershipDisplay';
+import { resolveSalesPlan } from '@/utils/salesPlan';
 import { categoryTitle, loadCategories, loadMaterial } from './material';
 import { Instrument, PhraseList } from './PhraseList';
 import {
-  accuracy, accuracyPercent, combineGrades, isRankingChallengeRun, keys, offerCopyKey, practiceStage, rankingChallengeBpm, resolveOfferRegion, resultHeadline, tempos,
+  accuracy, accuracyPercent, canOfferLibraryPurchase, combineGrades, isRankingChallengeRun, keys, offerCopyKey, practiceStage, rankingChallengeBpm, resolveOfferRegion, resultHeadline, tempos,
   isAllLibraryPhrase, isLibraryPhraseId, isPaidLibraryPhrase, libraryPhraseInfo, stageCategoryTitle,
   type Grade, type LibraryRun, type Material, type PhraseId,
 } from './practice';
@@ -66,6 +69,11 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
     navigate({ pathname: location.pathname, search: `?${params.toString()}` });
   };
   const token = session?.access_token;
+  const userId = session?.user.id;
+  const tokenRef = useRef(token);
+  useEffect(() => {
+    tokenRef.current = token;
+  }, [token]);
   const requestedBpm = page === 'settings' ? 160 : bpm;
   const [requestBpm, setRequestBpm] = useState(160);
   const demoFirst = demo && selected.length === 1 && selected[0] === 0;
@@ -93,13 +101,14 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
     if (!id) return;
     const controller = new AbortController();
     setResource('loading');
-    void loadMaterial(id, requestBpm, 'practice', controller.signal, token).then(data => {
+    // Read the token through a ref: a silent refresh for the same user must not reload a running game.
+    void loadMaterial(id, requestBpm, 'practice', controller.signal, tokenRef.current).then(data => {
       if (!controller.signal.aborted) setResource(data);
     }).catch(() => {
       if (!controller.signal.aborted) setResource('failed');
     });
     return () => controller.abort();
-  }, [attempt, id, requestBpm, token]);
+  }, [attempt, id, requestBpm, userId]);
 
   const isAll = Boolean(id && isAllLibraryPhrase(id));
   const activeSelected = useMemo(
@@ -122,11 +131,11 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
         trackEvent('library_twelve_keys_complete', { phrase: id ?? '' });
       }
       if (challenge && completed && id && isRankingChallengeRun(bpm, activeSelected.length, isAll)) {
-        void recordLibraryHighScore(id, combined, Boolean(session));
+        void recordLibraryHighScore(id, combined, userId);
         trackEvent('library_high_score_challenge', { phrase: id, correct: combined.correct });
       }
     },
-  }), [activeSelected, bpm, challenge, continuingDemo, demoFirst, id, isAll, prior, resource, rounds, session, t]);
+  }), [activeSelected, bpm, challenge, continuingDemo, demoFirst, id, isAll, prior, resource, rounds, t, userId]);
 
   const [catalogCategoryTitle, setCatalogCategoryTitle] = useState('');
   useEffect(() => {
@@ -187,6 +196,20 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
     billingCurrency: billing?.billing_currency,
     geoCountry,
   }));
+  const canPurchase = !isIOSWebView() && canOfferLibraryPurchase({
+    signedIn: Boolean(session),
+    entitlementState: billing?.entitlement_state ?? null,
+    salesPlan: resolveSalesPlan({
+      country: profile?.country,
+      geoCountry,
+      billing_currency: profile?.billing_currency,
+    }),
+  });
+  const openPlans = () => navigateToInAppPricing({
+    plan: 'monthly',
+    source: 'phrase_library',
+    returnTo: `${location.pathname}${location.search}`,
+  });
   const renderContent = () => {
     if (!id) return <PhraseList locale={locale} locked={locked} />;
     if (resource === 'failed') return <>
@@ -198,6 +221,7 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
         <h2 className="text-2xl font-bold">{t('library.plan')}</h2>
         <p className="text-slate-300">{t(resource === 'login' ? 'library.loginHint' : offerKey)}</p>
         {resource === 'login' && <button type="button" className={primary} onClick={openLogin}>{t('library.login')}</button>}
+        {resource === 'locked' && canPurchase && <button type="button" className={primary} onClick={openPlans}>{t('library.viewPlans')}</button>}
         {resource === 'locked' && <button className={secondary} onClick={() => setAttempt(value => value + 1)}>{t('library.recheck')}</button>}
         <Link className={secondary} to={listUrl}>{t('library.list')}</Link>
       </>;

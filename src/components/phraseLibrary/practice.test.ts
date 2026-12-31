@@ -8,6 +8,7 @@ import {
   musicalDurationSec,
   nextIndex,
   offerCopyKey,
+  canOfferLibraryPurchase,
   practiceStage,
   resolveOfferRegion,
   responseTargets,
@@ -125,10 +126,25 @@ describe('phrase library practice', () => {
     expect(offerCopyKey('unknown')).toBe('library.offerUnknown');
   });
 
+  it('links to the plans only for signed-in overseas users confirmed to have no subscription', () => {
+    const eligible = { signedIn: true, entitlementState: 'none', salesPlan: 'library' } as const;
+    expect(canOfferLibraryPurchase(eligible)).toBe(true);
+    expect(canOfferLibraryPurchase({ ...eligible, entitlementState: 'expired' })).toBe(true);
+    expect(canOfferLibraryPurchase({ ...eligible, signedIn: false })).toBe(false);
+    expect(canOfferLibraryPurchase({ ...eligible, entitlementState: null })).toBe(false);
+    expect(canOfferLibraryPurchase({ ...eligible, entitlementState: 'active' })).toBe(false);
+    expect(canOfferLibraryPurchase({ ...eligible, entitlementState: 'payment_issue_no_access' })).toBe(false);
+    expect(canOfferLibraryPurchase({ ...eligible, salesPlan: 'lesson' })).toBe(false);
+    expect(canOfferLibraryPurchase({ ...eligible, salesPlan: null })).toBe(false);
+  });
+
   it('supports category All entries with single-key restriction and per-section response scoring', () => {
     expect(isLibraryPhraseId('05-major-7th-all')).toBe(true);
     expect(isLibraryPhraseId('14-1625-4bar-all')).toBe(true);
+    expect(isLibraryPhraseId('21-ii-v-hw-dim-p01')).toBe(true);
+    expect(isLibraryPhraseId('21-ii-v-hw-dim-all')).toBe(true);
     expect(isLibraryPhraseId('13-unknown-all')).toBe(false);
+    expect(isLibraryPhraseId('22-unknown-p01')).toBe(false);
     expect(isPaidLibraryPhrase('05-major-7th-all')).toBe(true);
     expect(libraryPhraseInfo('05-major-7th-all')).toEqual({
       category: '05-major-7th', number: 'all', isAll: true,

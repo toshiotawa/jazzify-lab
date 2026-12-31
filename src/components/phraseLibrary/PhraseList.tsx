@@ -99,7 +99,7 @@ function PhraseChapter({ category, locale, open, onToggle, renderEntry }: {
 
 export function PhraseList({ locale, locked }: { locale: AppLocale; locked: boolean }) {
   const { t } = useTranslation(locale, 'game');
-  const session = useAuthStore(state => state.session);
+  const userId = useAuthStore(state => state.session?.user.id);
   const [scoreTick, setScoreTick] = useState(0);
   const [open, setOpen] = useState<Set<string>>(() => new Set(['05-major-7th']));
   const [categories, setCategories] = useState<LibraryCategory[] | null>(null);
@@ -116,13 +116,13 @@ export function PhraseList({ locale, locked }: { locale: AppLocale; locked: bool
     return () => controller.abort();
   }, [catalogAttempt]);
   useEffect(() => {
-    if (!session) return;
+    if (!userId) return;
     let cancelled = false;
-    void syncRemoteHighScores().then(() => {
+    void syncRemoteHighScores(userId).then(() => {
       if (!cancelled) setScoreTick(value => value + 1);
     }).catch(() => undefined);
     return () => { cancelled = true; };
-  }, [session]);
+  }, [userId]);
   const [listeningId, setListeningId] = useState<PhraseId | null>(null);
   const [scoreId, setScoreId] = useState<PhraseId | null>(null);
   const [score, setScore] = useState<ScorePreview | null>(null);
@@ -302,7 +302,7 @@ export function PhraseList({ locale, locked }: { locale: AppLocale; locked: bool
           const label = entryLabel(id);
           const playing = listeningId === id;
           const dim = isPaidLibraryPhrase(id) && locked;
-          const best = highScoreLabel(scoreTick >= 0 ? readLocalHighScore(id) : null);
+          const best = highScoreLabel(scoreTick >= 0 ? readLocalHighScore(id, userId) : null);
           return <div key={id} className="flex items-center gap-2 border-t border-slate-700 px-3 py-4 sm:px-5">
             <Link className={`flex min-h-12 flex-1 items-center gap-2 font-semibold hover:text-teal-200 ${dim ? 'text-slate-400' : ''}`}
               to={`/main/play/phrases/${id}?lang=${locale}`} onClick={() => {

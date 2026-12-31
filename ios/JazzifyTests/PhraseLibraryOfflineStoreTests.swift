@@ -51,6 +51,7 @@ final class PhraseLibraryOfflineStoreTests: XCTestCase {
         let local = store.localFileURL(for: URL(string: downloadedURL)!)
         XCTAssertEqual(try String(contentsOf: local!, encoding: .utf8), "downloaded")
 
+        store.flushManifest()
         let reopened = makeStore()
         XCTAssertEqual(reopened.downloadedURLs(phrase: "02"), [downloadedURL])
         XCTAssertTrue(reopened.downloadedFileExists(for: downloadedURL))
@@ -101,6 +102,7 @@ final class PhraseLibraryOfflineStoreTests: XCTestCase {
 
         let saved = Data(#"{"phrases":[{"audio_url":"https://cdn.example.com/a.mp3","music_xml_url":"https://cdn.example.com/a.musicxml"}]}"#.utf8)
         store.storeMaterialData(saved, phrase: "07-m7b5-p01", bpm: 200)
+        store.flushManifest()
         let reopened = makeStore()
         XCTAssertEqual(reopened.storedMaterialData(phrase: "07-m7b5-p01", bpm: 200), saved)
         XCTAssertEqual(
@@ -134,10 +136,31 @@ final class PhraseLibraryOfflineStoreTests: XCTestCase {
             XCTAssertTrue(store.allBundled(urls), "tempo \(tempo)")
         }
         let index = try XCTUnwrap(PhraseLibraryBundledIndex.index)
-        XCTAssertEqual(index.categories.count, 19)
+        XCTAssertEqual(index.categories.count, 20)
         XCTAssertEqual(index.categories.first?.id, "05-major-7th")
-        XCTAssertEqual(index.phrases.values.reduce(0) { $0 + $1.count }, 318)
+        XCTAssertEqual(index.phrases.values.reduce(0) { $0 + $1.count }, 333)
         XCTAssertEqual(index.phrases["05-major-7th"]?.first, "01")
+    }
+
+    @MainActor
+    func testDownloadStateFollowsNewMaterialAndDeletion() throws {
+        let store = makeStore()
+        let manager = PhraseLibraryDownloadManager(store: store)
+        let phrase = try XCTUnwrap(LibraryPhrase(rawValue: "07-m7b5-p01"))
+        try store.writeDownloadedFile(Data("d".utf8), for: downloadedURL)
+        store.recordDownload(phrase: phrase.rawValue, urls: [downloadedURL])
+        XCTAssertEqual(manager.state(for: phrase), .downloaded)
+
+        let changed = Data(#"{"phrases":[{"audio_url":"https://cdn.example.com/new.mp3"}]}"#.utf8)
+        for tempo in PhraseLibraryOfflineStore.tempos {
+            manager.noteMaterial(phrase: phrase, bpm: tempo, practiceData: changed)
+        }
+        XCTAssertEqual(manager.state(for: phrase), .notDownloaded)
+
+        try store.writeDownloadedFile(Data("n".utf8), for: "https://cdn.example.com/new.mp3")
+        store.recordDownload(phrase: phrase.rawValue, urls: ["https://cdn.example.com/new.mp3"])
+        manager.delete(phrase)
+        XCTAssertEqual(manager.state(for: phrase), .notDownloaded)
     }
 
     @MainActor

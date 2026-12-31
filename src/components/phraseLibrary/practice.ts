@@ -1,5 +1,6 @@
 import type { EarTrainingPhrase, EarTrainingStage } from '@/types';
 import { ensureMusicXmlDeclaration } from '@/utils/musicXmlMapper';
+import type { SalesPlan } from '@/utils/salesPlan';
 
 export const keys = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
 export const tempos = [120, 160, 200, 240];
@@ -17,7 +18,7 @@ export const libraryPhraseInfo = (id: PhraseId) =>
 
 export const isLibraryPhraseId = (value: string): boolean =>
   value === '01' || value === '02'
-  || /^(?:0[1-9]|1[0-2]|1[4-9]|20)-[a-z0-9-]+-(?:p(?:0[1-9]|[1-9][0-9])|all)$/.test(value);
+  || /^(?:0[1-9]|1[0-2]|1[4-9]|2[01])-[a-z0-9-]+-(?:p(?:0[1-9]|[1-9][0-9])|all)$/.test(value);
 
 export const isPaidLibraryPhrase = (id: PhraseId) => {
   const { category, number } = libraryPhraseInfo(id);
@@ -304,6 +305,18 @@ export function resolveOfferRegion(input: {
   if (geo === 'JP' || geo === 'JPN' || geo === 'JAPAN') return 'japan';
   if (geo) return 'overseas';
   return 'unknown';
+}
+
+/** 購入ページへの導線は、ログイン済みで契約がないと確認できた海外の人にだけ出す。 */
+export function canOfferLibraryPurchase(input: {
+  signedIn: boolean;
+  /** 契約状態を取得できていないときは null。 */
+  entitlementState: string | null;
+  salesPlan: SalesPlan | null;
+}): boolean {
+  return input.signedIn
+    && (input.entitlementState === 'none' || input.entitlementState === 'expired')
+    && input.salesPlan === 'library';
 }
 
 export function offerCopyKey(region: OfferRegion): 'library.japan' | 'library.offer' | 'library.offerUnknown' {

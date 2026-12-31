@@ -78,6 +78,7 @@ const categories = [
   '18-dom-1bar-maj',
   '19-dom-1bar-min',
   '20-condim-2536',
+  '21-ii-v-hw-dim',
 ];
 
 // Bare 01 and 02 are the original Major 7th links and remain supported.
@@ -148,7 +149,7 @@ async function catalogStages(db: SupabaseClient, bpm: string, category?: string)
       .eq('bpm', Number(bpm)).eq('is_active', true).eq('mode', 'chord_osmd')
       .eq('osmd_targets_from_score', true);
     query = category
-      ? query.like('slug', 'defense-osmd-' + bpm + '-' + category + '-p%')
+      ? query.or('slug.like.defense-osmd-' + bpm + '-' + category + '-p%,slug.eq.' + allStageSlug(category, bpm))
       : query.in('slug', categories.map(id => 'defense-osmd-' + bpm + '-' + id + '-p01'));
     const { data, error, count } = await query.order('slug').range(result.length, result.length + pageSize - 1);
     if (error || !data) throw new Error('catalog unavailable');
@@ -224,11 +225,13 @@ export async function handler(event: Pick<HandlerEvent, 'httpMethod' | 'headers'
           ? number : category + '-p' + number;
         return [{ id, number: Number(number) }];
       }).sort((a, b) => a.number - b.number);
+      const allSlug = allStageSlug(category, bpm);
+      const hasAll = entries.length > 0 && stages.some(stage => stage.slug === allSlug);
       return json(200, {
         bpm: Number(bpm),
         category,
         phrases: entries,
-        ...(entries.length > 0 ? { all: { id: category + '-all' } } : {}),
+        ...(hasAll ? { all: { id: category + '-all' } } : {}),
       });
     }
     if (!parsed) return json(400, { error: 'invalid_request' });

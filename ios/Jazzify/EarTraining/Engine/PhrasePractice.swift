@@ -12,7 +12,7 @@ struct LibraryPhrase: RawRepresentable, Hashable, Identifiable {
             self.rawValue = rawValue
             return
         }
-        let pattern = "^(?:0[1-9]|1[0-2]|1[4-9]|20)-[a-z0-9-]+-(?:p(?:0[1-9]|[1-9][0-9])|all)$"
+        let pattern = "^(?:0[1-9]|1[0-2]|1[4-9]|2[01])-[a-z0-9-]+-(?:p(?:0[1-9]|[1-9][0-9])|all)$"
         guard rawValue.range(of: pattern, options: .regularExpression) != nil else { return nil }
         self.rawValue = rawValue
     }
@@ -111,6 +111,17 @@ struct PhraseScore: Equatable {
     }
 }
 
+/// 練習中の合計スコアと周回数。1キー分の採点は `settle` で一度だけ確定する。
+struct PhraseLibraryProgress: Equatable {
+    var score = PhraseScore()
+    private(set) var lap = 1
+
+    mutating func settle(hits: Int, misses: Int, nextIndex: Int?) {
+        score.add(hits: hits, misses: misses)
+        if nextIndex == 0 { lap += 1 }
+    }
+}
+
 enum PhraseResultCopy {
     static func scoreRank(_ percent: Int?) -> String? {
         guard let percent else { return nil }
@@ -146,32 +157,34 @@ struct PhraseHighScore: Equatable, Codable {
 }
 
 enum PhraseHighScoreStore {
-    static func key(_ phrase: String) -> String { "phraseLibrary.highScore." + phrase }
+    /// 未ログイン時は従来のキー、ログイン中はアカウントごとのキーに保存する。
+    static func key(_ phrase: String, userId: UUID?) -> String {
+        guard let userId else { return "phraseLibrary.highScore." + phrase }
+        return "phraseLibrary.highScore.user." + userId.uuidString.lowercased() + "." + phrase
+    }
 
-    static func read(_ phrase: String) -> PhraseHighScore? {
-        guard let data = UserDefaults.standard.data(forKey: key(phrase)) else { return nil }
+    static func read(_ phrase: String, userId: UUID?) -> PhraseHighScore? {
+        guard let data = UserDefaults.standard.data(forKey: key(phrase, userId: userId)) else { return nil }
         return try? JSONDecoder().decode(PhraseHighScore.self, from: data)
     }
 
-    static func write(_ phrase: String, _ score: PhraseHighScore) {
+    static func write(_ phrase: String, _ score: PhraseHighScore, userId: UUID?) {
         if let data = try? JSONEncoder().encode(score) {
-            UserDefaults.standard.set(data, forKey: key(phrase))
+            UserDefaults.standard.set(data, forKey: key(phrase, userId: userId))
         }
     }
 
-    static func record(_ phrase: String, _ score: PhraseScore) -> PhraseHighScore? {
-        guard let next = PhraseHighScore.from(score) else { return read(phrase) }
-        let best = PhraseHighScore.better(read(phrase), next)
-        write(phrase, best)
-        return best
+    static func record(_ phrase: String, _ score: PhraseScore, userId: UUID?) {
+        guard let next = PhraseHighScore.from(score) else { return }
+        write(phrase, PhraseHighScore.better(read(phrase, userId: userId), next), userId: userId)
     }
 
-    static func label(_ phrase: String) -> (score: String, rank: String) {
-        guard let best = read(phrase) else { return ("-", "-") }
+    static func label(_ phrase: String, userId: UUID?) -> (score: String, rank: String) {
+        guard let best = read(phrase, userId: userId) else { return ("-", "-") }
         return (String(best.correct), best.rank)
     }
 
-    static func syncRemote() async {
+    static func syncRemote(userId: UUID) async {
         struct Row: Decodable {
             let phrase_id: String
             let correct: Int
@@ -183,17 +196,18 @@ enum PhraseHighScoreStore {
         guard let rows: [Row] = try? await SupabaseService.shared.client
             .from("phrase_library_high_scores")
             .select("phrase_id, correct, judged, percent, rank")
+            .eq("user_id", value: userId.uuidString.lowercased())
             .execute()
             .value else { return }
         for row in rows {
             let remote = PhraseHighScore(correct: row.correct, judged: row.judged, percent: row.percent, rank: row.rank)
-            write(row.phrase_id, PhraseHighScore.better(read(row.phrase_id), remote))
+            write(row.phrase_id, PhraseHighScore.better(read(row.phrase_id, userId: userId), remote), userId: userId)
         }
     }
 
-    static func recordRemote(_ phrase: String, _ score: PhraseScore) async {
-        _ = record(phrase, score)
-        guard let next = PhraseHighScore.from(score) else { return }
+    static func recordRemote(_ phrase: String, _ score: PhraseScore, userId: UUID?) async {
+        record(phrase, score, userId: userId)
+        guard userId != nil, let next = PhraseHighScore.from(score) else { return }
         guard (try? await SupabaseService.shared.accessToken()) != nil else { return }
         struct Params: Encodable {
             let p_phrase_id: String
@@ -214,6 +228,29 @@ enum PhraseOfferRegion: Equatable {
     static func fromStorefront(_ countryCode: String?) -> Self {
         guard let countryCode, !countryCode.isEmpty else { return .unknown }
         return countryCode.uppercased() == "JPN" || countryCode.uppercased() == "JP" ? .japan : .overseas
+    }
+}
+
+/// 新規販売の対象。日本はレッスンのみ、海外はライブラリのみ。国が不明なら販売しない。
+enum SalesPlan {
+    static func productID(for region: PhraseOfferRegion) -> String? {
+        switch region {
+        case .japan: return Config.iapCoachingProductID
+        case .overseas: return Config.iapProductID
+        case .unknown: return nil
+        }
+    }
+
+    /// ライブラリ画面から購入画面へ案内してよいか（ログイン済み・契約なし・海外のみ）。
+    static func offersLibrary(
+        signedIn: Bool,
+        billing: BillingStatusResponse?,
+        billingLoadFailed: Bool,
+        region: PhraseOfferRegion
+    ) -> Bool {
+        guard signedIn, !billingLoadFailed, region == .overseas, let billing else { return false }
+        let hasNoLesson = billing.coachingSubscription.map { $0.entitlementState == .expired } ?? true
+        return billing.canShowIAP && billing.entitlementState == .expired && hasNoLesson
     }
 }
 
