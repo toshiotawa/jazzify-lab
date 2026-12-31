@@ -1,13 +1,8 @@
-import { APP_STORE_ICON_SVG, APP_STORE_URL, DEFAULT_OG_IMAGE, SITE_ORIGIN } from '../registry.mjs';
-import { escapeHtml, renderHreflangTags } from './renderLanding.mjs';
+import { DEFAULT_OG_IMAGE, SITE_ORIGIN } from '../registry.mjs';
+import { escapeHtml, renderCtaBox, renderHreflangTags } from './renderLanding.mjs';
 
 export function renderBlogIndexHtml({ localeMeta, landingData, posts, alternates, cssHref }) {
-  const isIap = localeMeta.billingMode === 'iap';
   const canonical = `${SITE_ORIGIN}/${localeMeta.pathSlug}/blog/`;
-  const webSignupUrl = `${SITE_ORIGIN}/?utm_source=seo_${localeMeta.pathSlug}_blog&utm_medium=organic&utm_campaign=blog_index`;
-  const primaryCtaHref = isIap ? APP_STORE_URL : webSignupUrl;
-  const primaryCtaLabel = isIap ? landingData.cta.appStorePrimary : landingData.cta.webPrimary;
-  const primaryTarget = isIap ? ' target="_blank" rel="noopener noreferrer"' : '';
 
   return `<!doctype html>
 <html lang="${escapeHtml(localeMeta.bcp47)}" dir="${escapeHtml(localeMeta.dir)}">
@@ -35,7 +30,6 @@ ${renderHreflangTags(alternates)}
       <nav class="site-nav" aria-label="Blog navigation">
         <a href="/${localeMeta.pathSlug}/">${escapeHtml(landingData.nav.home)}</a>
         <a href="/${localeMeta.pathSlug}/blog/">${escapeHtml(landingData.nav.blog)}</a>
-        <a class="btn btn-primary btn-sm" href="${escapeHtml(primaryCtaHref)}"${primaryTarget}>${isIap ? APP_STORE_ICON_SVG : ''}${escapeHtml(primaryCtaLabel)}</a>
       </nav>
     </div>
   </header>
@@ -58,22 +52,7 @@ ${renderHreflangTags(alternates)}
         .join('\n')}
     </div>
 
-    <div class="cta-banner">
-      <h3>${escapeHtml(landingData.hero.title)}</h3>
-      <p>${escapeHtml(landingData.hero.subtitle)}</p>
-      <div class="cta-row">
-        ${
-          isIap
-            ? `<a class="btn btn-primary" href="${APP_STORE_URL}" target="_blank" rel="noopener noreferrer">${APP_STORE_ICON_SVG}${escapeHtml(landingData.cta.appStorePrimary)}</a>`
-            : `<a class="btn btn-primary" href="${escapeHtml(webSignupUrl)}">${escapeHtml(landingData.cta.webPrimary)}</a>
-               <a class="btn btn-secondary" href="${APP_STORE_URL}" target="_blank" rel="noopener noreferrer">${APP_STORE_ICON_SVG}${escapeHtml(landingData.cta.appStoreSecondary)}</a>`
-        }
-      </div>
-      <div class="cta-banner__notes">
-        <p>${escapeHtml(landingData.disclosures.uiLanguageBody)}</p>
-        <p>${escapeHtml(landingData.disclosures.billingBody)}</p>
-      </div>
-    </div>
+    ${renderCtaBox({ localeMeta, landingData, slug: 'blog_index', position: 'bottom' })}
   </main>
 
   <footer class="site-footer">
