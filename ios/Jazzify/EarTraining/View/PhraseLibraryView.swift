@@ -1,5 +1,4 @@
 import SwiftUI
-import AVFoundation
 import StoreKit
 
 struct PhraseLibraryRun {
@@ -211,7 +210,7 @@ private struct PhraseLibraryCategoryLoader: View {
 
 @MainActor
 private final class PhraseLibraryScorePlayhead: NSObject, ObservableObject, EarTrainingOsmdPlayheadBinding {
-    weak var player: AVPlayer?
+    weak var player: PhraseLibraryPreviewPlayer?
     var loopSec: Double = 1
     var measureDurationSec: Double = 1.5
     @Published private(set) var activeMeasureNumber = 1
@@ -249,7 +248,7 @@ private final class PhraseLibraryScorePlayhead: NSObject, ObservableObject, EarT
 
     @objc private func tick() {
         guard let player, loopSec > 0, measureDurationSec > 0 else { return }
-        let raw = player.currentTime().seconds
+        let raw = player.currentTimeSec
         let timeline = raw.isFinite ? raw.truncatingRemainder(dividingBy: loopSec) : 0
         let measure = max(1, Int(timeline / measureDurationSec) + 1)
         if measure != activeMeasureNumber {
@@ -259,7 +258,7 @@ private final class PhraseLibraryScorePlayhead: NSObject, ObservableObject, EarT
             phraseTimelineSec: max(0, timeline),
             activeMeasureNumber: measure,
             measureDurationSec: measureDurationSec,
-            animating: player.rate > 0
+            animating: player.isPlaying
         )
     }
 }
@@ -294,8 +293,7 @@ struct PhraseLibraryView: View {
     @State private var panel: Panel?
     @State private var action: Action?
     @State private var retry: Action?
-    @State private var player: AVPlayer?
-    @State private var observation: NSKeyValueObservation?
+    @State private var previewPlayer = PhraseLibraryPreviewPlayer()
     @State private var playing: LibraryPhrase?
     @State private var pendingScoreAfterListen: LibraryPhrase?
     @State private var listenMeasureDurationSec = 1.5
@@ -411,12 +409,6 @@ struct PhraseLibraryView: View {
             if phase == .background {
                 if action == .listen { action = nil }
                 stopPreview()
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .AVPlayerItemDidPlayToEndTime)) { note in
-            guard let item = note.object as? AVPlayerItem, item === player?.currentItem else { return }
-            player?.seek(to: .zero) { finished in
-                if finished { player?.play() }
             }
         }
         .modifier(PhraseLibraryDownloadDialogs(
@@ -1001,9 +993,7 @@ struct PhraseLibraryView: View {
     }
 
     private func stopPreview() {
-        observation = nil
-        player?.pause()
-        player = nil
+        previewPlayer.stop()
         playing = nil
         pendingScoreAfterListen = nil
         scorePlayhead.player = nil
@@ -1023,45 +1013,42 @@ struct PhraseLibraryView: View {
             switch operation {
             case .listen:
                 guard let remote = URL(string: first.audioUrl) else { throw URLError(.badURL) }
-                let url = RemoteAudioFileCache.phraseLibraryPreview.cachedLocalFileURLIfPresent(for: remote) ?? remote
-                let item = AVPlayerItem(url: url)
-                let sectionRatio: Double = {
-                    if let sec = material.sectionMeasures, sec > 0, sec < material.stage.loopMeasures {
-                        return Double(sec) / Double(material.stage.loopMeasures)
-                    }
-                    return 1.0
-                }()
-                let loopSec = (first.loopDurationSec * sectionRatio) / 2
-                item.forwardPlaybackEndTime = CMTime(seconds: loopSec, preferredTimescale: 600)
-                let preview = AVPlayer(playerItem: item)
-                preview.actionAtItemEnd = .none
-                observation = item.observe(\.status, options: [.new]) { item, _ in
-                    guard item.status == .failed else { return }
-                    Task { @MainActor in
-                        guard player?.currentItem === item else { return }
-                        stopPreview()
-                        retry = .listen
-                    }
+                let loopSec = PhrasePractice.listenLoopSec(
+                    loopDurationSec: first.loopDurationSec,
+                    loopMeasures: material.stage.loopMeasures,
+                    sectionMeasures: material.sectionMeasures
+                )
+                previewPlayer.onFailed = {
+                    stopPreview()
+                    retry = .listen
                 }
-                player = preview
+                try await previewPlayer.play(remoteURL: remote, loopSec: loopSec)
+                try Task.checkCancellation()
                 playing = selected
                 listenMeasureDurationSec = 60.0 * Double(max(1, material.stage.beatsPerMeasure)) / 160.0
-                listenLoopMeasures = max(1, material.stage.loopMeasures)
-                scorePlayhead.player = preview
+                listenLoopMeasures = PhrasePractice.listenPlayMeasureCount(
+                    loopMeasures: material.stage.loopMeasures,
+                    sectionMeasures: material.sectionMeasures
+                )
+                scorePlayhead.player = previewPlayer
                 scorePlayhead.loopSec = loopSec
                 scorePlayhead.measureDurationSec = listenMeasureDurationSec
-                preview.play()
             case .notation:
                 guard let url = first.musicXmlUrl,
                       let xml = await EarTrainingMusicXmlTextCache.fetchOrLoad(url: url) else {
                     throw URLError(.cannotDecodeContentData)
                 }
                 try Task.checkCancellation()
-                listenLoopMeasures = max(1, material.stage.loopMeasures)
                 listenMeasureDurationSec = 60.0 * Double(max(1, material.stage.beatsPerMeasure)) / 160.0
                 let source = EarTrainingChordOsmdMusicXmlNormalizer.normalizeChordOsmdMusicXmlWithMeta(xml, phraseRelativeMeasures: true)
                 let stripped = EarTrainingChordOsmdMusicXmlNormalizer.stripLyricsFromMusicXml(source.xml)
-                panel = .notation(EarTrainingMusicXmlTransposer.applyNotationInstrumentToDisplayMusicXml(stripped))
+                let playScore = PhraseLibraryListenScore.playScore(
+                    xml: stripped,
+                    loopMeasures: material.stage.loopMeasures,
+                    sectionMeasures: material.sectionMeasures
+                )
+                listenLoopMeasures = playScore.loopMeasures
+                panel = .notation(EarTrainingMusicXmlTransposer.applyNotationInstrumentToDisplayMusicXml(playScore.xml))
             case .check: panel = .options
             case .play:
                 var activeSettings = settings

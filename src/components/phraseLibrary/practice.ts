@@ -1,4 +1,5 @@
 import type { EarTrainingPhrase, EarTrainingStage } from '@/types';
+import { ensureMusicXmlDeclaration } from '@/utils/musicXmlMapper';
 
 export const keys = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
 export const tempos = [120, 160, 200, 240];
@@ -49,6 +50,133 @@ export const libraryListenMeasureNumber = (
   if (!(measureDurationSec > 0)) return 1;
   const raw = Math.floor(Math.max(0, timelineSec) / measureDurationSec) + 1;
   return Math.max(1, Math.min(Math.max(1, loopMeasures), raw));
+};
+
+const listenSectionMeasures = (loopMeasures: number, sectionMeasures?: number): number => {
+  if (sectionMeasures !== undefined && sectionMeasures > 0 && sectionMeasures <= loopMeasures) {
+    return sectionMeasures;
+  }
+  return loopMeasures;
+};
+
+const ATTRIBUTE_CARRY_TAGS = ['divisions', 'key', 'time', 'clef', 'staves', 'transpose'] as const;
+
+const firstChildElement = (parent: Element, tag: string): Element | null => {
+  for (const child of Array.from(parent.children)) {
+    if (child.tagName === tag) return child;
+  }
+  return null;
+};
+
+const collectCarriedAttributes = (measures: readonly Element[], untilExclusive: number): Map<string, Element> => {
+  const carried = new Map<string, Element>();
+  for (let index = 0; index < untilExclusive && index < measures.length; index += 1) {
+    const attributes = firstChildElement(measures[index], 'attributes');
+    if (!attributes) continue;
+    for (const tag of ATTRIBUTE_CARRY_TAGS) {
+      const node = firstChildElement(attributes, tag);
+      if (node) carried.set(tag, node);
+    }
+  }
+  return carried;
+};
+
+const ensureMeasureAttributes = (measure: Element, carried: Map<string, Element>): void => {
+  if (carried.size === 0) return;
+  let attributes = firstChildElement(measure, 'attributes');
+  if (!attributes) {
+    attributes = measure.ownerDocument.createElement('attributes');
+    measure.insertBefore(attributes, measure.firstChild);
+  }
+  for (const tag of ATTRIBUTE_CARRY_TAGS) {
+    if (firstChildElement(attributes, tag)) continue;
+    const source = carried.get(tag);
+    if (source) attributes.appendChild(source.cloneNode(true));
+  }
+};
+
+const stripOrphanNotationEnds = (measures: readonly Element[]): void => {
+  const openTies = new Set<string>();
+  const openSlurs = new Set<string>();
+  for (const measure of measures) {
+    for (const note of Array.from(measure.getElementsByTagName('note'))) {
+      for (const tie of Array.from(note.getElementsByTagName('tie'))) {
+        const type = tie.getAttribute('type');
+        const key = `${note.getElementsByTagName('staff')[0]?.textContent ?? '1'}:${note.getElementsByTagName('voice')[0]?.textContent ?? '1'}`;
+        if (type === 'start') openTies.add(key);
+        if (type === 'stop') {
+          if (!openTies.has(key)) tie.remove();
+          else openTies.delete(key);
+        }
+      }
+      for (const tied of Array.from(note.getElementsByTagName('tied'))) {
+        const type = tied.getAttribute('type');
+        const key = `${note.getElementsByTagName('staff')[0]?.textContent ?? '1'}:${note.getElementsByTagName('voice')[0]?.textContent ?? '1'}`;
+        if (type === 'start') openTies.add(`tied:${key}`);
+        if (type === 'stop') {
+          if (!openTies.has(`tied:${key}`)) tied.remove();
+          else openTies.delete(`tied:${key}`);
+        }
+      }
+      for (const slur of Array.from(note.getElementsByTagName('slur'))) {
+        const type = slur.getAttribute('type');
+        const number = slur.getAttribute('number') ?? '1';
+        if (type === 'start') openSlurs.add(number);
+        if (type === 'stop') {
+          if (!openSlurs.has(number)) slur.remove();
+          else openSlurs.delete(number);
+        }
+      }
+    }
+  }
+};
+
+interface LibraryListenPlayScore {
+  xml: string;
+  loopMeasures: number;
+}
+
+export const libraryListenPlayScore = (
+  xml: string,
+  loopMeasures: number,
+  sectionMeasures?: number,
+): LibraryListenPlayScore => {
+  const fallbackMeasures = Math.max(1, loopMeasures);
+  const section = listenSectionMeasures(loopMeasures, sectionMeasures);
+  if (!(section >= 2 && section % 2 === 0)) {
+    return { xml, loopMeasures: fallbackMeasures };
+  }
+  const listenCount = section / 2;
+  const playCount = section / 2;
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length > 0) {
+    return { xml, loopMeasures: fallbackMeasures };
+  }
+  const parts = Array.from(doc.getElementsByTagName('part'));
+  const containers = parts.length ? parts : [doc.documentElement];
+  for (const part of containers) {
+    const measures = Array.from(part.children).filter(child => child.tagName === 'measure');
+    if (measures.length < listenCount + playCount) {
+      return { xml, loopMeasures: fallbackMeasures };
+    }
+  }
+  for (const part of containers) {
+    const measures = Array.from(part.children).filter(child => child.tagName === 'measure');
+    const carried = collectCarriedAttributes(measures, listenCount);
+    const kept = measures.slice(listenCount, listenCount + playCount);
+    for (const measure of measures) {
+      if (!kept.includes(measure)) measure.remove();
+    }
+    kept.forEach((measure, index) => {
+      measure.setAttribute('number', String(index + 1));
+    });
+    if (kept[0]) ensureMeasureAttributes(kept[0], carried);
+    stripOrphanNotationEnds(kept);
+  }
+  return {
+    xml: ensureMusicXmlDeclaration(new XMLSerializer().serializeToString(doc)),
+    loopMeasures: playCount,
+  };
 };
 
 export const stageCategoryTitle = (stage: EarTrainingStage, locale = 'en') => {

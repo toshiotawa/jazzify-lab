@@ -125,6 +125,26 @@ export const shouldRestartOsmdPhraseAfterFinish = (
   didChainHandoff: boolean,
 ): boolean => !(seamless && didChainHandoff);
 
+/** ライブラリ連結中は、音の時間軸に前フレーズの音楽尺を足して判定する */
+export const libraryJudgmentTimelineSec = (
+  audioTimelineSec: number,
+  judgmentOffsetSec: number,
+): number => audioTimelineSec + Math.max(0, judgmentOffsetSec);
+
+export const shouldFinalizeLibraryPendingGrade = (
+  judgmentTimeSec: number,
+  pendingJudgmentEndSec: number,
+): boolean => (
+  Number.isFinite(judgmentTimeSec)
+  && Number.isFinite(pendingJudgmentEndSec)
+  && judgmentTimeSec + 1e-9 >= pendingJudgmentEndSec
+);
+
+export const shouldSkipPhraseLeadInOnRestart = (
+  phraseIndex: number,
+  libraryCompletedCount: number,
+): boolean => phraseIndex > 0 || libraryCompletedCount > 0;
+
 /** フレーズ切替直前のターゲット状態。消す円と、着弾処理を付け替えるハンマーの判定に使う */
 interface OsmdSeamlessHandoffTargetState {
   completed: boolean;

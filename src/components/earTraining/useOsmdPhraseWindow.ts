@@ -42,6 +42,7 @@ export const useOsmdPhraseWindow = ({
   const [renders, setRenders] = useState<Map<number, RenderState>>(new Map());
   const [assetState, setAssetState] = useState<'loading' | 'ready' | 'error'>('loading');
   const scoreCache = useRef(new Map<string, { source: string; base: string; offset: number; xml: string }>());
+  const previousWindowIndices = useRef<readonly number[]>([]);
   const prepareScore = useCallback((url: string, source: string, offset: number) => {
     const cached = scoreCache.current.get(url);
     if (cached?.source === source && cached.offset === offset) return cached;
@@ -61,6 +62,18 @@ export const useOsmdPhraseWindow = ({
     const player = getPlayer();
     player.setPitchShiftSemitones(transpose);
     player.setPlaybackSpeedPercent(speed);
+    const previousIndices = previousWindowIndices.current;
+    previousWindowIndices.current = indices;
+    const shouldDeferScoreCommit = (index: number): boolean => (
+      previousIndices.length > 0
+      && !previousIndices.includes(index)
+      && index !== activeIndex
+    );
+    const waitForSwitchPaint = (): Promise<void> => new Promise(resolve => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => resolve());
+      });
+    });
     const prepare = async (index: number): Promise<void> => {
       const phrase = phrases[index];
       const url = selfPaced
@@ -68,10 +81,14 @@ export const useOsmdPhraseWindow = ({
         : phrase.audio_url?.trim();
       if (!url) throw new Error('Missing phrase audio');
       const scoreUrl = phrase.music_xml_url?.trim() ?? '';
-      const score = fetchEarTrainingMusicXml(scoreUrl).then(text => {
+      const score = fetchEarTrainingMusicXml(scoreUrl).then(async text => {
         if (!text) throw new Error('Missing MusicXML');
         if (cancelled) return;
         const { xml } = prepareScore(scoreUrl, text, transpose);
+        if (shouldDeferScoreCommit(index)) {
+          await waitForSwitchPaint();
+          if (cancelled) return;
+        }
         setScores(previous => {
           if (previous.get(index) === xml) return previous;
           return new Map(previous).set(index, xml);

@@ -17,6 +17,7 @@ import {
   tempos,
   isLibraryPhraseId, isPaidLibraryPhrase, libraryPhraseInfo,
   libraryListenLoopSec, libraryListenMeasureNumber, libraryListenTimelineSec,
+  libraryListenPlayScore,
 } from './practice';
 
 const phrase = (order_index: number): EarTrainingPhrase => ({
@@ -157,5 +158,32 @@ describe('phrase library practice', () => {
     expect(libraryListenMeasureNumber(0, 1.5, 4)).toBe(1);
     expect(libraryListenMeasureNumber(1.5, 1.5, 4)).toBe(2);
     expect(libraryListenMeasureNumber(2.9, 1.5, 2)).toBe(2);
+  });
+
+  it('crops preview scores to the play measures and keeps the opening attributes', () => {
+    const xml = `<?xml version="1.0"?><score-partwise><part id="P1">
+      <measure number="1"><attributes><divisions>4</divisions><key><fifths>-1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+        <note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration><voice>4</voice></note></measure>
+      <measure number="2"><note><pitch><step>D</step><octave>4</octave></pitch><duration>16</duration><voice>4</voice><tie type="start"/></note></measure>
+      <measure number="3"><note><pitch><step>D</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><tie type="stop"/></note></measure>
+      <measure number="4"><note><pitch><step>E</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice></note></measure>
+    </part></score-partwise>`;
+    const cropped = libraryListenPlayScore(xml, 4);
+    const parsed = new DOMParser().parseFromString(cropped.xml, 'application/xml');
+    expect(cropped.loopMeasures).toBe(2);
+    expect(Array.from(parsed.querySelectorAll('measure'), node => node.getAttribute('number'))).toEqual(['1', '2']);
+    expect(parsed.querySelector('fifths')?.textContent).toBe('-1');
+    expect(parsed.querySelector('tie')).toBeNull();
+    expect(parsed.querySelectorAll('measure')[0]?.textContent).toContain('D');
+
+    const allXml = xml.replace('</part>', `<measure number="5"/><measure number="6"/><measure number="7"/><measure number="8"/></part>`);
+    const allCropped = libraryListenPlayScore(allXml, 8, 4);
+    const allParsed = new DOMParser().parseFromString(allCropped.xml, 'application/xml');
+    expect(allCropped.loopMeasures).toBe(2);
+    expect(allParsed.querySelectorAll('measure')).toHaveLength(2);
+
+    const playOnly = `<?xml version="1.0"?><score-partwise><part id="P1"><measure number="1"/><measure number="2"/></part></score-partwise>`;
+    expect(libraryListenPlayScore(playOnly, 4).xml).toBe(playOnly);
+    expect(libraryListenPlayScore(xml, 3).loopMeasures).toBe(3);
   });
 });

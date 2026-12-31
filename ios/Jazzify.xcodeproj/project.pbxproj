@@ -558,6 +558,9 @@
 		FD2003756581F6E1A02D22F5 /* EarTrainingOsmdSeamlessPhrase.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1598AD82BD1A2C80C60CC18 /* EarTrainingOsmdSeamlessPhrase.swift */; };
 		68D7BDEDC5C441FBA10FAB3B /* PhrasePractice.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD7A04B9373A4C6FA464BB59 /* PhrasePractice.swift */; };
 		D1050000000000000000B001 /* PhraseLibraryOfflineStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1050000000000000000A001 /* PhraseLibraryOfflineStore.swift */; };
+		E2010000000000000000B001 /* PhraseLibraryListenScore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2010000000000000000A001 /* PhraseLibraryListenScore.swift */; };
+		E2010000000000000000B002 /* PhraseLibraryPreviewPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2010000000000000000A002 /* PhraseLibraryPreviewPlayer.swift */; };
+		E2010000000000000000B003 /* PhraseLibraryPreviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2010000000000000000A003 /* PhraseLibraryPreviewTests.swift */; };
 		FD527CCCF3BCCD9A461529D8 /* EarTrainingTutorialStageBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F39571660006C71FEFC9F21A /* EarTrainingTutorialStageBuilder.swift */; };
 		FD6CE8085412FC5A323434CE /* PestoDecimatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F3F48DDF2C2203319FEBCC /* PestoDecimatorTests.swift */; };
 		FDA113D0CB1FB6F0600676CE /* BalloonRushGameLoop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 713874BF16B04572CFB46CC5 /* BalloonRushGameLoop.swift */; };
@@ -1126,6 +1129,9 @@
 		F1598AD82BD1A2C80C60CC18 /* EarTrainingOsmdSeamlessPhrase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingOsmdSeamlessPhrase.swift; sourceTree = "<group>"; };
 		DD7A04B9373A4C6FA464BB59 /* PhrasePractice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhrasePractice.swift; sourceTree = "<group>"; };
 		D1050000000000000000A001 /* PhraseLibraryOfflineStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhraseLibraryOfflineStore.swift; sourceTree = "<group>"; };
+		E2010000000000000000A001 /* PhraseLibraryListenScore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhraseLibraryListenScore.swift; sourceTree = "<group>"; };
+		E2010000000000000000A002 /* PhraseLibraryPreviewPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhraseLibraryPreviewPlayer.swift; sourceTree = "<group>"; };
+		E2010000000000000000A003 /* PhraseLibraryPreviewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhraseLibraryPreviewTests.swift; sourceTree = "<group>"; };
 		F1AEC1B26646D55154111C37 /* SurvivalSessionState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalSessionState.swift; sourceTree = "<group>"; };
 		F1E33139D92205CFC2F61870 /* SurvivalPhraseMapPreviewPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurvivalPhraseMapPreviewPlayer.swift; sourceTree = "<group>"; };
 		F39571660006C71FEFC9F21A /* EarTrainingTutorialStageBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingTutorialStageBuilder.swift; sourceTree = "<group>"; };
@@ -1370,6 +1376,7 @@
 				F1598AD82BD1A2C80C60CC18 /* EarTrainingOsmdSeamlessPhrase.swift */,
 				DD7A04B9373A4C6FA464BB59 /* PhrasePractice.swift */,
 				D1050000000000000000A001 /* PhraseLibraryOfflineStore.swift */,
+				E2010000000000000000A001 /* PhraseLibraryListenScore.swift */,
 				5D5A3E7BE005EF76C082BA82 /* EarTrainingOsmdTimingAdjustment.swift */,
 				48494D61BCD36D80C12C54AD /* EarTrainingPhrasePairBattleEngine.swift */,
 				3F025416B60CF0EC0AB90A07 /* EarTrainingPhrasePairEngine.swift */,
@@ -1637,6 +1644,7 @@
 				26C8FF193B0FA013E1668596 /* EarTrainingOsmdSeamlessPhraseTests.swift */,
 				91B73FC6B4D845A0A9FAEF97 /* PhrasePracticeTests.swift */,
 				D1050000000000000000A003 /* PhraseLibraryOfflineStoreTests.swift */,
+				E2010000000000000000A003 /* PhraseLibraryPreviewTests.swift */,
 				DD16418FE79E122CE5868E08 /* EarTrainingOsmdTimingAdjustmentTests.swift */,
 				594B3EB40C6473D30DFBFAD5 /* EarTrainingPhrasePairEngineTests.swift */,
 				FCEBCCA27468C34C18839FD9 /* EarTrainingPianoLayoutTests.swift */,
@@ -1727,6 +1735,7 @@
 			isa = PBXGroup;
 			children = (
 				9A7A2BE03906D905DE31E31D /* EarTrainingAudio.swift */,
+				E2010000000000000000A002 /* PhraseLibraryPreviewPlayer.swift */,
 				256267E5F9D8CF6132FCF6BD /* EarTrainingBattleVolumePreferences.swift */,
 			);
 			path = Audio;
@@ -2602,6 +2611,7 @@
 				24F03E8AB0060EE7D438766D /* EarTrainingOsmdSeamlessPhraseTests.swift in Sources */,
 				A8EC08E3997C40E4BF35A78E /* PhrasePracticeTests.swift in Sources */,
 				D1050000000000000000B003 /* PhraseLibraryOfflineStoreTests.swift in Sources */,
+				E2010000000000000000B003 /* PhraseLibraryPreviewTests.swift in Sources */,
 				AE020982392397B0933A9213 /* EarTrainingOsmdTimingAdjustmentTests.swift in Sources */,
 				87B55FC5B28DB048A39B9FB4 /* EarTrainingPhrasePairEngineTests.swift in Sources */,
 				CED8002B46A6AD0E39E70673 /* EarTrainingPianoLayoutTests.swift in Sources */,
@@ -2831,6 +2841,8 @@
 				FD2003756581F6E1A02D22F5 /* EarTrainingOsmdSeamlessPhrase.swift in Sources */,
 				68D7BDEDC5C441FBA10FAB3B /* PhrasePractice.swift in Sources */,
 				D1050000000000000000B001 /* PhraseLibraryOfflineStore.swift in Sources */,
+				E2010000000000000000B001 /* PhraseLibraryListenScore.swift in Sources */,
+				E2010000000000000000B002 /* PhraseLibraryPreviewPlayer.swift in Sources */,
 				54984AEFC83A27AAA4EAE456 /* EarTrainingOsmdTimingAdjustment.swift in Sources */,
 				44D6034EFBE7D1558EB7FAA6 /* EarTrainingPhrasePairAdlibBattleController.swift in Sources */,
 				B32467ABF115CA695A1275A9 /* EarTrainingPhrasePairAdlibGameView.swift in Sources */,

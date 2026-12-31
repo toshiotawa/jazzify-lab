@@ -4,7 +4,7 @@ import { ChevronDown, ChevronRight, Ear, LockKeyhole, Music2, Play, Square, X } 
 import { fetchCachedFullAudioBuffer } from '@/utils/audioFetchCache';
 import { toCdnProxyUrl } from '@/utils/cdnProxy';
 import { unlockEarTrainingPhraseAudioContext } from '@/utils/earTrainingChordVoicingPhrasePlayer';
-import { osmdBattlePhraseXml } from '@/utils/earTrainingChordOsmd';
+import { libraryListenPlayScore } from './practice';
 import { fetchEarTrainingMusicXml } from '@/utils/prefetchEarTrainingLobbyAssets';
 import { useTranslation } from '@/i18n/useTranslation';
 import type { AppLocale } from '@/i18n/locales';
@@ -242,10 +242,15 @@ export function PhraseList({ locale, locked }: { locale: AppLocale; locked: bool
       const xml = await fetchEarTrainingMusicXml(phrase.music_xml_url ?? '');
       if (!xml) throw new Error();
       if (!signal.aborted) {
+        const playScore = libraryListenPlayScore(
+          xml,
+          material.stage.loop_measures,
+          material.sectionMeasures,
+        );
         setScore({
-          xml: osmdBattlePhraseXml(xml),
+          xml: playScore.xml,
           measureDurationSec: 60 * material.stage.beats_per_measure / 160,
-          loopMeasures: material.stage.loop_measures,
+          loopMeasures: playScore.loopMeasures,
         });
       }
     } catch {

@@ -55,6 +55,34 @@ struct PhrasePractice {
         guard section > 0, measure >= 1 else { return false }
         return ((measure - 1) % section) >= section / 2
     }
+
+    static func listenLoopSec(loopDurationSec: Double, loopMeasures: Int, sectionMeasures: Int? = nil) -> Double {
+        let safeLoop = loopDurationSec > 0 ? loopDurationSec : 0
+        let ratio: Double
+        if let sectionMeasures, sectionMeasures > 0, sectionMeasures < loopMeasures {
+            ratio = Double(sectionMeasures) / Double(loopMeasures)
+        } else {
+            ratio = 1
+        }
+        return (safeLoop * ratio) / 2
+    }
+
+    static func listenLoopFrameCount(sampleRate: Double, loopSec: Double, availableFrames: Int) -> Int {
+        guard sampleRate > 0, loopSec > 0, availableFrames > 0 else { return 0 }
+        let frames = Int((loopSec * sampleRate).rounded())
+        return max(1, min(availableFrames, frames))
+    }
+
+    static func listenPlayMeasureCount(loopMeasures: Int, sectionMeasures: Int? = nil) -> Int {
+        let section: Int
+        if let sectionMeasures, sectionMeasures > 0, sectionMeasures <= loopMeasures {
+            section = sectionMeasures
+        } else {
+            section = loopMeasures
+        }
+        if section >= 2, section % 2 == 0 { return section / 2 }
+        return max(1, loopMeasures)
+    }
 }
 
 struct PhraseScore: Equatable {

@@ -704,6 +704,7 @@ final class EarTrainingAudio: NSObject {
         url: URL,
         countInBeats: Int,
         bpm: Int,
+        skipLeadIn: Bool = false,
         onOutputStart: ((Bool) -> Void)? = nil,
         onInputWindowStarted: (() -> Void)? = nil,
         onPhraseStarted: (() -> Void)? = nil
@@ -797,7 +798,7 @@ final class EarTrainingAudio: NSObject {
         clickPlayer.play()
         let phraseLatency = syncToOutput ? max(0, phrasePlayer.outputPresentationLatency) : 0
         let clickLatency = syncToOutput ? max(0, clickPlayer.outputPresentationLatency) : 0
-        let leadInSec = max(0.28, max(phraseLatency, clickLatency) + 0.05)
+        let leadInSec = skipLeadIn ? 0.04 : max(0.28, max(phraseLatency, clickLatency) + 0.05)
         let phraseStartDelaySec = leadInSec + beatDurationSec * Double(safeBeats)
         let inputWindowStartDelaySec = max(0, phraseStartDelaySec - 30.0 / Double(safeBpm))
         let nowHost = mach_absolute_time()
