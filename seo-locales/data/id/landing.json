@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — Belajar piano jazz dan improvisasi dengan umpan balik waktu nyata",
-    "description": "Latih akor jazz, improvisasi, pendengaran, dan ritme seperti bermain gim di instrumen Anda sendiri lewat MIDI atau mikrofon. Lengkap dengan rencana 14 hari."
+    "description": "Mainkan alat musikmu. Dapatkan umpan balik langsung. Latih frasa jazz dengan alat musik apa pun. Mainkan satu nada setiap kali lewat mikrofon atau gunakan kibor MIDI. 333 frasa jazz × 12 tangga nada"
   },
   "nav": {
     "home": "Beranda",
@@ -14,19 +14,19 @@
     "webPrimary": "Mulai gratis di Web",
     "appStoreSecondary": "Unduh di App Store (iOS)",
     "appStorePrimary": "Unduh di App Store (iOS)",
-    "blogBoxHeading": "Bimbingan jazz setiap hari",
-    "blogBoxBody": "Berlatihlah dengan alat musikmu sendiri sesuai rencana pribadi selama 14 hari. Ajukan pertanyaan lewat pesan."
+    "blogBoxHeading": "Mainkan alat musikmu. Dapatkan umpan balik langsung.",
+    "blogBoxBody": "Latih frasa jazz dengan alat musik apa pun. Mainkan satu nada setiap kali lewat mikrofon atau gunakan kibor MIDI."
   },
   "disclosures": {
     "uiLanguageTitle": "Bahasa antarmuka aplikasi",
     "uiLanguageBody": "Aplikasi Jazzify sendiri saat ini tersedia dengan antarmuka bahasa Inggris (serta 8 bahasa utama yang didukung).",
-    "billingTitle": "Pembayaran & diskon kampanye",
-    "billingBody": "Diskon kampanye hanya berlaku untuk pembayaran melalui Web dan tidak berlaku untuk pembelian dalam aplikasi (in-app purchase) melalui iOS App Store."
+    "billingTitle": "Paket Harga",
+    "billingBody": "Library Bulanan: $12.99/bulan · Library Tahunan: $99.99/tahun (USD)"
   },
   "hero": {
     "eyebrow": "Aplikasi latihan jazz untuk Web & iOS",
-    "title": "Bimbingan jazz setiap hari",
-    "subtitle": "Berlatihlah dengan alat musikmu sendiri sesuai rencana pribadi selama 14 hari. Ajukan pertanyaan lewat pesan.",
+    "title": "Mainkan alat musikmu. Dapatkan umpan balik langsung.",
+    "subtitle": "Latih frasa jazz dengan alat musik apa pun. Mainkan satu nada setiap kali lewat mikrofon atau gunakan kibor MIDI.",
     "imageAlt": "Layar gim Jazzify dengan deteksi nada waktu nyata"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "Banyak musisi paham teori tetapi ragu saat bermain. Jazzify menjembatani pemahaman teori langsung ke permainan nyata.",
     "items": [
       {
-        "title": "Rencana harian yang jelas",
-        "body": "Kuis singkat menyusun rencana 14 hari dan daftar latihan khusus untuk sesi hari ini."
+        "title": "Mainkan alat musikmu",
+        "body": "Latih frasa jazz dengan alat musik apa pun. Mainkan satu nada setiap kali lewat mikrofon atau gunakan kibor MIDI."
       },
       {
         "title": "Latihan seperti bermain gim",
@@ -113,12 +113,12 @@
   "community": {
     "badge": "Khusus paket berbayar",
     "heading": "Komunitas Discord internasional",
-    "body": "Berbagi tips latihan dan jaga motivasi bersama pemain jazz lainnya. Akses Discord khusus bagi pelanggan paket berbayar (Library atau Library + Lesson) dan tidak termasuk dalam paket gratis.",
+    "body": "Berbagi tips latihan dan jaga motivasi bersama pemain jazz lainnya. Akses Discord khusus bagi pelanggan paket berbayar (Library) dan tidak termasuk dalam paket gratis.",
     "separationNote": "Catatan: Komunitas Discord internasional hanya untuk anggota berbayar dan dikelola terpisah dari komunitas Jepang."
   },
   "pricing": {
     "heading": "Paket Harga",
-    "lead": "Mulai gratis tanpa kartu kredit dan tingkatkan kapan saja untuk membuka semua kursus serta coaching. Pembayaran Web ditagihkan dalam USD.",
+    "lead": "Free: Tanpa kartu kredit · Library Bulanan: $12.99/bulan · Library Tahunan: $99.99/tahun (USD)",
     "plans": [
       {
         "name": "Free",
@@ -135,22 +135,22 @@
         "cta": "Mulai gratis"
       },
       {
-        "name": "Library + Lesson",
-        "price": "$39.99",
+        "name": "Library",
+        "price": "$12.99",
         "suffix": "/bulan",
-        "badge": "Gratis 7 hari (Web)",
+        "badge": null,
         "highlight": true,
-        "summary": "Termasuk rencana latihan pribadi 14 hari dan pesan langsung dengan coach. Diskon kampanye hanya berlaku untuk pembayaran Web.",
+        "summary": "Latih frasa jazz dengan alat musik apa pun. Mainkan satu nada setiap kali lewat mikrofon atau gunakan kibor MIDI.",
         "features": [
-          "Semua fitur Library",
-          "Rencana latihan pribadi 14 hari",
-          "Pesan dengan coach & slide latihan khusus",
+          "333 frasa jazz × 12 tangga nada",
+          "Tiga mode gim agar latihan tetap konsisten: Chord Run, Survival, Battle",
+          "Di instrumen Anda sendiri",
           "Discord internasional (khusus paket berbayar)"
         ],
         "cta": "Mulai di Web"
       }
     ],
-    "premiumNote": "Library Bulanan: $12.99/bulan"
+    "premiumNote": "Library Bulanan: $12.99/bulan · Library Tahunan: $99.99/tahun"
   },
   "blogSection": {
     "pageTitle": "Blog Jazzify (Bahasa Indonesia) — Piano jazz, teori, dan panduan mendengarkan",
@@ -169,12 +169,12 @@
         "a": "Aplikasi Jazzify sendiri saat ini menyediakan antarmuka bahasa Inggris (serta 8 bahasa utama lainnya). Halaman berbahasa Indonesia ini membantu Anda memulai."
       },
       {
-        "q": "Apakah diskon kampanye berlaku di iOS App Store?",
-        "a": "Tidak. Diskon kampanye hanya berlaku untuk pembayaran melalui Web dan tidak diterapkan pada pembelian dalam aplikasi di iOS App Store."
+        "q": "Paket Harga — Library",
+        "a": "Library Bulanan: $12.99/bulan · Library Tahunan: $99.99/tahun (USD)"
       },
       {
         "q": "Siapa yang bisa bergabung ke komunitas Discord?",
-        "a": "Komunitas Discord khusus untuk anggota paket berbayar (Library atau Library + Lesson) dan dipisahkan dari komunitas Jepang."
+        "a": "Komunitas Discord khusus untuk anggota paket berbayar (Library) dan dipisahkan dari komunitas Jepang."
       },
       {
         "q": "Bisakah akun yang sama dipakai di Web dan iOS?",

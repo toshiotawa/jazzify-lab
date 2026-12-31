@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — Apgūstiet džeza klavieres un improvizāciju ar reāllaika atgriezenisko saiti",
-    "description": "Trenējiet džeza akordus, improvizāciju, dzirdi un ritmu kā spēli uz sava instrumenta caur MIDI vai mikrofonu. Ar 14 dienu plānu."
+    "description": "Spēlē savu instrumentu. Saņem tūlītēju atgriezenisko saiti. Apgūsti džeza frāzes ar jebkuru instrumentu. Spēlē mikrofonā pa vienai notij vai izmanto MIDI klaviatūru. 333 džeza frāzes × 12 tonalitātes"
   },
   "nav": {
     "home": "Sākums",
@@ -14,19 +14,19 @@
     "webPrimary": "Sākt bez maksas tīmeklī (Web)",
     "appStoreSecondary": "Lejupielādēt App Store (iOS)",
     "appStorePrimary": "Lejupielādēt App Store (iOS)",
-    "blogBoxHeading": "Atbalsts džeza apguvē katru dienu",
-    "blogBoxBody": "Vingrinies ar savu instrumentu pēc individuāla 14 dienu plāna un uzdod jautājumus ziņās."
+    "blogBoxHeading": "Spēlē savu instrumentu. Saņem tūlītēju atgriezenisko saiti.",
+    "blogBoxBody": "Apgūsti džeza frāzes ar jebkuru instrumentu. Spēlē mikrofonā pa vienai notij vai izmanto MIDI klaviatūru."
   },
   "disclosures": {
     "uiLanguageTitle": "Lietotnes saskarnes valoda",
     "uiLanguageBody": "Pati Jazzify lietotne pašlaik ir pieejama ar angļu valodas saskarni (kā arī 8 galvenajās atbalstītajās valodās).",
-    "billingTitle": "Maksājumi un kampaņu atlaides",
-    "billingBody": "Kampaņu atlaides attiecas tikai uz maksājumiem tīmeklī (Web) un neattiecas uz pirkumiem lietotnē (in-app) caur iOS App Store."
+    "billingTitle": "Cenas",
+    "billingBody": "Library Mēneša: $12.99/mēn. · Library Gada plāns: $99.99/gads (USD)"
   },
   "hero": {
     "eyebrow": "Džeza prakses lietotne Web un iOS",
-    "title": "Atbalsts džeza apguvē katru dienu",
-    "subtitle": "Vingrinies ar savu instrumentu pēc individuāla 14 dienu plāna un uzdod jautājumus ziņās.",
+    "title": "Spēlē savu instrumentu. Saņem tūlītēju atgriezenisko saiti.",
+    "subtitle": "Apgūsti džeza frāzes ar jebkuru instrumentu. Spēlē mikrofonā pa vienai notij vai izmanto MIDI klaviatūru.",
     "imageAlt": "Jazzify spēles ekrāns ar reāllaika nošu atpazīšanu"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "Daudzi mūziķi saprot teoriju, bet vilcinās pie taustiņiem. Jazzify savieno sapratni ar pārliecinošu spēli.",
     "items": [
       {
-        "title": "Skaidrs dienas plāns",
-        "body": "Īsa aptauja izveido jūsu 14 dienu maršrutu un konkrētos uzdevumus šodienai."
+        "title": "Spēlē savu instrumentu",
+        "body": "Apgūsti džeza frāzes ar jebkuru instrumentu. Spēlē mikrofonā pa vienai notij vai izmanto MIDI klaviatūru."
       },
       {
         "title": "Prakse kā spēle",
@@ -113,12 +113,12 @@
   "community": {
     "badge": "Tikai maksas plāniem",
     "heading": "Starptautiskā Discord kopiena",
-    "body": "Dalieties prakses padomos un saglabājiet motivāciju kopā ar citiem džeza mūziķiem. Piekļuve Discord ir pieejama tikai maksas plānu (Library vai Library + Lesson) abonentiem un nav iekļauta bezmaksas plānā.",
+    "body": "Dalieties prakses padomos un saglabājiet motivāciju kopā ar citiem džeza mūziķiem. Piekļuve Discord ir pieejama tikai maksas plānu (Library) abonentiem un nav iekļauta bezmaksas plānā.",
     "separationNote": "Piezīme: Starptautiskā Discord kopiena ir paredzēta tikai maksas dalībniekiem un darbojas atsevišķi no Japānas kopienas."
   },
   "pricing": {
     "heading": "Cenas",
-    "lead": "Sāciet bez maksas bez kredītkartes un jauniniet plānu, kad vēlaties visus kursus un koučingu. Web maksājumi tiek veikti USD.",
+    "lead": "Free: Bez kredītkartes · Library Mēneša: $12.99/mēn. · Library Gada plāns: $99.99/gads (USD)",
     "plans": [
       {
         "name": "Free",
@@ -135,22 +135,22 @@
         "cta": "Sākt bez maksas"
       },
       {
-        "name": "Library + Lesson",
-        "price": "$39.99",
+        "name": "Library",
+        "price": "$12.99",
         "suffix": "/mēn.",
-        "badge": "7 dienas bez maksas (Web)",
+        "badge": null,
         "highlight": true,
-        "summary": "Ietver personīgu 14 dienu plānu un saraksti ar treneri. Kampaņu atlaides attiecas tikai uz Web maksājumiem.",
+        "summary": "Apgūsti džeza frāzes ar jebkuru instrumentu. Spēlē mikrofonā pa vienai notij vai izmanto MIDI klaviatūru.",
         "features": [
-          "Visas Library funkcijas",
-          "Personīgs 14 dienu prakses plāns",
-          "Sarakste ar treneri un pielāgoti slaidi",
+          "333 džeza frāzes × 12 tonalitātes",
+          "Trīs spēles režīmi, kas uztur tempu: Chord Run, Survival, Battle",
+          "Uz sava instrumenta",
           "Starptautiskais Discord (tikai maksas plāni)"
         ],
         "cta": "Sākt tīmeklī"
       }
     ],
-    "premiumNote": "Library Mēneša: $12.99/mēn."
+    "premiumNote": "Library Mēneša: $12.99/mēn. · Library Gada plāns: $99.99/gads"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blogs (Latviešu) — Džeza klavieres, teorija un klausīšanās ceļveži",
@@ -169,12 +169,12 @@
         "a": "Pati Jazzify lietotne pašlaik piedāvā angļu valodas saskarni (un 8 galvenās atbalstītās valodas). Šī lapa latviešu valodā palīdz viegli sākt."
       },
       {
-        "q": "Vai kampaņu atlaides darbojas iOS App Store?",
-        "a": "Nē. Kampaņu atlaides attiecas tikai uz maksājumiem tīmeklī (Web) un neattiecas uz pirkumiem lietotnē iOS App Store."
+        "q": "Cenas — Library",
+        "a": "Library Mēneša: $12.99/mēn. · Library Gada plāns: $99.99/gads (USD)"
       },
       {
         "q": "Kas var pievienoties Discord kopienai?",
-        "a": "Discord kopiena ir pieejama tikai maksas plānu dalībniekiem (Library vai Library + Lesson) un ir nošķirta no Japānas kopienas."
+        "a": "Discord kopiena ir pieejama tikai maksas plānu dalībniekiem (Library) un ir nošķirta no Japānas kopienas."
       },
       {
         "q": "Vai varu izmantot vienu kontu Web un iOS?",

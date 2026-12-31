@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — Matuto ng jazz piano at improvisation na may real-time feedback",
-    "description": "Mag-ensayo ng jazz chords, improvisation, ear training, at ritmo na parang laro sa sarili mong instrumento gamit ang MIDI o mikropono. May 14-araw na plano."
+    "description": "Tugtugin ang iyong instrumento. Makakuha agad ng feedback. Magpraktis ng mga jazz lick gamit ang kahit anong instrumento. Tumugtog ng tig-isang nota sa mikropono o gumamit ng MIDI keyboard. 333 jazz lick × 12 key"
   },
   "nav": {
     "home": "Home",
@@ -14,19 +14,19 @@
     "webPrimary": "Magsimula nang libre sa Web",
     "appStoreSecondary": "I-download sa App Store (iOS)",
     "appStorePrimary": "I-download sa App Store (iOS)",
-    "blogBoxHeading": "Araw-araw na jazz coaching",
-    "blogBoxBody": "Magsanay gamit ang sarili mong instrumento at personal na plano para sa 14 na araw. Magtanong sa pamamagitan ng mensahe."
+    "blogBoxHeading": "Tugtugin ang iyong instrumento. Makakuha agad ng feedback.",
+    "blogBoxBody": "Magpraktis ng mga jazz lick gamit ang kahit anong instrumento. Tumugtog ng tig-isang nota sa mikropono o gumamit ng MIDI keyboard."
   },
   "disclosures": {
     "uiLanguageTitle": "Wika ng app interface",
     "uiLanguageBody": "Ang Jazzify app mismo ay kasalukuyang available sa English interface (kasama ang 8 pangunahing sinusuportahang wika).",
-    "billingTitle": "Bayad at campaign discounts",
-    "billingBody": "Ang mga campaign discount ay para lamang sa pagbabayad sa Web at hindi naaangkop sa mga in-app purchase sa iOS App Store."
+    "billingTitle": "Mga Plano at Presyo",
+    "billingBody": "Library Buwanan: $12.99/buwan · Library Taun-taon: $99.99/taon (USD)"
   },
   "hero": {
     "eyebrow": "Jazz practice app para sa Web at iOS",
-    "title": "Araw-araw na jazz coaching",
-    "subtitle": "Magsanay gamit ang sarili mong instrumento at personal na plano para sa 14 na araw. Magtanong sa pamamagitan ng mensahe.",
+    "title": "Tugtugin ang iyong instrumento. Makakuha agad ng feedback.",
+    "subtitle": "Magpraktis ng mga jazz lick gamit ang kahit anong instrumento. Tumugtog ng tig-isang nota sa mikropono o gumamit ng MIDI keyboard.",
     "imageAlt": "Screen ng larong Jazzify na may real-time na pagtukoy ng nota"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "Maraming musikero ang nakakaintindi ng teorya pero nag-aalangan sa harap ng piyano. Tinutulungan ka ng Jazzify na gawing aktuwal na pagtugtog ang alam mo.",
     "items": [
       {
-        "title": "Malinaw na plano araw-araw",
-        "body": "Isang maikling quiz ang gagawa ng iyong 14-araw na plano at eksaktong mga ehersisyo para ngayon."
+        "title": "Tugtugin ang iyong instrumento",
+        "body": "Magpraktis ng mga jazz lick gamit ang kahit anong instrumento. Tumugtog ng tig-isang nota sa mikropono o gumamit ng MIDI keyboard."
       },
       {
         "title": "Parang laro ang pag-eensayo",
@@ -113,12 +113,12 @@
   "community": {
     "badge": "Para sa mga bayad na plano lamang",
     "heading": "Pandaigdigang Discord community",
-    "body": "Magbahagi ng tips sa pag-eensayo at manatiling motivated kasama ang ibang musikero ng jazz. Ang access sa Discord ay eksklusibo para sa mga naka-subscribe sa bayad na plano (Library o Library + Lesson) at hindi kasama sa libreng plano.",
+    "body": "Magbahagi ng tips sa pag-eensayo at manatiling motivated kasama ang ibang musikero ng jazz. Ang access sa Discord ay eksklusibo para sa mga naka-subscribe sa bayad na plano (Library) at hindi kasama sa libreng plano.",
     "separationNote": "Paalala: Ang pandaigdigang Discord community ay para lamang sa mga bayad na miyembro at hiwalay sa Japanese community."
   },
   "pricing": {
     "heading": "Mga Plano at Presyo",
-    "lead": "Magsimula nang libre nang walang credit card at mag-upgrade kapag gusto mo na ang lahat ng kurso at coaching. Ang mga bayad sa Web ay nasa USD.",
+    "lead": "Free: Hindi kailangan ng credit card · Library Buwanan: $12.99/buwan · Library Taun-taon: $99.99/taon (USD)",
     "plans": [
       {
         "name": "Free",
@@ -135,22 +135,22 @@
         "cta": "Magsimula nang libre"
       },
       {
-        "name": "Library + Lesson",
-        "price": "$39.99",
+        "name": "Library",
+        "price": "$12.99",
         "suffix": "/buwan",
-        "badge": "7 araw na libre (Web)",
+        "badge": null,
         "highlight": true,
-        "summary": "May kasamang personal na 14-araw na plano at pagmemensahe sa coach. Ang campaign discounts ay sa Web checkout lamang.",
+        "summary": "Magpraktis ng mga jazz lick gamit ang kahit anong instrumento. Tumugtog ng tig-isang nota sa mikropono o gumamit ng MIDI keyboard.",
         "features": [
-          "Lahat ng tampok ng Library",
-          "Personal na 14-araw na practice plan",
-          "Pagmemensahe sa coach at sariling slides",
+          "333 jazz lick × 12 key",
+          "Tatlong game mode na nagpapanatili ng ritmo: Chord Run, Survival, Battle",
+          "Sa sarili mong instrumento",
           "Pandaigdigang Discord (bayad na plano lamang)"
         ],
         "cta": "Magsimula sa Web"
       }
     ],
-    "premiumNote": "Library Buwanan: $12.99/buwan"
+    "premiumNote": "Library Buwanan: $12.99/buwan · Library Taun-taon: $99.99/taon"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Filipino) — Jazz piano, teorya, at mga gabay sa pakikinig",
@@ -169,12 +169,12 @@
         "a": "Ang Jazzify app mismo ay kasalukuyang gumagamit ng English interface (kasama ang 8 pangunahing wika). Ang pahinang ito sa Filipino ay makakatulong upang madali kang makapagsimula."
       },
       {
-        "q": "Magagamit ba ang campaign discounts sa iOS App Store?",
-        "a": "Hindi. Ang mga campaign discount ay para lamang sa Web checkout at hindi naaangkop sa in-app purchases sa iOS App Store."
+        "q": "Mga Plano at Presyo — Library",
+        "a": "Library Buwanan: $12.99/buwan · Library Taun-taon: $99.99/taon (USD)"
       },
       {
         "q": "Sino ang maaaring sumali sa Discord community?",
-        "a": "Ang Discord community ay eksklusibo para sa mga bayad na miyembro (Library o Library + Lesson) at hiwalay sa Japanese community."
+        "a": "Ang Discord community ay eksklusibo para sa mga bayad na miyembro (Library) at hiwalay sa Japanese community."
       },
       {
         "q": "Maaari ko bang gamitin ang parehong account sa Web at iOS?",

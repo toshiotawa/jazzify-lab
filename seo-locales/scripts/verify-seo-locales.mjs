@@ -20,6 +20,7 @@ const REPO_ROOT = resolve(SEO_ROOT, '..');
 const DATA_DIR = resolve(SEO_ROOT, 'data');
 const DIST_DIR = resolve(REPO_ROOT, 'dist');
 
+const DISCONTINUED_OVERSEAS_RE = /39[.,]99|(?<![\d.])4[.,]99|Library\s*\+\s*Lesson/;
 const errors = [];
 const completed = [];
 
@@ -42,6 +43,22 @@ for (const loc of PATH_LOCALES) {
   }
 
   const lpSerialized = JSON.stringify(lpData);
+  // Overseas SEO content must only advertise the Library plan.
+  if (DISCONTINUED_OVERSEAS_RE.test(lpSerialized)) {
+    errors.push('[' + loc.code + '] landing.json advertises a discontinued overseas Lesson plan or campaign');
+  }
+  if (loc.billingMode === 'web') {
+    const paidPlans = (lpData.pricing?.plans ?? []).slice(1);
+    if (
+      paidPlans.length !== 1 ||
+      paidPlans[0].name !== 'Library' ||
+      paidPlans[0].price !== '$12.99' ||
+      paidPlans[0].badge !== null ||
+      !lpData.pricing?.premiumNote?.includes('$99.99')
+    ) {
+      errors.push('[' + loc.code + '] landing.json must present Library only at $12.99/month and $99.99/year');
+    }
+  }
   if (loc.billingMode === 'iap' && /\$4\.99|\b13\s*USD\b/i.test(lpSerialized)) {
     errors.push(`[${loc.code}] IAP locale must NOT advertise $4.99 Web campaign in landing.json`);
   }
@@ -62,6 +79,9 @@ for (const loc of PATH_LOCALES) {
   const builtLpPath = resolve(DIST_DIR, loc.pathSlug, 'index.html');
   if (existsSync(builtLpPath)) {
     const html = readFileSync(builtLpPath, 'utf8');
+    if (DISCONTINUED_OVERSEAS_RE.test(html)) {
+      errors.push('[' + loc.code + '] Built LP advertises a discontinued overseas Lesson plan or campaign');
+    }
     if (!html.includes(`<html lang="${loc.bcp47}" dir="${loc.dir}">`)) {
       errors.push(`[${loc.code}] Built LP missing exact <html lang="${loc.bcp47}" dir="${loc.dir}">`);
     }

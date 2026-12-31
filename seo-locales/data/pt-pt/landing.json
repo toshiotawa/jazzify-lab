@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — Aprenda piano jazz e improvisação com feedback em tempo real",
-    "description": "Pratique acordes de jazz, improvisação, treino auditivo e ritmo como um jogo no seu próprio instrumento via MIDI ou microfone. Plano pessoal de 14 dias."
+    "description": "Toca o teu instrumento. Recebe feedback em tempo real. Pratica frases de jazz em qualquer instrumento. Toca uma nota de cada vez com o microfone ou usa um teclado MIDI. 333 frases de jazz × 12 tonalidades"
   },
   "nav": {
     "home": "Início",
@@ -14,19 +14,19 @@
     "webPrimary": "Começar gratuitamente na Web",
     "appStoreSecondary": "Descarregar na App Store (iOS)",
     "appStorePrimary": "Descarregar na App Store (iOS)",
-    "blogBoxHeading": "Acompanhamento diário na prática do jazz",
-    "blogBoxBody": "Pratica com o teu instrumento seguindo um plano personalizado de 14 dias e coloca as tuas dúvidas por mensagem."
+    "blogBoxHeading": "Toca o teu instrumento. Recebe feedback em tempo real.",
+    "blogBoxBody": "Pratica frases de jazz em qualquer instrumento. Toca uma nota de cada vez com o microfone ou usa um teclado MIDI."
   },
   "disclosures": {
     "uiLanguageTitle": "Idioma da aplicação",
     "uiLanguageBody": "A aplicação Jazzify encontra-se atualmente disponível com interface em inglês (bem como em 8 idiomas principais suportados).",
-    "billingTitle": "Pagamento e descontos de campanha",
-    "billingBody": "Os descontos de campanha aplicam-se exclusivamente a subscrições efetuadas através da Web e não são válidos para compras na aplicação (in-app) na iOS App Store."
+    "billingTitle": "Planos e preços",
+    "billingBody": "Library Mensal: $12.99/mês · Library Anual: $99.99/ano (USD)"
   },
   "hero": {
     "eyebrow": "Aplicação de prática de jazz para Web & iOS",
-    "title": "Acompanhamento diário na prática do jazz",
-    "subtitle": "Pratica com o teu instrumento seguindo um plano personalizado de 14 dias e coloca as tuas dúvidas por mensagem.",
+    "title": "Toca o teu instrumento. Recebe feedback em tempo real.",
+    "subtitle": "Pratica frases de jazz em qualquer instrumento. Toca uma nota de cada vez com o microfone ou usa um teclado MIDI.",
     "imageAlt": "Ecrã de jogo do Jazzify com deteção de notas em tempo real"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "Muitos músicos compreendem a teoria, mas bloqueiam perante o teclado. O Jazzify reduz a distância entre compreender e tocar.",
     "items": [
       {
-        "title": "Um plano claro todos os dias",
-        "body": "Um breve questionário cria o seu plano de 14 dias e define as tarefas concretas de hoje."
+        "title": "Toca o teu instrumento",
+        "body": "Pratica frases de jazz em qualquer instrumento. Toca uma nota de cada vez com o microfone ou usa um teclado MIDI."
       },
       {
         "title": "Pratique enquanto joga",
@@ -113,12 +113,12 @@
   "community": {
     "badge": "Apenas planos pagos",
     "heading": "Comunidade internacional no Discord",
-    "body": "Partilhe dicas de estudo e mantenha a motivação com outros músicos de jazz. O acesso ao Discord é exclusivo para subscritores de planos pagos (Library ou Library + Lesson) e não está incluído no plano gratuito.",
+    "body": "Partilhe dicas de estudo e mantenha a motivação com outros músicos de jazz. O acesso ao Discord é exclusivo para subscritores de planos pagos (Library) e não está incluído no plano gratuito.",
     "separationNote": "Nota: A comunidade internacional no Discord destina-se apenas a membros pagos e funciona de forma separada da comunidade japonesa."
   },
   "pricing": {
     "heading": "Planos e preços",
-    "lead": "Comece gratuitamente sem cartão de crédito e atualize quando quiser aceder a todos os cursos e coaching. Os valores são cobrados em USD.",
+    "lead": "Free: Sem cartão de crédito · Library Mensal: $12.99/mês · Library Anual: $99.99/ano (USD)",
     "plans": [
       {
         "name": "Free",
@@ -135,22 +135,22 @@
         "cta": "Começar gratuitamente"
       },
       {
-        "name": "Library + Lesson",
-        "price": "$39.99",
+        "name": "Library",
+        "price": "$12.99",
         "suffix": "/mês",
-        "badge": "7 dias grátis (Web)",
+        "badge": null,
         "highlight": true,
-        "summary": "Inclui plano pessoal de 14 dias e mensagens com coach. Campanhas promocionais aplicam-se apenas no checkout Web.",
+        "summary": "Pratica frases de jazz em qualquer instrumento. Toca uma nota de cada vez com o microfone ou usa um teclado MIDI.",
         "features": [
-          "Todas as funcionalidades Library",
-          "Plano pessoal de prática de 14 dias",
-          "Mensagens com coach e diapositivos dedicados",
+          "333 frases de jazz × 12 tonalidades",
+          "Três modos de jogo para manter a consistência: Chord Run, Survival, Battle",
+          "No seu próprio instrumento",
           "Discord internacional (apenas planos pagos)"
         ],
         "cta": "Começar na Web"
       }
     ],
-    "premiumNote": "Library Mensal: $12.99/mês"
+    "premiumNote": "Library Mensal: $12.99/mês · Library Anual: $99.99/ano"
   },
   "blogSection": {
     "pageTitle": "Blogue Jazzify (Português de Portugal) — Piano jazz, teoria e escuta",
@@ -169,12 +169,12 @@
         "a": "A aplicação Jazzify utiliza atualmente uma interface em inglês (além de 8 idiomas principais suportados). Esta página em português europeu ajuda-o a começar."
       },
       {
-        "q": "Os descontos de campanha aplicam-se na iOS App Store?",
-        "a": "Não. Os descontos de campanha são válidos exclusivamente para pagamentos efetuados na Web e não se aplicam a compras na aplicação (in-app) na iOS App Store."
+        "q": "Planos e preços — Library",
+        "a": "Library Mensal: $12.99/mês · Library Anual: $99.99/ano (USD)"
       },
       {
         "q": "Quem pode aceder à comunidade Discord?",
-        "a": "A comunidade Discord é exclusiva para membros de planos pagos (Library ou Library + Lesson) e encontra-se separada da comunidade japonesa."
+        "a": "A comunidade Discord é exclusiva para membros de planos pagos (Library) e encontra-se separada da comunidade japonesa."
       },
       {
         "q": "Posso usar a mesma conta na Web e no iOS?",

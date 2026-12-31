@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — Õpi jazz-klaverit ja improvisatsiooni reaalajas tagasisidega",
-    "description": "Harjuta jazz-akorde, improvisatsiooni, kuulmist ja rütmi mänguliselt oma pillil MIDI või mikrofoni kaudu. Koos 14-päevase kavaga."
+    "description": "Mängi oma pilli. Saa kohe tagasisidet. Harjuta džässifraase mis tahes pillil. Mängi mikrofoni üks noot korraga või kasuta MIDI-klaviatuuri. 333 džässifraasi × 12 helistikku"
   },
   "nav": {
     "home": "Avaleht",
@@ -14,19 +14,19 @@
     "webPrimary": "Alusta tasuta veebis",
     "appStoreSecondary": "Laadi alla App Store'ist (iOS)",
     "appStorePrimary": "Laadi alla App Store'ist (iOS)",
-    "blogBoxHeading": "Personaalne džässiõpe iga päev",
-    "blogBoxBody": "Harjuta oma pillil isikliku 14-päevase kava järgi ja esita küsimusi sõnumiga."
+    "blogBoxHeading": "Mängi oma pilli. Saa kohe tagasisidet.",
+    "blogBoxBody": "Harjuta džässifraase mis tahes pillil. Mängi mikrofoni üks noot korraga või kasuta MIDI-klaviatuuri."
   },
   "disclosures": {
     "uiLanguageTitle": "Rakenduse kasutajaliidese keel",
     "uiLanguageBody": "Jazzify rakendus ise on praegu saadaval ingliskeelse kasutajaliidesega (lisaks 8 peamist toetatud keelt).",
-    "billingTitle": "Maksed ja kampaaniaallahindlused",
-    "billingBody": "Kampaaniaallahindlused kehtivad ainult veebis (Web) tehtud maksetele ega rakendu iOS App Store'i rakendusesisestele ostudele (IAP)."
+    "billingTitle": "Hinnakiri",
+    "billingBody": "Library Kuupakett: $12.99/kuu · Library Aastapakett: $99.99/aasta (USD)"
   },
   "hero": {
     "eyebrow": "Jazzi harjutusrakendus veebile ja iOS-ile",
-    "title": "Personaalne džässiõpe iga päev",
-    "subtitle": "Harjuta oma pillil isikliku 14-päevase kava järgi ja esita küsimusi sõnumiga.",
+    "title": "Mängi oma pilli. Saa kohe tagasisidet.",
+    "subtitle": "Harjuta džässifraase mis tahes pillil. Mängi mikrofoni üks noot korraga või kasuta MIDI-klaviatuuri.",
     "imageAlt": "Jazzify mänguekraan reaalajas noodituvastusega"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "Paljud muusikud mõistavad teooriat, kuid kõhklevad klahvidel. Jazzify viib teadmised otse kindla mänguni.",
     "items": [
       {
-        "title": "Selge päevaplaan",
-        "body": "Lühike küsitlus koostab sinu 14-päevase teekonna ja tänased konkreetsed harjutused."
+        "title": "Mängi oma pilli",
+        "body": "Harjuta džässifraase mis tahes pillil. Mängi mikrofoni üks noot korraga või kasuta MIDI-klaviatuuri."
       },
       {
         "title": "Harjutamine nagu mäng",
@@ -113,12 +113,12 @@
   "community": {
     "badge": "Ainult tasulistele pakettidele",
     "heading": "Rahvusvaheline Discordi kogukond",
-    "body": "Jaga harjutusnippe ja hoia motivatsiooni koos teiste jazzmuusikutega. Ligipääs Discordile on mõeldud ainult tasuliste pakettide (Library või Library + Lesson) tellijatele ega kuulu tasuta paketti.",
+    "body": "Jaga harjutusnippe ja hoia motivatsiooni koos teiste jazzmuusikutega. Ligipääs Discordile on mõeldud ainult tasuliste pakettide (Library) tellijatele ega kuulu tasuta paketti.",
     "separationNote": "Märkus: Rahvusvaheline Discordi kogukond on mõeldud ainult tasulistele liikmetele ning tegutseb Jaapani kogukonnast eraldi."
   },
   "pricing": {
     "heading": "Hinnakiri",
-    "lead": "Alusta tasuta ilma krediitkaardita ja uuenda paketti, kui soovid kõiki kursusi ning juhendamist. Veebimaksed arveldatakse USD-s.",
+    "lead": "Free: Krediitkaarti pole vaja · Library Kuupakett: $12.99/kuu · Library Aastapakett: $99.99/aasta (USD)",
     "plans": [
       {
         "name": "Free",
@@ -135,22 +135,22 @@
         "cta": "Alusta tasuta"
       },
       {
-        "name": "Library + Lesson",
-        "price": "$39.99",
+        "name": "Library",
+        "price": "$12.99",
         "suffix": "/kuu",
-        "badge": "7 päeva tasuta (Web)",
+        "badge": null,
         "highlight": true,
-        "summary": "Sisaldab isiklikku 14-päevast kava ja sõnumeid juhendajaga. Kampaaniaallahindlused kehtivad ainult veebimaksetele.",
+        "summary": "Harjuta džässifraase mis tahes pillil. Mängi mikrofoni üks noot korraga või kasuta MIDI-klaviatuuri.",
         "features": [
-          "Kõik Libraryi funktsioonid",
-          "Isiklik 14-päevane harjutuskava",
-          "Sõnumid juhendajaga ja isiklikud slaidid",
+          "333 džässifraasi × 12 helistikku",
+          "Kolm mängurežiimi, mis hoiavad rütmi: Chord Run, Survival, Battle",
+          "Oma enda pillil",
           "Rahvusvaheline Discord (ainult tasulised paketid)"
         ],
         "cta": "Alusta veebis"
       }
     ],
-    "premiumNote": "Library Kuupakett: $12.99/kuu"
+    "premiumNote": "Library Kuupakett: $12.99/kuu · Library Aastapakett: $99.99/aasta"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blogi (Eesti) — Jazz-klaver, teooria ja kuulamisjuhised",
@@ -169,12 +169,12 @@
         "a": "Jazzify rakendusel endal on praegu ingliskeelne kasutajaliides (ning 8 peamist toetatud keelt). See eestikeelne leht aitab sul mugavalt alustada."
       },
       {
-        "q": "Kas kampaaniaallahindlused kehtivad iOS App Store'is?",
-        "a": "Ei. Kampaaniaallahindlused kehtivad ainult veebis (Web) tehtud maksetele ega rakendu iOS App Store'i rakendusesisestele ostudele."
+        "q": "Hinnakiri — Library",
+        "a": "Library Kuupakett: $12.99/kuu · Library Aastapakett: $99.99/aasta (USD)"
       },
       {
         "q": "Kes saab liituda Discordi kogukonnaga?",
-        "a": "Discordi kogukond on mõeldud ainult tasuliste pakettide liikmetele (Library või Library + Lesson) ja on Jaapani kogukonnast eraldatud."
+        "a": "Discordi kogukond on mõeldud ainult tasuliste pakettide liikmetele (Library) ja on Jaapani kogukonnast eraldatud."
       },
       {
         "q": "Kas saan kasutada sama kontot veebis ja iOS-is?",

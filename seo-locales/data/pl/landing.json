@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — Nauka pianina jazzowego i improwizacji z oceną na żywo",
-    "description": "Ćwicz akordy jazzowe, improwizację, słuch i rytm w formie gry na własnym instrumencie przez MIDI lub mikrofon. Spersonalizowany 14-dniowy plan ćwiczeń."
+    "description": "Graj na swoim instrumencie. Otrzymuj wskazówki w czasie rzeczywistym. Ćwicz frazy jazzowe na dowolnym instrumencie. Graj po jednej nucie do mikrofonu lub użyj klawiatury MIDI. 333 frazy jazzowe × 12 tonacji"
   },
   "nav": {
     "home": "Start",
@@ -14,19 +14,19 @@
     "webPrimary": "Zacznij za darmo w przeglądarce",
     "appStoreSecondary": "Pobierz w App Store (iOS)",
     "appStorePrimary": "Pobierz w App Store (iOS)",
-    "blogBoxHeading": "Codzienne wsparcie w nauce jazzu",
-    "blogBoxBody": "Ćwicz na swoim instrumencie według indywidualnego planu na 14 dni i zadawaj pytania w wiadomościach."
+    "blogBoxHeading": "Graj na swoim instrumencie. Otrzymuj wskazówki w czasie rzeczywistym.",
+    "blogBoxBody": "Ćwicz frazy jazzowe na dowolnym instrumencie. Graj po jednej nucie do mikrofonu lub użyj klawiatury MIDI."
   },
   "disclosures": {
     "uiLanguageTitle": "Język aplikacji",
     "uiLanguageBody": "Sama aplikacja Jazzify jest obecnie dostępna z interfejsem w języku angielskim (oraz w 8 głównych językach).",
-    "billingTitle": "Płatności i zniżki promocyjne",
-    "billingBody": "Zniżki promocyjne obowiązują wyłącznie przy płatności przez stronę internetową (Web) i nie mają zastosowania do zakupów w aplikacji w iOS App Store."
+    "billingTitle": "Cennik",
+    "billingBody": "Library Miesięczny: $12.99/miesiąc · Library Roczny: $99.99/rok (USD)"
   },
   "hero": {
     "eyebrow": "Aplikacja do ćwiczenia jazzu na Web i iOS",
-    "title": "Codzienne wsparcie w nauce jazzu",
-    "subtitle": "Ćwicz na swoim instrumencie według indywidualnego planu na 14 dni i zadawaj pytania w wiadomościach.",
+    "title": "Graj na swoim instrumencie. Otrzymuj wskazówki w czasie rzeczywistym.",
+    "subtitle": "Ćwicz frazy jazzowe na dowolnym instrumencie. Graj po jednej nucie do mikrofonu lub użyj klawiatury MIDI.",
     "imageAlt": "Ekran rozgrywki Jazzify z oceną gry w czasie rzeczywistym"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "Wielu muzyków zna teorię, ale przy klawiaturze nie wie, co zagrać. Jazzify skraca drogę od zrozumienia do swobodnej gry.",
     "items": [
       {
-        "title": "Jasny plan na każdy dzień",
-        "body": "Na podstawie krótkiej ankiety otrzymujesz 14-dniowy plan i konkretne zadania na dzisiaj."
+        "title": "Graj na swoim instrumencie",
+        "body": "Ćwicz frazy jazzowe na dowolnym instrumencie. Graj po jednej nucie do mikrofonu lub użyj klawiatury MIDI."
       },
       {
         "title": "Ćwiczysz, grając w grę",
@@ -113,12 +113,12 @@
   "community": {
     "badge": "Tylko plany płatne",
     "heading": "Międzynarodowa społeczność Discord",
-    "body": "Dziel się postępami i inspiracjami z innymi muzykami. Dostęp do serwera Discord przysługuje wyłącznie użytkownikom planów płatnych (Library lub Library + Lesson) i nie jest dostępny w planie darmowym.",
+    "body": "Dziel się postępami i inspiracjami z innymi muzykami. Dostęp do serwera Discord przysługuje wyłącznie użytkownikom planów płatnych (Library) i nie jest dostępny w planie darmowym.",
     "separationNote": "Uwaga: Międzynarodowa społeczność Discord jest przeznaczona wyłącznie dla płatnych członków i działa oddzielnie od społeczności japońskiej."
   },
   "pricing": {
     "heading": "Cennik",
-    "lead": "Zacznij za darmo bez karty kredytowej i przejdź na plan płatny, gdy będziesz gotowy na pełne kursy oraz coaching. Ceny podane są w USD.",
+    "lead": "Free: Bez karty kredytowej · Library Miesięczny: $12.99/miesiąc · Library Roczny: $99.99/rok (USD)",
     "plans": [
       {
         "name": "Free",
@@ -135,22 +135,22 @@
         "cta": "Zacznij za darmo"
       },
       {
-        "name": "Library + Lesson",
-        "price": "$39.99",
+        "name": "Library",
+        "price": "$12.99",
         "suffix": "/miesiąc",
-        "badge": "7 dni za darmo (Web)",
+        "badge": null,
         "highlight": true,
-        "summary": "Zawiera 14-dniowy indywidualny plan ćwiczeń i wsparcie wiadomości z coachem. Oferty promocyjne dotyczą wyłącznie płatności Web.",
+        "summary": "Ćwicz frazy jazzowe na dowolnym instrumencie. Graj po jednej nucie do mikrofonu lub użyj klawiatury MIDI.",
         "features": [
-          "Wszystkie funkcje Library",
-          "14-dniowy indywidualny plan ćwiczeń",
-          "Wiadomości z coachem i dedykowane slajdy",
+          "333 frazy jazzowe × 12 tonacji",
+          "Trzy tryby gry, które wciągają w ćwiczenie: Chord Run, Survival, Battle",
+          "Na własnym instrumencie",
           "Międzynarodowy Discord (tylko plany płatne)"
         ],
         "cta": "Zacznij przez Web"
       }
     ],
-    "premiumNote": "Library Miesięczny: $12.99/miesiąc"
+    "premiumNote": "Library Miesięczny: $12.99/miesiąc · Library Roczny: $99.99/rok"
   },
   "blogSection": {
     "pageTitle": "Blog Jazzify (Polski) — Pianino jazzowe, teoria i poradniki odsłuchowe",
@@ -169,12 +169,12 @@
         "a": "Sama aplikacja Jazzify działa obecnie z interfejsem w języku angielskim (oraz 8 głównych językach). Ta polska strona ułatwia zapoznanie się z ofertą."
       },
       {
-        "q": "Czy zniżki promocyjne działają w iOS App Store?",
-        "a": "Nie. Zniżki promocyjne obowiązują wyłącznie przy płatności przez stronę Web i nie dotyczą zakupów w aplikacji w iOS App Store."
+        "q": "Cennik — Library",
+        "a": "Library Miesięczny: $12.99/miesiąc · Library Roczny: $99.99/rok (USD)"
       },
       {
         "q": "Kto może dołączyć do społeczności Discord?",
-        "a": "Społeczność Discord jest dostępna wyłącznie dla członków planów płatnych (Library lub Library + Lesson). Społeczność międzynarodowa jest oddzielona od społeczności japońskiej."
+        "a": "Społeczność Discord jest dostępna wyłącznie dla członków planów płatnych (Library). Społeczność międzynarodowa jest oddzielona od społeczności japońskiej."
       },
       {
         "q": "Czy mogę używać tego samego konta na Web i iOS?",

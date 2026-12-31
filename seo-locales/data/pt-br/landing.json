@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — Aprenda piano jazz e improvisação no iOS com feedback em tempo real",
-    "description": "Pratique acordes de jazz, improvisação, percepção auditiva e ritmo como um jogo no seu próprio instrumento via MIDI ou microfone. Baixe o app Jazzify na App Store."
+    "description": "Toque seu instrumento. Receba feedback em tempo real. Pratique frases de jazz em qualquer instrumento. Toque uma nota por vez usando o microfone ou use um teclado MIDI. 333 frases de jazz × 12 tonalidades"
   },
   "nav": {
     "home": "Início",
@@ -14,19 +14,19 @@
     "webPrimary": "Baixar na App Store (iOS)",
     "appStoreSecondary": "Baixar na App Store (iOS)",
     "appStorePrimary": "Baixar na App Store (iOS)",
-    "blogBoxHeading": "Orientação de jazz todos os dias",
-    "blogBoxBody": "Pratique no seu instrumento com um plano personalizado de 14 dias e tire suas dúvidas por mensagem."
+    "blogBoxHeading": "Toque seu instrumento. Receba feedback em tempo real.",
+    "blogBoxBody": "Pratique frases de jazz em qualquer instrumento. Toque uma nota por vez usando o microfone ou use um teclado MIDI."
   },
   "disclosures": {
     "uiLanguageTitle": "Idioma do aplicativo",
     "uiLanguageBody": "O aplicativo Jazzify está atualmente disponível com interface em inglês (além de 8 idiomas principais suportados).",
-    "billingTitle": "Assinatura no app e descontos",
-    "billingBody": "Os descontos de campanhas promocionais da Web não se aplicam a compras dentro do aplicativo (in-app) na App Store. Consulte os preços em moeda local diretamente na App Store."
+    "billingTitle": "Assinatura no app",
+    "billingBody": "Library: consulte os preços em moeda local diretamente na App Store."
   },
   "hero": {
     "eyebrow": "Aplicativo de prática de jazz para iOS",
-    "title": "Orientação de jazz todos os dias",
-    "subtitle": "Pratique no seu instrumento com um plano personalizado de 14 dias e tire suas dúvidas por mensagem.",
+    "title": "Toque seu instrumento. Receba feedback em tempo real.",
+    "subtitle": "Pratique frases de jazz em qualquer instrumento. Toque uma nota por vez usando o microfone ou use um teclado MIDI.",
     "imageAlt": "Tela do jogo Jazzify com reconhecimento de notas em tempo real"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "Muitos músicos entendem a teoria, mas travam na hora de tocar. O Jazzify encurta o caminho entre entender uma ideia e tocá-la de verdade.",
     "items": [
       {
-        "title": "Um plano claro para cada dia",
-        "body": "Um questionário rápido monta um plano de 14 dias com tarefas objetivas para o estudo de hoje."
+        "title": "Toque seu instrumento",
+        "body": "Pratique frases de jazz em qualquer instrumento. Toque uma nota por vez usando o microfone ou use um teclado MIDI."
       },
       {
         "title": "Pratique jogando",
@@ -135,7 +135,7 @@
         "cta": "Baixar grátis na App Store"
       },
       {
-        "name": "Planos pagos (App Store)",
+        "name": "Library (App Store)",
         "price": "Preço local",
         "suffix": "na App Store",
         "badge": "Assinatura via iOS",
@@ -168,8 +168,8 @@
         "a": "O aplicativo Jazzify é oferecido atualmente com interface em inglês (além de 8 idiomas principais suportados). Esta página em português brasileiro ajuda você a conhecer o app."
       },
       {
-        "q": "Descontos de campanhas da Web funcionam na App Store?",
-        "a": "Não. Descontos de campanhas promocionais da Web não se aplicam a compras dentro do aplicativo (in-app) na iOS App Store."
+        "q": "Onde posso consultar os preços do Library?",
+        "a": "Library: consulte os preços em moeda local diretamente na App Store."
       },
       {
         "q": "Quem pode entrar na comunidade do Discord?",

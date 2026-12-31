@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — Học piano jazz và ngẫu hứng với phản hồi theo thời gian thực",
-    "description": "Luyện hợp âm jazz, ngẫu hứng, cảm âm và tiết tấu như chơi game ngay trên nhạc cụ của bạn qua MIDI hoặc micro. Kèm lộ trình luyện tập 14 ngày."
+    "description": "Chơi nhạc cụ của bạn. Nhận phản hồi tức thì. Luyện các câu jazz trên bất kỳ nhạc cụ nào. Chơi từng nốt qua micrô hoặc dùng bàn phím MIDI. 333 câu jazz × 12 giọng"
   },
   "nav": {
     "home": "Trang chủ",
@@ -14,19 +14,19 @@
     "webPrimary": "Bắt đầu miễn phí trên Web",
     "appStoreSecondary": "Tải trên App Store (iOS)",
     "appStorePrimary": "Tải trên App Store (iOS)",
-    "blogBoxHeading": "Hướng dẫn chơi jazz mỗi ngày",
-    "blogBoxBody": "Luyện tập trên nhạc cụ của bạn theo kế hoạch cá nhân 14 ngày và gửi câu hỏi qua tin nhắn."
+    "blogBoxHeading": "Chơi nhạc cụ của bạn. Nhận phản hồi tức thì.",
+    "blogBoxBody": "Luyện các câu jazz trên bất kỳ nhạc cụ nào. Chơi từng nốt qua micrô hoặc dùng bàn phím MIDI."
   },
   "disclosures": {
     "uiLanguageTitle": "Ngôn ngữ giao diện ứng dụng",
     "uiLanguageBody": "Bản thân ứng dụng Jazzify hiện cung cấp giao diện tiếng Anh (cùng 8 ngôn ngữ chính được hỗ trợ).",
-    "billingTitle": "Thanh toán & ưu đãi chiến dịch",
-    "billingBody": "Các mức giảm giá chiến dịch chỉ áp dụng cho thanh toán qua Web và không áp dụng cho giao dịch mua trong ứng dụng (in-app purchase) qua iOS App Store."
+    "billingTitle": "Bảng giá",
+    "billingBody": "Library Hàng tháng: $12.99/tháng · Library Hàng năm: $99.99/năm (USD)"
   },
   "hero": {
     "eyebrow": "Ứng dụng luyện nhạc jazz cho Web & iOS",
-    "title": "Hướng dẫn chơi jazz mỗi ngày",
-    "subtitle": "Luyện tập trên nhạc cụ của bạn theo kế hoạch cá nhân 14 ngày và gửi câu hỏi qua tin nhắn.",
+    "title": "Chơi nhạc cụ của bạn. Nhận phản hồi tức thì.",
+    "subtitle": "Luyện các câu jazz trên bất kỳ nhạc cụ nào. Chơi từng nốt qua micrô hoặc dùng bàn phím MIDI.",
     "imageAlt": "Màn hình trò chơi Jazzify với nhận diện nốt nhạc theo thời gian thực"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "Nhiều người chơi hiểu lý thuyết nhưng vẫn khựng lại trước phím đàn. Jazzify thu hẹp khoảng cách từ hiểu biết đến biểu diễn thực sự.",
     "items": [
       {
-        "title": "Kế hoạch rõ ràng mỗi ngày",
-        "body": "Bài khảo sát ngắn tự động thiết kế lộ trình 14 ngày và bài tập cụ thể cho buổi luyện hôm nay."
+        "title": "Chơi nhạc cụ của bạn",
+        "body": "Luyện các câu jazz trên bất kỳ nhạc cụ nào. Chơi từng nốt qua micrô hoặc dùng bàn phím MIDI."
       },
       {
         "title": "Luyện tập như chơi game",
@@ -113,12 +113,12 @@
   "community": {
     "badge": "Chỉ dành cho gói trả phí",
     "heading": "Cộng đồng Discord quốc tế",
-    "body": "Chia sẻ mẹo luyện tập và duy trì động lực cùng những người yêu jazz khác. Quyền truy cập Discord chỉ dành riêng cho thành viên gói trả phí (Library hoặc Library + Lesson) và không bao gồm trong gói miễn phí.",
+    "body": "Chia sẻ mẹo luyện tập và duy trì động lực cùng những người yêu jazz khác. Quyền truy cập Discord chỉ dành riêng cho thành viên gói trả phí (Library) và không bao gồm trong gói miễn phí.",
     "separationNote": "Lưu ý: Cộng đồng Discord quốc tế chỉ dành cho thành viên trả phí và hoạt động tách biệt hoàn toàn với cộng đồng tiếng Nhật."
   },
   "pricing": {
     "heading": "Bảng giá",
-    "lead": "Bắt đầu miễn phí không cần thẻ tín dụng và nâng cấp khi bạn muốn mở khóa toàn bộ khóa học cùng coaching. Thanh toán trên Web được tính bằng USD.",
+    "lead": "Free: Không cần thẻ tín dụng · Library Hàng tháng: $12.99/tháng · Library Hàng năm: $99.99/năm (USD)",
     "plans": [
       {
         "name": "Free",
@@ -135,22 +135,22 @@
         "cta": "Bắt đầu miễn phí"
       },
       {
-        "name": "Library + Lesson",
-        "price": "$39.99",
+        "name": "Library",
+        "price": "$12.99",
         "suffix": "/tháng",
-        "badge": "Dùng thử 7 ngày (Web)",
+        "badge": null,
         "highlight": true,
-        "summary": "Bao gồm kế hoạch cá nhân 14 ngày và nhắn tin trực tiếp với huấn luyện viên. Ưu đãi chiến dịch chỉ áp dụng cho thanh toán qua Web.",
+        "summary": "Luyện các câu jazz trên bất kỳ nhạc cụ nào. Chơi từng nốt qua micrô hoặc dùng bàn phím MIDI.",
         "features": [
-          "Đầy đủ tính năng Library",
-          "Lộ trình luyện tập cá nhân 14 ngày",
-          "Nhắn tin với coach & slide bài tập riêng",
+          "333 câu jazz × 12 giọng",
+          "Ba chế độ chơi giúp bạn giữ nhịp đều đặn: Chord Run, Survival, Battle",
+          "Trên chính nhạc cụ của bạn",
           "Discord quốc tế (chỉ gói trả phí)"
         ],
         "cta": "Bắt đầu trên Web"
       }
     ],
-    "premiumNote": "Library Hàng tháng: $12.99/tháng"
+    "premiumNote": "Library Hàng tháng: $12.99/tháng · Library Hàng năm: $99.99/năm"
   },
   "blogSection": {
     "pageTitle": "Blog Jazzify (Tiếng Việt) — Piano jazz, lý thuyết và hướng dẫn nghe nhạc",
@@ -169,12 +169,12 @@
         "a": "Bản thân ứng dụng Jazzify hiện dùng giao diện tiếng Anh (và 8 ngôn ngữ chính khác). Trang tiếng Việt này giúp bạn dễ dàng làm quen và bắt đầu."
       },
       {
-        "q": "Ưu đãi chiến dịch có áp dụng trên iOS App Store không?",
-        "a": "Không. Ưu đãi giảm giá chiến dịch chỉ áp dụng khi thanh toán qua Web và không áp dụng cho giao dịch mua trong ứng dụng trên iOS App Store."
+        "q": "Bảng giá — Library",
+        "a": "Library Hàng tháng: $12.99/tháng · Library Hàng năm: $99.99/năm (USD)"
       },
       {
         "q": "Ai có thể tham gia cộng đồng Discord?",
-        "a": "Cộng đồng Discord chỉ dành riêng cho thành viên gói trả phí (Library hoặc Library + Lesson) và được vận hành riêng biệt với cộng đồng tiếng Nhật."
+        "a": "Cộng đồng Discord chỉ dành riêng cho thành viên gói trả phí (Library) và được vận hành riêng biệt với cộng đồng tiếng Nhật."
       },
       {
         "q": "Tôi có thể dùng chung một tài khoản trên Web và iOS không?",
