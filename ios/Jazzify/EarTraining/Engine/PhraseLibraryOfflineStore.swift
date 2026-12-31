@@ -1,3 +1,4 @@
+import AVFoundation
 import Combine
 import CryptoKit
 import Foundation
@@ -183,19 +184,22 @@ final class PhraseLibraryOfflineStore: @unchecked Sendable {
 
     // MARK: - Materials
 
-    /// 保存済みの practice 素材（同梱優先）。
+    /// 更新が完了した素材を優先し、未更新・削除時は同梱版に戻す。
     func storedMaterialData(phrase: String, bpm: Int) -> Data? {
         lock.lock()
         defer { lock.unlock() }
-        if let data = bundledMaterials[phrase]?[String(bpm)] { return data }
         loadManifestLocked()
-        return manifest.materials[phrase]?[String(bpm)]
+        if manifest.phrases[phrase] != nil, let data = manifest.materials[phrase]?[String(bpm)] {
+            return data
+        }
+        return bundledMaterials[phrase]?[String(bpm)] ?? manifest.materials[phrase]?[String(bpm)]
     }
 
     func storeMaterialData(_ data: Data, phrase: String, bpm: Int) {
         lock.lock()
         defer { lock.unlock() }
         loadManifestLocked()
+        guard manifest.phrases[phrase] == nil, bundledMaterials[phrase] == nil else { return }
         if manifest.materials[phrase]?[String(bpm)] == data { return }
         manifest.materials[phrase, default: [:]][String(bpm)] = data
         scheduleManifestSaveLocked()
@@ -230,17 +234,59 @@ final class PhraseLibraryOfflineStore: @unchecked Sendable {
         scheduleManifestSaveLocked()
     }
 
-    /// 記録を消し、他のフレーズが使っていないファイルだけ削除する。同梱ファイルは消さない。
-    func removeDownload(phrase: String) {
+    static func fingerprint(_ urls: [String]) -> String {
+        SHA256.hash(data: Data(urls.joined(separator: "\n").utf8))
+            .map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// API 応答とファイル一覧をまとめて確定する。書き込み失敗時は旧版を維持する。
+    func commitDownload(phrase: String, materials: [String: Data]) throws {
+        var urls: [String] = []
+        for tempo in Self.tempos {
+            guard let data = materials[String(tempo)] else { throw PhraseDownloadError.unavailable }
+            let part = Self.assetURLs(inMaterial: data)
+            guard part.count == 24 else { throw PhraseDownloadError.unavailable }
+            urls += part
+        }
+        try replaceDownload(phrase: phrase, urls: urls, materials: materials)
+    }
+
+    private func replaceDownload(phrase: String, urls: [String]?, materials: [String: Data]?) throws {
+        try manifestQueue.sync {
+            lock.lock()
+            defer { lock.unlock() }
+            loadManifestLocked()
+            if let urls, !urls.allSatisfy({ bundledFileLocked(for: $0) != nil || downloadedFileLocked(for: $0) != nil }) {
+                throw PhraseDownloadError.unavailable
+            }
+            let old = manifest.phrases[phrase] ?? []
+            var next = manifest
+            next.phrases[phrase] = urls
+            next.materials[phrase] = materials
+            try prepareDownloadsDirectory()
+            try JSONEncoder().encode(next).write(to: manifestURL, options: .atomic)
+            manifest = next
+            manifestSavePending = false
+            removeUnusedLocked(old)
+        }
+    }
+
+    private func removeUnusedLocked(_ urls: [String]) {
+        let stillUsed = Set(manifest.phrases.values.flatMap { $0 })
+        for url in Set(urls) where !stillUsed.contains(url) && bundledFiles[url] == nil {
+            try? FileManager.default.removeItem(at: filesDirectory.appendingPathComponent(Self.fileName(for: url)))
+        }
+    }
+
+    func discardUncommitted(_ urls: [String]) {
         lock.lock()
         defer { lock.unlock() }
         loadManifestLocked()
-        guard let urls = manifest.phrases.removeValue(forKey: phrase) else { return }
-        let stillUsed = Set(manifest.phrases.values.flatMap { $0 })
-        for url in urls where !stillUsed.contains(url) && bundledFiles[url] == nil {
-            try? FileManager.default.removeItem(at: filesDirectory.appendingPathComponent(Self.fileName(for: url)))
-        }
-        scheduleManifestSaveLocked()
+        removeUnusedLocked(urls)
+    }
+
+    func removeDownload(phrase: String) {
+        try? replaceDownload(phrase: phrase, urls: nil, materials: nil)
     }
 
     func writeDownloadedFile(_ data: Data, for urlString: String) throws {
@@ -268,6 +314,7 @@ final class PhraseLibraryOfflineStore: @unchecked Sendable {
 
 enum PhraseDownloadState: Equatable {
     case bundled
+    case updateAvailable
     case notDownloaded
     case downloading(progress: Double)
     case downloaded
@@ -292,8 +339,7 @@ final class PhraseLibraryDownloadManager: ObservableObject {
     @Published private(set) var phraseProgress: [String: Double] = [:]
     @Published private(set) var failedPhrases: Set<String> = []
     @Published private(set) var categoryStates: [String: PhraseCategoryDownloadState] = [:]
-    /// phrase id -> 最後に API から得た URL 一覧
-    @Published private(set) var knownURLs: [String: [String]] = [:]
+    private var updates: Set<String> = []
     @Published var accessDenied: PhraseDownloadError?
 
     let store: PhraseLibraryOfflineStore
@@ -314,19 +360,17 @@ final class PhraseLibraryDownloadManager: ObservableObject {
         if let progress = phraseProgress[id] { return .downloading(progress: progress) }
         let available = availability[id] ?? resolveAvailability(id)
         availability[id] = available
-        return available == .notDownloaded && failedPhrases.contains(id) ? .failed : available
+        if failedPhrases.contains(id) { return .failed }
+        if updates.contains(id), available == .downloaded || available == .bundled { return .updateAvailable }
+        return available
     }
 
     private func resolveAvailability(_ id: String) -> PhraseDownloadState {
-        // 4テンポ分の最新の素材情報があれば、その URL と照合する（URL が変わっていれば未ダウンロード扱い）。
-        if let urls = knownURLs[id] ?? currentURLs(phrase: id) {
-            if store.allBundled(urls) { return .bundled }
-            if store.allAvailable(urls) { return .downloaded }
-            return .notDownloaded
+        if let recorded = store.downloadedURLs(phrase: id) {
+            return store.allAvailable(recorded) ? .downloaded : .notDownloaded
         }
-        if let recorded = store.downloadedURLs(phrase: id), store.allAvailable(recorded) {
-            return store.allBundled(recorded) ? .bundled : .downloaded
-        }
+        if id == PhraseLibraryOfflineStore.bundledPhraseID,
+           let urls = currentURLs(phrase: id), store.allBundled(urls) { return .bundled }
         return .notDownloaded
     }
 
@@ -342,19 +386,29 @@ final class PhraseLibraryDownloadManager: ObservableObject {
         return urls
     }
 
-    /// API から得た素材の URL を記録し、URL が変わっていれば表示を更新する。
+    func noteRevisions(_ revisions: [String: String]) {
+        var changed = false
+        for (id, remote) in revisions where phraseProgress[id] == nil {
+            guard let urls = store.downloadedURLs(phrase: id) ?? currentURLs(phrase: id) else { continue }
+            if PhraseLibraryOfflineStore.fingerprint(urls) != remote {
+                if updates.insert(id).inserted { changed = true }
+            } else if updates.remove(id) != nil {
+                changed = true
+            }
+        }
+        if changed { revision += 1 }
+    }
+
+    /// 練習時に別の版を見つけても、保存済みの全キーを部分的に上書きしない。
     func noteMaterial(phrase: LibraryPhrase, bpm: Int, practiceData: Data) {
         let id = phrase.rawValue
+        if id == PhraseLibraryOfflineStore.bundledPhraseID || store.downloadedURLs(phrase: id) != nil {
+            if let old = store.storedMaterialData(phrase: id, bpm: bpm),
+               PhraseLibraryOfflineStore.assetURLs(inMaterial: old) != PhraseLibraryOfflineStore.assetURLs(inMaterial: practiceData),
+               updates.insert(id).inserted { revision += 1 }
+            return
+        }
         store.storeMaterialData(practiceData, phrase: id, bpm: bpm)
-        var urls: [String] = []
-        for tempo in PhraseLibraryOfflineStore.tempos {
-            guard let data = store.storedMaterialData(phrase: id, bpm: tempo) else { urls = []; break }
-            urls += PhraseLibraryOfflineStore.assetURLs(inMaterial: data)
-        }
-        if !urls.isEmpty, knownURLs[id] != urls {
-            availability[id] = nil
-            knownURLs[id] = urls
-        }
     }
 
     // MARK: fetching
@@ -375,34 +429,49 @@ final class PhraseLibraryDownloadManager: ObservableObject {
         }
         let (data, response) = try await URLSession.shared.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode
+        if phrase.requiresSubscription, status == 401 || status == 403 { PhraseOfflineAccess.clear() }
         if status == 401 { throw PhraseDownloadError.unauthorized }
         if status == 403 { throw PhraseDownloadError.subscription }
         guard status == 200 else { throw PhraseDownloadError.unavailable }
         return data
     }
 
-    /// 4テンポ分の素材を取得して URL 一覧を返す。
-    private func resolveURLs(_ phrase: LibraryPhrase) async throws -> [String] {
+    private nonisolated func resolveMaterials(_ phrase: LibraryPhrase) async throws -> ([String: Data], [String]) {
+        var materials: [String: Data] = [:]
         var urls: [String] = []
         for tempo in PhraseLibraryOfflineStore.tempos {
+            try Task.checkCancellation()
             let data = try await Self.fetchMaterialData(phrase, bpm: tempo)
-            store.storeMaterialData(data, phrase: phrase.rawValue, bpm: tempo)
+            _ = try PhraseMaterial.decode(data, phrase: phrase, bpm: tempo, preview: false)
             let part = PhraseLibraryOfflineStore.assetURLs(inMaterial: data)
-            guard !part.isEmpty else { throw PhraseDownloadError.unavailable }
+            guard part.count == 24 else { throw PhraseDownloadError.unavailable }
+            materials[String(tempo)] = data
             urls += part
         }
-        knownURLs[phrase.rawValue] = urls
-        return urls
+        return (materials, urls)
     }
 
     private nonisolated func downloadFile(_ urlString: String) async throws {
         guard let url = URL(string: urlString) else { throw URLError(.badURL) }
-        let (data, response) = try await URLSession.shared.data(from: url)
+        let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
+        let (data, response) = try await URLSession.shared.data(for: request)
         try Task.checkCancellation()
         if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
             throw URLError(.badServerResponse)
         }
         guard !data.isEmpty else { throw URLError(.zeroByteResource) }
+        if ["xml", "musicxml"].contains(url.pathExtension.lowercased()) {
+            guard let text = String(data: data, encoding: .utf8),
+                  text.contains("<score-partwise") || text.contains("<score-timewise"),
+                  XMLParser(data: data).parse() else { throw URLError(.cannotDecodeContentData) }
+        } else {
+            let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+                .appendingPathExtension(url.pathExtension)
+            defer { try? FileManager.default.removeItem(at: temp) }
+            try data.write(to: temp)
+            let audio = try AVAudioFile(forReading: temp)
+            guard audio.length > 0 else { throw URLError(.cannotDecodeContentData) }
+        }
         try store.writeDownloadedFile(data, for: urlString)
     }
 
@@ -410,12 +479,20 @@ final class PhraseLibraryDownloadManager: ObservableObject {
     @discardableResult
     func download(_ phrase: LibraryPhrase, progress: ((Int, Int) -> Void)? = nil) async -> Bool {
         let id = phrase.rawValue
+        guard phraseProgress[id] == nil else { return false }
         failedPhrases.remove(id)
         phraseProgress[id] = 0
-        defer { availability[id] = nil; phraseProgress[id] = nil; revision += 1 }
+        var staged: [String] = []
+        defer {
+            if !staged.isEmpty { store.discardUncommitted(staged) }
+            availability[id] = nil
+            phraseProgress[id] = nil
+            revision += 1
+        }
         do {
-            let urls = try await resolveURLs(phrase)
-            let missing = urls.filter { !store.isAvailableLocally(urlString: $0) }
+            let (materials, urls) = try await resolveMaterials(phrase)
+            var seen = Set<String>()
+            let missing = urls.filter { seen.insert($0).inserted && !store.isAvailableLocally(urlString: $0) }
             let total = urls.count
             var done = total - missing.count
             phraseProgress[id] = Double(done) / Double(max(total, 1))
@@ -423,12 +500,17 @@ final class PhraseLibraryDownloadManager: ObservableObject {
             for url in missing {
                 try Task.checkCancellation()
                 try await downloadFile(url)
+                staged.append(url)
                 done += 1
                 phraseProgress[id] = Double(done) / Double(max(total, 1))
                 progress?(done, total)
             }
-            guard store.allAvailable(urls) else { throw PhraseDownloadError.unavailable }
-            store.recordDownload(phrase: id, urls: urls)
+            try Task.checkCancellation()
+            try await Task.detached(priority: .utility) { [store] in
+                try store.commitDownload(phrase: id, materials: materials)
+            }.value
+            staged.removeAll()
+            updates.remove(id)
             return true
         } catch is CancellationError {
             return false
@@ -453,11 +535,22 @@ final class PhraseLibraryDownloadManager: ObservableObject {
     }
 
     func cancelDownload(_ phrase: LibraryPhrase) {
-        phraseTasks[phrase.rawValue]?.cancel()
+        if let task = phraseTasks[phrase.rawValue] {
+            task.cancel()
+        } else if phraseProgress[phrase.rawValue] != nil {
+            categoryTasks[phrase.category]?.cancel()
+        }
     }
 
     func delete(_ phrase: LibraryPhrase) {
-        store.removeDownload(phrase: phrase.rawValue)
+        let id = phrase.rawValue
+        let previous = store.downloadedURLs(phrase: id)
+        store.removeDownload(phrase: id)
+        if phrase == .first, let previous, previous != currentURLs(phrase: id) {
+            updates.insert(id)
+        } else {
+            updates.remove(id)
+        }
         failedPhrases.remove(phrase.rawValue)
         availability.removeAll()
         revision += 1
@@ -484,6 +577,10 @@ final class PhraseLibraryDownloadManager: ObservableObject {
                     self.categoryStates[category]?.completed = index + 1
                     continue
                 }
+                guard self.phraseProgress[phrase.rawValue] == nil else {
+                    self.categoryStates[category]?.completed = index + 1
+                    continue
+                }
                 let ok = await self.download(phrase)
                 if Task.isCancelled { break }
                 if !ok { failed += 1 }
@@ -500,9 +597,6 @@ final class PhraseLibraryDownloadManager: ObservableObject {
 
     func cancelCategoryDownload(_ category: String) {
         categoryTasks[category]?.cancel()
-        for (id, task) in phraseTasks where LibraryPhrase(rawValue: id)?.category == category {
-            task.cancel()
-        }
     }
 
     /// おおよそのサイズ（バイト）。素材情報の audio_duration_sec から 1 秒あたり約 32KB で見積もる。
@@ -545,4 +639,50 @@ enum PhraseLibraryBundledIndex {
               let data = try? Data(contentsOf: root.appendingPathComponent("index.json")) else { return nil }
         return try? JSONDecoder().decode(Index.self, from: data)
     }()
+}
+
+/// 有料練習のオフライン許可は最後に契約を確認した本人だけ。通常のログインには使わない。
+enum PhraseOfflineAccess {
+    private static let key = "phraseLibrary.offlineGrant.v1"
+
+    static func isNetworkFailure(_ error: Error) -> Bool {
+        let ns = error as NSError
+        if ns.domain == NSURLErrorDomain {
+            return [NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost,
+                    NSURLErrorCannotFindHost, NSURLErrorCannotConnectToHost, NSURLErrorTimedOut,
+                    NSURLErrorDNSLookupFailed, NSURLErrorDataNotAllowed].contains(ns.code)
+        }
+        guard let underlying = ns.userInfo[NSUnderlyingErrorKey] as? NSError else { return false }
+        return underlying.domain == NSURLErrorDomain && isNetworkFailure(underlying)
+    }
+
+    static func record(_ billing: BillingStatusResponse, userID: UUID, now: Date = Date(),
+                       defaults: UserDefaults = .standard) {
+        let limit = now.addingTimeInterval(7 * 86400)
+        func expiry(_ state: EntitlementState, _ end: Date?, _ cancel: Date?) -> Date? {
+            guard [.active, .paymentIssueWithAccess, .cancelledButActiveUntilEnd].contains(state),
+                  let end else { return nil }
+            return min(limit, end, cancel ?? limit)
+        }
+        let base = expiry(billing.entitlementState, billing.currentPeriodEndsAt, nil)
+        let lesson = billing.coachingSubscription.flatMap {
+            expiry($0.entitlementState, $0.currentPeriodEndsAt, $0.pendingCancelEffectiveAt)
+        }
+        guard let until = [base, lesson].compactMap({ $0 }).max(), until > now else {
+            clear(defaults: defaults)
+            return
+        }
+        defaults.set(["id": userID.uuidString, "checked": now, "until": until], forKey: key)
+    }
+
+    static func permits(_ userID: UUID?, now: Date = Date(), defaults: UserDefaults = .standard) -> Bool {
+        guard let userID, let grant = defaults.dictionary(forKey: key),
+              grant["id"] as? String == userID.uuidString,
+              let checked = grant["checked"] as? Date, let until = grant["until"] as? Date else { return false }
+        return checked <= now && now < until
+    }
+
+    static func clear(defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: key)
+    }
 }

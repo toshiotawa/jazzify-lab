@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handler } from '../../phraseLibrary';
 
@@ -50,6 +51,29 @@ describe('phraseLibrary', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     },
   );
+  it('invalidates both CDN assets on an in-place edit and preserves the original bundle keys', async () => {
+    const audio = 'https://jazzify-cdn.com/asset.mp3?mix=1';
+    const xml = 'https://jazzify-cdn.com/asset.musicxml';
+    for (const updated_at of ['2026-12-30T00:00:00Z', '2027-01-01T12:00:00.123456+00:00']) {
+      respond(stageFor('01', '160'));
+      respond(rows.map(row => ({ ...row, audio_url: audio, music_xml_url: xml, updated_at })));
+      const result = await request({ phrase: '01' }, '');
+      const first = JSON.parse(result.body).phrases[0];
+      const rev = 'jzrev=' + encodeURIComponent(updated_at);
+      expect(first.audio_url).toBe(audio + (updated_at.startsWith('2027') ? '&' + rev : ''));
+      expect(first.music_xml_url).toBe(xml + (updated_at.startsWith('2027') ? '?' + rev : ''));
+      expect(first.updated_at).toBeUndefined();
+    }
+  });
+
+  it('leaves third-party signed URLs intact', async () => {
+    respond(stageFor('01', '160'));
+    const audio = 'https://example.com/a.mp3?sig=keep';
+    respond(rows.map(row => ({ ...row, audio_url: audio, updated_at: '2027-01-01T00:00:00Z' })));
+    const result = await request({ phrase: '01', mode: 'preview' }, '');
+    expect(JSON.parse(result.body).phrases[0].audio_url).toBe(audio);
+  });
+
   it('requires GET and a bearer token for paid practice', async () => {
     expect((await request({}, '', 'POST')).statusCode).toBe(405);
     expect((await request({}, '')).statusCode).toBe(401);
@@ -203,6 +227,31 @@ describe('phrase library catalog', () => {
     expect(result.statusCode).toBe(200);
     expect(JSON.parse(result.body).phrases).toHaveLength(3);
     expect(params(1).get('offset')).toBe('2');
+  });
+
+  it('returns only an ordered fingerprint of saved assets and detects a single changed key at 240 BPM', async () => {
+    const category = '05-major-7th';
+    const stages = [120, 160, 200, 240].map(bpm => ({
+      slug: catalogStage(category, 2, String(bpm)).slug,
+      ear_training_phrases: rows.map(row => ({
+        ...row, audio_url: 'https://jazzify-cdn.com/' + bpm + '/' + row.audio_url,
+        updated_at: '2026-12-30T00:00:00Z',
+      })),
+    }));
+    const expected = createHash('sha256').update(stages.flatMap(stage =>
+      stage.ear_training_phrases.flatMap(row => [row.audio_url, row.music_xml_url])).join('\n')).digest('hex');
+    const getRevision = async () => {
+      catalogResponse([catalogStage(category, 1), catalogStage(category, 2)]);
+      respond(stages.map(stage => ({ ...stage, ear_training_phrases: [...stage.ear_training_phrases].reverse() })));
+      const result = await catalogRequest({ mode: 'category', category, offline: '2' });
+      expect(result.body).not.toContain('audio_url');
+      return JSON.parse(result.body).revisions;
+    };
+    expect(await getRevision()).toEqual({ '02': expected });
+    stages[3].ear_training_phrases[11].updated_at = '2027-01-01T09:00:00Z';
+    expect((await getRevision())['02']).not.toEqual(expected);
+    stages[3].ear_training_phrases.pop();
+    expect(await getRevision()).toEqual({});
   });
 
   it('preserves the original Major 7th identifiers', async () => {

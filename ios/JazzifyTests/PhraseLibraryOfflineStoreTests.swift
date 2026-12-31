@@ -148,6 +148,8 @@ final class PhraseLibraryOfflineStoreTests: XCTestCase {
         let manager = PhraseLibraryDownloadManager(store: store)
         let phrase = try XCTUnwrap(LibraryPhrase(rawValue: "07-m7b5-p01"))
         try store.writeDownloadedFile(Data("d".utf8), for: downloadedURL)
+        let old = Data(#"{"phrases":[{"audio_url":"https://cdn.example.com/p02_k01_c.mp3"}]}"#.utf8)
+        store.storeMaterialData(old, phrase: phrase.rawValue, bpm: 160)
         store.recordDownload(phrase: phrase.rawValue, urls: [downloadedURL])
         XCTAssertEqual(manager.state(for: phrase), .downloaded)
 
@@ -155,12 +157,79 @@ final class PhraseLibraryOfflineStoreTests: XCTestCase {
         for tempo in PhraseLibraryOfflineStore.tempos {
             manager.noteMaterial(phrase: phrase, bpm: tempo, practiceData: changed)
         }
-        XCTAssertEqual(manager.state(for: phrase), .notDownloaded)
+        XCTAssertEqual(manager.state(for: phrase), .updateAvailable)
+        XCTAssertEqual(store.storedMaterialData(phrase: phrase.rawValue, bpm: 160), old)
+        manager.noteRevisions([phrase.rawValue: PhraseLibraryOfflineStore.fingerprint([downloadedURL])])
+        XCTAssertEqual(manager.state(for: phrase), .downloaded)
+        manager.noteRevisions([phrase.rawValue: "different"])
+        XCTAssertEqual(manager.state(for: phrase), .updateAvailable)
 
         try store.writeDownloadedFile(Data("n".utf8), for: "https://cdn.example.com/new.mp3")
         store.recordDownload(phrase: phrase.rawValue, urls: ["https://cdn.example.com/new.mp3"])
         manager.delete(phrase)
         XCTAssertEqual(manager.state(for: phrase), .notDownloaded)
+    }
+
+    private func package(_ audio: String, xml: String) throws -> [String: Data] {
+        let rows = Array(repeating: ["audio_url": audio, "music_xml_url": xml], count: 12)
+        let data = try JSONSerialization.data(withJSONObject: ["phrases": rows])
+        return Dictionary(uniqueKeysWithValues: PhraseLibraryOfflineStore.tempos.map { (String($0), data) })
+    }
+
+    func testAtomicUpdateKeepsPlayableVersionUntilCompleteAndPrunesOldFiles() throws {
+        let store = makeStore()
+        let xml = "https://cdn.example.com/score.musicxml"
+        let nextXML = xml + "?jzrev=2"
+        let old = try package(downloadedURL, xml: xml)
+        let next = try package(downloadedURL, xml: nextXML)
+        for url in [downloadedURL, xml] {
+            try store.writeDownloadedFile(Data("old".utf8), for: url)
+        }
+        try store.commitDownload(phrase: "02", materials: old)
+        XCTAssertThrowsError(try store.commitDownload(phrase: "02", materials: next))
+        XCTAssertEqual(makeStore().storedMaterialData(phrase: "02", bpm: 160), old["160"])
+        XCTAssertTrue(store.downloadedFileExists(for: xml))
+        try store.writeDownloadedFile(Data("new".utf8), for: nextXML)
+        try store.commitDownload(phrase: "02", materials: next)
+        XCTAssertFalse(store.downloadedFileExists(for: xml))
+        XCTAssertTrue(store.downloadedFileExists(for: downloadedURL))
+        XCTAssertEqual(makeStore().storedMaterialData(phrase: "02", bpm: 240), next["240"])
+        store.removeDownload(phrase: "02")
+        XCTAssertNil(makeStore().storedMaterialData(phrase: "02", bpm: 240))
+    }
+
+    func testUpdatedPackageWinsOverBundledMetadataUntilDeleted() throws {
+        let store = makeStore()
+        let xml = "https://cdn.example.com/score.musicxml"
+        let next = try package(downloadedURL, xml: xml)
+        for url in [downloadedURL, xml] {
+            try store.writeDownloadedFile(Data("new".utf8), for: url)
+        }
+        try store.commitDownload(phrase: "01", materials: next)
+        XCTAssertEqual(makeStore().storedMaterialData(phrase: "01", bpm: 160), next["160"])
+        store.removeDownload(phrase: "01")
+        let restored = try XCTUnwrap(makeStore().storedMaterialData(phrase: "01", bpm: 160))
+        XCTAssertEqual(PhraseLibraryOfflineStore.assetURLs(inMaterial: restored), [bundledURL])
+    }
+
+    func testOfflineGrantRequiresSameUserAndExpiresAtEarlierOfPeriodOrSevenDays() throws {
+        let name = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let id = UUID()
+        let now = Date(timeIntervalSince1970: 1800000000)
+        for days in [2, 30] {
+            let billing = BillingStatusResponse(provider: .apple, status: .active, entitlementState: .active,
+                planCode: "core_monthly", trialUsed: false,
+                currentPeriodEndsAt: now.addingTimeInterval(Double(days) * 86400))
+            PhraseOfflineAccess.record(billing, userID: id, now: now, defaults: defaults)
+            XCTAssertTrue(PhraseOfflineAccess.permits(id, now: now, defaults: defaults))
+            XCTAssertFalse(PhraseOfflineAccess.permits(UUID(), now: now, defaults: defaults))
+            let limit = now.addingTimeInterval(Double(min(days, 7)) * 86400)
+            XCTAssertFalse(PhraseOfflineAccess.permits(id, now: limit, defaults: defaults))
+            PhraseOfflineAccess.clear(defaults: defaults)
+            XCTAssertFalse(PhraseOfflineAccess.permits(id, now: now, defaults: defaults))
+        }
     }
 
     @MainActor

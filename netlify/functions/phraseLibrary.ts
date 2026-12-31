@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { HandlerEvent } from '@netlify/functions';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
@@ -12,8 +13,76 @@ const stageColumns = `
 `;
 const phraseColumns = `
   id,stage_id,order_index,key_fifths,music_xml_url,audio_url,audio_anchor_ms,
-  loop_duration_sec,audio_duration_sec,note_count
+  loop_duration_sec,audio_duration_sec,note_count,updated_at
 `;
+
+// Keep the original keys through the first offline bundle (#1206). A later
+// UPDATE may replace either file in place, so invalidate the pair together.
+const firstBundleSnapshot = Date.parse('2026-12-31T15:07:25Z');
+function versionedAsset(raw: string, updatedAt?: string | null): string {
+  const url = raw.trim();
+  if (!url.startsWith('https://jazzify-cdn.com/') || !updatedAt ||
+      !(Date.parse(updatedAt) > firstBundleSnapshot)) return url;
+  const fragment = url.indexOf('#');
+  const path = fragment < 0 ? url : url.slice(0, fragment);
+  return path + (path.includes('?') ? '&' : '?') + 'jzrev=' + encodeURIComponent(updatedAt)
+    + (fragment < 0 ? '' : url.slice(fragment));
+}
+
+interface AssetRow {
+  order_index: number;
+  audio_url: string;
+  music_xml_url: string;
+  updated_at?: string | null;
+}
+
+function versionedRow<T extends AssetRow>(row: T) {
+  const { updated_at, ...rest } = row;
+  return {
+    ...rest,
+    audio_url: versionedAsset(row.audio_url, updated_at),
+    music_xml_url: versionedAsset(row.music_xml_url, updated_at),
+  };
+}
+
+// Only return opaque fingerprints for saved phrases, never paid material.
+// Keep tempo, key and audio/XML ordering in sync with PhraseLibraryOfflineStore.
+async function offlineRevisions(db: SupabaseClient, category: string,
+  entries: { id: string; number: number }[], requested: string) {
+  const numbers = new Set(requested.split(','));
+  const saved = entries.filter(entry => numbers.has(String(entry.number)));
+  const tempos = [120, 160, 200, 240];
+  const slugs = (number: number) => tempos.map(tempo =>
+    'defense-osmd-' + tempo + '-' + category + '-p' + String(number).padStart(2, '0'));
+  const revisions: Record<string, string> = {};
+  // Bound PostgREST URL length even if a category grows.
+  for (let i = 0; i < saved.length; i += 12) {
+    const batch = saved.slice(i, i + 12);
+    const { data, error } = await db.from('ear_training_stages')
+      .select('slug,ear_training_phrases(order_index,audio_url,music_xml_url,updated_at)')
+      .eq('is_active', true).eq('mode', 'chord_osmd').eq('osmd_targets_from_score', true)
+      .in('slug', batch.flatMap(entry => slugs(entry.number)));
+    if (error || !data) continue;
+    const bySlug = new Map<string, AssetRow[]>();
+    for (const stage of data) bySlug.set(stage.slug, stage.ear_training_phrases);
+    for (const entry of batch) {
+      const urls: string[] = [];
+      for (const slug of slugs(entry.number)) {
+        const rows = bySlug.get(slug);
+        if (rows?.length !== 12) break;
+        rows.sort((a, b) => a.order_index - b.order_index);
+        if (rows.some((row, index) => row.order_index !== index ||
+            !row.audio_url?.trim() || !row.music_xml_url?.trim())) break;
+        for (const row of rows) {
+          const item = versionedRow(row);
+          urls.push(item.audio_url, item.music_xml_url);
+        }
+      }
+      if (urls.length === 96) revisions[entry.id] = createHash('sha256').update(urls.join('\n')).digest('hex');
+    }
+  }
+  return revisions;
+}
 
 function json(statusCode: number, body: unknown) {
   return {
@@ -172,7 +241,7 @@ function stageSlugs(category: string, phrase: string, bpm: string) {
 
 export async function handler(event: Pick<HandlerEvent, 'httpMethod' | 'headers' | 'queryStringParameters'>) {
   if (event.httpMethod !== 'GET') return json(405, { error: 'method_not_allowed' });
-  const { phrase, bpm: requestedBpm, mode, category } = event.queryStringParameters ?? {};
+  const { phrase, bpm: requestedBpm, mode, category, offline } = event.queryStringParameters ?? {};
   const isCatalog = mode === 'catalog' || mode === 'category';
   const bpm = isCatalog ? (requestedBpm ?? '160') : requestedBpm;
   const parsed = parsePhrase(phrase);
@@ -231,6 +300,7 @@ export async function handler(event: Pick<HandlerEvent, 'httpMethod' | 'headers'
         bpm: Number(bpm),
         category,
         phrases: entries,
+        ...(offline ? { revisions: await offlineRevisions(client, category, entries, offline) } : {}),
         ...(hasAll ? { all: { id: category + '-all' } } : {}),
       });
     }
@@ -262,11 +332,12 @@ export async function handler(event: Pick<HandlerEvent, 'httpMethod' | 'headers'
     if (rows.some((row, index) => row.order_index !== index || row.stage_id !== stage.id)) {
       return unavailable();
     }
-    const phrases = mode === 'preview' ? rows.slice(0, 1) : rows;
-    if (phrases.some(row => !row.music_xml_url?.trim() || !row.audio_url?.trim()
+    const selected = mode === 'preview' ? rows.slice(0, 1) : rows;
+    if (selected.some(row => !row.music_xml_url?.trim() || !row.audio_url?.trim()
       || !(row.loop_duration_sec > 0))) {
       return unavailable();
     }
+    const phrases = selected.map(versionedRow);
     if (parsed.isAll) {
       const { i18n, ...stageWithoutI18n } = stage as typeof stage & { i18n?: unknown };
       const sectionMeasures = parseSectionMeasures(i18n, stage.loop_measures);

@@ -8,7 +8,7 @@ struct PhraseLibraryRun {
     let onResult: (PhraseScore, Bool) -> Void
 }
 
-private struct PhraseMaterial: Decodable {
+struct PhraseMaterial: Decodable {
     let stage: EarTrainingStageDetail
     let phrases: [EarTrainingPhraseDetail]
     let sectionMeasures: Int?
@@ -29,12 +29,19 @@ private struct PhraseMaterial: Decodable {
         return material
     }
 
-    static func fetch(_ phrase: LibraryPhrase, bpm: Int, preview: Bool) async throws -> Self {
+    static func fetch(_ phrase: LibraryPhrase, bpm: Int, preview: Bool, userID: UUID?) async throws -> Self {
         do {
             return try await fetchRemote(phrase, bpm: bpm, preview: preview)
         } catch let denial as Denial {
+            PhraseOfflineAccess.clear()
             throw denial
         } catch {
+            try Task.checkCancellation()
+            if phrase.requiresSubscription && !preview {
+                guard PhraseOfflineAccess.permits(userID),
+                      PhraseLibraryOfflineStore.shared.downloadedURLs(phrase: phrase.rawValue) != nil
+                else { throw error }
+            }
             if let cached = stored(phrase, bpm: bpm, preview: preview) { return cached }
             throw error
         }
@@ -53,7 +60,8 @@ private struct PhraseMaterial: Decodable {
                 let token = try await SupabaseService.shared.accessToken()
                 request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
             } catch {
-                if let cached = stored(phrase, bpm: bpm, preview: preview) { return cached }
+                try Task.checkCancellation()
+                if PhraseOfflineAccess.isNetworkFailure(error) { throw error }
                 throw Denial.unauthorized
             }
         }
@@ -62,6 +70,15 @@ private struct PhraseMaterial: Decodable {
         if status == 401, phrase.requiresSubscription, !preview { throw Denial.unauthorized }
         if status == 403, phrase.requiresSubscription, !preview { throw Denial.subscription }
         guard status == 200 else { throw URLError(.badServerResponse) }
+        let material = try decode(data, phrase: phrase, bpm: bpm, preview: preview)
+        try Task.checkCancellation()
+        if !preview {
+            await PhraseLibraryDownloadManager.shared.noteMaterial(phrase: phrase, bpm: bpm, practiceData: data)
+        }
+        return material
+    }
+
+    static func decode(_ data: Data, phrase: LibraryPhrase, bpm: Int, preview: Bool) throws -> Self {
         let material = try JSONDecoder().decode(Self.self, from: data)
         let slugOk = phrase.isAll
             ? material.stage.slug == "phrase-library-all-v1-\(bpm)-\(phrase.category)"
@@ -71,12 +88,11 @@ private struct PhraseMaterial: Decodable {
               material.phrases.count == (preview ? 1 : 12),
               material.phrases.enumerated().allSatisfy({ index, item in
                   item.stageId == material.stage.id && item.loopDurationSec > 0
+                      && !item.audioUrl.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                      && item.musicXmlUrl?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
                       && item.orderIndex == (preview ? 0 : index)
               })
         else { throw URLError(.cannotParseResponse) }
-        if !preview {
-            await PhraseLibraryDownloadManager.shared.noteMaterial(phrase: phrase, bpm: bpm, practiceData: data)
-        }
         return material
     }
 }
@@ -98,6 +114,7 @@ private struct PhraseLibraryCatalog {
         let category: String
         let phrases: [Entry]
         let all: AllEntry?
+        let revisions: [String: String]?
     }
 
     private static func getData(_ query: [URLQueryItem]) async throws -> Data {
@@ -157,11 +174,18 @@ private struct PhraseLibraryCatalog {
     }
 
     static func phrases(category: String) async throws -> [LibraryPhrase] {
-        let raw = try await getData([
+        let saved = (offlinePhrases(category: category) ?? []).compactMap { phrase -> String? in
+            guard !phrase.isAll, phrase == .first ||
+                PhraseLibraryOfflineStore.shared.downloadedURLs(phrase: phrase.rawValue) != nil else { return nil }
+            return phrase.title
+        }
+        var query = [
             URLQueryItem(name: "mode", value: "category"),
             URLQueryItem(name: "category", value: category),
             URLQueryItem(name: "bpm", value: "160")
-        ])
+        ]
+        if !saved.isEmpty { query.append(URLQueryItem(name: "offline", value: saved.joined(separator: ","))) }
+        let raw = try await getData(query)
         let data = try JSONDecoder().decode(Entries.self, from: raw)
         guard data.category == category else { throw URLError(.cannotParseResponse) }
         var items = try data.phrases.map { entry -> LibraryPhrase in
@@ -174,6 +198,10 @@ private struct PhraseLibraryCatalog {
            let allPhrase = LibraryPhrase(rawValue: allEntry.id),
            allPhrase.category == category, allPhrase.isAll {
             items.append(allPhrase)
+        }
+        try Task.checkCancellation()
+        if let revisions = data.revisions {
+            await PhraseLibraryDownloadManager.shared.noteRevisions(revisions)
         }
         PhraseLibraryOfflineStore.shared.cacheCatalogData(raw, name: "category-" + category)
         return items
@@ -331,6 +359,11 @@ struct PhraseLibraryView: View {
         return false
     }
     private var guest: Bool { app.authState == .unauthenticated }
+    private var offlineUser: UUID? { app.profile?.id ?? app.offlineLibraryUserID }
+    private func canPracticeOffline(_ phrase: LibraryPhrase) -> Bool {
+        PhraseOfflineAccess.permits(offlineUser) && downloads.store.downloadedURLs(phrase: phrase.rawValue) != nil
+    }
+
     private var locked: Bool {
         if guest { return true }
         guard let billing = app.billingStatus, !app.billingStatusLoadFailed else { return true }
@@ -451,14 +484,14 @@ struct PhraseLibraryView: View {
                                 Section {
                                     if expanded.contains(category.id) {
                                         if let phrases = categoryPhrases[category.id] {
-                                            Group {
+                                            VStack(spacing: 0) {
                                                 ForEach(phrases) { phrase in row(phrase) }
                                             }
-                                                .task(id: category.id) {
-                                                    await PhraseLibraryCategoryLoader.refresh(category: category.id) { fresh in
-                                                        categoryPhrases[category.id] = fresh
-                                                    }
+                                            .task(id: category.id) {
+                                                await PhraseLibraryCategoryLoader.refresh(category: category.id) { fresh in
+                                                    categoryPhrases[category.id] = fresh
                                                 }
+                                            }
                                         } else if failedCategories.contains(category.id) {
                                             Button(ja ? "読込に失敗しました。再試行" : "Unable to load. Retry") {
                                                 failedCategories.remove(category.id)
@@ -560,6 +593,13 @@ struct PhraseLibraryView: View {
                     .foregroundStyle(.mint.opacity(0.7))
                     .frame(width: 44, height: 44)
                     .accessibilityLabel(ja ? "同梱済み（オフラインで利用可）" : "Included (available offline)")
+            case .updateAvailable:
+                Button { startDownload(phrase) } label: {
+                    Image(systemName: "arrow.triangle.2.circlepath.circle")
+                        .foregroundStyle(.orange)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(ja ? "音源と楽譜を更新" : "Update audio and scores")
             case .downloaded:
                 Button { deleteTarget = phrase } label: {
                     Image(systemName: "checkmark.circle.fill")
@@ -597,7 +637,8 @@ struct PhraseLibraryView: View {
         }
         .buttonStyle(.borderless)
         .contextMenu {
-            if state == .downloaded {
+            if state == .downloaded || ((state == .updateAvailable || state == .failed)
+                && downloads.store.downloadedURLs(phrase: phrase.rawValue) != nil) {
                 Button(role: .destructive) { deleteTarget = phrase } label: {
                     Label(ja ? "ダウンロードを削除" : "Delete download", systemImage: "trash")
                 }
@@ -662,13 +703,14 @@ struct PhraseLibraryView: View {
     }
 
     private func row(_ phrase: LibraryPhrase) -> some View {
-        HStack(spacing: 6) {
+        let showLock = phrase.requiresSubscription && locked && !canPracticeOffline(phrase)
+        return HStack(spacing: 6) {
             Button { choose(phrase) } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
                             Text(phrase.title).font(.headline)
-                            if phrase.requiresSubscription && locked { Image(systemName: "lock.fill").font(.caption) }
+                            if showLock { Image(systemName: "lock.fill").font(.caption) }
                         }
                         let best = PhraseHighScoreStore.label(phrase.rawValue, userId: app.profile?.id)
                         Text((ja ? "ハイスコア " : "High score ") + best.score + " · " + (ja ? "ランク " : "Rank ") + best.rank)
@@ -678,7 +720,7 @@ struct PhraseLibraryView: View {
                     Spacer()
                 }
                 .foregroundStyle(.white)
-                .opacity(phrase.requiresSubscription && locked ? 0.6 : 1)
+                .opacity(showLock ? 0.6 : 1)
                 .frame(height: 76).contentShape(Rectangle())
             }
             Button { choose(phrase) } label: {
@@ -954,7 +996,7 @@ struct PhraseLibraryView: View {
         settings = PhrasePractice()
         prior = PhraseScore()
         if phrase == .first { panel = .options }
-        else if guest { panel = .login }
+        else if guest && !canPracticeOffline(phrase) { panel = .login }
         else { action = .check }
     }
 
@@ -990,7 +1032,7 @@ struct PhraseLibraryView: View {
         do {
             let material = try await PhraseMaterial.fetch(
                 selected, bpm: operation == .play ? settings.bpm : 160,
-                preview: operation == .listen || operation == .notation
+                preview: operation == .listen || operation == .notation, userID: offlineUser
             )
             try Task.checkCancellation()
             let first = material.phrases[0]

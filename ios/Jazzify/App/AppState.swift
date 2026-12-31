@@ -5,6 +5,8 @@ import Supabase
 
 @MainActor
 final class AppState: ObservableObject {
+    /// 起動時にプロフィールを取得できなかった場合だけ、ライブラリの保存済み練習に使用。
+    private(set) var offlineLibraryUserID: UUID?
     @Published var authState: AuthState = .loading
     @Published var profile: Profile?
     @Published var billingStatus: BillingStatusResponse?
@@ -48,6 +50,7 @@ final class AppState: ObservableObject {
     }
 
     func bootstrap() async {
+        offlineLibraryUserID = nil
         AnalyticsTracker.trackFirstOpenIfNeeded()
 
         // 取得は認証と並列でよいが、sheet への反映は authState 確定後にする
@@ -70,6 +73,11 @@ final class AppState: ObservableObject {
                 self.authState = .profileSetupRequired(userId, email)
             }
         } catch {
+            if PhraseOfflineAccess.isNetworkFailure(error),
+               let id = supabase.client.auth.currentSession?.user.id,
+               PhraseOfflineAccess.permits(id) {
+                offlineLibraryUserID = id
+            }
             store.setCurrentUserId(nil)
             self.profile = nil
             self.billingStatus = nil
@@ -220,7 +228,10 @@ final class AppState: ObservableObject {
         isRefreshingBillingStatus = true
         defer { isRefreshingBillingStatus = false }
         do {
+            let userID = profile?.id
             let response = try await billing.fetchBillingStatus()
+            guard profile?.id == userID else { return }
+            if let userID { PhraseOfflineAccess.record(response, userID: userID) }
             self.billingStatus = response
             self.billingStatusLoadFailed = false
             self.lastBillingCheckedAt = Date()
@@ -293,6 +304,8 @@ final class AppState: ObservableObject {
     }
 
     func signOut() async {
+        offlineLibraryUserID = nil
+        PhraseOfflineAccess.clear()
         try? await supabase.client.auth.signOut()
         store.setCurrentUserId(nil)
         periodEndTimer?.cancel()
@@ -344,6 +357,7 @@ final class AppState: ObservableObject {
             NotationInstrumentPreferences.saveInstrumentId(notationInstrument)
         }
 
+        offlineLibraryUserID = nil
         self.authState = .authenticated(userId)
         store.setCurrentUserId(userId)
         await refreshBillingStatus()
