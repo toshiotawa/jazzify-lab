@@ -50,9 +50,6 @@ private struct EarTrainingPianoKeyboardLayout {
 struct EarTrainingPianoView<Player: EarTrainingPianoPlayable>: View {
     @ObservedObject var player: Player
     let displayRange: PianoStagePitchRange
-    var isInteractionEnabled: Bool = true
-
-    @State private var touchedMidis: Set<Int> = []
 
     private let keyboardHeight: CGFloat = 76
     private let blackKeyHeightRatio: CGFloat = 0.6
@@ -86,8 +83,7 @@ struct EarTrainingPianoView<Player: EarTrainingPianoPlayable>: View {
             .background(Color.black.opacity(0.55))
         }
         .frame(height: keyboardHeight)
-        .allowsHitTesting(isInteractionEnabled)
-        .defersSystemGestures(on: .all)
+        .allowsHitTesting(false)
     }
 
     @ViewBuilder
@@ -107,7 +103,6 @@ struct EarTrainingPianoView<Player: EarTrainingPianoPlayable>: View {
                         label: Self.shouldLabelC(midi: midi) ? Self.midiLabel(midi) : "",
                         isBlack: false,
                         isMidiHeld: visibleHeldKeys.contains(midi),
-                        isTouchHeld: touchedMidis.contains(midi),
                         voicingHintIntensity: player.voicingHintIntensitiesByMidi?[midi],
                         voicingHint: player.voicingHintsByMidi[midi],
                         width: whiteKeyWidth,
@@ -125,7 +120,6 @@ struct EarTrainingPianoView<Player: EarTrainingPianoPlayable>: View {
                     label: "",
                     isBlack: true,
                     isMidiHeld: visibleHeldKeys.contains(midi),
-                    isTouchHeld: touchedMidis.contains(midi),
                     voicingHintIntensity: player.voicingHintIntensitiesByMidi?[midi],
                     voicingHint: player.voicingHintsByMidi[midi],
                     width: blackKeyWidth,
@@ -134,28 +128,6 @@ struct EarTrainingPianoView<Player: EarTrainingPianoPlayable>: View {
                 .offset(x: x - blackKeyWidth / 2, y: 0)
                 .allowsHitTesting(false)
             }
-
-            PianoKeyboardTouchOverlay(
-                displayRange: displayRange,
-                keyboardHeight: keyboardHeight,
-                isInteractionEnabled: isInteractionEnabled,
-                blackKeyWidthRatio: blackKeyWidthRatio,
-                blackKeyHeightRatio: blackKeyHeightRatio,
-                onPress: { midi in
-                    player.handleNoteOn(
-                        midi: midi,
-                        velocity: PianoVelocityCurve.screenTapVelocity,
-                        playAudio: true
-                    )
-                },
-                onRelease: { midi in
-                    player.handleNoteOff(midi: midi, playAudio: true)
-                },
-                onTouchedMidisChange: { next in
-                    touchedMidis = next
-                }
-            )
-            .frame(width: totalWidth, height: keyboardHeight)
         }
         .frame(width: totalWidth, height: keyboardHeight)
     }
@@ -186,7 +158,6 @@ private struct EarTrainingPianoKeyButton: View {
     let label: String
     let isBlack: Bool
     let isMidiHeld: Bool
-    let isTouchHeld: Bool
     let voicingHintIntensity: VoicingHintIntensity?
     let voicingHint: VoicingHintState?
     let width: CGFloat
@@ -241,7 +212,7 @@ private struct EarTrainingPianoKeyButton: View {
 
     @ViewBuilder
     private var activeKeyOverlay: some View {
-        if isTouchHeld || isMidiHeld {
+        if isMidiHeld {
             RoundedRectangle(cornerRadius: isBlack ? 2 : 4)
                 .fill(
                     PianoKeyboardTheme.activeKey.opacity(

@@ -16,7 +16,7 @@ struct PrecisionNotesCanvasView: UIViewRepresentable {
         uiView.controller = controller
         uiView.pianoHeight = pianoHeight
         uiView.fallLeadSec = fallLeadSec
-        uiView.isUserInteractionEnabled = !(controller.showLobbyControls || controller.isSettingsOpen)
+        uiView.isUserInteractionEnabled = false
         uiView.setNeedsLayout()
     }
 
@@ -85,7 +85,6 @@ final class PrecisionNotesCanvasUIView: UIView {
     private var noteSpeedPxPerSec: CGFloat = 1
     private var minMidi = 60
     private var maxMidi = 83
-    private var touchTracker = PianoKeyboardTouchTracker()
     private var guideMidis: Set<Int> = []
 
     private var staticLayerImage: UIImage?
@@ -143,7 +142,7 @@ final class PrecisionNotesCanvasUIView: UIView {
         self.fallLeadSec = fallLeadSec
         super.init(frame: .zero)
         backgroundColor = PrecisionNoteColors.background
-        isMultipleTouchEnabled = true
+        isUserInteractionEnabled = false
         displayLink = CADisplayLink(target: self, selector: #selector(tick))
         displayLink?.add(to: .main, forMode: .common)
     }
@@ -160,7 +159,6 @@ final class PrecisionNotesCanvasUIView: UIView {
     func tearDown() {
         displayLink?.invalidate()
         displayLink = nil
-        releaseAllTouches()
     }
 
     override func layoutSubviews() {
@@ -732,59 +730,5 @@ final class PrecisionNotesCanvasUIView: UIView {
             return key.rect
         }
         return CGRect(x: 0, y: hitLineY, width: whiteKeyWidth, height: pianoHeight)
-    }
-
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        for touch in touches {
-            let point = touch.location(in: self)
-            guard point.y >= hitLineY, let midi = findKey(at: point) else { continue }
-            applyTouchTransition(touchTracker.touchBegan(token: ObjectIdentifier(touch), midi: midi))
-        }
-    }
-
-    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-        for touch in touches {
-            let point = touch.location(in: self)
-            let token = ObjectIdentifier(touch)
-            if point.y >= hitLineY, let midi = findKey(at: point) {
-                applyTouchTransition(touchTracker.touchMoved(token: token, to: midi))
-            } else {
-                applyTouchTransition(touchTracker.touchEnded(token: token))
-            }
-        }
-    }
-
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-        for touch in touches {
-            applyTouchTransition(touchTracker.touchEnded(token: ObjectIdentifier(touch)))
-        }
-    }
-
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-        touchesEnded(touches, with: event)
-    }
-
-    private func releaseAllTouches() {
-        applyTouchTransition(touchTracker.releaseAll())
-    }
-
-    private func applyTouchTransition(_ transition: PianoKeyboardTouchTransition) {
-        guard let controller else { return }
-        for midi in transition.noteOns {
-            controller.handleNoteOn(midi: midi, velocity: PianoVelocityCurve.screenTapVelocity)
-        }
-        for midi in transition.noteOffs {
-            controller.handleNoteOff(midi: midi)
-        }
-        if !transition.noteOns.isEmpty || !transition.noteOffs.isEmpty {
-            setNeedsDisplay()
-        }
-    }
-
-    private func findKey(at point: CGPoint) -> Int? {
-        for key in keyGeometries.reversed() where key.rect.contains(point) {
-            return key.midi
-        }
-        return nil
     }
 }

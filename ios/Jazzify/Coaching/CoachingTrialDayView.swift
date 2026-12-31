@@ -136,7 +136,6 @@ struct CoachingTrialDayView: View {
             Picker(L10n.t("trial.inputTitle", locale: locale, namespace: "coaching"), selection: $inputMethod) {
                 Text("MIDI").tag(NoteInputMethod.midi)
                 Text(L10n.t("trial.inputVoice", locale: locale, namespace: "coaching")).tag(NoteInputMethod.voice)
-                Text(L10n.t("trial.inputTouch", locale: locale, namespace: "coaching")).tag(NoteInputMethod.touch)
             }
             .pickerStyle(.segmented)
             .onChange(of: inputMethod) { method in

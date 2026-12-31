@@ -322,8 +322,7 @@ private struct EarTrainingChordVoicingContent: View {
                     displayRange: EarTrainingKeyboardScroll.resolvedDisplayRange(
                         for: controller.stage,
                         displayMode: keyboardDisplayMode
-                    ),
-                    isInteractionEnabled: !controller.showLobbyControls
+                    )
                 )
                     .ignoresSafeArea(.container, edges: .horizontal)
                     .padding(.bottom, 4)

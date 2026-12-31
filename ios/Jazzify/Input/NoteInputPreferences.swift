@@ -3,7 +3,6 @@ import Foundation
 enum NoteInputMethod: String {
     case midi
     case voice
-    case touch
 }
 
 enum VoiceRecognitionEngine: String, Sendable, CaseIterable {
@@ -42,8 +41,14 @@ enum NoteInputPreferences {
 
     static var inputMethod: NoteInputMethod {
         get {
-            guard let raw = UserDefaults.standard.string(forKey: methodKey),
-                  let method = NoteInputMethod(rawValue: raw) else {
+            guard let raw = UserDefaults.standard.string(forKey: methodKey) else {
+                return .midi
+            }
+            if raw == "touch" {
+                UserDefaults.standard.set(NoteInputMethod.midi.rawValue, forKey: methodKey)
+                return .midi
+            }
+            guard let method = NoteInputMethod(rawValue: raw) else {
                 return .midi
             }
             return method

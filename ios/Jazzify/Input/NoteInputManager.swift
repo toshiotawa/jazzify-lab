@@ -53,9 +53,6 @@ final class NoteInputManager: ObservableObject {
     /// 購読ハンドラ（推論/MIDI スレッド）から参照。マイク入力時はピアノ発音を抑止する。
     nonisolated var isVoiceInputActive: Bool { activeMethod == .voice }
 
-    /// 画面鍵盤入力時は MIDI / マイク購読を無効化する。
-    nonisolated var isTouchInputActive: Bool { activeMethod == .touch }
-
     var selectedEngine: VoiceRecognitionEngine {
         NoteInputPreferences.voiceRecognitionEngine
     }
@@ -234,7 +231,7 @@ final class NoteInputManager: ObservableObject {
         attachVoiceUpstreamIfNeeded()
 
         switch activeMethod {
-        case .midi, .touch:
+        case .midi:
             voicePreparing = false
             await stopAllVoiceEngines(immediateSessionRelease: true)
         case .voice:
@@ -425,7 +422,7 @@ final class NoteInputManager: ObservableObject {
         note: UInt8,
         velocity: UInt8
     ) {
-        guard source == activeMethod, activeMethod != .touch else { return }
+        guard source == activeMethod else { return }
         subscriberLock.lock()
         let handlers = Array(simpleHandlers.values)
         subscriberLock.unlock()
@@ -441,7 +438,7 @@ final class NoteInputManager: ObservableObject {
         velocity: UInt8,
         hostTime: UInt64
     ) {
-        guard source == activeMethod, activeMethod != .touch else { return }
+        guard source == activeMethod else { return }
         subscriberLock.lock()
         let handlers = Array(hostTimeHandlers.values)
         subscriberLock.unlock()

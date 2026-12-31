@@ -401,8 +401,7 @@ private struct EarTrainingChordOSMDContent: View {
                 } else {
                     EarTrainingPianoView(
                         player: controller,
-                        displayRange: controller.keyboardDisplayRange,
-                        isInteractionEnabled: !controller.showLobbyControls
+                        displayRange: controller.keyboardDisplayRange
                     )
                         .ignoresSafeArea(.container, edges: .horizontal)
                         .padding(.bottom, 4)

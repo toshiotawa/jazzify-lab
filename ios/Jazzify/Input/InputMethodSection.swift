@@ -35,7 +35,6 @@ struct InputMethodSection: View {
             Picker(isEnglishCopy ? "Note input" : "入力方式", selection: $inputMethod) {
                 Text("MIDI").tag(NoteInputMethod.midi)
                 Text(isEnglishCopy ? "Microphone" : "マイク").tag(NoteInputMethod.voice)
-                Text(isEnglishCopy ? "Touch" : "画面").tag(NoteInputMethod.touch)
             }
             .pickerStyle(.segmented)
             .onChange(of: inputMethod) { newValue in
@@ -53,13 +52,7 @@ struct InputMethodSection: View {
                 }
             }
 
-            if inputMethod == .touch {
-                Text(isEnglishCopy
-                     ? "Use the on-screen keyboard in the game."
-                     : "ゲーム内の画面鍵盤を使って演奏します。")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            } else if inputMethod == .midi {
+            if inputMethod == .midi {
                 midiDeviceList
                 midiVolumeControl
             } else {
@@ -547,7 +540,6 @@ struct GameStartInputSection: View {
             Picker(isEnglishCopy ? "Note input" : "入力方式", selection: $inputMethod) {
                 Text("MIDI").tag(NoteInputMethod.midi)
                 Text(isEnglishCopy ? "Microphone" : "マイク").tag(NoteInputMethod.voice)
-                Text(isEnglishCopy ? "Touch" : "画面").tag(NoteInputMethod.touch)
             }
             .pickerStyle(.segmented)
             .onChange(of: inputMethod) { newValue in

@@ -22,11 +22,6 @@ struct DefenseTutorialInputChoiceView: View {
                 subtitle: L10n.t("defenseTut.micDesc", locale: locale, namespace: "game"),
                 method: .voice
             )
-            choiceButton(
-                title: L10n.t("defenseTut.touchTitle", locale: locale, namespace: "game"),
-                subtitle: L10n.t("defenseTut.touchDesc", locale: locale, namespace: "game"),
-                method: .touch
-            )
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 24)
@@ -93,11 +88,7 @@ struct DefenseTutorialInputPanelView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if inputMethod == .touch {
-                    Text(L10n.t("defenseTut.touchHint", locale: locale, namespace: "game"))
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                } else if inputMethod == .midi {
+                if inputMethod == .midi {
                     midiSetup
                 } else {
                     voiceSetup
@@ -172,11 +163,6 @@ struct DefenseTutorialInputPanelView: View {
                     .foregroundStyle(.secondary)
                 Button(L10n.t("defenseTut.continueMic", locale: locale, namespace: "game")) {
                     onFallbackInput(.voice)
-                }
-                .buttonStyle(.bordered)
-                .frame(maxWidth: .infinity)
-                Button(L10n.t("defenseTut.continueTouch", locale: locale, namespace: "game")) {
-                    onFallbackInput(.touch)
                 }
                 .buttonStyle(.bordered)
                 .frame(maxWidth: .infinity)
