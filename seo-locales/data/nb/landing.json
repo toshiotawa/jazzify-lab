@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — Lær jazzpiano og improvisasjon med tilbakemelding i sanntid",
-    "description": "Øv jazzakkorder, improvisasjon, gehør og rytme som et spill på ditt eget instrument via MIDI eller mikrofon. Med personlig 14-dagers øvingsplan."
+    "description": "Spill på instrumentet ditt. Få tilbakemelding i sanntid. Øv på jazzfraser på et valgfritt instrument. Spill én tone om gangen med mikrofonen eller bruk et MIDI-keyboard. 333 jazzfraser × 12 tonearter"
   },
   "nav": {
     "home": "Hjem",
@@ -14,19 +14,19 @@
     "webPrimary": "Start gratis på nett",
     "appStoreSecondary": "Last ned i App Store (iOS)",
     "appStorePrimary": "Last ned i App Store (iOS)",
-    "blogBoxHeading": "Personlig jazzveiledning hver dag",
-    "blogBoxBody": "Øv på ditt eget instrument med en personlig 14-dagersplan og still spørsmål på melding."
+    "blogBoxHeading": "Spill på instrumentet ditt. Få tilbakemelding i sanntid.",
+    "blogBoxBody": "Øv på jazzfraser på et valgfritt instrument. Spill én tone om gangen med mikrofonen eller bruk et MIDI-keyboard."
   },
   "disclosures": {
     "uiLanguageTitle": "Appens språk",
     "uiLanguageBody": "Selve Jazzify-appen tilbys for øyeblikket med engelsk brukergrensesnitt (samt 8 støttede hovedspråk).",
-    "billingTitle": "Betaling og kampanjerabatt",
-    "billingBody": "Kampanjerabatter gjelder kun ved betaling via nett (Web) og gjelder ikke for kjøp i appen via iOS App Store."
+    "billingTitle": "Priser",
+    "billingBody": "Library Månedlig: $12.99/måned · Library Årlig: $99.99/år (USD)"
   },
   "hero": {
     "eyebrow": "Jazzøvingsapp for Web & iOS",
-    "title": "Personlig jazzveiledning hver dag",
-    "subtitle": "Øv på ditt eget instrument med en personlig 14-dagersplan og still spørsmål på melding.",
+    "title": "Spill på instrumentet ditt. Få tilbakemelding i sanntid.",
+    "subtitle": "Øv på jazzfraser på et valgfritt instrument. Spill én tone om gangen med mikrofonen eller bruk et MIDI-keyboard.",
     "imageAlt": "Jazzify-spillskjerm med notegjenkjenning i sanntid"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "Mange kan teorien, men blir stående fast ved tangentene. Jazzify gjør veien fra forståelse til faktisk spill så kort som mulig.",
     "items": [
       {
-        "title": "En tydelig plan hver dag",
-        "body": "Basert på et kort spørreskjema får du en 14-dagers øvingsplan med konkrete daglige oppgaver."
+        "title": "Spill på instrumentet ditt",
+        "body": "Øv på jazzfraser på et valgfritt instrument. Spill én tone om gangen med mikrofonen eller bruk et MIDI-keyboard."
       },
       {
         "title": "Øv mens du spiller",
@@ -113,12 +113,12 @@
   "community": {
     "badge": "Kun betalende medlemmer",
     "heading": "Internasjonalt Discord-fellesskap",
-    "body": "Del øvingstips og hold motivasjonen oppe sammen med andre jazzmusikere. Tilgang til Discord-fellesskapet er kun for betalende abonnenter (Library eller Library + Lesson) og inngår ikke i gratisplanen.",
+    "body": "Del øvingstips og hold motivasjonen oppe sammen med andre jazzmusikere. Tilgang til Discord-fellesskapet er kun for betalende abonnenter (Library) og inngår ikke i gratisplanen.",
     "separationNote": "Merk: Det internasjonale Discord-fellesskapet er forbeholdt betalende medlemmer og holdes helt atskilt fra det japanske fellesskapet."
   },
   "pricing": {
     "heading": "Priser",
-    "lead": "Start gratis uten betalingskort, og oppgrader når du ønsker full tilgang til kurs og coaching. Priser belastes i USD.",
+    "lead": "Free: Ingen betalingskort nødvendig · Library Månedlig: $12.99/måned · Library Årlig: $99.99/år (USD)",
     "plans": [
       {
         "name": "Free",
@@ -135,22 +135,22 @@
         "cta": "Start gratis"
       },
       {
-        "name": "Library + Lesson",
-        "price": "$39.99",
+        "name": "Library",
+        "price": "$12.99",
         "suffix": "/måned",
-        "badge": "7 dagers gratis prøve (Web)",
+        "badge": null,
         "highlight": true,
-        "summary": "Inkluderer personlig 14-dagers øvingsplan og meldinger med coach. Nettkampanjer gjelder kun ved betaling på nett.",
+        "summary": "Øv på jazzfraser på et valgfritt instrument. Spill én tone om gangen med mikrofonen eller bruk et MIDI-keyboard.",
         "features": [
-          "Alle Library-funksjoner",
-          "Personlig 14-dagers øvingsplan",
-          "Coachmeldinger og dedikerte leksjonsslides",
+          "333 jazzfraser × 12 tonearter",
+          "Tre spillmoduser som holder motivasjonen oppe: Chord Run, Survival, Battle",
+          "På ditt eget instrument",
           "Internasjonal Discord (kun betalende planer)"
         ],
         "cta": "Start på nett"
       }
     ],
-    "premiumNote": "Library Månedlig: $12.99/måned"
+    "premiumNote": "Library Månedlig: $12.99/måned · Library Årlig: $99.99/år"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blogg (Norsk) — Jazzpiano, teori og lytteguider",
@@ -169,12 +169,12 @@
         "a": "Selve Jazzify-appen har for øyeblikket engelsk brukergrensesnitt (samt 8 støttede hovedspråk). Denne norske siden hjelper deg å komme raskt i gang."
       },
       {
-        "q": "Gjelder kampanjerabatter i iOS App Store?",
-        "a": "Nei. Kampanjerabatter gjelder kun ved betaling på nett (Web) og gjelder ikke for kjøp i appen via iOS App Store."
+        "q": "Priser — Library",
+        "a": "Library Månedlig: $12.99/måned · Library Årlig: $99.99/år (USD)"
       },
       {
         "q": "Hvem kan bli med i Discord-fellesskapet?",
-        "a": "Discord-fellesskapet er kun for betalende medlemmer (Library eller Library + Lesson). Det internasjonale fellesskapet er helt atskilt fra det japanske."
+        "a": "Discord-fellesskapet er kun for betalende medlemmer (Library). Det internasjonale fellesskapet er helt atskilt fra det japanske."
       },
       {
         "q": "Kan jeg bruke samme konto på Web og iOS?",

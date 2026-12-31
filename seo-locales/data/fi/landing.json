@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — Opi jazzpianoa ja improvisaatiota reaaliaikaisella palautteella",
-    "description": "Harjoittele jazzsointuja, improvisaatiota, sävelkorvaa ja rytmiä pelillisesti omalla soittimellasi MIDI- tai mikrofoniliitännällä. Sisältää 14 päivän harjoitussuunnitelman."
+    "description": "Soita omalla soittimellasi. Saat palautetta heti. Harjoittele jazzfraaseja millä tahansa soittimella. Soita mikrofoniin yksi sävel kerrallaan tai käytä MIDI-koskettimistoa. 333 jazzfraasia × 12 sävellajia"
   },
   "nav": {
     "home": "Etusivu",
@@ -14,19 +14,19 @@
     "webPrimary": "Aloita ilmaiseksi verkossa",
     "appStoreSecondary": "Lataa App Storesta (iOS)",
     "appStorePrimary": "Lataa App Storesta (iOS)",
-    "blogBoxHeading": "Jazzvalmennusta joka päivä",
-    "blogBoxBody": "Harjoittele omalla soittimellasi 14 päivän henkilökohtaisen ohjelman mukaan ja kysy neuvoa viestillä."
+    "blogBoxHeading": "Soita omalla soittimellasi. Saat palautetta heti.",
+    "blogBoxBody": "Harjoittele jazzfraaseja millä tahansa soittimella. Soita mikrofoniin yksi sävel kerrallaan tai käytä MIDI-koskettimistoa."
   },
   "disclosures": {
     "uiLanguageTitle": "Sovelluksen käyttöliittymäkieli",
     "uiLanguageBody": "Itse Jazzify-sovellus on tällä hetkellä saatavilla englanninkielisellä käyttöliittymällä (sekä 8 tuetulla pääkielellä).",
-    "billingTitle": "Maksu ja kampanja-alennukset",
-    "billingBody": "Kampanja-alennukset koskevat vain verkkomaksua (Web) eivätkä ne ole voimassa iOS App Storen sovelluksen sisäisissä ostoissa."
+    "billingTitle": "Hinnasto",
+    "billingBody": "Library Kuukausitilaus: $12.99/kk · Library Vuositilaus: $99.99/vuosi (USD)"
   },
   "hero": {
     "eyebrow": "Jazzharjoittelusovellus Web & iOS",
-    "title": "Jazzvalmennusta joka päivä",
-    "subtitle": "Harjoittele omalla soittimellasi 14 päivän henkilökohtaisen ohjelman mukaan ja kysy neuvoa viestillä.",
+    "title": "Soita omalla soittimellasi. Saat palautetta heti.",
+    "subtitle": "Harjoittele jazzfraaseja millä tahansa soittimella. Soita mikrofoniin yksi sävel kerrallaan tai käytä MIDI-koskettimistoa.",
     "imageAlt": "Jazzifyn pelinäkymä reaaliaikaisella sävelentunnistuksella"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "Moni ymmärtää teorian, mutta kädet jäätyvät koskettimilla. Jazzify kaventaa kuilun ymmärtämisen ja sujuvan soiton välillä.",
     "items": [
       {
-        "title": "Selkeä suunnitelma joka päivä",
-        "body": "Lyhyen kyselyn pohjalta saat 14 päivän suunnitelman ja tämän päivän konkreettiset tehtävät."
+        "title": "Soita omalla soittimellasi",
+        "body": "Harjoittele jazzfraaseja millä tahansa soittimella. Soita mikrofoniin yksi sävel kerrallaan tai käytä MIDI-koskettimistoa."
       },
       {
         "title": "Harjoittele pelaamalla",
@@ -113,12 +113,12 @@
   "community": {
     "badge": "Vain maksaville jäsenille",
     "heading": "Kansainvälinen Discord-yhteisö",
-    "body": "Jaa harjoitteluvinkkejä ja pysy motivoituneena muiden jazzmuusikoiden kanssa. Pääsy Discord-yhteisöön kuuluu vain maksullisiin tilauksiin (Library tai Library + Lesson) eikä sisälly ilmaistasoon.",
+    "body": "Jaa harjoitteluvinkkejä ja pysy motivoituneena muiden jazzmuusikoiden kanssa. Pääsy Discord-yhteisöön kuuluu vain maksullisiin tilauksiin (Library) eikä sisälly ilmaistasoon.",
     "separationNote": "Huom: Kansainvälinen Discord-yhteisö on vain maksaville jäsenille ja se pidetään erillään japanilaisesta yhteisöstä."
   },
   "pricing": {
     "heading": "Hinnasto",
-    "lead": "Aloita ilmaiseksi ilman maksukorttia ja päivitä, kun haluat kaikki kurssit ja valmennuksen. Hinnat veloitetaan Yhdysvaltain dollareissa (USD).",
+    "lead": "Free: Ei maksukorttia · Library Kuukausitilaus: $12.99/kk · Library Vuositilaus: $99.99/vuosi (USD)",
     "plans": [
       {
         "name": "Free",
@@ -135,22 +135,22 @@
         "cta": "Aloita ilmaiseksi"
       },
       {
-        "name": "Library + Lesson",
-        "price": "$39.99",
+        "name": "Library",
+        "price": "$12.99",
         "suffix": "/kk",
-        "badge": "7 päivän ilmainen kokeilu (Web)",
+        "badge": null,
         "highlight": true,
-        "summary": "Sisältää henkilökohtaisen 14 päivän suunnitelman ja valmentajaviestit. Verkkokampanjat koskevat vain verkkomaksua.",
+        "summary": "Harjoittele jazzfraaseja millä tahansa soittimella. Soita mikrofoniin yksi sävel kerrallaan tai käytä MIDI-koskettimistoa.",
         "features": [
-          "Kaikki Library-ominaisuudet",
-          "Henkilökohtainen 14 päivän harjoitussuunnitelma",
-          "Valmentajaviestit ja oppituntidiat",
+          "333 jazzfraasia × 12 sävellajia",
+          "Kolme pelitilaa, jotka pitävät treenin käynnissä: Chord Run, Survival, Battle",
+          "Omalla soittimellasi",
           "Kansainvälinen Discord (vain maksulliset tilaukset)"
         ],
         "cta": "Aloita verkossa"
       }
     ],
-    "premiumNote": "Library Kuukausitilaus: $12.99/kk"
+    "premiumNote": "Library Kuukausitilaus: $12.99/kk · Library Vuositilaus: $99.99/vuosi"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blogi (Suomi) — Jazzpiano, teoria ja kuunteluoppaat",
@@ -169,12 +169,12 @@
         "a": "Itse Jazzify-sovellus on tällä hetkellä englanninkielinen (sekä 8 tuettua pääkieltä). Tämä suomenkielinen sivu auttaa sinua pääsemään alkuun."
       },
       {
-        "q": "Toimivatko kampanja-alennukset iOS App Storessa?",
-        "a": "Eivät. Kampanja-alennukset koskevat vain verkkosivuston kautta tehtyjä tilauksia eivätkä iOS App Storen sovelluksen sisäisiä ostoja."
+        "q": "Hinnasto — Library",
+        "a": "Library Kuukausitilaus: $12.99/kk · Library Vuositilaus: $99.99/vuosi (USD)"
       },
       {
         "q": "Kuka voi liittyä Discord-yhteisöön?",
-        "a": "Discord-yhteisö on tarkoitettu vain maksaville tilaajille (Library tai Library + Lesson). Kansainvälinen yhteisö pidetään erillään japanilaisesta yhteisöstä."
+        "a": "Discord-yhteisö on tarkoitettu vain maksaville tilaajille (Library). Kansainvälinen yhteisö pidetään erillään japanilaisesta yhteisöstä."
       },
       {
         "q": "Voinko käyttää samaa tiliä verkossa ja iOS:llä?",

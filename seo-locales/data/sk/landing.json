@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — Naučte sa jazzový klavír a improvizáciu so spätnou väzbou v reálnom čase",
-    "description": "Cvičte jazzové akordy, improvizáciu, sluch a rytmus formou hry na vlastnom nástroji cez MIDI alebo mikrofón. So 14-dňovým plánom."
+    "description": "Hrajte na svojom nástroji. Získajte okamžitú spätnú väzbu. Cvičte jazzové frázy na akomkoľvek nástroji. Do mikrofónu hrajte po jednom tóne alebo použite MIDI klaviatúru. 333 jazzových fráz × 12 tónin"
   },
   "nav": {
     "home": "Domov",
@@ -14,19 +14,19 @@
     "webPrimary": "Začať zadarmo na Webe",
     "appStoreSecondary": "Stiahnuť v App Store (iOS)",
     "appStorePrimary": "Stiahnuť v App Store (iOS)",
-    "blogBoxHeading": "Každý deň s jazzovým koučom",
-    "blogBoxBody": "Cvič na svojom nástroji podľa osobného plánu na 14 dní a pýtaj sa cez správy."
+    "blogBoxHeading": "Hrajte na svojom nástroji. Získajte okamžitú spätnú väzbu.",
+    "blogBoxBody": "Cvičte jazzové frázy na akomkoľvek nástroji. Do mikrofónu hrajte po jednom tóne alebo použite MIDI klaviatúru."
   },
   "disclosures": {
     "uiLanguageTitle": "Jazyk aplikácie",
     "uiLanguageBody": "Samotná aplikácia Jazzify je momentálne dostupná s anglickým rozhraním (a v 8 hlavných podporovaných jazykoch).",
-    "billingTitle": "Platby a kampaňové zľavy",
-    "billingBody": "Kampaňové zľavy platia výhradne pri platbe cez Web a nevzťahujú sa na nákupy v aplikácii (in-app) cez iOS App Store."
+    "billingTitle": "Cenník",
+    "billingBody": "Library Mesačne: $12.99/mes. · Library Ročne: $99.99/rok (USD)"
   },
   "hero": {
     "eyebrow": "Aplikácia na cvičenie jazzu pre Web a iOS",
-    "title": "Každý deň s jazzovým koučom",
-    "subtitle": "Cvič na svojom nástroji podľa osobného plánu na 14 dní a pýtaj sa cez správy.",
+    "title": "Hrajte na svojom nástroji. Získajte okamžitú spätnú väzbu.",
+    "subtitle": "Cvičte jazzové frázy na akomkoľvek nástroji. Do mikrofónu hrajte po jednom tóne alebo použite MIDI klaviatúru.",
     "imageAlt": "Herná obrazovka Jazzify s rozpoznávaním tónov v reálnom čase"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "Mnohí hudobníci rozumejú teórii, ale za klaviatúrou váhajú. Jazzify premosťuje pochopenie a istú hru.",
     "items": [
       {
-        "title": "Jasný plán na každý deň",
-        "body": "Krátky dotazník zostaví váš 14-dňový plán aj konkrétne cvičenia na dnešný deň."
+        "title": "Hrajte na svojom nástroji",
+        "body": "Cvičte jazzové frázy na akomkoľvek nástroji. Do mikrofónu hrajte po jednom tóne alebo použite MIDI klaviatúru."
       },
       {
         "title": "Cvičenie formou hry",
@@ -113,12 +113,12 @@
   "community": {
     "badge": "Len pre platené plány",
     "heading": "Medzinárodná Discord komunita",
-    "body": "Zdieľajte tipy na cvičenie a udržte si motiváciu s ostatnými jazzovými hudobníkmi. Prístup na Discord je vyhradený len pre predplatiteľov platených plánov (Library alebo Library + Lesson) a nie je súčasťou bezplatného plánu.",
+    "body": "Zdieľajte tipy na cvičenie a udržte si motiváciu s ostatnými jazzovými hudobníkmi. Prístup na Discord je vyhradený len pre predplatiteľov platených plánov (Library) a nie je súčasťou bezplatného plánu.",
     "separationNote": "Poznámka: Medzinárodná Discord komunita je určená výhradne pre platiacich členov a je vedená oddelene od japonskej komunity."
   },
   "pricing": {
     "heading": "Cenník",
-    "lead": "Začnite zadarmo bez platobnej karty a prejdite na vyšší plán, keď budete chcieť všetky kurzy a koučing. Webové platby sa účtujú v USD.",
+    "lead": "Free: Bez platobnej karty · Library Mesačne: $12.99/mes. · Library Ročne: $99.99/rok (USD)",
     "plans": [
       {
         "name": "Free",
@@ -135,22 +135,22 @@
         "cta": "Začať zadarmo"
       },
       {
-        "name": "Library + Lesson",
-        "price": "$39.99",
+        "name": "Library",
+        "price": "$12.99",
         "suffix": "/mes.",
-        "badge": "7 dní zadarmo (Web)",
+        "badge": null,
         "highlight": true,
-        "summary": "Zahŕňa osobný 14-dňový plán a správy s koučom. Kampaňové zľavy platia len pri platbe na Webe.",
+        "summary": "Cvičte jazzové frázy na akomkoľvek nástroji. Do mikrofónu hrajte po jednom tóne alebo použite MIDI klaviatúru.",
         "features": [
-          "Všetky funkcie Library",
-          "Osobný 14-dňový cvičebný plán",
-          "Správy s koučom a vlastné slajdy",
+          "333 jazzových fráz × 12 tónin",
+          "Tri herné režimy, ktoré udržia rytmus: Chord Run, Survival, Battle",
+          "Na vašom nástroji",
           "Medzinárodný Discord (len platené plány)"
         ],
         "cta": "Začať na Webe"
       }
     ],
-    "premiumNote": "Library Mesačne: $12.99/mes."
+    "premiumNote": "Library Mesačne: $12.99/mes. · Library Ročne: $99.99/rok"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Slovenčina) — Jazzový klavír, teória a posluchové sprievodce",
@@ -169,12 +169,12 @@
         "a": "Samotná aplikácia Jazzify má momentálne anglické rozhranie (a 8 hlavných podporovaných jazykov). Táto slovenská stránka vám pomôže začať."
       },
       {
-        "q": "Platia kampaňové zľavy v iOS App Store?",
-        "a": "Nie. Kampaňové zľavy platia výhradne pre platby cez Web a nevzťahujú sa na nákupy v aplikácii v iOS App Store."
+        "q": "Cenník — Library",
+        "a": "Library Mesačne: $12.99/mes. · Library Ročne: $99.99/rok (USD)"
       },
       {
         "q": "Kto sa môže pripojiť do Discord komunity?",
-        "a": "Discord komunita je vyhradená len pre platiacich členov (Library alebo Library + Lesson) a je oddelená od japonskej komunity."
+        "a": "Discord komunita je vyhradená len pre platiacich členov (Library) a je oddelená od japonskej komunity."
       },
       {
         "q": "Môžem používať ten istý účet na Webe aj na iOS?",

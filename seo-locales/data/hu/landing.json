@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — Tanulj jazz-zongorát és improvizációt valós idejű visszajelzéssel",
-    "description": "Gyakorolj jazz-akkordokat, improvizációt, hallásfejlesztést és ritmust játékszerűen a saját hangszereden MIDI-vel vagy mikrofonnal. Személyes 14 napos tervvel."
+    "description": "Játssz a saját hangszereden! Azonnali visszajelzést kapsz. Gyakorolj jazzfrázisokat bármilyen hangszeren. A mikrofonnal egyszerre egy hangot játssz, vagy használj MIDI-billentyűzetet. 333 jazzfrázis × 12 hangnem"
   },
   "nav": {
     "home": "Kezdőlap",
@@ -14,19 +14,19 @@
     "webPrimary": "Ingyenes kezdés a Weben",
     "appStoreSecondary": "Letöltés az App Store-ból (iOS)",
     "appStorePrimary": "Letöltés az App Store-ból (iOS)",
-    "blogBoxHeading": "Mindennapos jazzmentorálás",
-    "blogBoxBody": "Gyakorolj a saját hangszereden egy személyre szabott, 14 napos terv alapján, és kérdezz üzenetben."
+    "blogBoxHeading": "Játssz a saját hangszereden! Azonnali visszajelzést kapsz.",
+    "blogBoxBody": "Gyakorolj jazzfrázisokat bármilyen hangszeren. A mikrofonnal egyszerre egy hangot játssz, vagy használj MIDI-billentyűzetet."
   },
   "disclosures": {
     "uiLanguageTitle": "Az alkalmazás nyelve",
     "uiLanguageBody": "Maga a Jazzify alkalmazás jelenleg angol nyelvű kezelőfelülettel (valamint 8 támogatott fő nyelvvel) érhető el.",
-    "billingTitle": "Fizetés és kampánykedvezmények",
-    "billingBody": "A kampánykedvezmények kizárólag webes fizetés esetén érvényesek, és nem vonatkoznak az iOS App Store alkalmazáson belüli vásárlásaira."
+    "billingTitle": "Árak",
+    "billingBody": "Library Havi: $12.99/hó · Library Éves: $99.99/év (USD)"
   },
   "hero": {
     "eyebrow": "Jazz gyakorlóalkalmazás Webre és iOS-re",
-    "title": "Mindennapos jazzmentorálás",
-    "subtitle": "Gyakorolj a saját hangszereden egy személyre szabott, 14 napos terv alapján, és kérdezz üzenetben.",
+    "title": "Játssz a saját hangszereden! Azonnali visszajelzést kapsz.",
+    "subtitle": "Gyakorolj jazzfrázisokat bármilyen hangszeren. A mikrofonnal egyszerre egy hangot játssz, vagy használj MIDI-billentyűzetet.",
     "imageAlt": "Jazzify játékfelület valós idejű hangfelismeréssel"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "Sokan értik az elméletet, mégis megáll a kezük a billentyűknél. A Jazzify lerövidíti az utat a megértéstől a magabiztos játékig.",
     "items": [
       {
-        "title": "Világos napi terv",
-        "body": "Egy rövid kérdőív alapján 14 napos tervet és pontos napi feladatokat kapsz."
+        "title": "Játssz a saját hangszereden!",
+        "body": "Gyakorolj jazzfrázisokat bármilyen hangszeren. A mikrofonnal egyszerre egy hangot játssz, vagy használj MIDI-billentyűzetet."
       },
       {
         "title": "Játék közbeni gyakorlás",
@@ -113,12 +113,12 @@
   "community": {
     "badge": "Csak fizetős csomagok",
     "heading": "Nemzetközi Discord közösség",
-    "body": "Oszd meg gyakorlási tippjeidet és maradj motivált más jazz-zenészekkel. A Discord hozzáférés kizárólag fizetős előfizetőknek jár (Library vagy Library + Lesson), az ingyenes csomag nem tartalmazza.",
+    "body": "Oszd meg gyakorlási tippjeidet és maradj motivált más jazz-zenészekkel. A Discord hozzáférés kizárólag fizetős előfizetőknek jár (Library), az ingyenes csomag nem tartalmazza.",
     "separationNote": "Fontos: A nemzetközi Discord közösség csak fizetős tagok számára érhető el, és külön működik a japán közösségtől."
   },
   "pricing": {
     "heading": "Árak",
-    "lead": "Kezdj ingyenesen bankkártya nélkül, és válts fizetős csomagra, amikor minden kurzust és coachingot szeretnél. Az árak USD-ben értendők.",
+    "lead": "Free: Nem szükséges bankkártya · Library Havi: $12.99/hó · Library Éves: $99.99/év (USD)",
     "plans": [
       {
         "name": "Free",
@@ -135,22 +135,22 @@
         "cta": "Ingyenes kezdés"
       },
       {
-        "name": "Library + Lesson",
-        "price": "$39.99",
+        "name": "Library",
+        "price": "$12.99",
         "suffix": "/hó",
-        "badge": "7 napos ingyenes próba (Web)",
+        "badge": null,
         "highlight": true,
-        "summary": "Személyes 14 napos gyakorlóterv és coach üzenetek. A webes kampányajánlatok csak webes fizetésnél érvényesek.",
+        "summary": "Gyakorolj jazzfrázisokat bármilyen hangszeren. A mikrofonnal egyszerre egy hangot játssz, vagy használj MIDI-billentyűzetet.",
         "features": [
-          "Minden Library funkció",
-          "Személyes 14 napos gyakorlóterv",
-          "Coach üzenetek és oktatási diák",
+          "333 jazzfrázis × 12 hangnem",
+          "Három játékmód, amely lendületben tart: Chord Run, Survival, Battle",
+          "A saját hangszereden",
           "Nemzetközi Discord (csak fizetős csomagok)"
         ],
         "cta": "Kezdés Weben"
       }
     ],
-    "premiumNote": "Library Havi: $12.99/hó"
+    "premiumNote": "Library Havi: $12.99/hó · Library Éves: $99.99/év"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Magyar) — Jazz-zongora, elmélet és zenehallgatási útmutatók",
@@ -169,12 +169,12 @@
         "a": "Maga a Jazzify alkalmazás jelenleg angol kezelőfelülettel (és 8 támogatott fő nyelvvel) működik. Ez a magyar oldal segít a gyors indulásban."
       },
       {
-        "q": "Érvényesek a kampánykedvezmények az iOS App Store-ban is?",
-        "a": "Nem. A kampánykedvezmények kizárólag webes fizetésnél érvényesek, az iOS App Store alkalmazáson belüli vásárlásainál nem."
+        "q": "Árak — Library",
+        "a": "Library Havi: $12.99/hó · Library Éves: $99.99/év (USD)"
       },
       {
         "q": "Ki csatlakozhat a Discord közösséghez?",
-        "a": "A Discord közösség kizárólag fizetős előfizetőknek (Library vagy Library + Lesson) szól, és elkülönül a japán közösségtől."
+        "a": "A Discord közösség kizárólag fizetős előfizetőknek (Library) szól, és elkülönül a japán közösségtől."
       },
       {
         "q": "Használhatom ugyanazt a fiókot Weben és iOS-en?",

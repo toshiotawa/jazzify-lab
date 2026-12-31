@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — 在 iOS 上通过实时反馈学习爵士钢琴与即兴演奏",
-    "description": "连接 MIDI 或麦克风，像玩游戏一样在真实乐器上练习爵士和弦、即兴、听觉与节奏。立即前往 App Store 下载 Jazzify。"
+    "description": "用自己的乐器演奏， 实时获得反馈。 任何乐器都能练习爵士乐句。用麦克风一次演奏一个音，或连接 MIDI 键盘。 333 条爵士乐句 × 12 个调"
   },
   "nav": {
     "home": "首页",
@@ -14,19 +14,19 @@
     "webPrimary": "前往 App Store 下载（iOS）",
     "appStoreSecondary": "前往 App Store 下载（iOS）",
     "appStorePrimary": "前往 App Store 下载（iOS）",
-    "blogBoxHeading": "每天都有专属爵士乐指导",
-    "blogBoxBody": "跟着为你定制的 14 天计划，用自己的乐器练习。遇到难题，随时发消息提问。"
+    "blogBoxHeading": "用自己的乐器演奏， 实时获得反馈。",
+    "blogBoxBody": "任何乐器都能练习爵士乐句。用麦克风一次演奏一个音，或连接 MIDI 键盘。"
   },
   "disclosures": {
     "uiLanguageTitle": "应用界面语言说明",
     "uiLanguageBody": "Jazzify 应用本体目前提供英文界面（以及 8 种主要支持语言）。",
-    "billingTitle": "应用内购买与活动优惠说明",
-    "billingBody": "网页端促销活动折扣不适用于 iOS App Store 应用内购买（IAP）。请在 App Store 内直接查看当地货币的订阅价格。"
+    "billingTitle": "应用内购买说明",
+    "billingBody": "Library：请在 App Store 内直接查看当地货币的订阅价格。"
   },
   "hero": {
     "eyebrow": "面向 iOS 的爵士乐器实战练习应用",
-    "title": "每天都有专属爵士乐指导",
-    "subtitle": "跟着为你定制的 14 天计划，用自己的乐器练习。遇到难题，随时发消息提问。",
+    "title": "用自己的乐器演奏， 实时获得反馈。",
+    "subtitle": "任何乐器都能练习爵士乐句。用麦克风一次演奏一个音，或连接 MIDI 键盘。",
     "imageAlt": "具备实时音符识别的 Jazzify 游戏练习界面"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "许多演奏者懂乐理却在琴键前迟疑不决。Jazzify 帮你打通从“理解概念”到“顺手弹出”的最后一公里。",
     "items": [
       {
-        "title": "每天都有清晰计划",
-        "body": "简短问卷会自动生成你的 14 天路线图，并明确今天要完成的练习任务。"
+        "title": "用自己的乐器演奏，",
+        "body": "任何乐器都能练习爵士乐句。用麦克风一次演奏一个音，或连接 MIDI 键盘。"
       },
       {
         "title": "像玩游戏一样高效练习",
@@ -135,7 +135,7 @@
         "cta": "在 App Store 免费下载"
       },
       {
-        "name": "付费订阅（App Store）",
+        "name": "Library（App Store）",
         "price": "当地货币定价",
         "suffix": "见 App Store",
         "badge": "iOS 应用内订阅",
@@ -168,8 +168,8 @@
         "a": "Jazzify 应用本体目前采用英文界面（以及 8 种主要支持语言）。本简体中文页面旨在帮助你快速了解并上手使用。"
       },
       {
-        "q": "网页端的促销活动折扣能在 iOS App Store 使用吗？",
-        "a": "不能。网页端促销活动折扣不适用于 iOS App Store 的应用内购买（IAP）。"
+        "q": "在哪里可以查看 Library 的价格？",
+        "a": "Library：请在 App Store 内直接查看当地货币的订阅价格。"
       },
       {
         "q": "谁可以加入 Discord 社区？",

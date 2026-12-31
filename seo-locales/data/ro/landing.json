@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — Învață pian jazz și improvizație cu feedback în timp real",
-    "description": "Exersează acorduri de jazz, improvizație, auz muzical și ritm ca un joc pe propriul tău instrument prin MIDI sau microfon. Plan personalizat de 14 zile."
+    "description": "Cântă la instrumentul tău. Primești feedback în timp real. Exersează fraze de jazz la orice instrument. Cântă câte o notă la microfon sau folosește o claviatură MIDI. 333 de fraze de jazz × 12 tonalități"
   },
   "nav": {
     "home": "Acasă",
@@ -14,19 +14,19 @@
     "webPrimary": "Începe gratuit pe Web",
     "appStoreSecondary": "Descarcă din App Store (iOS)",
     "appStorePrimary": "Descarcă din App Store (iOS)",
-    "blogBoxHeading": "Îndrumare zilnică în studiul jazzului",
-    "blogBoxBody": "Exersează la instrumentul tău după un plan personalizat de 14 zile și pune întrebări prin mesaje."
+    "blogBoxHeading": "Cântă la instrumentul tău. Primești feedback în timp real.",
+    "blogBoxBody": "Exersează fraze de jazz la orice instrument. Cântă câte o notă la microfon sau folosește o claviatură MIDI."
   },
   "disclosures": {
     "uiLanguageTitle": "Limba aplicației",
     "uiLanguageBody": "Aplicația Jazzify este disponibilă în prezent cu interfață în limba engleză (precum și în 8 limbi principale acceptate).",
-    "billingTitle": "Plată și reduceri promoționale",
-    "billingBody": "Reducerile promoționale se aplică exclusiv plăților efectuate pe Web și nu sunt valabile pentru achizițiile în aplicație din iOS App Store."
+    "billingTitle": "Prețuri",
+    "billingBody": "Library Lunar: $12.99/lună · Library Anual: $99.99/an (USD)"
   },
   "hero": {
     "eyebrow": "Aplicație de studiu jazz pentru Web și iOS",
-    "title": "Îndrumare zilnică în studiul jazzului",
-    "subtitle": "Exersează la instrumentul tău după un plan personalizat de 14 zile și pune întrebări prin mesaje.",
+    "title": "Cântă la instrumentul tău. Primești feedback în timp real.",
+    "subtitle": "Exersează fraze de jazz la orice instrument. Cântă câte o notă la microfon sau folosește o claviatură MIDI.",
     "imageAlt": "Ecran de joc Jazzify cu recunoaștere a notelor în timp real"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "Mulți muzicieni înțeleg teoria, dar ezită la claviatură. Jazzify scurtează drumul dintre înțelegere și cântatul fluent.",
     "items": [
       {
-        "title": "Un plan clar în fiecare zi",
-        "body": "Un scurt chestionar îți construiește un plan de 14 zile și stabilește exercițiile concrete de astăzi."
+        "title": "Cântă la instrumentul tău",
+        "body": "Exersează fraze de jazz la orice instrument. Cântă câte o notă la microfon sau folosește o claviatură MIDI."
       },
       {
         "title": "Exersezi jucându-te",
@@ -113,12 +113,12 @@
   "community": {
     "badge": "Doar abonamente plătite",
     "heading": "Comunitatea internațională Discord",
-    "body": "Schimbă sfaturi de studiu și rămâi motivat alături de alți muzicieni de jazz. Accesul pe Discord este rezervat abonaților cu plan plătit (Library sau Library + Lesson) și nu este inclus în planul gratuit.",
+    "body": "Schimbă sfaturi de studiu și rămâi motivat alături de alți muzicieni de jazz. Accesul pe Discord este rezervat abonaților cu plan plătit (Library) și nu este inclus în planul gratuit.",
     "separationNote": "Notă: Comunitatea internațională Discord este exclusivă membrilor plătitori și este separată de comunitatea japoneză."
   },
   "pricing": {
     "heading": "Prețuri",
-    "lead": "Începe gratuit fără card bancar și fă upgrade când dorești acces complet la cursuri și coaching. Prețurile sunt facturate în USD.",
+    "lead": "Free: Fără card bancar · Library Lunar: $12.99/lună · Library Anual: $99.99/an (USD)",
     "plans": [
       {
         "name": "Free",
@@ -135,22 +135,22 @@
         "cta": "Începe gratuit"
       },
       {
-        "name": "Library + Lesson",
-        "price": "$39.99",
+        "name": "Library",
+        "price": "$12.99",
         "suffix": "/lună",
-        "badge": "7 zile gratuit (Web)",
+        "badge": null,
         "highlight": true,
-        "summary": "Include plan personalizat de 14 zile și mesaje cu un coach. Ofertele promoționale Web sunt valabile doar la plata pe Web.",
+        "summary": "Exersează fraze de jazz la orice instrument. Cântă câte o notă la microfon sau folosește o claviatură MIDI.",
         "features": [
-          "Toate funcțiile Library",
-          "Plan personalizat de 14 zile",
-          "Mesaje cu coach și lecții dedicate",
+          "333 de fraze de jazz × 12 tonalități",
+          "Trei moduri de joc care te mențin consecvent: Chord Run, Survival, Battle",
+          "Pe instrumentul tău",
           "Discord internațional (doar planuri plătite)"
         ],
         "cta": "Începe pe Web"
       }
     ],
-    "premiumNote": "Library Lunar: $12.99/lună"
+    "premiumNote": "Library Lunar: $12.99/lună · Library Anual: $99.99/an"
   },
   "blogSection": {
     "pageTitle": "Blog Jazzify (Română) — Pian jazz, teorie și ghiduri de audiție",
@@ -169,12 +169,12 @@
         "a": "Aplicația Jazzify folosește în prezent interfața în limba engleză (plus 8 limbi principale acceptate). Această pagină în română te ajută să pornești rapid."
       },
       {
-        "q": "Reducerile promoționale se aplică și în iOS App Store?",
-        "a": "Nu. Reducerile de campanie sunt valabile exclusiv pentru plata pe Web și nu se aplică achizițiilor în aplicație din iOS App Store."
+        "q": "Prețuri — Library",
+        "a": "Library Lunar: $12.99/lună · Library Anual: $99.99/an (USD)"
       },
       {
         "q": "Cine poate intra în comunitatea Discord?",
-        "a": "Comunitatea Discord este destinată exclusiv membrilor cu abonament plătit (Library sau Library + Lesson) și este separată de comunitatea japoneză."
+        "a": "Comunitatea Discord este destinată exclusiv membrilor cu abonament plătit (Library) și este separată de comunitatea japoneză."
       },
       {
         "q": "Pot folosi același cont pe Web și iOS?",

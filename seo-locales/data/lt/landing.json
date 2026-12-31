@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — Mokykitės džiazo fortepijono ir improvizacijos su grįžtamuoju ryšiu realiuoju laiku",
-    "description": "Praktikuokite džiazo akordus, improvizaciją, klausą ir ritmą kaip žaidimą savo instrumentu per MIDI arba mikrofoną. Su 14 dienų planu."
+    "description": "Grok savo instrumentu. Gauk įvertinimą realiuoju laiku. Mokykis džiazo frazių bet kuriuo instrumentu. Į mikrofoną grok po vieną natą arba naudok MIDI klaviatūrą. 333 džiazo frazės × 12 tonacijų"
   },
   "nav": {
     "home": "Pradžia",
@@ -14,19 +14,19 @@
     "webPrimary": "Pradėti nemokamai žiniatinklyje",
     "appStoreSecondary": "Atsisiųsti iš App Store (iOS)",
     "appStorePrimary": "Atsisiųsti iš App Store (iOS)",
-    "blogBoxHeading": "Džiazo mokytojo pagalba kasdien",
-    "blogBoxBody": "Grok savo instrumentu pagal asmeninį 14 dienų planą ir užduok klausimus žinutėmis."
+    "blogBoxHeading": "Grok savo instrumentu. Gauk įvertinimą realiuoju laiku.",
+    "blogBoxBody": "Mokykis džiazo frazių bet kuriuo instrumentu. Į mikrofoną grok po vieną natą arba naudok MIDI klaviatūrą."
   },
   "disclosures": {
     "uiLanguageTitle": "Programėlės sąsajos kalba",
     "uiLanguageBody": "Pati Jazzify programėlė šiuo metu teikiama su anglų kalbos sąsaja (taip pat 8 pagrindinėmis palaikomomis kalbomis).",
-    "billingTitle": "Mokėjimai ir akcijų nuolaidos",
-    "billingBody": "Akcijų nuolaidos galioja tik atsiskaitant per žiniatinklį (Web) ir netaikomos pirkiniams programėlėje (in-app) per iOS App Store."
+    "billingTitle": "Kainodara",
+    "billingBody": "Library Mėnesinis: $12.99/mėn. · Library Metinis: $99.99/metus (USD)"
   },
   "hero": {
     "eyebrow": "Džiazo praktikos programėlė Web ir iOS",
-    "title": "Džiazo mokytojo pagalba kasdien",
-    "subtitle": "Grok savo instrumentu pagal asmeninį 14 dienų planą ir užduok klausimus žinutėmis.",
+    "title": "Grok savo instrumentu. Gauk įvertinimą realiuoju laiku.",
+    "subtitle": "Mokykis džiazo frazių bet kuriuo instrumentu. Į mikrofoną grok po vieną natą arba naudok MIDI klaviatūrą.",
     "imageAlt": "Jazzify žaidimo ekranas su natų atpažinimu realiuoju laiku"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "Daugelis muzikantų supranta teoriją, bet dvejoja prie klaviatūros. Jazzify sujungia supratimą su užtikrintu grojimu.",
     "items": [
       {
-        "title": "Aiškus dienos planas",
-        "body": "Trumpa apklausa sudaro jūsų 14 dienų kelią ir konkrečias šios dienos užduotis."
+        "title": "Grok savo instrumentu",
+        "body": "Mokykis džiazo frazių bet kuriuo instrumentu. Į mikrofoną grok po vieną natą arba naudok MIDI klaviatūrą."
       },
       {
         "title": "Praktika kaip žaidimas",
@@ -113,12 +113,12 @@
   "community": {
     "badge": "Tik mokamiems planams",
     "heading": "Tarptautinė Discord bendruomenė",
-    "body": "Dalinkitės praktikos patarimais ir išlaikykite motyvaciją su kitais džiazo muzikantais. Prieiga prie Discord skirta tik mokamų planų (Library arba Library + Lesson) prenumeratoriams ir neįtraukta į nemokamą planą.",
+    "body": "Dalinkitės praktikos patarimais ir išlaikykite motyvaciją su kitais džiazo muzikantais. Prieiga prie Discord skirta tik mokamų planų (Library) prenumeratoriams ir neįtraukta į nemokamą planą.",
     "separationNote": "Pastaba: Tarptautinė Discord bendruomenė skirta tik mokamiems nariams ir veikia atskirai nuo Japonijos bendruomenės."
   },
   "pricing": {
     "heading": "Kainodara",
-    "lead": "Pradėkite nemokamai be kredito kortelės ir atnaujinkite planą, kai norėsite visų kursų bei koučingo. Web mokėjimai vykdomi USD.",
+    "lead": "Free: Be kredito kortelės · Library Mėnesinis: $12.99/mėn. · Library Metinis: $99.99/metus (USD)",
     "plans": [
       {
         "name": "Free",
@@ -135,22 +135,22 @@
         "cta": "Pradėti nemokamai"
       },
       {
-        "name": "Library + Lesson",
-        "price": "$39.99",
+        "name": "Library",
+        "price": "$12.99",
         "suffix": "/mėn.",
-        "badge": "7 dienos nemokamai (Web)",
+        "badge": null,
         "highlight": true,
-        "summary": "Apima asmeninį 14 dienų planą ir susirašinėjimą su treneriu. Akcijų nuolaidos galioja tik Web mokėjimams.",
+        "summary": "Mokykis džiazo frazių bet kuriuo instrumentu. Į mikrofoną grok po vieną natą arba naudok MIDI klaviatūrą.",
         "features": [
-          "Visos Library funkcijos",
-          "Asmeninis 14 dienų praktikos planas",
-          "Žinutės su treneriu ir individualios skaidrės",
+          "333 džiazo frazės × 12 tonacijų",
+          "Trys žaidimo režimai, palaikantys tempą: Chord Run, Survival, Battle",
+          "Savo instrumentu",
           "Tarptautinis Discord (tik mokami planai)"
         ],
         "cta": "Pradėti Web"
       }
     ],
-    "premiumNote": "Library Mėnesinis: $12.99/mėn."
+    "premiumNote": "Library Mėnesinis: $12.99/mėn. · Library Metinis: $99.99/metus"
   },
   "blogSection": {
     "pageTitle": "Jazzify Tinklaraštis (Lietuvių) — Džiazo fortepijonas, teorija ir klausymosi gidai",
@@ -169,12 +169,12 @@
         "a": "Pati Jazzify programėlė šiuo metu turi anglų kalbos sąsają (ir 8 pagrindines palaikomas kalbas). Šis lietuviškas puslapis padeda lengvai pradėti."
       },
       {
-        "q": "Ar akcijų nuolaidos galioja iOS App Store?",
-        "a": "Ne. Akcijų nuolaidos galioja tik atsiskaitant per žiniatinklį (Web) ir netaikomos pirkiniams programėlėje iOS App Store."
+        "q": "Kainodara — Library",
+        "a": "Library Mėnesinis: $12.99/mėn. · Library Metinis: $99.99/metus (USD)"
       },
       {
         "q": "Kas gali prisijungti prie Discord bendruomenės?",
-        "a": "Discord bendruomenė skirta tik mokamų planų nariams (Library arba Library + Lesson) ir yra atskirta nuo Japonijos bendruomenės."
+        "a": "Discord bendruomenė skirta tik mokamų planų nariams (Library) ir yra atskirta nuo Japonijos bendruomenės."
       },
       {
         "q": "Ar galiu naudoti tą pačią paskyrą Web ir iOS?",

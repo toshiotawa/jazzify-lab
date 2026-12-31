@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — Naučite jazz klavir i improvizaciju uz povratne informacije u stvarnom vremenu",
-    "description": "Vježbajte jazz akorde, improvizaciju, sluh i ritam poput igre na vlastitom instrumentu putem MIDI-ja ili mikrofona. Uz osobni 14-dnevni plan."
+    "description": "Sviraj na svom instrumentu. Dobij povratne informacije u stvarnom vremenu. Vježbaj jazz fraze na bilo kojem instrumentu. Sviraj ton po ton u mikrofon ili koristi MIDI klavijaturu. 333 jazz fraze × 12 tonaliteta"
   },
   "nav": {
     "home": "Početna",
@@ -14,19 +14,19 @@
     "webPrimary": "Započni besplatno na Webu",
     "appStoreSecondary": "Preuzmi u App Storeu (iOS)",
     "appStorePrimary": "Preuzmi u App Storeu (iOS)",
-    "blogBoxHeading": "Svakodnevno mentorstvo za jazz",
-    "blogBoxBody": "Vježbaj na svom instrumentu prema osobnom planu za 14 dana i postavljaj pitanja porukom."
+    "blogBoxHeading": "Sviraj na svom instrumentu. Dobij povratne informacije u stvarnom vremenu.",
+    "blogBoxBody": "Vježbaj jazz fraze na bilo kojem instrumentu. Sviraj ton po ton u mikrofon ili koristi MIDI klavijaturu."
   },
   "disclosures": {
     "uiLanguageTitle": "Jezik sučelja aplikacije",
     "uiLanguageBody": "Sama aplikacija Jazzify trenutačno je dostupna s engleskim sučeljem (uz 8 glavnih podržanih jezika).",
-    "billingTitle": "Plaćanje i promotivni popusti",
-    "billingBody": "Promotivni popusti vrijede isključivo za plaćanja putem Weba i ne primjenjuju se na kupnje unutar aplikacije (in-app) putem iOS App Storea."
+    "billingTitle": "Cjenik",
+    "billingBody": "Library Mjesečno: $12.99/mj. · Library Godišnje: $99.99/god. (USD)"
   },
   "hero": {
     "eyebrow": "Aplikacija za vježbanje jazza za Web i iOS",
-    "title": "Svakodnevno mentorstvo za jazz",
-    "subtitle": "Vježbaj na svom instrumentu prema osobnom planu za 14 dana i postavljaj pitanja porukom.",
+    "title": "Sviraj na svom instrumentu. Dobij povratne informacije u stvarnom vremenu.",
+    "subtitle": "Vježbaj jazz fraze na bilo kojem instrumentu. Sviraj ton po ton u mikrofon ili koristi MIDI klavijaturu.",
     "imageAlt": "Zaslon igre Jazzify s prepoznavanjem tonova u stvarnom vremenu"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "Mnogi glazbenici razumiju teoriju, ali oklijevaju za instrumentom. Jazzify premošćuje jaz između razumijevanja i sigurnog sviranja.",
     "items": [
       {
-        "title": "Jasan plan za svaki dan",
-        "body": "Kratki upitnik sastavlja vaš 14-dnevni plan i konkretne vježbe za današnji trening."
+        "title": "Sviraj na svom instrumentu",
+        "body": "Vježbaj jazz fraze na bilo kojem instrumentu. Sviraj ton po ton u mikrofon ili koristi MIDI klavijaturu."
       },
       {
         "title": "Vježbanje kroz igru",
@@ -113,12 +113,12 @@
   "community": {
     "badge": "Samo za plaćene planove",
     "heading": "Međunarodna Discord zajednica",
-    "body": "Razmjenjujte savjete za vježbanje i održavajte motivaciju s drugim jazz glazbenicima. Pristup Discordu rezerviran je isključivo za pretplatnike plaćenih planova (Library ili Library + Lesson) i nije uključen u besplatni plan.",
+    "body": "Razmjenjujte savjete za vježbanje i održavajte motivaciju s drugim jazz glazbenicima. Pristup Discordu rezerviran je isključivo za pretplatnike plaćenih planova (Library) i nije uključen u besplatni plan.",
     "separationNote": "Napomena: Međunarodna Discord zajednica namijenjena je isključivo plaćenim članovima i odvojena je od japanske zajednice."
   },
   "pricing": {
     "heading": "Cjenik",
-    "lead": "Započnite besplatno bez kreditne kartice i nadogradite kada poželite sve tečajeve i coaching. Web plaćanja obračunavaju se u USD.",
+    "lead": "Free: Bez kreditne kartice · Library Mjesečno: $12.99/mj. · Library Godišnje: $99.99/god. (USD)",
     "plans": [
       {
         "name": "Free",
@@ -135,22 +135,22 @@
         "cta": "Započni besplatno"
       },
       {
-        "name": "Library + Lesson",
-        "price": "$39.99",
+        "name": "Library",
+        "price": "$12.99",
         "suffix": "/mj.",
-        "badge": "7 dana besplatno (Web)",
+        "badge": null,
         "highlight": true,
-        "summary": "Uključuje osobni 14-dnevni plan i poruke s trenerom. Promotivni popusti vrijede samo za Web plaćanja.",
+        "summary": "Vježbaj jazz fraze na bilo kojem instrumentu. Sviraj ton po ton u mikrofon ili koristi MIDI klavijaturu.",
         "features": [
-          "Sve značajke Library plana",
-          "Osobni 14-dnevni plan vježbanja",
-          "Poruke s trenerom i prilagođeni slajdovi",
+          "333 jazz fraze × 12 tonaliteta",
+          "Tri načina igre koji čuvaju ritam: Chord Run, Survival, Battle",
+          "Na vašem instrumentu",
           "Međunarodni Discord (samo plaćeni planovi)"
         ],
         "cta": "Započni na Webu"
       }
     ],
-    "premiumNote": "Library Mjesečno: $12.99/mj."
+    "premiumNote": "Library Mjesečno: $12.99/mj. · Library Godišnje: $99.99/god."
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Hrvatski) — Jazz klavir, teorija i vodiči za slušanje",
@@ -169,12 +169,12 @@
         "a": "Sama aplikacija Jazzify trenutačno nudi englesko sučelje (uz 8 glavnih podržanih jezika). Ova hrvatska stranica pomaže vam da lako započnete."
       },
       {
-        "q": "Vrijede li promotivni popusti u iOS App Storeu?",
-        "a": "Ne. Promotivni popusti vrijede isključivo za plaćanja putem Weba i ne primjenjuju se na kupnje unutar aplikacije u iOS App Storeu."
+        "q": "Cjenik — Library",
+        "a": "Library Mjesečno: $12.99/mj. · Library Godišnje: $99.99/god. (USD)"
       },
       {
         "q": "Tko se može pridružiti Discord zajednici?",
-        "a": "Discord zajednica namijenjena je isključivo plaćenim članovima (Library ili Library + Lesson) i odvojena je od japanske zajednice."
+        "a": "Discord zajednica namijenjena je isključivo plaćenim članovima (Library) i odvojena je od japanske zajednice."
       },
       {
         "q": "Mogu li koristiti isti račun na Webu i iOS-u?",

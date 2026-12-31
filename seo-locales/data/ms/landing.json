@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — Belajar piano jazz dan improvisasi dengan maklum balas masa nyata",
-    "description": "Latih kord jazz, improvisasi, pendengaran dan ritma seperti permainan pada instrumen anda sendiri melalui MIDI atau mikrofon. Lengkap dengan pelan 14 hari."
+    "description": "Mainkan alat muzik anda. Dapatkan maklum balas serta-merta. Latih frasa jazz dengan apa-apa alat muzik. Mainkan satu not pada satu masa melalui mikrofon atau gunakan papan kekunci MIDI. 333 frasa jazz × 12 nada dasar"
   },
   "nav": {
     "home": "Utama",
@@ -14,19 +14,19 @@
     "webPrimary": "Mula percuma di Web",
     "appStoreSecondary": "Muat turun di App Store (iOS)",
     "appStorePrimary": "Muat turun di App Store (iOS)",
-    "blogBoxHeading": "Bimbingan jazz setiap hari",
-    "blogBoxBody": "Berlatih dengan alat muzik anda mengikut pelan peribadi selama 14 hari dan ajukan soalan melalui mesej."
+    "blogBoxHeading": "Mainkan alat muzik anda. Dapatkan maklum balas serta-merta.",
+    "blogBoxBody": "Latih frasa jazz dengan apa-apa alat muzik. Mainkan satu not pada satu masa melalui mikrofon atau gunakan papan kekunci MIDI."
   },
   "disclosures": {
     "uiLanguageTitle": "Bahasa antaramuka aplikasi",
     "uiLanguageBody": "Aplikasi Jazzify sendiri kini disediakan dengan antaramuka bahasa Inggeris (serta 8 bahasa utama yang disokong).",
-    "billingTitle": "Pembayaran & diskaun kempen",
-    "billingBody": "Diskaun kempen hanya sah untuk pembayaran melalui Web dan tidak terpakai untuk pembelian dalam aplikasi (in-app purchase) melalui iOS App Store."
+    "billingTitle": "Pelan Harga",
+    "billingBody": "Library Bulanan: $12.99/bulan · Library Tahunan: $99.99/tahun (USD)"
   },
   "hero": {
     "eyebrow": "Aplikasi latihan jazz untuk Web & iOS",
-    "title": "Bimbingan jazz setiap hari",
-    "subtitle": "Berlatih dengan alat muzik anda mengikut pelan peribadi selama 14 hari dan ajukan soalan melalui mesej.",
+    "title": "Mainkan alat muzik anda. Dapatkan maklum balas serta-merta.",
+    "subtitle": "Latih frasa jazz dengan apa-apa alat muzik. Mainkan satu not pada satu masa melalui mikrofon atau gunakan papan kekunci MIDI.",
     "imageAlt": "Skrin permainan Jazzify dengan pengesanan not masa nyata"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "Ramai pemuzik memahami teori tetapi teragak-agak ketika bermain. Jazzify merapatkan jurang antara pemahaman dengan permainan sebenar.",
     "items": [
       {
-        "title": "Pelan harian yang jelas",
-        "body": "Kuiz ringkas membina pelan 14 hari serta senarai latihan khusus untuk sesi hari ini."
+        "title": "Mainkan alat muzik anda",
+        "body": "Latih frasa jazz dengan apa-apa alat muzik. Mainkan satu not pada satu masa melalui mikrofon atau gunakan papan kekunci MIDI."
       },
       {
         "title": "Latihan berbentuk permainan",
@@ -113,12 +113,12 @@
   "community": {
     "badge": "Pelan berbayar sahaja",
     "heading": "Komuniti Discord antarabangsa",
-    "body": "Kongsi tip latihan dan kekalkan motivasi bersama pemain jazz lain. Akses Discord dikhaskan untuk pelanggan pelan berbayar (Library atau Library + Lesson) dan tidak termasuk dalam pelan percuma.",
+    "body": "Kongsi tip latihan dan kekalkan motivasi bersama pemain jazz lain. Akses Discord dikhaskan untuk pelanggan pelan berbayar (Library) dan tidak termasuk dalam pelan percuma.",
     "separationNote": "Nota: Komuniti Discord antarabangsa hanya untuk ahli berbayar dan diuruskan secara berasingan daripada komuniti Jepun."
   },
   "pricing": {
     "heading": "Pelan Harga",
-    "lead": "Mula secara percuma tanpa kad kredit dan naik taraf apabila anda mahu membuka semua kursus serta coaching. Pembayaran Web dibilkan dalam USD.",
+    "lead": "Free: Tiada kad kredit diperlukan · Library Bulanan: $12.99/bulan · Library Tahunan: $99.99/tahun (USD)",
     "plans": [
       {
         "name": "Free",
@@ -135,22 +135,22 @@
         "cta": "Mula percuma"
       },
       {
-        "name": "Library + Lesson",
-        "price": "$39.99",
+        "name": "Library",
+        "price": "$12.99",
         "suffix": "/bulan",
-        "badge": "Percuma 7 hari (Web)",
+        "badge": null,
         "highlight": true,
-        "summary": "Termasuk pelan peribadi 14 hari dan pemesejan terus bersama jurulatih. Diskaun kempen hanya sah untuk pembayaran Web.",
+        "summary": "Latih frasa jazz dengan apa-apa alat muzik. Mainkan satu not pada satu masa melalui mikrofon atau gunakan papan kekunci MIDI.",
         "features": [
-          "Semua ciri Library",
-          "Pelan latihan peribadi 14 hari",
-          "Pemesejan jurulatih & slaid latihan khas",
+          "333 frasa jazz × 12 nada dasar",
+          "Tiga mod permainan untuk kekal konsisten: Chord Run, Survival, Battle",
+          "Pada instrumen anda sendiri",
           "Discord antarabangsa (pelan berbayar sahaja)"
         ],
         "cta": "Mula di Web"
       }
     ],
-    "premiumNote": "Library Bulanan: $12.99/bulan"
+    "premiumNote": "Library Bulanan: $12.99/bulan · Library Tahunan: $99.99/tahun"
   },
   "blogSection": {
     "pageTitle": "Blog Jazzify (Bahasa Melayu) — Piano jazz, teori dan panduan pendengaran",
@@ -169,12 +169,12 @@
         "a": "Aplikasi Jazzify sendiri kini disediakan dengan antaramuka bahasa Inggeris (serta 8 bahasa utama lain). Halaman bahasa Melayu ini membantu anda bermula dengan mudah."
       },
       {
-        "q": "Adakah diskaun kempen sah di iOS App Store?",
-        "a": "Tidak. Diskaun kempen hanya sah untuk pembayaran melalui Web dan tidak terpakai pada pembelian dalam aplikasi di iOS App Store."
+        "q": "Pelan Harga — Library",
+        "a": "Library Bulanan: $12.99/bulan · Library Tahunan: $99.99/tahun (USD)"
       },
       {
         "q": "Siapa yang boleh menyertai komuniti Discord?",
-        "a": "Komuniti Discord dikhaskan untuk ahli pelan berbayar (Library atau Library + Lesson) dan diasingkan daripada komuniti Jepun."
+        "a": "Komuniti Discord dikhaskan untuk ahli pelan berbayar (Library) dan diasingkan daripada komuniti Jepun."
       },
       {
         "q": "Bolehkah akaun yang sama digunakan di Web dan iOS?",

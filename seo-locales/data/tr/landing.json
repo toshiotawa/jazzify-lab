@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Jazzify — Gerçek zamanlı geri bildirimle caz piyano ve doğaçlama öğrenin",
-    "description": "MIDI veya mikrofon ile kendi enstrümanınızda oyun gibi caz akorları, doğaçlama, kulak eğitimi ve ritim çalışın. 14 günlük kişisel planla hemen başlayın."
+    "description": "Kendi enstrümanını çal. Anında geri bildirim al. Caz cümlelerini istediğin enstrümanla çalış. Mikrofona tek tek nota çal veya MIDI klavye kullan. 333 caz cümlesi × 12 ton"
   },
   "nav": {
     "home": "Ana Sayfa",
@@ -14,19 +14,19 @@
     "webPrimary": "Web'de ücretsiz başla",
     "appStoreSecondary": "App Store'dan indir (iOS)",
     "appStorePrimary": "App Store'dan indir (iOS)",
-    "blogBoxHeading": "Her gün caz koçluğu",
-    "blogBoxBody": "Sana özel 14 günlük planla kendi enstrümanında pratik yap ve sorularını mesajla ilet."
+    "blogBoxHeading": "Kendi enstrümanını çal. Anında geri bildirim al.",
+    "blogBoxBody": "Caz cümlelerini istediğin enstrümanla çalış. Mikrofona tek tek nota çal veya MIDI klavye kullan."
   },
   "disclosures": {
     "uiLanguageTitle": "Uygulama arayüz dili",
     "uiLanguageBody": "Jazzify uygulamasının kendisi şu anda İngilizce arayüzle (ve desteklenen 8 ana dille) sunulmaktadır.",
-    "billingTitle": "Ödeme ve kampanya indirimleri",
-    "billingBody": "Kampanya indirimleri yalnızca Web üzerinden yapılan ödemelerde geçerlidir ve iOS App Store uygulama içi satın alımlarında (IAP) uygulanmaz."
+    "billingTitle": "Fiyatlandırma",
+    "billingBody": "Library Aylık: $12.99/ay · Library Yıllık: $99.99/yıl (USD)"
   },
   "hero": {
     "eyebrow": "Web ve iOS için caz çalışma uygulaması",
-    "title": "Her gün caz koçluğu",
-    "subtitle": "Sana özel 14 günlük planla kendi enstrümanında pratik yap ve sorularını mesajla ilet.",
+    "title": "Kendi enstrümanını çal. Anında geri bildirim al.",
+    "subtitle": "Caz cümlelerini istediğin enstrümanla çalış. Mikrofona tek tek nota çal veya MIDI klavye kullan.",
     "imageAlt": "Gerçek zamanlı nota algılamalı Jazzify oyun ekranı"
   },
   "features": {
@@ -34,8 +34,8 @@
     "lead": "Pek çok müzisyen teoriyi anlar ama tuşların başında tereddüt eder. Jazzify, bilgi ile gerçek çalım arasındaki boşluğu kapatır.",
     "items": [
       {
-        "title": "Her gün için net bir plan",
-        "body": "Kısa bir değerlendirme testi, 14 günlük yol haritanızı ve bugünün alıştırmalarını otomatik olarak oluşturur."
+        "title": "Kendi enstrümanını çal",
+        "body": "Caz cümlelerini istediğin enstrümanla çalış. Mikrofona tek tek nota çal veya MIDI klavye kullan."
       },
       {
         "title": "Oyun oynar gibi çalışın",
@@ -113,12 +113,12 @@
   "community": {
     "badge": "Yalnızca ücretli planlar",
     "heading": "Uluslararası Discord topluluğu",
-    "body": "Diğer caz müzisyenleriyle çalışma ipuçları paylaşın ve motivasyonunuzu koruyun. Discord erişimi yalnızca ücretli plan abonelerine (Library veya Library + Lesson) özeldir ve ücretsiz planda yer almaz.",
+    "body": "Diğer caz müzisyenleriyle çalışma ipuçları paylaşın ve motivasyonunuzu koruyun. Discord erişimi yalnızca ücretli plan abonelerine (Library) özeldir ve ücretsiz planda yer almaz.",
     "separationNote": "Not: Uluslararası Discord topluluğu yalnızca ücretli üyelere açıktır ve Japonca topluluktan ayrı olarak yönetilir."
   },
   "pricing": {
     "heading": "Fiyatlandırma",
-    "lead": "Kredi kartı gerekmeden ücretsiz başlayın; tüm dersler ve koçluk için hazır olduğunuzda yükseltin. Web ödemeleri USD cinsinden faturalandırılır.",
+    "lead": "Free: Kredi kartı gerekmez · Library Aylık: $12.99/ay · Library Yıllık: $99.99/yıl (USD)",
     "plans": [
       {
         "name": "Free",
@@ -135,22 +135,22 @@
         "cta": "Ücretsiz başla"
       },
       {
-        "name": "Library + Lesson",
-        "price": "$39.99",
+        "name": "Library",
+        "price": "$12.99",
         "suffix": "/ay",
-        "badge": "7 gün ücretsiz (Web)",
+        "badge": null,
         "highlight": true,
-        "summary": "14 günlük kişisel çalışma planı ve koçla mesajlaşma dahil. Kampanya indirimleri yalnızca Web ödemelerinde geçerlidir.",
+        "summary": "Caz cümlelerini istediğin enstrümanla çalış. Mikrofona tek tek nota çal veya MIDI klavye kullan.",
         "features": [
-          "Tüm Library özellikleri",
-          "Kişisel 14 günlük çalışma planı",
-          "Koçla mesajlaşma ve özel çalışma slaytları",
+          "333 caz cümlesi × 12 ton",
+          "Ritimde kalmanızı sağlayan üç oyun modu: Chord Run, Survival, Battle",
+          "Kendi enstrümanınızda",
           "Uluslararası Discord (yalnızca ücretli planlar)"
         ],
         "cta": "Web'de başla"
       }
     ],
-    "premiumNote": "Library Aylık: $12.99/ay"
+    "premiumNote": "Library Aylık: $12.99/ay · Library Yıllık: $99.99/yıl"
   },
   "blogSection": {
     "pageTitle": "Jazzify Blog (Türkçe) — Caz piyano, teori ve dinleme rehberleri",
@@ -169,12 +169,12 @@
         "a": "Jazzify uygulamasının kendisi şu anda İngilizce arayüzle (ve desteklenen 8 ana dille) sunulmaktadır. Bu Türkçe sayfa başlamanıza yardımcı olur."
       },
       {
-        "q": "Kampanya indirimleri iOS App Store'da geçerli mi?",
-        "a": "Hayır. Kampanya indirimleri yalnızca Web üzerinden yapılan ödemelerde geçerlidir ve iOS App Store uygulama içi satın alımlarında uygulanmaz."
+        "q": "Fiyatlandırma — Library",
+        "a": "Library Aylık: $12.99/ay · Library Yıllık: $99.99/yıl (USD)"
       },
       {
         "q": "Discord topluluğuna kimler katılabilir?",
-        "a": "Discord topluluğu yalnızca ücretli plan abonelerine (Library veya Library + Lesson) özeldir ve Japonca topluluktan ayrı tutulur."
+        "a": "Discord topluluğu yalnızca ücretli plan abonelerine (Library) özeldir ve Japonca topluluktan ayrı tutulur."
       },
       {
         "q": "Aynı hesabı hem Web hem de iOS'ta kullanabilir miyim?",
