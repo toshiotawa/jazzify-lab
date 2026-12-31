@@ -69,7 +69,7 @@ final class PhrasePracticeTests: XCTestCase {
         XCTAssertNil(SalesPlan.productID(for: .unknown))
     }
 
-    func testLibraryOfferRequiresSignedInOverseasUserWithoutContract() {
+    func testPlansOfferRequiresKnownRegionAndSignedInUserWithoutContract() {
         func billing(
             _ state: EntitlementState,
             provider: BillingProvider = .apple,
@@ -86,7 +86,7 @@ final class PhrasePracticeTests: XCTestCase {
             failed: Bool = false,
             region: PhraseOfferRegion = .overseas
         ) -> Bool {
-            SalesPlan.offersLibrary(signedIn: signedIn, billing: billing, billingLoadFailed: failed, region: region)
+            SalesPlan.offersPlans(signedIn: signedIn, billing: billing, billingLoadFailed: failed, region: region)
         }
         let lesson = CoachingBillingStatus(
             provider: .apple, status: .active, entitlementState: .active,
@@ -97,7 +97,9 @@ final class PhrasePracticeTests: XCTestCase {
         XCTAssertFalse(offers(billing(.expired), signedIn: false))
         XCTAssertFalse(offers(billing(.expired), failed: true))
         XCTAssertFalse(offers(nil))
-        XCTAssertFalse(offers(billing(.expired), region: .japan))
+        XCTAssertTrue(offers(billing(.expired), region: .japan))
+        XCTAssertFalse(offers(billing(.expired), signedIn: false, region: .japan))
+        XCTAssertFalse(offers(billing(.expired, coaching: lesson), region: .japan))
         XCTAssertFalse(offers(billing(.expired), region: .unknown))
         XCTAssertFalse(offers(billing(.active)))
         XCTAssertFalse(offers(billing(.paymentIssueNoAccess)))

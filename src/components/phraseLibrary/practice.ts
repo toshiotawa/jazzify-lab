@@ -342,16 +342,19 @@ export function resolveOfferRegion(input: {
   return 'unknown';
 }
 
-/** 購入ページへの導線は、ログイン済みで契約がないと確認できた海外の人にだけ出す。 */
-export function canOfferLibraryPurchase(input: {
+/** 購入ページへの導線は、販売地域が確定し、ログイン済みで契約がないと確認できた人にだけ出す。 */
+export function canOfferPlans(input: {
   signedIn: boolean;
   /** 契約状態を取得できていないときは null。 */
   entitlementState: string | null;
+  /** レッスンの契約がないときは null。 */
+  lessonEntitlementState: string | null;
   salesPlan: SalesPlan | null;
 }): boolean {
   return input.signedIn
     && (input.entitlementState === 'none' || input.entitlementState === 'expired')
-    && input.salesPlan === 'library';
+    && (input.lessonEntitlementState === null || input.lessonEntitlementState === 'expired')
+    && input.salesPlan !== null;
 }
 
 export function offerCopyKey(region: OfferRegion): 'library.japan' | 'library.offer' | 'library.offerUnknown' {

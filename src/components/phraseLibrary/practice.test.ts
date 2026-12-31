@@ -8,7 +8,7 @@ import {
   musicalDurationSec,
   nextIndex,
   offerCopyKey,
-  canOfferLibraryPurchase,
+  canOfferPlans,
   practiceStage,
   resolveOfferRegion,
   responseTargets,
@@ -148,16 +148,17 @@ describe('phrase library practice', () => {
     expect(offerCopyKey('unknown')).toBe('library.offerUnknown');
   });
 
-  it('links to the plans only for signed-in overseas users confirmed to have no subscription', () => {
-    const eligible = { signedIn: true, entitlementState: 'none', salesPlan: 'library' } as const;
-    expect(canOfferLibraryPurchase(eligible)).toBe(true);
-    expect(canOfferLibraryPurchase({ ...eligible, entitlementState: 'expired' })).toBe(true);
-    expect(canOfferLibraryPurchase({ ...eligible, signedIn: false })).toBe(false);
-    expect(canOfferLibraryPurchase({ ...eligible, entitlementState: null })).toBe(false);
-    expect(canOfferLibraryPurchase({ ...eligible, entitlementState: 'active' })).toBe(false);
-    expect(canOfferLibraryPurchase({ ...eligible, entitlementState: 'payment_issue_no_access' })).toBe(false);
-    expect(canOfferLibraryPurchase({ ...eligible, salesPlan: 'lesson' })).toBe(false);
-    expect(canOfferLibraryPurchase({ ...eligible, salesPlan: null })).toBe(false);
+  it.each(['library', 'lesson'] as const)('links to the %s plan only for signed-in users confirmed to have no subscription', salesPlan => {
+    const eligible = { signedIn: true, entitlementState: 'none', lessonEntitlementState: null, salesPlan };
+    expect(canOfferPlans(eligible)).toBe(true);
+    expect(canOfferPlans({ ...eligible, entitlementState: 'expired' })).toBe(true);
+    expect(canOfferPlans({ ...eligible, lessonEntitlementState: 'expired' })).toBe(true);
+    expect(canOfferPlans({ ...eligible, signedIn: false })).toBe(false);
+    expect(canOfferPlans({ ...eligible, entitlementState: null })).toBe(false);
+    expect(canOfferPlans({ ...eligible, entitlementState: 'active' })).toBe(false);
+    expect(canOfferPlans({ ...eligible, entitlementState: 'payment_issue_no_access' })).toBe(false);
+    expect(canOfferPlans({ ...eligible, lessonEntitlementState: 'payment_issue_no_access' })).toBe(false);
+    expect(canOfferPlans({ ...eligible, salesPlan: null })).toBe(false);
   });
 
   it('supports category All entries with single-key restriction and per-section response scoring', () => {

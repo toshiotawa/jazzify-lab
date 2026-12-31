@@ -872,7 +872,7 @@ struct PhraseLibraryView: View {
     }
 
     private var canOfferPlans: Bool {
-        SalesPlan.offersLibrary(
+        SalesPlan.offersPlans(
             signedIn: !guest,
             billing: app.billingStatus,
             billingLoadFailed: app.billingStatusLoadFailed,

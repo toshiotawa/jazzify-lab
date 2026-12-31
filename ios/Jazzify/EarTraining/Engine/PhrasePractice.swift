@@ -268,14 +268,14 @@ enum SalesPlan {
         }
     }
 
-    /// ライブラリ画面から購入画面へ案内してよいか（ログイン済み・契約なし・海外のみ）。
-    static func offersLibrary(
+    /// ライブラリ画面から購入画面へ案内してよいか（ログイン済み・契約なし・販売地域が確定済み）。
+    static func offersPlans(
         signedIn: Bool,
         billing: BillingStatusResponse?,
         billingLoadFailed: Bool,
         region: PhraseOfferRegion
     ) -> Bool {
-        guard signedIn, !billingLoadFailed, region == .overseas, let billing else { return false }
+        guard signedIn, !billingLoadFailed, region != .unknown, let billing else { return false }
         let hasNoLesson = billing.coachingSubscription.map { $0.entitlementState == .expired } ?? true
         return billing.canShowIAP && billing.entitlementState == .expired && hasNoLesson
     }

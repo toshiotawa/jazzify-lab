@@ -15,7 +15,7 @@ import { resolveSalesPlan } from '@/utils/salesPlan';
 import { categoryTitle, loadCategories, loadMaterial } from './material';
 import { Instrument, PhraseList } from './PhraseList';
 import {
-  accuracy, accuracyPercent, canOfferLibraryPurchase, combineGrades, isRankingChallengeRun, keys, offerCopyKey, practiceStage, rankingChallengeBpm, resolveOfferRegion, resultHeadline, tempos,
+  accuracy, accuracyPercent, canOfferPlans, combineGrades, isRankingChallengeRun, keys, offerCopyKey, practiceStage, rankingChallengeBpm, resolveOfferRegion, resultHeadline, tempos,
   isAllLibraryPhrase, isLibraryPhraseId, isPaidLibraryPhrase, libraryPhraseInfo, stageCategoryTitle,
   type Grade, type LibraryRun, type Material, type PhraseId,
 } from './practice';
@@ -206,17 +206,19 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
     billingCurrency: billing?.billing_currency,
     geoCountry,
   }));
-  const canPurchase = !isIOSWebView() && canOfferLibraryPurchase({
+  const salesPlan = resolveSalesPlan({
+    country: profile?.country,
+    geoCountry,
+    billing_currency: profile?.billing_currency,
+  });
+  const canPurchase = !isIOSWebView() && canOfferPlans({
     signedIn: Boolean(session),
     entitlementState: billing?.entitlement_state ?? null,
-    salesPlan: resolveSalesPlan({
-      country: profile?.country,
-      geoCountry,
-      billing_currency: profile?.billing_currency,
-    }),
+    lessonEntitlementState: billing?.coaching_subscription?.entitlement_state ?? null,
+    salesPlan,
   });
   const openPlans = () => navigateToInAppPricing({
-    plan: 'monthly',
+    plan: salesPlan === 'lesson' ? 'bundle_monthly' : 'monthly',
     source: 'phrase_library',
     returnTo: `${location.pathname}${location.search}`,
   });
