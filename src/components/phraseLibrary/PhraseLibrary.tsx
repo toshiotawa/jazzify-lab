@@ -9,10 +9,11 @@ import { useTranslation } from '@/i18n/useTranslation';
 import { trackEvent } from '@/utils/analytics/ga';
 import { fetchBillingStatusPayload, type BillingStatusPayload } from '@/utils/billingStatusClient';
 import { isBillingEntitlementPremium } from '@/utils/membershipDisplay';
-import { loadMaterial } from './material';
+import { categoryTitle, loadCategories, loadMaterial } from './material';
 import { Instrument, PhraseList } from './PhraseList';
 import {
-  accuracy, combineGrades, keys, offerCopyKey, practiceStage, resolveOfferRegion, tempos,
+  accuracy, accuracyPercent, combineGrades, keys, offerCopyKey, practiceStage, resolveOfferRegion, resultHeadline, tempos,
+  isLibraryPhraseId, isPaidLibraryPhrase, libraryPhraseInfo, stageCategoryTitle,
   type Grade, type LibraryRun, type Material, type PhraseId,
 } from './practice';
 
@@ -113,6 +114,29 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
     },
   }), [bpm, continuingDemo, demoFirst, id, prior, rounds, selected, t]);
 
+  const [catalogCategoryTitle, setCatalogCategoryTitle] = useState('');
+  useEffect(() => {
+    if (!id || libraryPhraseInfo(id).category === '05-major-7th') return;
+    const controller = new AbortController();
+    void loadCategories(controller.signal).then(categories => {
+      const category = categories.find(item => item.id === libraryPhraseInfo(id).category);
+      if (!controller.signal.aborted && category) setCatalogCategoryTitle(categoryTitle(category, locale));
+    }).catch(() => {
+      // The material itself still provides the category title when available.
+    });
+    return () => controller.abort();
+  }, [id, locale]);
+  const phraseHeading = () => {
+    if (!id) return '';
+    const info = libraryPhraseInfo(id);
+    const number = String(Number(info.number));
+    if (info.category === '05-major-7th') return t('library.phraseTitle', { id: number });
+    const category = catalogCategoryTitle || (typeof resource !== 'string'
+      ? stageCategoryTitle(resource.stage, locale)
+      : t('library.plan'));
+    return category + ' · ' + t('library.phrase', { id: number });
+  };
+
   const back = () => {
     if (demo) navigate(listUrl);
     else setPage('settings');
@@ -126,7 +150,7 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
   const locked = !session || !entitled(billing);
   const start = () => {
     setPrior(empty);
-    if (requestBpm !== bpm || id === '02') {
+    if (requestBpm !== bpm || (id !== undefined && isPaidLibraryPhrase(id))) {
       setResource('loading');
       setRequestBpm(bpm);
       setAttempt(value => value + 1);
@@ -156,7 +180,7 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
     if (resource === 'loading' || page === 'game') return <p role="status">{t('library.loading')}</p>;
     if (page === 'result') return <>
       <div className="space-y-3 py-5 text-center">
-        <h2 className="text-3xl font-bold">{result.completed ? 'Great!' : t('library.ended')}</h2>
+        <h2 className="text-3xl font-bold">{result.completed ? resultHeadline(accuracyPercent(result.grade)) : t('library.ended')}</h2>
         <p className="text-sm text-slate-300">{t('library.accuracy')}</p>
         <p className="text-5xl font-bold text-teal-200">{accuracy(result.grade) ?? t('library.ungraded')}</p>
         {result.grade.judged > 0 && <p>{result.grade.correct} / {result.grade.judged}</p>}
@@ -177,12 +201,11 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
             {selected.length === 12 && <Check size={16} />} {t('library.all')}
           </button>
         </div>
-        <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-          {keys.map((key, index) => <label key={key} className={`${chip} cursor-pointer gap-2 has-[:checked]:border-teal-300 has-[:checked]:text-teal-200`}>
-            <input type="checkbox" className="accent-teal-300" checked={selected.includes(index)}
-              onChange={e => setSelected(e.target.checked ? [...selected, index] : selected.filter(item => item !== index))} />
+        <div className="grid grid-cols-6 gap-2">
+          {keys.map((key, index) => <button key={key} type="button" className={chip} aria-pressed={selected.includes(index)}
+            onClick={() => setSelected(selected.includes(index) ? selected.filter(item => item !== index) : [...selected, index])}>
             {key}
-          </label>)}
+          </button>)}
         </div>
       </div>
       <div>
@@ -198,7 +221,7 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
           {[1,2,3,4,5,6,7,8,9,Infinity].map(value => <option key={value} value={value}>{Number.isFinite(value) ? value : '∞'}</option>)}
         </select>
       </label>
-      <Instrument locale={locale} />
+      <Instrument locale={locale} octave />
       <button className={primary} disabled={!selected.length} onClick={start}>{t('library.practice')}</button>
     </>;
   };
@@ -210,7 +233,7 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
         <div className="mx-auto flex max-w-2xl items-center gap-4 px-5 py-4">
           {id && <Link aria-label={t('controls.back')} to={listUrl}><ArrowLeft /></Link>}
           {!id && !session && <Link aria-label={t('controls.back')} to={`/?lang=${locale}`}><ArrowLeft /></Link>}
-          {id && <h1 className="text-xl font-bold">{t('library.phraseTitle', { id: String(Number(id)) })}</h1>}
+          {id && <h1 className="text-xl font-bold">{phraseHeading()}</h1>}
         </div>
       </header>
     )}
@@ -222,7 +245,7 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
 
 export default function PhraseLibrary() {
   const { phrase } = useParams();
-  if (phrase && phrase !== '01' && phrase !== '02' && phrase !== 'demo') return <Navigate to={root} replace />;
-  const id = phrase === '01' || phrase === '02' ? phrase : phrase === 'demo' ? '01' : undefined;
+  if (phrase && !isLibraryPhraseId(phrase) && phrase !== 'demo') return <Navigate to={root} replace />;
+  const id = phrase && isLibraryPhraseId(phrase) ? phrase : phrase === 'demo' ? '01' : undefined;
   return <LibraryPage key={phrase ?? 'list'} id={id} demo={phrase === 'demo'} />;
 }

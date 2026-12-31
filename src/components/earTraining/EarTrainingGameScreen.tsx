@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuestCompleteJingleOnStageClear, useGameOverJingleOnGameOver } from '@/hooks/useQuestCompleteJingle';
 import EarTrainingSettingsModal from './EarTrainingSettingsModal';
+import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import EarTrainingBattleRenderer from './EarTrainingBattleRenderer';
 import DeferredEarTrainingPianoOverlay, { type EarTrainingPianoOverlayHandle } from './DeferredEarTrainingPianoOverlay';
 import type {
@@ -1049,6 +1050,7 @@ const EarTrainingGameScreen: React.FC<EarTrainingGameScreenProps> = ({
       feedback === 'miss' && 'bg-red-950',
       feedback === 'clear' && 'bg-white text-slate-950',
     )}>
+      <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} locale={audienceLocale} />
       <audio ref={audioRef} onEnded={handleAudioEnded} onTimeUpdate={handleAudioTimeUpdate} preload="auto" />
 
       <EarTrainingBattleRenderer

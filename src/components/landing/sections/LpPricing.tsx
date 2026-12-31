@@ -144,12 +144,14 @@ export const LpPricing: React.FC = () => {
           <PricingCard plan={copy.pricing.coachingBundle} emphasized />
         </div>
 
-        <p
-          className="lp-note text-center mb-6"
-          style={{ color: 'var(--lp-ink-muted)' }}
-        >
-          {copy.pricing.premiumNote}
-        </p>
+        {copy.pricing.premiumNote ? (
+          <p
+            className="lp-note text-center mb-6"
+            style={{ color: 'var(--lp-ink-muted)' }}
+          >
+            {copy.pricing.premiumNote}
+          </p>
+        ) : null}
 
         {isTaxUnsupportedRegion && (
           <div

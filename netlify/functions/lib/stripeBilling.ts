@@ -854,6 +854,15 @@ export interface JapanStripeEligibilityInput {
   preferred_locale?: string | null;
 }
 
+export const isJapanLibraryOnlyBlocked = (
+  profileCountry: string | null | undefined,
+  geoCountry: string | null | undefined,
+  japanEligible: boolean,
+): boolean =>
+  japanEligible ||
+  isJapanCountryCode(profileCountry) === true ||
+  isJapanCountryCode(geoCountry) === true;
+
 export const isJapanStripeEligible = (profile: JapanStripeEligibilityInput): boolean => {
   if (profile.billing_currency === 'USD') return false;
 

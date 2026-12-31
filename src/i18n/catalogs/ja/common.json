@@ -133,7 +133,7 @@
   "nav.quests": "クエスト",
   "nav.training": "トレーニング",
   "orientation.aria": "デバイスを横向きにしてください",
-  "orientation.body": "このマップは横向き画面で最適に表示されます。",
+  "orientation.body": "譜面は横向き画面で表示します。端末を横向きにしてください。",
   "orientation.title": "画面を横向きにしてください",
   "resize.dragHint": "ドラッグして調整",
   "toast.closeAria": "通知を閉じる",

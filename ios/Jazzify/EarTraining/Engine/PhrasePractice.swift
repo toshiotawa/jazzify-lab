@@ -1,9 +1,28 @@
 import Foundation
 
-enum LibraryPhrase: String, CaseIterable, Identifiable {
-    case first = "01", second = "02"
+struct LibraryPhrase: RawRepresentable, Hashable, Identifiable {
+    let rawValue: String
+    static let first = LibraryPhrase(validated: "01")
+    static let second = LibraryPhrase(validated: "02")
+
+    private init(validated: String) { rawValue = validated }
+
+    init?(rawValue: String) {
+        if rawValue == "01" || rawValue == "02" {
+            self.rawValue = rawValue
+            return
+        }
+        let pattern = "^(?:0[1-9]|1[0-2]|1[4-9]|20)-[a-z0-9-]+-p(?:0[1-9]|[1-9][0-9])$"
+        guard rawValue.range(of: pattern, options: .regularExpression) != nil else { return nil }
+        self.rawValue = rawValue
+    }
+
     var id: String { rawValue }
-    var title: String { self == .first ? "1" : "2" }
+    private var legacy: Bool { rawValue == "01" || rawValue == "02" }
+    var category: String { legacy ? "05-major-7th" : String(rawValue.dropLast(4)) }
+    var number: String { legacy ? rawValue : String(rawValue.suffix(2)) }
+    var requiresSubscription: Bool { category != "05-major-7th" || number != "01" }
+    var title: String { String(Int(number) ?? 0) }
 
     init?(url: URL) {
         guard url.scheme == "jazzify", url.host == "phrases" else { return nil }
@@ -48,6 +67,21 @@ struct PhraseScore: Equatable {
 
     var percent: Int? {
         judged == 0 ? nil : Int((Double(hits) * 100 / Double(judged)).rounded())
+    }
+
+    var resultHeadline: String {
+        PhraseResultCopy.resultHeadline(percent)
+    }
+}
+
+enum PhraseResultCopy {
+    static func resultHeadline(_ percent: Int?) -> String {
+        guard let percent else { return "Complete!" }
+        if percent >= 90 { return "Perfect!" }
+        if percent >= 70 { return "Great!" }
+        if percent >= 40 { return "Good!" }
+        if percent <= 0 { return "Keep going!" }
+        return "Nice try!"
     }
 }
 

@@ -57,26 +57,120 @@ async function checkAccess(db: SupabaseClient, token: string) {
   return json(403, { error: 'subscription_required' });
 }
 
-function stageSlugs(phrase: string, bpm: string) {
-  const id = `05-major-7th-p${phrase}`;
+const majorCategory = '05-major-7th';
+const categories = [
+  majorCategory,
+  '01-ii-v-i',
+  '02-tonic-major',
+  '03-minor-ii-v-i',
+  '04-minor-7th-dorian',
+  '06-im6',
+  '07-m7b5',
+  '08-v7-alt',
+  '09-v7-mixo',
+  '10-7-hw-dim',
+  '11-short-251',
+  '12-iv-ivm-i',
+  '14-1625-4bar',
+  '15-2536-4bar',
+  '16-dom-2beat-maj',
+  '17-dom-2beat-min',
+  '18-dom-1bar-maj',
+  '19-dom-1bar-min',
+  '20-condim-2536',
+];
+
+// Bare 01 and 02 are the original Major 7th links and remain supported.
+function parsePhrase(phrase: string | undefined) {
+  if (!phrase) return null;
+  if (phrase === '01' || phrase === '02') return { category: majorCategory, number: phrase };
+  const match = /^(.+)-p(\d{2})$/.exec(phrase);
+  if (!match || !categories.includes(match[1]) || match[2] === '00') return null;
+  return { category: match[1], number: match[2] };
+}
+
+interface CatalogStage {
+  slug: string;
+  title: string;
+  title_en: string | null;
+  loop_measures: number | null;
+  i18n: unknown;
+}
+
+function categoryTitle(title: string, japanese = false) {
+  const withoutSuffix = title.replace(/\s+#\d+\s+\(\d+\s*BPM\)\s*$/, '');
+  return japanese ? withoutSuffix.replace(/^\d+\.\s*/, '') : withoutSuffix;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function categoryInfo(id: string, stage: CatalogStage) {
+  const titles: Record<string, string> = {
+    ja: categoryTitle(stage.title, true),
+    en: categoryTitle(stage.title_en || stage.title),
+  };
+  if (isRecord(stage.i18n)) {
+    for (const [locale, value] of Object.entries(stage.i18n)) {
+      if (isRecord(value) && typeof value.title === 'string' && value.title.trim()) {
+        titles[locale] = categoryTitle(value.title, locale === 'ja');
+      }
+    }
+  }
+  return { id, titles };
+}
+
+async function catalogStages(db: SupabaseClient, bpm: string, category?: string): Promise<CatalogStage[]> {
+  const result: CatalogStage[] = [];
+  const pageSize = 100;
+  for (;;) {
+    let query = db.from('ear_training_stages')
+      .select('slug,title,title_en,loop_measures,i18n', { count: 'exact' })
+      .eq('bpm', Number(bpm)).eq('is_active', true).eq('mode', 'chord_osmd')
+      .eq('osmd_targets_from_score', true);
+    query = category
+      ? query.like('slug', 'defense-osmd-' + bpm + '-' + category + '-p%')
+      : query.in('slug', categories.map(id => 'defense-osmd-' + bpm + '-' + id + '-p01'));
+    const { data, error, count } = await query.order('slug').range(result.length, result.length + pageSize - 1);
+    if (error || !data) throw new Error('catalog unavailable');
+    result.push(...data);
+    if (count !== null ? result.length >= count : data.length === 0) break;
+    if (data.length === 0) throw new Error('catalog incomplete');
+  }
+  return result.filter(stage => (stage.loop_measures ?? 0) > 0);
+}
+
+function stageSlugs(category: string, phrase: string, bpm: string) {
+  const id = `${category}-p${phrase}`;
   const tempos = [bpm, `bpm${bpm}`, `bpm-${bpm}`, `${bpm}bpm`, `${bpm}-bpm`];
   return tempos.flatMap(tempo => [
     `defense-osmd-${tempo}-${id}`,
     `defense-osmd-${id}-${tempo}`,
-    `defense-osmd-05-major-7th-${tempo}-p${phrase}`,
+    `defense-osmd-${category}-${tempo}-p${phrase}`,
   ]);
 }
 
 export async function handler(event: Pick<HandlerEvent, 'httpMethod' | 'headers' | 'queryStringParameters'>) {
   if (event.httpMethod !== 'GET') return json(405, { error: 'method_not_allowed' });
-  const { phrase, bpm, mode } = event.queryStringParameters ?? {};
-  if ((phrase !== '01' && phrase !== '02') ||
+  const { phrase, bpm: requestedBpm, mode, category } = event.queryStringParameters ?? {};
+  const isCatalog = mode === 'catalog' || mode === 'category';
+  const bpm = isCatalog ? (requestedBpm ?? '160') : requestedBpm;
+  const parsed = parsePhrase(phrase);
+  if (!bpm || !['120', '160', '200', '240'].includes(bpm)) {
+    return json(400, { error: 'invalid_request' });
+  }
+  if (isCatalog) {
+    if (mode === 'category' && (!category || !categories.includes(category))) {
+      return json(400, { error: 'invalid_request' });
+    }
+  } else if (!parsed ||
       (mode !== 'practice' && mode !== 'preview') ||
-      !bpm || !['120', '160', '200', '240'].includes(bpm) ||
       (mode === 'preview' && bpm !== '160')) {
     return json(400, { error: 'invalid_request' });
   }
-  const paid = phrase === '02' && mode === 'practice';
+  const paid = !isCatalog && mode === 'practice'
+    && !(parsed?.category === majorCategory && parsed.number === '01');
   const token = /^Bearer (\S+)$/i.exec(event.headers.authorization ?? event.headers.Authorization ?? '')?.[1];
   if (paid && !token) return unauthorized();
 
@@ -90,12 +184,38 @@ export async function handler(event: Pick<HandlerEvent, 'httpMethod' | 'headers'
       if (denial) return denial;
     }
 
+    if (isCatalog) {
+      const stages = await catalogStages(client, bpm, mode === 'category' ? category : undefined);
+      const phraseNumber = (slug: string, selectedCategory: string) => {
+        const prefix = 'defense-osmd-' + bpm + '-' + selectedCategory + '-p';
+        const number = slug.startsWith(prefix) ? slug.slice(prefix.length) : '';
+        return /^[0-9]{2}$/.test(number) && number !== '00' ? number : null;
+      };
+      if (mode === 'catalog') {
+        const result = categories.flatMap(id => {
+          const stage = stages.find(item => phraseNumber(item.slug, id) === '01');
+          return stage ? [categoryInfo(id, stage)] : [];
+        });
+        return json(200, { bpm: Number(bpm), categories: result });
+      }
+      if (!category) return json(400, { error: 'invalid_request' });
+      const entries = stages.flatMap(stage => {
+        const number = phraseNumber(stage.slug, category);
+        if (!number) return [];
+        const id = category === majorCategory && (number === '01' || number === '02')
+          ? number : category + '-p' + number;
+        return [{ id, number: Number(number) }];
+      }).sort((a, b) => a.number - b.number);
+      return json(200, { bpm: Number(bpm), category, phrases: entries });
+    }
+    if (!parsed) return json(400, { error: 'invalid_request' });
+
     const { data: stage, error } = await client.from('ear_training_stages')
-      .select(stageColumns).in('slug', stageSlugs(phrase, bpm)).eq('bpm', Number(bpm))
+      .select(stageColumns).in('slug', stageSlugs(parsed.category, parsed.number, bpm)).eq('bpm', Number(bpm))
       .eq('is_active', true).eq('mode', 'chord_osmd').eq('osmd_targets_from_score', true)
       .single();
     if (error || !stage) return unavailable();
-    const expectedSlug = `05-major-7th-p${phrase}`;
+    const expectedSlug = parsed.category + '-p' + parsed.number;
     if (!stage.slug.includes(expectedSlug) || stage.bpm !== Number(bpm)
       || stage.mode !== 'chord_osmd' || stage.osmd_targets_from_score !== true
       || !(stage.loop_measures > 0)) {

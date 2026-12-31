@@ -133,7 +133,7 @@
   "nav.quests": "퀘스트",
   "nav.training": "트레이닝",
   "orientation.aria": "기기를 가로로 돌려주세요",
-  "orientation.body": "이 맵은 가로 화면에서 가장 잘 보입니다.",
+  "orientation.body": "악보는 가로 화면으로 표시됩니다. 기기를 가로로 돌려 주세요.",
   "orientation.title": "화면을 가로로 돌려주세요",
   "resize.dragHint": "드래그하여 조절",
   "toast.closeAria": "알림 닫기",

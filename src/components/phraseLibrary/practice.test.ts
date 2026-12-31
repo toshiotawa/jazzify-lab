@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { EarTrainingPhrase, EarTrainingStage } from '@/types';
 import {
   accuracy,
+  accuracyPercent,
   combineGrades,
   finalizedGrade,
   musicalDurationSec,
@@ -10,6 +11,7 @@ import {
   practiceStage,
   resolveOfferRegion,
   responseTargets,
+  resultHeadline,
   tempos,
 } from './practice';
 
@@ -82,6 +84,16 @@ describe('phrase library practice', () => {
     expect(accuracy(combineGrades({ correct: 2, judged: 4 }, { correct: 0, judged: 4 }))).toBe('25%');
     expect(accuracy({ correct: 0, judged: 8 })).toBe('0%');
     expect(accuracy({ correct: 8, judged: 8 })).toBe('100%');
+    expect(accuracyPercent({ correct: 6, judged: 140 })).toBe(4);
+    expect(resultHeadline(100)).toBe('Perfect!');
+    expect(resultHeadline(90)).toBe('Perfect!');
+    expect(resultHeadline(89)).toBe('Great!');
+    expect(resultHeadline(70)).toBe('Great!');
+    expect(resultHeadline(69)).toBe('Good!');
+    expect(resultHeadline(40)).toBe('Good!');
+    expect(resultHeadline(4)).toBe('Nice try!');
+    expect(resultHeadline(0)).toBe('Keep going!');
+    expect(resultHeadline(null)).toBe('Complete!');
     expect(combineGrades({ correct: 0, judged: 0 }, { correct: 3, judged: 4 })).toEqual({ correct: 3, judged: 4 });
   });
 

@@ -749,7 +749,7 @@ const COPY_JA: LandingCopy = {
       ],
       cta: '初回7日間無料で始める',
     },
-    premiumNote: 'ライブラリ単体は月額¥2,980（税込）です。',
+    premiumNote: '',
     notes: [],
   },
   fit: {

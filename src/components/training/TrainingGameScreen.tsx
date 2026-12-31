@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 
 import { WeakReviewCompleteOverlay } from '@/components/common/WeakReviewCompleteOverlay';
+import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import EarTrainingSettingsModal from '@/components/earTraining/EarTrainingSettingsModal';
 import { TrainingCanvas, type TrainingCanvasHandle } from '@/components/training/TrainingCanvas';
 import { TrainingStaff } from '@/components/training/TrainingStaff';
@@ -925,6 +926,7 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
 
   return (
     <div className="training-game-screen fixed inset-0 z-[70] overflow-hidden bg-slate-950">
+      <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} locale={audienceLocale} />
       <TrainingCanvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
 
       {question && phase !== 'countdown' && (

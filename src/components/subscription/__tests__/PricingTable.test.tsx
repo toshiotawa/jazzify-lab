@@ -140,18 +140,26 @@ describe('PricingTable', () => {
     expect(screen.getByText('ライブラリの全機能')).toBeDefined();
     expect(screen.getByText(/おすすめ/)).toBeDefined();
     expect(screen.getAllByText(/¥5,980/).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: /ライブラリ単体/ })).toBeDefined();
+    expect(screen.queryByRole('button', { name: /ライブラリ単体/ })).toBeNull();
     expect(screen.queryByText(/メインクエスト/)).toBeNull();
     expect(screen.queryByText(/年額/)).toBeNull();
     expect(screen.queryByText(/34,800/)).toBeNull();
   });
 
-  it('starts premium checkout inline when the premium-only link is clicked', () => {
+  it('hides the library-only link for Japan users', () => {
+    renderPricing();
+    expect(screen.queryByRole('button', { name: /ライブラリ単体/ })).toBeNull();
+  });
+
+  it('starts premium checkout inline when the overseas library-only link is clicked', () => {
     vi.stubEnv('VITE_ENABLE_STRIPE_PREMIUM_CHECKOUT', 'true');
     vi.stubEnv('VITE_ENABLE_STRIPE_COACHING_CHECKOUT', 'true');
+    mockState.profile.country = 'US';
+    mockState.profile.billing_currency = 'USD';
+    mockState.geoCountry = 'US';
     renderPricing();
 
-    fireEvent.click(screen.getByRole('button', { name: /ライブラリ単体/ }));
+    fireEvent.click(screen.getByRole('button', { name: /ライブラリ単体|Library only/ }));
     expect(mockState.handleCheckout).toHaveBeenCalledWith('monthly');
     vi.unstubAllEnvs();
   });
@@ -241,6 +249,6 @@ describe('PricingTable', () => {
 
     expect(screen.getByRole('heading', { name: 'ライブラリ＋レッスン' })).toBeDefined();
     expect(screen.queryByRole('heading', { name: 'ライブラリ' })).toBeNull();
-    expect(screen.getByRole('button', { name: /ライブラリ単体/ })).toBeDefined();
+    expect(screen.queryByRole('button', { name: /ライブラリ単体/ })).toBeNull();
   });
 });

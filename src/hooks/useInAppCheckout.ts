@@ -6,6 +6,7 @@ import { useGeoStore } from '@/stores/geoStore';
 import { isGeoBillingContextPending } from '@/utils/geoBillingContext';
 import {
   hasBillingRegionMismatch,
+  isJapanLibraryOnlyBlocked,
   isWebCheckoutBlockedByTaxRegion,
   resolveDisplayBillingCurrency,
   resolveEffectiveBillingCountry,
@@ -422,6 +423,18 @@ export function useInAppCheckout({
     }
 
     const isBundle = useStripeCheckout && planForCheckout === 'bundle_monthly';
+    if (
+      !isBundle &&
+      isJapanLibraryOnlyBlocked({
+        country: profile.country ?? null,
+        geoCountry: geoCountry ?? null,
+        billing_currency: profile.billing_currency ?? null,
+        preferred_locale: profile.preferred_locale ?? null,
+        isEnglishCopy,
+      })
+    ) {
+      return;
+    }
     const checkoutValue = isBundle
       ? billingCurrency === 'USD'
         ? BUNDLE_PRICING_USD.monthly
@@ -532,6 +545,7 @@ export function useInAppCheckout({
     billingUnavailable,
     isAppleManagedBilling,
     canOfferBundle,
+    geoCountry,
   ]);
 
   const trackPaywallView = useCallback(() => {

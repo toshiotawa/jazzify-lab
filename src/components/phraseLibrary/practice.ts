@@ -3,7 +3,30 @@ import type { EarTrainingPhrase, EarTrainingStage } from '@/types';
 export const keys = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
 export const tempos = [120, 160, 200, 240];
 
-export type PhraseId = '01' | '02';
+export type PhraseId = string;
+
+export const libraryPhraseInfo = (id: PhraseId) =>
+  id === '01' || id === '02'
+    ? { category: '05-major-7th', number: id }
+    : { category: id.slice(0, -4), number: id.slice(-2) };
+
+export const isLibraryPhraseId = (value: string): boolean =>
+  value === '01' || value === '02'
+  || /^(?:0[1-9]|1[0-2]|1[4-9]|20)-[a-z0-9-]+-p(?:0[1-9]|[1-9][0-9])$/.test(value);
+
+export const isPaidLibraryPhrase = (id: PhraseId) => {
+  const { category, number } = libraryPhraseInfo(id);
+  return category !== '05-major-7th' || number !== '01';
+};
+
+export const stageCategoryTitle = (stage: EarTrainingStage, locale = 'en') => {
+  const japanese = locale === 'ja';
+  const translations = stage.i18n;
+  const localized = translations ? Object.entries(translations).find(([key]) => key === locale)?.[1]?.title : undefined;
+  const title = localized || (japanese ? stage.title : stage.title_en || stage.title);
+  const stripped = title.replace(/\s+#\d+\s+\(\d+\s*BPM\)\s*$/, '');
+  return japanese ? stripped.replace(/^\d+\.\s*/, '') : stripped;
+};
 
 export interface Material {
   stage: EarTrainingStage;
@@ -31,7 +54,9 @@ export function practiceStage(material: Material, selected: readonly number[], i
   });
   return {
     ...material.stage,
-    title: `Major 7th · Phrase ${id}`,
+    title: libraryPhraseInfo(id).category === '05-major-7th'
+      ? 'Major 7th · Phrase ' + libraryPhraseInfo(id).number
+      : stageCategoryTitle(material.stage) + ' · Phrase ' + libraryPhraseInfo(id).number,
     phrases,
     chord_voicing_self_paced: false,
     practice_transpose: false,
@@ -61,6 +86,19 @@ export function combineGrades(previous: Grade, current: Grade): Grade {
 
 export function accuracy(grade: Grade): string | null {
   return grade.judged ? `${Math.round(100 * grade.correct / grade.judged)}%` : null;
+}
+
+export function accuracyPercent(grade: Grade): number | null {
+  return grade.judged ? Math.round(100 * grade.correct / grade.judged) : null;
+}
+
+export function resultHeadline(percent: number | null): string {
+  if (percent == null) return 'Complete!';
+  if (percent >= 90) return 'Perfect!';
+  if (percent >= 70) return 'Great!';
+  if (percent >= 40) return 'Good!';
+  if (percent <= 0) return 'Keep going!';
+  return 'Nice try!';
 }
 
 export function nextIndex(completed: number, count: number, rounds: number): number | null {

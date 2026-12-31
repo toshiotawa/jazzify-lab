@@ -17,6 +17,7 @@ import {
   getStripeClient,
   isBlockingEntitlementState,
   resolveCampaignTargetPlan,
+  isJapanLibraryOnlyBlocked,
   resolveCheckoutRegionDecision,
   resolveStripePriceByLookupKey,
   shouldApplyCoachingPlanCampaignCoupon,
@@ -290,6 +291,22 @@ export const handler: Handler = async (event, _context) => {
         statusCode: 409,
         headers: billingCorsHeaders,
         body: JSON.stringify({ error: 'Coaching subscription is already active' }),
+      };
+    }
+
+    if (
+      productKind === 'premium' &&
+      isJapanLibraryOnlyBlocked(profile.country, geoCountry, regionDecision.japanEligible)
+    ) {
+      return {
+        statusCode: 403,
+        headers: billingCorsHeaders,
+        body: JSON.stringify({
+          error: 'Library-only subscriptions are not available in Japan.',
+          error_code: 'japan_library_only_unavailable',
+          message_ja: '日本ではライブラリ単体プランにお申し込みいただけません。',
+          message_en: 'Library-only subscriptions are not available in Japan.',
+        }),
       };
     }
 

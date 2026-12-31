@@ -20,7 +20,7 @@ describe('landing marketing campaign copy', () => {
       '期限：2027年1月31日（日）23:59 JST',
     );
     expect(ja.pricing.lead).toContain('期間限定');
-    expect(ja.pricing.premiumNote).toContain('¥2,980');
+    expect(ja.pricing.premiumNote).toBe('');
     expect(ja.community.communities).toEqual([]);
     expect(ja.community.body.join(' ')).not.toContain('Jazzify Global');
     expect(ja.community.cta).toContain('有料プラン');

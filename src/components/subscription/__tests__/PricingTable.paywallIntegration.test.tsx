@@ -252,11 +252,25 @@ describe('PricingTable inline checkout integration', () => {
     expect(assignedHref).toBe('https://checkout.stripe.com/c/pay/cs_test_1');
   });
 
-  it('starts premium checkout when the premium-only link is clicked', async () => {
+  it('hides the Japan library-only checkout link', async () => {
     mockState.fetchBillingStatusPayload.mockResolvedValueOnce(freeBillingPayload);
     renderPricing();
 
-    const cta = await screen.findByRole('button', { name: /ライブラリ単体/ });
+    await screen.findByRole('button', { name: '7日間無料で始める' });
+    expect(screen.queryByRole('button', { name: /ライブラリ単体/ })).toBeNull();
+    expect(mockState.createStripeCheckoutSession).not.toHaveBeenCalled();
+  });
+
+  it('starts premium checkout when the overseas library-only link is clicked', async () => {
+    vi.stubEnv('VITE_ENABLE_STRIPE_GLOBAL_PREMIUM_CHECKOUT', 'true');
+    mockState.profile.country = 'US';
+    mockState.profile.preferred_locale = 'en';
+    mockState.profile.billing_currency = 'USD';
+    mockState.geoCountry = 'US';
+    mockState.fetchBillingStatusPayload.mockResolvedValueOnce(freeBillingPayload);
+    renderPricing();
+
+    const cta = await screen.findByRole('button', { name: /ライブラリ単体|Library only/ });
     await waitFor(() => {
       expect(cta).toBeEnabled();
     });

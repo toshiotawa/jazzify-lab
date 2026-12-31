@@ -133,7 +133,7 @@
   "nav.quests": "Quests",
   "nav.training": "Training",
   "orientation.aria": "Please rotate your device",
-  "orientation.body": "This map is best viewed in landscape orientation.",
+  "orientation.body": "Scores are shown in landscape. Please rotate your device.",
   "orientation.title": "Please rotate to landscape",
   "resize.dragHint": "Drag to resize",
   "toast.closeAria": "Close notification",

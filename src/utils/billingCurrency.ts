@@ -76,6 +76,12 @@ export function shouldUseStripePremiumWebCheckout(
   return false;
 }
 
+export function isJapanLibraryOnlyBlocked(input: JapanStripeEligibilityInput): boolean {
+  if (isJapanCountryCode(input.country) === true) return true;
+  if (isJapanCountryCode(input.geoCountry) === true) return true;
+  return isJapanStripeEligible(input);
+}
+
 export function isJapanStripeEligible(profile: JapanStripeEligibilityInput): boolean {
   if (profile.billing_currency === 'USD') return false;
 

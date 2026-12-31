@@ -23,6 +23,7 @@ import {
   isPremiumForDisplay,
 } from '@/utils/membershipDisplay';
 import {
+  isJapanLibraryOnlyBlocked,
   isWebCheckoutBlockedByTaxRegion,
   resolveDisplayBillingCurrency,
   resolveEffectiveBillingCountry,
@@ -226,6 +227,13 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
     geoCountry,
     readCoachingCopyHostname(),
   );
+  const japanLibraryOnlyBlocked = isJapanLibraryOnlyBlocked({
+    country: profile?.country ?? null,
+    geoCountry: geoCountry ?? null,
+    billing_currency: profile?.billing_currency ?? null,
+    preferred_locale: profile?.preferred_locale ?? null,
+    isEnglishCopy,
+  });
 
   const bundleFeatures = useMemo(
     () => [
@@ -252,6 +260,9 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
   const startPremiumFlow = (): void => {
     if (!profile) {
       alert(tAccount('mypage.loginRequired'));
+      return;
+    }
+    if (japanLibraryOnlyBlocked) {
       return;
     }
     if (profile.rank === 'free' && !isPaidPremiumOnly && !hasActiveCoachingSub) {
@@ -646,7 +657,7 @@ const PricingTable: React.FC<Props> = ({ mode = 'checkout' }) => {
             </div>
           )}
 
-          {mode === 'checkout' && !isPaidPremiumOnly && !hasActiveCoachingSub ? (
+          {mode === 'checkout' && !isPaidPremiumOnly && !hasActiveCoachingSub && !japanLibraryOnlyBlocked ? (
             <p className="text-center mt-8">
               <button
                 type="button"

@@ -32,6 +32,7 @@ import { useResolvedWebKeyboardRange } from '@/hooks/useResolvedWebKeyboardRange
 import { collectMidisFromMusicXmlText, computeEarTrainingStageMidiMidis } from '@/utils/webKeyboardDisplayRange';
 import { cn } from '@/utils/cn';
 import { GameStartPanel } from '@/components/ui/GameStartPanel';
+import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import { useStandaloneNoteInput } from '@/hooks/useStandaloneNoteInput';
 import {
   playEarTrainingClearJingle,
@@ -3179,6 +3180,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       feedback === 'miss' && 'bg-red-950',
       feedback === 'clear' && 'bg-white text-slate-950',
     )}>
+      <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} locale={audienceLocale} />
       <div className={cn('relative h-full w-full', showLobbyControls ? 'z-30' : 'z-0')}>
         <EarTrainingBattleRenderer
           ref={phaserGameRef}

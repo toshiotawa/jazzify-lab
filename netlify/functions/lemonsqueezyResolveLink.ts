@@ -237,6 +237,28 @@ export const handler = async (event: NetlifyEvent, _context: NetlifyContext) => 
       };
     }
 
+    const geoCountry = readGeoCountryFromHeaders(event.headers);
+    const profileCountry = typeof profile.country === 'string' ? profile.country.trim().toUpperCase() : '';
+    const geo = typeof geoCountry === 'string' ? geoCountry.trim().toUpperCase() : '';
+    if (
+      profileCountry === 'JP' ||
+      profileCountry === 'JPN' ||
+      profileCountry === 'JAPAN' ||
+      geo === 'JP' ||
+      geo === 'JPN' ||
+      geo === 'JAPAN' ||
+      profile.billing_currency === 'JPY'
+    ) {
+      return {
+        statusCode: 403,
+        headers: responseHeaders,
+        body: JSON.stringify({
+          error: 'Library-only subscriptions are not available in Japan.',
+          error_code: 'japan_library_only_unavailable',
+        }),
+      };
+    }
+
     const billingCurrency = resolveProfileBillingCurrency({
       billing_currency: typeof profile.billing_currency === 'string' ? profile.billing_currency : null,
       preferred_locale: profile.preferred_locale,
@@ -249,7 +271,7 @@ export const handler = async (event: NetlifyEvent, _context: NetlifyContext) => 
     const trial = false;
     const checkoutDefaults = resolveCheckoutDefaults({
       profileCountry: profile.country,
-      geoCountry: readGeoCountryFromHeaders(event.headers),
+      geoCountry,
       preferredLocale: profile.preferred_locale,
     });
     const url = await createCheckout({

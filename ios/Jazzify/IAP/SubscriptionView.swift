@@ -59,6 +59,11 @@ struct SubscriptionView: View {
         CoachingAccess.isJapanCoachingCopyRegion(profileCountry: appState.profile?.country)
     }
 
+    /// ライブラリ単体は海外ストアフロントのみ新規販売する。
+    private var allowsLibraryOnlyPurchase: Bool {
+        appState.offerRegion == .overseas
+    }
+
     private static let paywallAccent = Color(hex: "2dd4bf")
 
     private var hasAnyActivePlan: Bool {
@@ -870,6 +875,7 @@ struct SubscriptionView: View {
 
             Button {
                 guard appState.billingStatus != nil && appState.canShowIAP else { return }
+                if product.id == Config.iapProductID && !allowsLibraryOnlyPurchase { return }
                 if let userId = appState.profile?.id {
                     AnalyticsTracker.trackBeginCheckout(userId: userId, source: entry.analyticsSource)
                 }
@@ -968,7 +974,7 @@ struct SubscriptionView: View {
             if let coaching = store.coachingProduct {
                 planCard(product: coaching, isSelected: selectedPlanID == coaching.id)
             }
-            if let monthly = store.monthlyProduct {
+            if allowsLibraryOnlyPurchase, let monthly = store.monthlyProduct {
                 Button {
                     selectedPlanID = monthly.id
                 } label: {
@@ -1072,7 +1078,7 @@ struct SubscriptionView: View {
     private func ensureDefaultPlanSelection() {
         if let id = selectedPlanID {
             if id == Config.iapCoachingProductID, store.coachingProduct != nil { return }
-            if id == Config.iapProductID, store.monthlyProduct != nil { return }
+            if allowsLibraryOnlyPurchase, id == Config.iapProductID, store.monthlyProduct != nil { return }
             selectedPlanID = nil
         }
         selectedPlanID = store.coachingProduct?.id
