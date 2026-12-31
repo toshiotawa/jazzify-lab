@@ -39,6 +39,7 @@
     "close": "Close",
     "retry": "Retry",
     "loading": "Loading...",
+    "demoNote": "This is a demo video. Normally you play here, and if you play correctly, the screen shows feedback.",
     "artAlt": "Keyboard, guitar, double bass, saxophone, trumpet and vocals",
     "learnMore": "See how it works",
     "acoustic": "Acoustic guitar"

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { practiceCopy } from '@/components/landing/copy/practice';
 import {
   lickDemoForCategory,
   lickDemoLandscapeLayout,
@@ -63,5 +64,13 @@ describe('lick demos', () => {
     expect(phoneLandscape.heightPx).toBe(544);
     expect(phoneLandscape.scale).toBeCloseTo(390 / 544);
     expect(phoneLandscape.widthPx * phoneLandscape.scale).toBeCloseTo(844);
+  });
+
+  it('explains in every practice locale that the clip is a demo of live playing feedback', () => {
+    for (const copy of Object.values(practiceCopy)) {
+      expect(copy.shell.demoNote.trim().length).toBeGreaterThan(20);
+    }
+    expect(practiceCopy.en.shell.demoNote).toContain('demo video');
+    expect(practiceCopy.en.shell.demoNote).toContain('feedback');
   });
 });
