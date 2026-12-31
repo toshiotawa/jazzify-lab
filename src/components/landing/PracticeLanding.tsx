@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LpAppStoreButton } from '@/components/landing/LpAppStoreButton';
 import { LpLanguageSwitcher } from '@/components/landing/LpLanguageSwitcher';
 import { LpLocaleSuggestionBanner } from '@/components/landing/LpLocaleSuggestionBanner';
-import { LickPreviews } from '@/components/landing/LickPreviews';
+import { lickDemoForCategory, type LickDemo } from '@/components/landing/lickDemos';
 import { practiceCopy } from '@/components/landing/copy/practice';
+import { unlockLickDemoAudioContext } from '@/utils/lickDemoAudioContext';
 import { useTranslation } from '@/i18n/useTranslation';
 import { HELP_IOS_MIDI_PATH, HELP_MIDI_KEYBOARD_CHOICE_PATH } from '@/components/landing/landingLinks';
 import type { LandingCopy } from '@/components/landing/landingCopy';
@@ -20,6 +21,7 @@ const categories: readonly [string, number][] = [
   ['2536 (H/W Dim, 4 bars)', 15], ['II-V (H/W Dim)', 15],
 ];
 const lickCount = categories.reduce((sum, [, count]) => sum + count, 0);
+const LazyLickDemoModal = lazy(() => import('@/components/landing/LickDemoModal'));
 const keys = 12;
 // Row order matches the 3 × 3 illustration in instrument-examples.webp.
 const illustratedInstruments = [
@@ -49,6 +51,7 @@ export const PracticeLanding: React.FC<{ copy: LandingCopy; locale: PracticeLoca
   const { shell } = practiceCopy[locale];
   const { t } = useTranslation(locale, 'game');
   const variations = shell.variants.replace('{n}', (lickCount * keys).toLocaleString(locale));
+  const [activeDemo, setActiveDemo] = useState<LickDemo | null>(null);
   return (
     <div className="lp-practice h-dvh overflow-y-auto bg-[#111827] font-sans text-white">
       <PublicPageHelmet {...copy.seo} htmlLang={locale} />
@@ -90,7 +93,6 @@ export const PracticeLanding: React.FC<{ copy: LandingCopy; locale: PracticeLoca
             </div>
           </section>
 
-          <LickPreviews labels={shell} />
           <Disclosure id="instruments" label={
             <span className="flex min-w-0 flex-1 items-center justify-between gap-2 pr-3">
               <span>{shell.instruments}</span>
@@ -121,22 +123,39 @@ export const PracticeLanding: React.FC<{ copy: LandingCopy; locale: PracticeLoca
               <Link to={HELP_MIDI_KEYBOARD_CHOICE_PATH}>{shell.midiChoice}</Link>
             </div>
           </Disclosure>
-          <Disclosure id="library" label={
-            <span className="flex flex-col sm:flex-row sm:items-baseline sm:gap-3">
-              <span>{variations}</span>
-              <span className="text-sm font-normal text-slate-300">{shell.breakdown}</span>
-            </span>
-          }>
+          <section id="library" className="border-t border-white/15 py-3">
+            <div className="mb-3 flex flex-col sm:flex-row sm:items-baseline sm:gap-3">
+              <h2 className="font-semibold">{variations}</h2>
+              <p className="text-sm text-slate-300">{shell.breakdown}</p>
+            </div>
             <p className="mb-3 text-sm text-slate-300">{shell.categories}</p>
             <dl className="mb-5 grid gap-x-12 text-sm md:grid-cols-2">
-              {categories.map(([name, count]) => (
-                <div className="flex justify-between border-t border-white/10 py-2" key={name}>
-                  <dt>{name}</dt>
-                  <dd className="tabular-nums text-[#60d5c1]">{count}</dd>
-                </div>
-              ))}
+              {categories.map(([name, count]) => {
+                const demo = lickDemoForCategory(name);
+                return (
+                  <div className="flex items-center justify-between gap-3 border-t border-white/10 py-2" key={name}>
+                    <dt>{name}</dt>
+                    <dd className="flex items-center gap-3">
+                      <span className="tabular-nums text-[#60d5c1]">{count}</span>
+                      {demo && (
+                        <button
+                          type="button"
+                          className="grid h-9 w-9 place-items-center rounded-full bg-[#18333e] text-[#60d5c1]"
+                          aria-label={`${shell.play} ${name}`}
+                          onClick={() => {
+                            unlockLickDemoAudioContext();
+                            setActiveDemo(demo);
+                          }}
+                        >
+                          <span aria-hidden="true">▶</span>
+                        </button>
+                      )}
+                    </dd>
+                  </div>
+                );
+              })}
             </dl>
-          </Disclosure>
+          </section>
           <Disclosure id="faq" label={copy.faq.heading}>
             <dl className="mb-5 max-w-3xl space-y-4">
               {copy.faq.items.map(({ question, answer, inlineLink }) => (
@@ -165,6 +184,21 @@ export const PracticeLanding: React.FC<{ copy: LandingCopy; locale: PracticeLoca
           </nav>
         </footer>
       </div>
+      {activeDemo && (
+        <Suspense fallback={null}>
+          <LazyLickDemoModal
+            demo={activeDemo}
+            locale={locale}
+            labels={{
+              close: shell.close,
+              retry: shell.retry,
+              loading: shell.loading,
+              error: shell.error,
+            }}
+            onClose={() => setActiveDemo(null)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

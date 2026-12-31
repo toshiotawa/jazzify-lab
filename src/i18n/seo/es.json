@@ -40,6 +40,9 @@
     "play": "Reproducir",
     "stop": "Detener",
     "error": "No se pudo reproducir el audio. Inténtalo de nuevo.",
+    "close": "Cerrar",
+    "retry": "Reintentar",
+    "loading": "Cargando…",
     "artAlt": "Teclado, guitarra, contrabajo, saxofón, trompeta y voz",
     "learnMore": "Cómo funciona",
     "acoustic": "Guitarra acústica"
