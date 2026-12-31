@@ -617,6 +617,13 @@ private final class EarTrainingBoundedUrlCache<Value: Sendable>: @unchecked Send
                         }
                     }
                 }
+                if let local = PhraseLibraryOfflineStore.shared.localFileURL(for: parsed),
+                   let data = try? Data(contentsOf: local),
+                   let value = self.decode(data),
+                   self.isValidValue(value) {
+                    self.store(value, for: trimmed)
+                    return value
+                }
                 var request = URLRequest(url: parsed)
                 request.cachePolicy = .useProtocolCachePolicy
                 guard let (data, response) = try? await URLSession.shared.data(for: request),

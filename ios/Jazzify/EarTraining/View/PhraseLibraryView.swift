@@ -12,10 +12,36 @@ struct PhraseLibraryRun {
 private struct PhraseMaterial: Decodable {
     let stage: EarTrainingStageDetail
     let phrases: [EarTrainingPhraseDetail]
+    let sectionMeasures: Int?
 
     enum Denial: Error { case unauthorized, subscription }
 
+    /// 保存済み（同梱またはダウンロード時）の practice 応答。preview は先頭キーだけにする。
+    static func stored(_ phrase: LibraryPhrase, bpm: Int, preview: Bool) -> Self? {
+        guard let data = PhraseLibraryOfflineStore.shared.storedMaterialData(phrase: phrase.rawValue, bpm: bpm),
+              var object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        if preview, let phrases = object["phrases"] as? [Any] {
+            object["phrases"] = Array(phrases.prefix(1))
+        }
+        guard let sliced = try? JSONSerialization.data(withJSONObject: object),
+              let material = try? JSONDecoder().decode(Self.self, from: sliced),
+              material.stage.bpm == bpm,
+              material.phrases.count == (preview ? 1 : 12) else { return nil }
+        return material
+    }
+
     static func fetch(_ phrase: LibraryPhrase, bpm: Int, preview: Bool) async throws -> Self {
+        do {
+            return try await fetchRemote(phrase, bpm: bpm, preview: preview)
+        } catch let denial as Denial {
+            throw denial
+        } catch {
+            if let cached = stored(phrase, bpm: bpm, preview: preview) { return cached }
+            throw error
+        }
+    }
+
+    private static func fetchRemote(_ phrase: LibraryPhrase, bpm: Int, preview: Bool) async throws -> Self {
         let url = Config.phraseLibraryBaseURL.appendingPathComponent(".netlify/functions/phraseLibrary")
             .appending(queryItems: [
                 URLQueryItem(name: "phrase", value: phrase.rawValue),
@@ -28,6 +54,7 @@ private struct PhraseMaterial: Decodable {
                 let token = try await SupabaseService.shared.accessToken()
                 request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
             } catch {
+                if let cached = stored(phrase, bpm: bpm, preview: preview) { return cached }
                 throw Denial.unauthorized
             }
         }
@@ -37,14 +64,20 @@ private struct PhraseMaterial: Decodable {
         if status == 403, phrase.requiresSubscription, !preview { throw Denial.subscription }
         guard status == 200 else { throw URLError(.badServerResponse) }
         let material = try JSONDecoder().decode(Self.self, from: data)
+        let slugOk = phrase.isAll
+            ? material.stage.slug == "phrase-library-all-v1-\(bpm)-\(phrase.category)"
+            : material.stage.slug.contains(phrase.category + "-p" + phrase.number)
         guard material.stage.bpm == bpm, material.stage.osmdTargetsFromScore == true,
-              material.stage.slug.contains(phrase.category + "-p" + phrase.number),
+              slugOk,
               material.phrases.count == (preview ? 1 : 12),
               material.phrases.enumerated().allSatisfy({ index, item in
                   item.stageId == material.stage.id && item.loopDurationSec > 0
                       && item.orderIndex == (preview ? 0 : index)
               })
         else { throw URLError(.cannotParseResponse) }
+        if !preview {
+            PhraseLibraryOfflineStore.shared.storeMaterialData(data, phrase: phrase.rawValue, bpm: bpm)
+        }
         return material
     }
 }
@@ -62,36 +95,89 @@ private struct PhraseLibraryCatalog {
     private struct Categories: Decodable { let categories: [Category] }
     private struct Entries: Decodable {
         struct Entry: Decodable { let id: String; let number: Int }
+        struct AllEntry: Decodable { let id: String }
         let category: String
         let phrases: [Entry]
+        let all: AllEntry?
     }
 
-    private static func get<T: Decodable>(_ query: [URLQueryItem], as type: T.Type) async throws -> T {
+    private static func getData(_ query: [URLQueryItem]) async throws -> Data {
         let url = Config.phraseLibraryBaseURL.appendingPathComponent(".netlify/functions/phraseLibrary")
             .appending(queryItems: query)
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-        return try JSONDecoder().decode(type, from: data)
+        return data
+    }
+
+    private static func get<T: Decodable>(_ query: [URLQueryItem], as type: T.Type) async throws -> T {
+        try JSONDecoder().decode(type, from: try await getData(query))
+    }
+
+    /// 同梱インデックス（または前回取得分）のカテゴリ一覧。オフラインでも即座に表示する。
+    static func offlineCategories() -> [Category]? {
+        if let cached = PhraseLibraryOfflineStore.shared.cachedCatalogData(name: "catalog"),
+           let decoded = try? JSONDecoder().decode(Categories.self, from: cached), !decoded.categories.isEmpty {
+            return decoded.categories
+        }
+        guard let index = PhraseLibraryBundledIndex.index else { return nil }
+        return index.categories.compactMap { item in
+            guard let data = try? JSONSerialization.data(withJSONObject: ["id": item.id, "titles": item.titles]) else { return nil }
+            return try? JSONDecoder().decode(Category.self, from: data)
+        }
+    }
+
+    static func offlinePhrases(category: String) -> [LibraryPhrase]? {
+        if let cached = PhraseLibraryOfflineStore.shared.cachedCatalogData(name: "category-" + category),
+           let decoded = try? JSONDecoder().decode(Entries.self, from: cached), decoded.category == category {
+            return entries(decoded, category: category)
+        }
+        guard let ids = PhraseLibraryBundledIndex.index?.phrases[category] else { return nil }
+        let items = ids.compactMap { LibraryPhrase(rawValue: $0) }
+        return items.isEmpty ? nil : items
+    }
+
+    private static func entries(_ data: Entries, category: String) -> [LibraryPhrase]? {
+        var items = data.phrases.compactMap { entry -> LibraryPhrase? in
+            guard let phrase = LibraryPhrase(rawValue: entry.id), phrase.category == category else { return nil }
+            return phrase
+        }
+        if let allEntry = data.all,
+           let allPhrase = LibraryPhrase(rawValue: allEntry.id),
+           allPhrase.category == category, allPhrase.isAll {
+            items.append(allPhrase)
+        }
+        return items
     }
 
     static func categories() async throws -> [Category] {
-        try await get([URLQueryItem(name: "mode", value: "catalog")], as: Categories.self).categories
+        let data = try await getData([URLQueryItem(name: "mode", value: "catalog")])
+        let categories = try JSONDecoder().decode(Categories.self, from: data).categories
+        if !categories.isEmpty { PhraseLibraryOfflineStore.shared.cacheCatalogData(data, name: "catalog") }
+        return categories
     }
 
     static func phrases(category: String) async throws -> [LibraryPhrase] {
-        let data = try await get([
+        let raw = try await getData([
             URLQueryItem(name: "mode", value: "category"),
             URLQueryItem(name: "category", value: category),
             URLQueryItem(name: "bpm", value: "160")
-        ], as: Entries.self)
+        ])
+        let data = try JSONDecoder().decode(Entries.self, from: raw)
         guard data.category == category else { throw URLError(.cannotParseResponse) }
-        return try data.phrases.map { entry in
+        var items = try data.phrases.map { entry -> LibraryPhrase in
             guard let phrase = LibraryPhrase(rawValue: entry.id), phrase.category == category else {
                 throw URLError(.cannotParseResponse)
             }
             return phrase
         }
+        if let allEntry = data.all,
+           let allPhrase = LibraryPhrase(rawValue: allEntry.id),
+           allPhrase.category == category, allPhrase.isAll {
+            items.append(allPhrase)
+        }
+        PhraseLibraryOfflineStore.shared.cacheCatalogData(raw, name: "category-" + category)
+        return items
     }
 }
 
@@ -104,13 +190,77 @@ private struct PhraseLibraryCategoryLoader: View {
             .frame(maxWidth: .infinity)
             .padding()
             .task(id: category) {
+                let offline = PhraseLibraryCatalog.offlinePhrases(category: category)
+                if let offline { complete(offline) }
                 do {
                     let phrases = try await PhraseLibraryCatalog.phrases(category: category)
                     if !Task.isCancelled { complete(phrases) }
                 } catch {
-                    if !Task.isCancelled { complete(nil) }
+                    if !Task.isCancelled, offline == nil { complete(nil) }
                 }
             }
+    }
+
+    /// 一覧を表示したまま API から最新の一覧を取り直す。
+    static func refresh(category: String, complete: ([LibraryPhrase]) -> Void) async {
+        if let phrases = try? await PhraseLibraryCatalog.phrases(category: category), !Task.isCancelled {
+            complete(phrases)
+        }
+    }
+}
+
+@MainActor
+private final class PhraseLibraryScorePlayhead: NSObject, ObservableObject, EarTrainingOsmdPlayheadBinding {
+    weak var player: AVPlayer?
+    var loopSec: Double = 1
+    var measureDurationSec: Double = 1.5
+    @Published private(set) var activeMeasureNumber = 1
+    private weak var coordinator: EarTrainingOSMDScoreWebView.Coordinator?
+    private var link: CADisplayLink?
+
+    func bindOsmdCoordinator(_ coordinator: EarTrainingOSMDScoreWebView.Coordinator?) {
+        self.coordinator = coordinator
+        if coordinator == nil {
+            stop()
+        } else {
+            start()
+        }
+    }
+
+    func waitForOsmdScoreReady() async {
+        await coordinator?.waitForActiveScoreReady()
+    }
+
+    func start() {
+        stop()
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    func stop() {
+        link?.invalidate()
+        link = nil
+    }
+
+    func resetMeasure() {
+        activeMeasureNumber = 1
+    }
+
+    @objc private func tick() {
+        guard let player, loopSec > 0, measureDurationSec > 0 else { return }
+        let raw = player.currentTime().seconds
+        let timeline = raw.isFinite ? raw.truncatingRemainder(dividingBy: loopSec) : 0
+        let measure = max(1, Int(timeline / measureDurationSec) + 1)
+        if measure != activeMeasureNumber {
+            activeMeasureNumber = measure
+        }
+        coordinator?.syncPlayhead(
+            phraseTimelineSec: max(0, timeline),
+            activeMeasureNumber: measure,
+            measureDurationSec: measureDurationSec,
+            animating: player.rate > 0
+        )
     }
 }
 
@@ -128,6 +278,7 @@ enum PhraseEntry: Identifiable {
 struct PhraseLibraryView: View {
     let entry: PhraseEntry
     var embedded = false
+    var active = true
     @EnvironmentObject private var app: AppState
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
@@ -135,6 +286,7 @@ struct PhraseLibraryView: View {
     @State private var catalog: [PhraseLibraryCatalog.Category]?
     @State private var catalogFailed = false
     @State private var catalogAttempt = 0
+    @State private var catalogRefreshed = false
     @State private var categoryPhrases: [String: [LibraryPhrase]] = [:]
     @State private var failedCategories: Set<String> = []
     @State private var selected = LibraryPhrase.first
@@ -145,6 +297,11 @@ struct PhraseLibraryView: View {
     @State private var player: AVPlayer?
     @State private var observation: NSKeyValueObservation?
     @State private var playing: LibraryPhrase?
+    @State private var pendingScoreAfterListen: LibraryPhrase?
+    @State private var listenMeasureDurationSec = 1.5
+    @State private var listenLoopMeasures = 4
+    @State private var scoreZoom = 0.8
+    @StateObject private var scorePlayhead = PhraseLibraryScorePlayhead()
     @State private var run: PhraseLibraryRun?
     @State private var stage: EarTrainingStageDetail?
     @State private var didOpen = false
@@ -152,6 +309,11 @@ struct PhraseLibraryView: View {
     @State private var prior = PhraseScore()
     @State private var completed = false
     @State private var offerRegion = PhraseOfferRegion.unknown
+    @StateObject private var downloads = PhraseLibraryDownloadManager.shared
+    @State private var deleteTarget: LibraryPhrase?
+    @State private var categoryDownloadTarget: PhraseLibraryCatalog.Category?
+    @State private var highScoreTick = 0
+    @State private var challengeInfo = false
 
     private enum Panel: Identifiable {
         case options, result, offer, login, notation(String)
@@ -210,18 +372,41 @@ struct PhraseLibraryView: View {
             offerRegion = PhraseOfferRegion.fromStorefront(country)
             app.updateOfferRegion(storefrontCountryCode: country)
         }
+        .task {
+            await PhraseHighScoreStore.syncRemote()
+            highScoreTick += 1
+        }
         .task(id: catalogAttempt) {
-            guard !isDemoEntry, catalog == nil else { return }
+            guard !isDemoEntry else { return }
+            if catalog == nil, let offline = PhraseLibraryCatalog.offlineCategories() {
+                catalog = offline
+            }
+            guard catalogAttempt > 0 || catalog == nil || !catalogRefreshed else { return }
             catalogFailed = false
             do {
                 let result = try await PhraseLibraryCatalog.categories()
-                if !Task.isCancelled { catalog = result }
+                if !Task.isCancelled {
+                    catalog = result
+                    catalogRefreshed = true
+                }
             } catch {
-                if !Task.isCancelled { catalogFailed = true }
+                if !Task.isCancelled, catalog == nil { catalogFailed = true }
             }
         }
-        .task(id: action) { if let action { await load(action) } }
+        .task(id: action) {
+            guard let operation = action else { return }
+            await load(operation)
+            if operation == .listen, let pending = pendingScoreAfterListen, playing == pending {
+                pendingScoreAfterListen = nil
+                self.action = .notation
+            } else if operation == .listen {
+                pendingScoreAfterListen = nil
+            }
+        }
         .onDisappear { stopPreview() }
+        .onChange(of: active) { isActive in
+            if !isActive { stopPreview() }
+        }
         .onChange(of: scenePhase) { phase in
             if phase == .background {
                 if action == .listen { action = nil }
@@ -229,8 +414,19 @@ struct PhraseLibraryView: View {
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .AVPlayerItemDidPlayToEndTime)) { note in
-            if let item = note.object as? AVPlayerItem, item === player?.currentItem { stopPreview() }
+            guard let item = note.object as? AVPlayerItem, item === player?.currentItem else { return }
+            player?.seek(to: .zero) { finished in
+                if finished { player?.play() }
+            }
         }
+        .modifier(PhraseLibraryDownloadDialogs(
+            downloads: downloads, ja: ja, locale: app.locale.rawValue,
+            deleteTarget: $deleteTarget, categoryTarget: $categoryDownloadTarget,
+            categoryMessage: categoryDownloadMessage,
+            startCategory: { category in
+                downloads.startCategoryDownload(category.id, phrases: regularPhrases(in: category.id))
+            }
+        ))
         .sheet(item: $panel) { item in
             NavigationStack {
                 sheet(item)
@@ -265,8 +461,15 @@ struct PhraseLibraryView: View {
                             ForEach(catalog) { category in
                                 Section {
                                     if expanded.contains(category.id) {
-                                        if let phrases = categoryPhrases[category.id] {
-                                            ForEach(phrases) { phrase in row(phrase) }
+                                        if let phrases = categoryPhrases[category.id] ?? PhraseLibraryCatalog.offlinePhrases(category: category.id) {
+                                            Group {
+                                                ForEach(phrases) { phrase in row(phrase) }
+                                            }
+                                                .task(id: category.id) {
+                                                    await PhraseLibraryCategoryLoader.refresh(category: category.id) { fresh in
+                                                        categoryPhrases[category.id] = fresh
+                                                    }
+                                                }
                                         } else if failedCategories.contains(category.id) {
                                             Button(ja ? "読込に失敗しました。再試行" : "Unable to load. Retry") {
                                                 failedCategories.remove(category.id)
@@ -282,17 +485,30 @@ struct PhraseLibraryView: View {
                                         }
                                     }
                                 } header: {
-                                    Button {
-                                        if expanded.contains(category.id) { expanded.remove(category.id) }
-                                        else { expanded.insert(category.id) }
-                                    } label: {
-                                        HStack {
-                                            Text(category.title(locale: app.locale.rawValue)).font(.title2.bold())
-                                            Spacer()
-                                            Image(systemName: expanded.contains(category.id) ? "chevron.up" : "chevron.down").font(.caption.bold())
+                                    HStack(spacing: 0) {
+                                        Button {
+                                            toggleCategory(category.id)
+                                        } label: {
+                                            HStack {
+                                                Text(category.title(locale: app.locale.rawValue)).font(.title2.bold())
+                                                Spacer()
+                                            }
+                                            .padding(.leading).padding(.vertical)
+                                            .contentShape(Rectangle())
                                         }
-                                        .padding().background(Color(hex: "162539"))
+                                        categoryDownloadButton(category)
+                                        Button {
+                                            toggleCategory(category.id)
+                                        } label: {
+                                            Image(systemName: expanded.contains(category.id) ? "chevron.up" : "chevron.down").font(.caption.bold())
+                                                .frame(width: 36, height: 44)
+                                                .contentShape(Rectangle())
+                                        }
+                                        .padding(.trailing, 8)
+                                        .accessibilityLabel(expanded.contains(category.id) ? (ja ? "閉じる" : "Collapse") : (ja ? "開く" : "Expand"))
                                     }
+                                    .buttonStyle(.plain)
+                                    .background(Color(hex: "162539"))
                                     .id(category.id)
                                 }
                             }
@@ -303,22 +519,29 @@ struct PhraseLibraryView: View {
                     .padding(.trailing, 24)
                 }
                 .overlay(alignment: .trailing) {
-                    if let catalog {
-                        ScrollView {
+                    if let catalog, !catalog.isEmpty {
+                        GeometryReader { geo in
+                            let rowHeight = geo.size.height / CGFloat(catalog.count)
                             VStack(spacing: 0) {
                                 ForEach(Array(catalog.enumerated()), id: \.element.id) { index, category in
                                     Button(String(index + 1)) {
-                                        expanded.insert(category.id)
-                                        proxy.scrollTo(category.id, anchor: .top)
+                                        jump(to: category, proxy: proxy)
                                     }
-                                    .font(.caption.bold()).frame(width: 24, height: 30)
+                                    .font(.caption2.bold())
+                                    .frame(width: 24, height: rowHeight)
                                     .accessibilityLabel(category.title(locale: app.locale.rawValue))
                                 }
                             }
+                            .contentShape(Rectangle())
+                            .gesture(
+                                DragGesture(minimumDistance: 0)
+                                    .onChanged { value in
+                                        let index = min(catalog.count - 1, max(0, Int(value.location.y / max(rowHeight, 1))))
+                                        jump(to: catalog[index], proxy: proxy)
+                                    }
+                            )
                         }
-                        .scrollIndicators(.hidden)
                         .frame(width: 24)
-                        .frame(maxHeight: CGFloat(catalog.count * 30))
                     }
                 }
                 .background(Color(hex: "0f172a"))
@@ -344,12 +567,147 @@ struct PhraseLibraryView: View {
         }
     }
 
+    private func toggleCategory(_ id: String) {
+        if expanded.contains(id) { expanded.remove(id) }
+        else { expanded.insert(id) }
+    }
+
+    private func regularPhrases(in category: String) -> [LibraryPhrase] {
+        (categoryPhrases[category] ?? PhraseLibraryCatalog.offlinePhrases(category: category) ?? [])
+            .filter { !$0.isAll }
+    }
+
+    // MARK: ダウンロード
+
+    @ViewBuilder private func downloadButton(_ phrase: LibraryPhrase) -> some View {
+        let state = downloads.state(for: phrase)
+        Group {
+            switch state {
+            case .bundled:
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(.mint.opacity(0.7))
+                    .frame(width: 44, height: 44)
+                    .accessibilityLabel(ja ? "同梱済み（オフラインで利用可）" : "Included (available offline)")
+            case .downloaded:
+                Button { deleteTarget = phrase } label: {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(.mint)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(ja ? "ダウンロード済み。タップで削除" : "Downloaded. Tap to delete")
+            case .downloading(let progress):
+                Button { downloads.cancelDownload(phrase) } label: {
+                    ZStack {
+                        Circle().stroke(.mint.opacity(0.25), lineWidth: 3)
+                        Circle().trim(from: 0, to: max(0.03, progress))
+                            .stroke(.mint, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        Image(systemName: "stop.fill").font(.caption2)
+                    }
+                    .frame(width: 26, height: 26)
+                    .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(ja ? "ダウンロード中。タップで中止" : "Downloading. Tap to cancel")
+            case .failed:
+                Button { startDownload(phrase) } label: {
+                    Image(systemName: "exclamationmark.arrow.circlepath")
+                        .foregroundStyle(.orange)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(ja ? "ダウンロードに失敗しました。再試行" : "Download failed. Retry")
+            case .notDownloaded:
+                Button { startDownload(phrase) } label: {
+                    Image(systemName: "arrow.down.circle")
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(ja ? "ダウンロード" : "Download")
+            }
+        }
+        .buttonStyle(.borderless)
+        .contextMenu {
+            if state == .downloaded {
+                Button(role: .destructive) { deleteTarget = phrase } label: {
+                    Label(ja ? "ダウンロードを削除" : "Delete download", systemImage: "trash")
+                }
+            }
+        }
+    }
+
+    private func startDownload(_ phrase: LibraryPhrase) {
+        if phrase.requiresSubscription && locked {
+            selected = phrase
+            panel = guest ? .login : .offer
+            return
+        }
+        downloads.startDownload(phrase)
+    }
+
+    @ViewBuilder private func categoryDownloadButton(_ category: PhraseLibraryCatalog.Category) -> some View {
+        let state = downloads.categoryState(category.id)
+        let phrases = regularPhrases(in: category.id)
+        let allAvailable = !phrases.isEmpty && phrases.allSatisfy {
+            let s = downloads.state(for: $0)
+            return s == .bundled || s == .downloaded
+        }
+        if state.running {
+            Button { downloads.cancelCategoryDownload(category.id) } label: {
+                ZStack {
+                    Circle().stroke(.mint.opacity(0.25), lineWidth: 3)
+                    Circle().trim(from: 0, to: max(0.03, state.progress))
+                        .stroke(.mint, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    Image(systemName: "stop.fill").font(.caption2)
+                }
+                .frame(width: 24, height: 24)
+                .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel(ja ? "カテゴリのダウンロード中 \(state.completed)/\(state.total)。タップで中止"
+                                   : "Downloading category \(state.completed)/\(state.total). Tap to cancel")
+        } else if allAvailable {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(.mint.opacity(0.7))
+                .frame(width: 44, height: 44)
+                .accessibilityLabel(ja ? "カテゴリをダウンロード済み" : "Category downloaded")
+        } else {
+            Button { categoryDownloadTarget = category } label: {
+                Image(systemName: state.failed > 0 ? "exclamationmark.arrow.circlepath" : "arrow.down.to.line.circle")
+                    .foregroundStyle(state.failed > 0 ? Color.orange : Color.mint)
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel(ja ? "カテゴリをまとめてダウンロード" : "Download category")
+        }
+    }
+
+    private func categoryDownloadMessage(_ category: PhraseLibraryCatalog.Category) -> String {
+        let phrases = regularPhrases(in: category.id)
+        var text = ja ? "このカテゴリの\(phrases.count)フレーズ（12キー×4テンポの音源と楽譜）をダウンロードします。All は含まれません。"
+                      : "Downloads \(phrases.count) phrases in this category (audio and scores for 12 keys × 4 tempos). All is not included."
+        if let bytes = downloads.estimatedCategoryBytes(phrases), bytes > 0 {
+            let size = ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+            text += ja ? "\n目安: 約\(size)" : "\nApproximate size: \(size)"
+        }
+        return text
+    }
+
+    private func jump(to category: PhraseLibraryCatalog.Category, proxy: ScrollViewProxy) {
+        expanded.insert(category.id)
+        proxy.scrollTo(category.id, anchor: .top)
+    }
+
     private func row(_ phrase: LibraryPhrase) -> some View {
         HStack(spacing: 6) {
             Button { choose(phrase) } label: {
                 HStack {
-                    Text(phrase.title).font(.headline)
-                    if phrase.requiresSubscription && locked { Image(systemName: "lock.fill").font(.caption) }
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text(phrase.title).font(.headline)
+                            if phrase.requiresSubscription && locked { Image(systemName: "lock.fill").font(.caption) }
+                        }
+                        let best = PhraseHighScoreStore.label(phrase.rawValue)
+                        Text((ja ? "ハイスコア " : "High score ") + best.score + " · " + (ja ? "ランク " : "Rank ") + best.rank)
+                            .font(.caption).foregroundStyle(.secondary)
+                            .id(highScoreTick)
+                    }
                     Spacer()
                 }
                 .foregroundStyle(.white)
@@ -370,6 +728,7 @@ struct PhraseLibraryView: View {
             Button { request(.notation, phrase) } label: {
                 Image(systemName: "music.note.list").frame(width: 44, height: 44)
             }.accessibilityLabel(ja ? "楽譜" : "Score")
+            downloadButton(phrase)
         }
         .padding(.horizontal).disabled(action != nil)
         .overlay(alignment: .bottom) { Divider() }
@@ -383,13 +742,21 @@ struct PhraseLibraryView: View {
                     HStack {
                         Text(ja ? "キー" : "Keys").font(.headline)
                         Spacer()
-                        Button("All Keys") { settings.keys = Set(0..<12) }
+                        Button("All Keys") {
+                            if !selected.isAll { settings.keys = Set(0..<12) }
+                        }.disabled(selected.isAll)
                     }
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 8) {
                         ForEach(0..<12, id: \.self) { index in
                             let checked = settings.keys.contains(index)
                             Button {
-                                if checked { settings.keys.remove(index) } else { settings.keys.insert(index) }
+                                if selected.isAll {
+                                    settings.keys = [index]
+                                } else if checked {
+                                    settings.keys.remove(index)
+                                } else {
+                                    settings.keys.insert(index)
+                                }
                             } label: {
                                 Text(PhrasePractice.names[index])
                                     .font(.subheadline.weight(.semibold))
@@ -413,16 +780,78 @@ struct PhraseLibraryView: View {
                         Text("∞").tag(0)
                     }.pickerStyle(.navigationLink)
                     NotationInstrumentSection(locale: app.locale, tint: .mint)
-                    primary(ja ? "練習する" : "Practice") { begin() }.disabled(settings.keys.isEmpty)
+                    primary(ja ? "練習する" : "Practice") { begin(challenge: false) }.disabled(settings.keys.isEmpty)
+                    HStack(spacing: 8) {
+                        Button {
+                            begin(challenge: true)
+                        } label: {
+                            Text(ja ? "ハイスコア挑戦" : "High score challenge")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 8)
+                        }
+                        .buttonStyle(.bordered)
+                        Button {
+                            challengeInfo.toggle()
+                        } label: {
+                            Image(systemName: "info.circle")
+                                .frame(width: 44, height: 44)
+                        }
+                        .accessibilityLabel(ja
+                            ? "ハイスコア挑戦は BPM 120・すべてのキーで行います。正解数が記録され、ライブラリにハイスコアとランクが表示されます。ランクは 100% が S、80–99% が A、60–79% が B、40–59% が C、20–39% が D、0–19% が E です。"
+                            : "A high score challenge uses 120 BPM and all keys. The correct-note count is saved, and the library shows the high score and rank. Rank is S at 100%, A at 80–99%, B at 60–79%, C at 40–59%, D at 20–39%, and E at 0–19%.")
+                    }
+                    if challengeInfo {
+                        Text(ja
+                             ? "ハイスコア挑戦は BPM 120・すべてのキーで行います。正解数が記録され、ライブラリにハイスコアとランクが表示されます。ランクは 100% が S、80–99% が A、60–79% が B、40–59% が C、20–39% が D、0–19% が E です。"
+                             : "A high score challenge uses 120 BPM and all keys. The correct-note count is saved, and the library shows the high score and rank. Rank is S at 100%, A at 80–99%, B at 60–79%, C at 40–59%, D at 20–39%, and E at 0–19%.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
             }
             .scrollIndicators(.hidden)
         case .notation(let xml):
-            EarTrainingOSMDScoreWebView(
-                scoreScrollActive: false, activeMeasureNumber: 1, measureDurationSec: 1.5,
-                musicXMLText: xml, renderKey: 1, playheadAnimating: false,
-                zoom: 0.8, manualScrollEnabled: true
-            )
+            VStack(spacing: 12) {
+                HStack {
+                    Button {
+                        if playing == selected { stopPreview() }
+                        else { request(.listen, selected) }
+                    } label: {
+                        Image(systemName: playing == selected ? "stop.fill" : "play.fill")
+                            .frame(width: 44, height: 44)
+                            .background(.mint.opacity(0.14), in: Circle())
+                    }
+                    .accessibilityLabel(playing == selected ? (ja ? "停止" : "Stop") : (ja ? "再生" : "Play"))
+                    Spacer()
+                    Button {
+                        scoreZoom = max(0.5, (scoreZoom * 10 - 1).rounded() / 10)
+                    } label: {
+                        Image(systemName: "minus.magnifyingglass")
+                            .frame(width: 36, height: 36)
+                    }
+                    .disabled(scoreZoom <= 0.5)
+                    .accessibilityLabel(L10n.t("earTraining.zoomOutScoreAria", locale: app.locale, namespace: "game"))
+                    Button {
+                        scoreZoom = min(1.6, (scoreZoom * 10 + 1).rounded() / 10)
+                    } label: {
+                        Image(systemName: "plus.magnifyingglass")
+                            .frame(width: 36, height: 36)
+                    }
+                    .disabled(scoreZoom >= 1.6)
+                    .accessibilityLabel(L10n.t("earTraining.zoomInScoreAria", locale: app.locale, namespace: "game"))
+                }
+                EarTrainingOSMDScoreWebView(
+                    scoreScrollActive: playing != nil,
+                    activeMeasureNumber: playing != nil ? scorePlayhead.activeMeasureNumber : 1,
+                    measureDurationSec: listenMeasureDurationSec,
+                    musicXMLText: xml, renderKey: 1, playheadAnimating: playing != nil,
+                    playheadController: playing != nil ? scorePlayhead : nil,
+                    zoom: scoreZoom, scrollLayout: .precision,
+                    maxOsmdMeasure: listenLoopMeasures,
+                    manualScrollEnabled: playing == nil
+                )
+            }
+            .onDisappear { scorePlayhead.stop() }
         case .login:
             accessPrompt(login: true)
         case .offer:
@@ -436,16 +865,22 @@ struct PhraseLibraryView: View {
                 Text(score.percent.map { String($0) + "%" } ?? (ja ? "判定なし" : "No judgments"))
                     .font(.system(size: 52, weight: .bold, design: .rounded)).foregroundStyle(.mint)
                 if score.judged > 0 { Text("\(score.hits) / \(score.judged)").foregroundStyle(.secondary) }
+                if completed, let rank = score.rank {
+                    Text((ja ? "ランク " : "Rank ") + rank).foregroundStyle(.secondary)
+                }
+                if completed, settings.challenge, score.judged > 0 {
+                    Text((ja ? "ハイスコア " : "High score ") + String(score.hits)).foregroundStyle(.secondary)
+                }
                 if completed && settings.demo && settings.keys == [0] {
                     primary(ja ? "残り11キーへ" : "Play the other 11 keys") {
                         prior = score
                         settings.keys = Set(1..<12)
-                        begin()
+                        begin(challenge: false)
                     }
                 }
                 Button(ja ? "もう一度" : "Try again") {
                     prior = PhraseScore()
-                    begin()
+                    begin(challenge: settings.challenge)
                 }.buttonStyle(.bordered)
                 Button(ja ? "フレーズ一覧" : "Browse phrases") { panel = nil }
                 if completed && PhraseShell.showsLessonIntro(region: offerRegion, locale: app.locale) {
@@ -525,7 +960,13 @@ struct PhraseLibraryView: View {
         action = .play
     }
 
-    private func begin() {
+    private func begin(challenge: Bool) {
+        settings.challenge = challenge
+        if challenge {
+            settings.bpm = 120
+            settings.laps = 1
+            if !selected.isAll { settings.keys = Set(0..<12) }
+        }
         panel = nil
         request(.play, selected)
     }
@@ -542,7 +983,18 @@ struct PhraseLibraryView: View {
     }
 
     private func request(_ operation: Action, _ phrase: LibraryPhrase) {
-        stopPreview()
+        if operation == .notation {
+            if playing != phrase {
+                stopPreview()
+                selected = phrase
+                retry = nil
+                pendingScoreAfterListen = phrase
+                action = .listen
+                return
+            }
+        } else {
+            stopPreview()
+        }
         selected = phrase
         retry = nil
         action = operation
@@ -553,6 +1005,10 @@ struct PhraseLibraryView: View {
         player?.pause()
         player = nil
         playing = nil
+        pendingScoreAfterListen = nil
+        scorePlayhead.player = nil
+        scorePlayhead.stop()
+        scorePlayhead.resetMeasure()
     }
 
     @MainActor private func load(_ operation: Action) async {
@@ -566,10 +1022,19 @@ struct PhraseLibraryView: View {
             let first = material.phrases[0]
             switch operation {
             case .listen:
-                guard let url = URL(string: first.audioUrl) else { throw URLError(.badURL) }
+                guard let remote = URL(string: first.audioUrl) else { throw URLError(.badURL) }
+                let url = RemoteAudioFileCache.phraseLibraryPreview.cachedLocalFileURLIfPresent(for: remote) ?? remote
                 let item = AVPlayerItem(url: url)
-                item.forwardPlaybackEndTime = CMTime(seconds: first.loopDurationSec / 2, preferredTimescale: 600)
+                let sectionRatio: Double = {
+                    if let sec = material.sectionMeasures, sec > 0, sec < material.stage.loopMeasures {
+                        return Double(sec) / Double(material.stage.loopMeasures)
+                    }
+                    return 1.0
+                }()
+                let loopSec = (first.loopDurationSec * sectionRatio) / 2
+                item.forwardPlaybackEndTime = CMTime(seconds: loopSec, preferredTimescale: 600)
                 let preview = AVPlayer(playerItem: item)
+                preview.actionAtItemEnd = .none
                 observation = item.observe(\.status, options: [.new]) { item, _ in
                     guard item.status == .failed else { return }
                     Task { @MainActor in
@@ -580,6 +1045,11 @@ struct PhraseLibraryView: View {
                 }
                 player = preview
                 playing = selected
+                listenMeasureDurationSec = 60.0 * Double(max(1, material.stage.beatsPerMeasure)) / 160.0
+                listenLoopMeasures = max(1, material.stage.loopMeasures)
+                scorePlayhead.player = preview
+                scorePlayhead.loopSec = loopSec
+                scorePlayhead.measureDurationSec = listenMeasureDurationSec
                 preview.play()
             case .notation:
                 guard let url = first.musicXmlUrl,
@@ -587,14 +1057,21 @@ struct PhraseLibraryView: View {
                     throw URLError(.cannotDecodeContentData)
                 }
                 try Task.checkCancellation()
+                listenLoopMeasures = max(1, material.stage.loopMeasures)
+                listenMeasureDurationSec = 60.0 * Double(max(1, material.stage.beatsPerMeasure)) / 160.0
                 let source = EarTrainingChordOsmdMusicXmlNormalizer.normalizeChordOsmdMusicXmlWithMeta(xml, phraseRelativeMeasures: true)
                 let stripped = EarTrainingChordOsmdMusicXmlNormalizer.stripLyricsFromMusicXml(source.xml)
                 panel = .notation(EarTrainingMusicXmlTransposer.applyNotationInstrumentToDisplayMusicXml(stripped))
             case .check: panel = .options
             case .play:
+                var activeSettings = settings
+                activeSettings.sectionMeasures = material.sectionMeasures
+                if selected.isAll {
+                    activeSettings.keys = [activeSettings.keys.min() ?? 0]
+                }
                 stage = material.stage
-                run = PhraseLibraryRun(phrase: selected, settings: settings,
-                                        phrases: settings.storageIndices.map { material.phrases[$0] }) { result, finished in
+                run = PhraseLibraryRun(phrase: selected, settings: activeSettings,
+                                        phrases: activeSettings.storageIndices.map { material.phrases[$0] }) { result, finished in
                     run = nil
                     var combined = prior
                     combined.add(result)
@@ -603,6 +1080,10 @@ struct PhraseLibraryView: View {
                     if finished && settings.demo {
                         let key = settings.keys == [0] ? "firstResponse" : "allKeys"
                         UserDefaults.standard.set(Date(), forKey: "phraseLibrary.demo." + key)
+                    }
+                    if finished && settings.challenge && settings.bpm == 120
+                        && (selected.isAll || settings.keys.count == 12) {
+                        Task { await PhraseHighScoreStore.recordRemote(selected.rawValue, combined) }
                     }
                     panel = .result
                 }
@@ -614,5 +1095,48 @@ struct PhraseLibraryView: View {
         } catch {
             if !Task.isCancelled { retry = operation }
         }
+    }
+}
+
+/// ダウンロード削除・カテゴリ一括ダウンロード・利用権エラーのダイアログ。body の型チェックを軽くするため分離。
+private struct PhraseLibraryDownloadDialogs: ViewModifier {
+    @ObservedObject var downloads: PhraseLibraryDownloadManager
+    let ja: Bool
+    let locale: String
+    @Binding var deleteTarget: LibraryPhrase?
+    @Binding var categoryTarget: PhraseLibraryCatalog.Category?
+    let categoryMessage: (PhraseLibraryCatalog.Category) -> String
+    let startCategory: (PhraseLibraryCatalog.Category) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .confirmationDialog(
+                ja ? "ダウンロードを削除しますか？" : "Delete this download?",
+                isPresented: Binding(get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }),
+                titleVisibility: .visible,
+                presenting: deleteTarget
+            ) { phrase in
+                Button(ja ? "削除" : "Delete", role: .destructive) { downloads.delete(phrase) }
+                Button(ja ? "キャンセル" : "Cancel", role: .cancel) {}
+            }
+            .confirmationDialog(
+                categoryTarget.map { $0.title(locale: locale) } ?? "",
+                isPresented: Binding(get: { categoryTarget != nil }, set: { if !$0 { categoryTarget = nil } }),
+                titleVisibility: .visible,
+                presenting: categoryTarget
+            ) { category in
+                Button(ja ? "ダウンロード" : "Download") { startCategory(category) }
+                Button(ja ? "キャンセル" : "Cancel", role: .cancel) {}
+            } message: { category in
+                Text(categoryMessage(category))
+            }
+            .alert(
+                downloads.accessDenied == .unauthorized
+                    ? (ja ? "ログインして利用権を確認してください。" : "Sign in to check your access.")
+                    : (ja ? "このフレーズのダウンロードには利用権が必要です。" : "Downloading this phrase requires access."),
+                isPresented: Binding(get: { downloads.accessDenied != nil }, set: { if !$0 { downloads.accessDenied = nil } })
+            ) {
+                Button("OK", role: .cancel) {}
+            }
     }
 }

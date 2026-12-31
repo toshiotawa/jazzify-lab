@@ -1202,7 +1202,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         firstPhrase.audio_anchor_ms,
       );
       timingSourceRef.current = built.timingSource;
-      const initialTargets = library ? responseTargets(built.targets, stage.loop_measures) : built.targets;
+      const initialTargets = library ? responseTargets(built.targets, stage.loop_measures, library.sectionMeasures) : built.targets;
       targetsRef.current = initialTargets;
       setTargets(initialTargets);
       setCompletedTargetCount(0);
@@ -2063,7 +2063,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
         phrase.audio_anchor_ms,
       );
       timingSourceRef.current = built.timingSource;
-      const phraseTargets = library ? responseTargets(built.targets, stage.loop_measures) : built.targets;
+      const phraseTargets = library ? responseTargets(built.targets, stage.loop_measures, library.sectionMeasures) : built.targets;
       if (phraseTargets.length === 0) {
         finishGameOver(t('earTraining.noChordTimings'));
         return;

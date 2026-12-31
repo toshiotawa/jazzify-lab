@@ -19,8 +19,12 @@ export async function loadMaterial(
   const result: Material = await response.json();
   const { stage, phrases } = result;
   const info = libraryPhraseInfo(phrase);
+  const slugOk = info.isAll
+    ? stage.slug === 'phrase-library-all-v1-' + bpm + '-' + info.category
+    : stage.slug.includes(info.category + '-p' + info.number);
   if (stage.mode !== 'chord_osmd' || !stage.osmd_targets_from_score || stage.bpm !== bpm
-    || !stage.slug.includes(info.category + '-p' + info.number) || !(stage.loop_measures > 0)
+    || !slugOk || !(stage.loop_measures > 0)
+    || (result.sectionMeasures !== undefined && !(result.sectionMeasures > 0))
     || phrases.length !== (mode === 'preview' ? 1 : 12)
     || phrases.some((item, index) => item.stage_id !== stage.id || item.order_index !== (mode === 'preview' ? 0 : index)
       || !item.music_xml_url || !item.audio_url || !(item.loop_duration_sec > 0))) {
@@ -68,11 +72,16 @@ export async function loadCategory(category: string, signal: AbortSignal): Promi
   if (!response.ok) throw new Error('Unavailable');
   const data: unknown = await response.json();
   if (!isRecord(data) || data.category !== category || !Array.isArray(data.phrases)) throw new Error('Invalid catalog');
-  return data.phrases.map((item: unknown) => {
+  const entries: LibraryEntry[] = data.phrases.map((item: unknown) => {
     if (!isRecord(item) || typeof item.id !== 'string' || !isLibraryPhraseId(item.id)
       || libraryPhraseInfo(item.id).category !== category || typeof item.number !== 'number') {
       throw new Error('Invalid catalog');
     }
     return { id: item.id, number: item.number };
   });
+  if (isRecord(data.all) && typeof data.all.id === 'string' && isLibraryPhraseId(data.all.id)
+    && libraryPhraseInfo(data.all.id).category === category) {
+    entries.push({ id: data.all.id, number: 0 });
+  }
+  return entries;
 }

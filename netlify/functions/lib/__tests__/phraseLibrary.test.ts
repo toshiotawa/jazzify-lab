@@ -257,4 +257,43 @@ describe('phrase library catalog', () => {
     expect(result.statusCode).toBe(503);
     expect(result.body).not.toContain('private detail');
   });
+
+  it('publishes All separately from phrases so older clients stay compatible', async () => {
+    catalogResponse([1, 2].map(number => catalogStage('05-major-7th', number)));
+    const result = await catalogRequest({ mode: 'category', category: '05-major-7th' });
+    expect(result.statusCode).toBe(200);
+    const body = JSON.parse(result.body);
+    expect(body.phrases).toEqual([{ id: '01', number: 1 }, { id: '02', number: 2 }]);
+    expect(body.all).toEqual({ id: '05-major-7th-all' });
+  });
+
+  it('serves All preview freely and protects All practice with sectionMeasures', async () => {
+    const allStage = {
+      id: 'all-stage', slug: 'phrase-library-all-v1-160-05-major-7th', bpm: 160,
+      mode: 'chord_osmd', osmd_targets_from_score: true, loop_measures: 64,
+      i18n: { phrase_library: { section_measures: 4, phrase_count: 16 } },
+    };
+    const allRows = rows.map(row => ({ ...row, stage_id: 'all-stage', loop_duration_sec: 96 }));
+    expect((await request({ phrase: '05-major-7th-all', mode: 'practice' }, '')).statusCode).toBe(401);
+
+    respond(allStage);
+    respond(allRows);
+    const preview = await request({ phrase: '05-major-7th-all', mode: 'preview' }, '');
+    expect(preview.statusCode).toBe(200);
+    const previewBody = JSON.parse(preview.body);
+    expect(previewBody.phrases).toEqual([allRows[0]]);
+    expect(previewBody.sectionMeasures).toBe(4);
+    expect(previewBody.stage.i18n).toBeUndefined();
+
+    respond({ id: 'viewer' });
+    respond([{ entitlement_state: 'active' }]);
+    respond([]);
+    respond(allStage);
+    respond(allRows);
+    const practice = await request({ phrase: '05-major-7th-all', bpm: '160' });
+    expect(practice.statusCode).toBe(200);
+    const practiceBody = JSON.parse(practice.body);
+    expect(practiceBody.phrases).toHaveLength(12);
+    expect(practiceBody.sectionMeasures).toBe(4);
+  });
 });

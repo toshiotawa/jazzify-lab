@@ -83,10 +83,28 @@ const categories = [
 // Bare 01 and 02 are the original Major 7th links and remain supported.
 function parsePhrase(phrase: string | undefined) {
   if (!phrase) return null;
-  if (phrase === '01' || phrase === '02') return { category: majorCategory, number: phrase };
+  if (phrase === '01' || phrase === '02') return { category: majorCategory, number: phrase, isAll: false };
+  const allMatch = /^(.+)-all$/.exec(phrase);
+  if (allMatch && categories.includes(allMatch[1])) {
+    return { category: allMatch[1], number: 'all', isAll: true };
+  }
   const match = /^(.+)-p(\d{2})$/.exec(phrase);
   if (!match || !categories.includes(match[1]) || match[2] === '00') return null;
-  return { category: match[1], number: match[2] };
+  return { category: match[1], number: match[2], isAll: false };
+}
+
+function allStageSlug(category: string, bpm: string) {
+  return 'phrase-library-all-v1-' + bpm + '-' + category;
+}
+
+function parseSectionMeasures(i18n: unknown, loopMeasures: number): number {
+  if (isRecord(i18n) && isRecord(i18n.phrase_library)) {
+    const raw = i18n.phrase_library.section_measures;
+    if (typeof raw === 'number' && Number.isInteger(raw) && raw > 0 && raw <= loopMeasures) {
+      return raw;
+    }
+  }
+  return loopMeasures;
 }
 
 interface CatalogStage {
@@ -206,17 +224,29 @@ export async function handler(event: Pick<HandlerEvent, 'httpMethod' | 'headers'
           ? number : category + '-p' + number;
         return [{ id, number: Number(number) }];
       }).sort((a, b) => a.number - b.number);
-      return json(200, { bpm: Number(bpm), category, phrases: entries });
+      return json(200, {
+        bpm: Number(bpm),
+        category,
+        phrases: entries,
+        ...(entries.length > 0 ? { all: { id: category + '-all' } } : {}),
+      });
     }
     if (!parsed) return json(400, { error: 'invalid_request' });
 
-    const { data: stage, error } = await client.from('ear_training_stages')
-      .select(stageColumns).in('slug', stageSlugs(parsed.category, parsed.number, bpm)).eq('bpm', Number(bpm))
+    const stageQuery = parsed.isAll
+      ? client.from('ear_training_stages')
+        .select(stageColumns + ',i18n').eq('slug', allStageSlug(parsed.category, bpm))
+      : client.from('ear_training_stages')
+        .select(stageColumns).in('slug', stageSlugs(parsed.category, parsed.number, bpm));
+    const { data: stage, error } = await stageQuery.eq('bpm', Number(bpm))
       .eq('is_active', true).eq('mode', 'chord_osmd').eq('osmd_targets_from_score', true)
       .single();
     if (error || !stage) return unavailable();
-    const expectedSlug = parsed.category + '-p' + parsed.number;
-    if (!stage.slug.includes(expectedSlug) || stage.bpm !== Number(bpm)
+    const expectedSlug = parsed.isAll
+      ? allStageSlug(parsed.category, bpm)
+      : parsed.category + '-p' + parsed.number;
+    const slugMatches = parsed.isAll ? stage.slug === expectedSlug : stage.slug.includes(expectedSlug);
+    if (!slugMatches || stage.bpm !== Number(bpm)
       || stage.mode !== 'chord_osmd' || stage.osmd_targets_from_score !== true
       || !(stage.loop_measures > 0)) {
       return unavailable();
@@ -233,6 +263,11 @@ export async function handler(event: Pick<HandlerEvent, 'httpMethod' | 'headers'
     if (phrases.some(row => !row.music_xml_url?.trim() || !row.audio_url?.trim()
       || !(row.loop_duration_sec > 0))) {
       return unavailable();
+    }
+    if (parsed.isAll) {
+      const { i18n, ...stageWithoutI18n } = stage as typeof stage & { i18n?: unknown };
+      const sectionMeasures = parseSectionMeasures(i18n, stage.loop_measures);
+      return json(200, { stage: stageWithoutI18n, phrases, sectionMeasures });
     }
     return json(200, { stage, phrases });
   } catch {

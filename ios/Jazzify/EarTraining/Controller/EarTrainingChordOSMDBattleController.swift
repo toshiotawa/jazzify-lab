@@ -527,7 +527,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         guard !Task.isCancelled, effectivePracticeTransposeOffset() == offset else { return nil }
         if library != nil {
             let response = result.targets.filter {
-                PhrasePractice.inResponse(measure: $0.measureNumber, measures: stage.loopMeasures)
+                PhrasePractice.inResponse(measure: $0.measureNumber, measures: stage.loopMeasures, sectionMeasures: library?.settings.sectionMeasures)
             }
             result = PreparedRhythm(offset: offset, attacks: result.attacks, targets: response, timingSource: result.timingSource)
         }

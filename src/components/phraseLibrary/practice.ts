@@ -5,18 +5,50 @@ export const tempos = [120, 160, 200, 240];
 
 export type PhraseId = string;
 
+export const isAllLibraryPhrase = (id: PhraseId): boolean => id.endsWith('-all');
+
 export const libraryPhraseInfo = (id: PhraseId) =>
   id === '01' || id === '02'
-    ? { category: '05-major-7th', number: id }
-    : { category: id.slice(0, -4), number: id.slice(-2) };
+    ? { category: '05-major-7th', number: id, isAll: false }
+    : id.endsWith('-all')
+      ? { category: id.slice(0, -4), number: 'all', isAll: true }
+      : { category: id.slice(0, -4), number: id.slice(-2), isAll: false };
 
 export const isLibraryPhraseId = (value: string): boolean =>
   value === '01' || value === '02'
-  || /^(?:0[1-9]|1[0-2]|1[4-9]|20)-[a-z0-9-]+-p(?:0[1-9]|[1-9][0-9])$/.test(value);
+  || /^(?:0[1-9]|1[0-2]|1[4-9]|20)-[a-z0-9-]+-(?:p(?:0[1-9]|[1-9][0-9])|all)$/.test(value);
 
 export const isPaidLibraryPhrase = (id: PhraseId) => {
   const { category, number } = libraryPhraseInfo(id);
   return category !== '05-major-7th' || number !== '01';
+};
+
+export const libraryListenLoopSec = (
+  loopDurationSec: number,
+  loopMeasures: number,
+  sectionMeasures?: number,
+): number => {
+  const safeLoop = loopDurationSec > 0 ? loopDurationSec : 0;
+  const ratio = sectionMeasures !== undefined && sectionMeasures > 0 && sectionMeasures < loopMeasures
+    ? sectionMeasures / loopMeasures
+    : 1;
+  return (safeLoop * ratio) / 2;
+};
+
+export const libraryListenTimelineSec = (elapsedSec: number, loopSec: number): number => {
+  if (!(loopSec > 0) || !Number.isFinite(elapsedSec)) return 0;
+  const wrapped = elapsedSec % loopSec;
+  return wrapped < 0 ? wrapped + loopSec : wrapped;
+};
+
+export const libraryListenMeasureNumber = (
+  timelineSec: number,
+  measureDurationSec: number,
+  loopMeasures: number,
+): number => {
+  if (!(measureDurationSec > 0)) return 1;
+  const raw = Math.floor(Math.max(0, timelineSec) / measureDurationSec) + 1;
+  return Math.max(1, Math.min(Math.max(1, loopMeasures), raw));
 };
 
 export const stageCategoryTitle = (stage: EarTrainingStage, locale = 'en') => {
@@ -31,6 +63,7 @@ export const stageCategoryTitle = (stage: EarTrainingStage, locale = 'en') => {
 export interface Material {
   stage: EarTrainingStage;
   phrases: EarTrainingPhrase[];
+  sectionMeasures?: number;
 }
 
 export interface Grade {
@@ -41,22 +74,24 @@ export interface Grade {
 export interface LibraryRun {
   rounds: number;
   detail: string;
+  sectionMeasures?: number;
   onFinish: (grade: Grade, completed: boolean) => void;
   onStart: () => void;
 }
 
 export function practiceStage(material: Material, selected: readonly number[], id: PhraseId): EarTrainingStage {
+  const info = libraryPhraseInfo(id);
+  const activeSelection = info.isAll ? [selected[0] ?? 0] : selected;
   // The API publishes C followed by descending semitones. OSMD sorts by order_index.
   const phrases = keys.flatMap((key, index) => {
-    if (!selected.includes(index)) return [];
+    if (!activeSelection.includes(index)) return [];
     const phrase = material.phrases[(12 - index) % 12];
     return [{ ...phrase, title: key, order_index: index }];
   });
+  const baseTitle = info.category === '05-major-7th' ? 'Major 7th' : stageCategoryTitle(material.stage);
   return {
     ...material.stage,
-    title: libraryPhraseInfo(id).category === '05-major-7th'
-      ? 'Major 7th · Phrase ' + libraryPhraseInfo(id).number
-      : stageCategoryTitle(material.stage) + ' · Phrase ' + libraryPhraseInfo(id).number,
+    title: info.isAll ? baseTitle + ' · All' : baseTitle + ' · Phrase ' + info.number,
     phrases,
     chord_voicing_self_paced: false,
     practice_transpose: false,
@@ -64,10 +99,17 @@ export function practiceStage(material: Material, selected: readonly number[], i
   };
 }
 
-// These Major 7th exercises consist of equal-length call and response sections.
+// Phrase library exercises consist of equal-length call and response sections.
+// For concatenated All stages, sectionMeasures is one phrase's measure count.
 // Keep score time intact, including leading rests and any audio anchor correction.
-export function responseTargets<T extends { measureNumber: number }>(targets: T[], measures: number): T[] {
-  return targets.filter(target => target.measureNumber > measures / 2);
+export function responseTargets<T extends { measureNumber: number }>(
+  targets: T[],
+  measures: number,
+  sectionMeasures = measures,
+): T[] {
+  const section = sectionMeasures > 0 ? sectionMeasures : measures;
+  if (!(section > 0)) return [];
+  return targets.filter(target => target.measureNumber >= 1 && ((target.measureNumber - 1) % section) >= section / 2);
 }
 
 export function finalizedGrade(states: Iterable<{ completed: boolean; failed: boolean }>): Grade {
@@ -92,13 +134,26 @@ export function accuracyPercent(grade: Grade): number | null {
   return grade.judged ? Math.round(100 * grade.correct / grade.judged) : null;
 }
 
+export type ScoreRank = 'S' | 'A' | 'B' | 'C' | 'D' | 'E';
+
+export function scoreRank(percent: number | null): ScoreRank | null {
+  if (percent == null) return null;
+  if (percent >= 100) return 'S';
+  if (percent >= 80) return 'A';
+  if (percent >= 60) return 'B';
+  if (percent >= 40) return 'C';
+  if (percent >= 20) return 'D';
+  return 'E';
+}
+
 export function resultHeadline(percent: number | null): string {
-  if (percent == null) return 'Complete!';
-  if (percent >= 90) return 'Perfect!';
-  if (percent >= 70) return 'Great!';
-  if (percent >= 40) return 'Good!';
-  if (percent <= 0) return 'Keep going!';
-  return 'Nice try!';
+  return scoreRank(percent) ?? 'Complete!';
+}
+
+export const rankingChallengeBpm = 120;
+
+export function isRankingChallengeRun(bpm: number, keyCount: number, allPhrase: boolean): boolean {
+  return bpm === rankingChallengeBpm && (allPhrase || keyCount === 12);
 }
 
 export function nextIndex(completed: number, count: number, rounds: number): number | null {

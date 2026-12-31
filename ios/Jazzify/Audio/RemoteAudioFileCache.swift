@@ -7,6 +7,9 @@ final class RemoteAudioFileCache: @unchecked Sendable {
     private let lock = NSLock()
     private let subdirectory: String
 
+    /// フレーズライブラリの試聴（AVPlayer 直再生）用。再生時キャッシュと同じ保存先を参照する。
+    static let phraseLibraryPreview = RemoteAudioFileCache(subdirectory: "EarTrainingPhraseAudio")
+
     init(subdirectory: String) {
         self.subdirectory = subdirectory
     }
@@ -15,6 +18,9 @@ final class RemoteAudioFileCache: @unchecked Sendable {
     func cachedLocalFileURLIfPresent(for remote: URL) -> URL? {
         if remote.isFileURL {
             return FileManager.default.fileExists(atPath: remote.path) ? remote : nil
+        }
+        if let offline = PhraseLibraryOfflineStore.shared.localFileURL(for: remote) {
+            return offline
         }
         let root = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent(subdirectory, isDirectory: true)
@@ -28,6 +34,9 @@ final class RemoteAudioFileCache: @unchecked Sendable {
                 throw URLError(.fileDoesNotExist)
             }
             return remote
+        }
+        if let offline = PhraseLibraryOfflineStore.shared.localFileURL(for: remote) {
+            return offline
         }
 
         let root = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]

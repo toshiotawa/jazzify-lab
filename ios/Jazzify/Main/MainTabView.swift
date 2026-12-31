@@ -37,7 +37,7 @@ struct MainTabView: View {
                     .tag(Tab.coaching)
                 }
 
-                PhraseLibraryView(entry: .list, embedded: true)
+                PhraseLibraryView(entry: .list, embedded: true, active: selectedTab == .library)
                     .tabItem {
                         Label(
                             L10n.t("nav.library", locale: locale),

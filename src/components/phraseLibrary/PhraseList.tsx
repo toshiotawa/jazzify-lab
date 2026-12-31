@@ -8,6 +8,7 @@ import { osmdBattlePhraseXml } from '@/utils/earTrainingChordOsmd';
 import { fetchEarTrainingMusicXml } from '@/utils/prefetchEarTrainingLobbyAssets';
 import { useTranslation } from '@/i18n/useTranslation';
 import type { AppLocale } from '@/i18n/locales';
+import { useAuthStore } from '@/stores/authStore';
 import { useGameStore } from '@/stores/gameStore';
 import { NotationInstrumentSelect } from '@/components/settings/NotationInstrumentSelect';
 import {
@@ -17,11 +18,22 @@ import {
 } from '@/utils/notationInstrument';
 import { trackEvent } from '@/utils/analytics/ga';
 import { categoryTitle, loadCategories, loadCategory, loadMaterial, type LibraryCategory } from './material';
-import { isPaidLibraryPhrase, libraryPhraseInfo, type PhraseId } from './practice';
+import { categoryIndexAtOffset } from './indexRail';
+import {
+  isAllLibraryPhrase, isPaidLibraryPhrase, libraryListenLoopSec, libraryListenMeasureNumber,
+  libraryListenTimelineSec, libraryPhraseInfo, type PhraseId,
+} from './practice';
+import { highScoreLabel, readLocalHighScore, syncRemoteHighScores } from './highScore';
+import type { EarTrainingChordOSMDScoreHandle } from '@/components/earTraining/EarTrainingChordOSMDScore';
+import { OSMD_SCROLL_LAYOUT_PRECISION } from '@/utils/earTrainingChordOsmdScoreScroll';
 
 const Score = lazy(() => import('@/components/earTraining/EarTrainingChordOSMDScore'));
 const action = 'grid h-12 w-12 place-items-center rounded-full bg-slate-800 text-teal-200 hover:bg-slate-700';
-type Preview = { id: PhraseId; kind: 'audio' | 'score' };
+type ScorePreview = {
+  xml: string;
+  measureDurationSec: number;
+  loopMeasures: number;
+};
 
 export function Instrument({ locale, octave = false }: { locale: AppLocale; octave?: boolean }) {
   const value = useGameStore(state => state.settings.notationInstrumentId);
@@ -88,6 +100,8 @@ function PhraseChapter({ category, locale, open, onToggle, renderEntry }: {
 
 export function PhraseList({ locale, locked }: { locale: AppLocale; locked: boolean }) {
   const { t } = useTranslation(locale, 'game');
+  const session = useAuthStore(state => state.session);
+  const [scoreTick, setScoreTick] = useState(0);
   const [open, setOpen] = useState<Set<string>>(() => new Set(['05-major-7th']));
   const [categories, setCategories] = useState<LibraryCategory[] | null>(null);
   const [catalogFailed, setCatalogFailed] = useState(false);
@@ -102,105 +116,235 @@ export function PhraseList({ locale, locked }: { locale: AppLocale; locked: bool
     });
     return () => controller.abort();
   }, [catalogAttempt]);
-  const [preview, setPreview] = useState<Preview | null>(null);
-  const [score, setScore] = useState<{ xml: string; duration: number } | null>(null);
-  const [failure, setFailure] = useState<Preview | null>(null);
-  const request = useRef<AbortController | null>(null);
+  useEffect(() => {
+    if (!session) return;
+    let cancelled = false;
+    void syncRemoteHighScores().then(() => {
+      if (!cancelled) setScoreTick(value => value + 1);
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [session]);
+  const [listeningId, setListeningId] = useState<PhraseId | null>(null);
+  const [scoreId, setScoreId] = useState<PhraseId | null>(null);
+  const [score, setScore] = useState<ScorePreview | null>(null);
+  const [activeMeasure, setActiveMeasure] = useState(1);
+  const [failure, setFailure] = useState<{ id: PhraseId; kind: 'audio' | 'score' } | null>(null);
+  const listenRequest = useRef<AbortController | null>(null);
+  const scoreRequest = useRef<AbortController | null>(null);
   const audio = useRef<AudioBufferSourceNode | null>(null);
+  const audioCtx = useRef<AudioContext | null>(null);
+  const startedAt = useRef(0);
+  const loopSec = useRef(0);
   const dialog = useRef<HTMLDialogElement>(null);
+  const scoreHandle = useRef<EarTrainingChordOSMDScoreHandle>(null);
+  const playheadRaf = useRef<number | null>(null);
+  const scoreRef = useRef<ScorePreview | null>(null);
+  scoreRef.current = score;
 
-  const cancel = useCallback(() => {
-    request.current?.abort();
+  const stopPlayhead = useCallback(() => {
+    if (playheadRaf.current !== null) {
+      cancelAnimationFrame(playheadRaf.current);
+      playheadRaf.current = null;
+    }
+  }, []);
+  const stopListen = useCallback(() => {
+    listenRequest.current?.abort();
+    listenRequest.current = null;
     audio.current?.stop();
     audio.current = null;
+    audioCtx.current = null;
+    loopSec.current = 0;
+    setListeningId(null);
   }, []);
-  useEffect(() => cancel, [cancel]);
-  const close = useCallback(() => {
-    cancel();
-    setPreview(null);
+  const closeScore = useCallback(() => {
+    scoreRequest.current?.abort();
+    scoreRequest.current = null;
+    stopPlayhead();
+    setScoreId(null);
     setScore(null);
-  }, [cancel]);
-  const showScore = preview?.kind === 'score';
+    setActiveMeasure(1);
+  }, [stopPlayhead]);
+  const cancel = useCallback(() => {
+    stopListen();
+    closeScore();
+  }, [closeScore, stopListen]);
+  useEffect(() => cancel, [cancel]);
   useEffect(() => {
-    if (showScore) dialog.current?.showModal();
-  }, [showScore]);
+    const stopIfHidden = () => {
+      if (document.hidden) cancel();
+    };
+    document.addEventListener('visibilitychange', stopIfHidden);
+    window.addEventListener('pagehide', cancel);
+    return () => {
+      document.removeEventListener('visibilitychange', stopIfHidden);
+      window.removeEventListener('pagehide', cancel);
+    };
+  }, [cancel]);
+  useEffect(() => {
+    if (scoreId) dialog.current?.showModal();
+  }, [scoreId]);
 
-  const start = async (choice: Preview) => {
-    close();
+  const startListen = async (id: PhraseId) => {
+    stopListen();
     setFailure(null);
-    if (choice.id === preview?.id && choice.kind === preview.kind) return;
     const controller = new AbortController();
-    request.current = controller;
+    listenRequest.current = controller;
     const { signal } = controller;
-    setPreview(choice);
+    setListeningId(id);
     try {
-      const ctx = choice.kind === 'audio' ? unlockEarTrainingPhraseAudioContext() : null;
-      const material = await loadMaterial(choice.id, 160, 'preview', signal);
+      const ctx = unlockEarTrainingPhraseAudioContext();
+      const material = await loadMaterial(id, 160, 'preview', signal);
       if (signal.aborted) return;
-      if (typeof material === 'string') throw new Error();
+      if (!ctx || typeof material === 'string') throw new Error();
       const phrase = material.phrases[0];
-      if (choice.kind === 'score') {
-        const xml = await fetchEarTrainingMusicXml(phrase.music_xml_url ?? '');
-        if (!xml) throw new Error();
-        if (!signal.aborted) setScore({ xml: osmdBattlePhraseXml(xml), duration: 60 * material.stage.beats_per_measure / 160 });
-        return;
-      }
-      if (!ctx) throw new Error();
       const bytes = await fetchCachedFullAudioBuffer(toCdnProxyUrl(phrase.audio_url));
       if (signal.aborted) return;
       const buffer = await ctx.decodeAudioData(bytes.slice(0));
       if (signal.aborted) return;
+      const duration = Math.min(
+        buffer.duration,
+        libraryListenLoopSec(phrase.loop_duration_sec, material.stage.loop_measures, material.sectionMeasures),
+      );
+      if (!(duration > 0)) throw new Error();
       const source = ctx.createBufferSource();
       audio.current = source;
+      audioCtx.current = ctx;
+      loopSec.current = duration;
       source.buffer = buffer;
+      source.loop = true;
+      source.loopStart = 0;
+      source.loopEnd = duration;
       source.connect(ctx.destination);
-      source.onended = () => {
-        if (!signal.aborted) {
-          audio.current = null;
-          setPreview(null);
-        }
-      };
-      source.start(0, 0, phrase.loop_duration_sec / 2);
+      startedAt.current = ctx.currentTime;
+      source.start(0);
     } catch {
       if (signal.aborted) return;
-      close();
-      setFailure(choice);
+      stopListen();
+      setFailure({ id, kind: 'audio' });
+    }
+  };
+
+  const openScore = async (id: PhraseId) => {
+    setFailure(null);
+    if (listeningId !== id) void startListen(id);
+    scoreRequest.current?.abort();
+    const controller = new AbortController();
+    scoreRequest.current = controller;
+    const { signal } = controller;
+    setScoreId(id);
+    setScore(null);
+    setActiveMeasure(1);
+    try {
+      const material = await loadMaterial(id, 160, 'preview', signal);
+      if (signal.aborted) return;
+      if (typeof material === 'string') throw new Error();
+      const phrase = material.phrases[0];
+      const xml = await fetchEarTrainingMusicXml(phrase.music_xml_url ?? '');
+      if (!xml) throw new Error();
+      if (!signal.aborted) {
+        setScore({
+          xml: osmdBattlePhraseXml(xml),
+          measureDurationSec: 60 * material.stage.beats_per_measure / 160,
+          loopMeasures: material.stage.loop_measures,
+        });
+      }
+    } catch {
+      if (signal.aborted) return;
+      closeScore();
+      setFailure({ id, kind: 'score' });
     }
   };
 
   const rendered = useCallback((_index: number, _xml: string, state: string) => {
-    if (state === 'error') {
-      setFailure(preview);
-      close();
+    if (state === 'error' && scoreId) {
+      setFailure({ id: scoreId, kind: 'score' });
+      closeScore();
     }
-  }, [close, preview]);
+  }, [closeScore, scoreId]);
+
+  useEffect(() => {
+    if (!scoreId || !score || listeningId !== scoreId) {
+      stopPlayhead();
+      return;
+    }
+    const tick = () => {
+      const ctx = audioCtx.current;
+      const currentScore = scoreRef.current;
+      if (!ctx || !currentScore || loopSec.current <= 0) {
+        playheadRaf.current = requestAnimationFrame(tick);
+        return;
+      }
+      const timeline = libraryListenTimelineSec(ctx.currentTime - startedAt.current, loopSec.current);
+      const measure = libraryListenMeasureNumber(
+        timeline,
+        currentScore.measureDurationSec,
+        currentScore.loopMeasures,
+      );
+      setActiveMeasure(current => (current === measure ? current : measure));
+      scoreHandle.current?.syncPlayhead({
+        phraseTimelineSec: timeline,
+        activeMeasureNumber: measure,
+        animating: true,
+      });
+      playheadRaf.current = requestAnimationFrame(tick);
+    };
+    playheadRaf.current = requestAnimationFrame(tick);
+    return stopPlayhead;
+  }, [listeningId, score, scoreId, stopPlayhead]);
 
   const headingFor = (category: LibraryCategory) =>
     category.id === '05-major-7th' ? t('library.category') : categoryTitle(category, locale);
+  const jumpToCategory = (categoryId: string) => {
+    setOpen(previous => {
+      if (previous.has(categoryId)) return previous;
+      const next = new Set(previous);
+      next.add(categoryId);
+      return next;
+    });
+    document.getElementById('phrase-category-' + categoryId)?.scrollIntoView({ block: 'start' });
+  };
+  const jumpFromPointer = (event: React.PointerEvent<HTMLElement>) => {
+    if (!categories?.length) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const category = categories[categoryIndexAtOffset(event.clientY - rect.top, rect.height, categories.length)];
+    if (category) jumpToCategory(category.id);
+  };
+  const entryLabel = (id: PhraseId) =>
+    isAllLibraryPhrase(id) ? 'All' : String(Number(libraryPhraseInfo(id).number));
   const renderEntry = (id: PhraseId) => {
-          const playing = preview?.kind === 'audio' && preview.id === id;
+          const label = entryLabel(id);
+          const playing = listeningId === id;
           const dim = isPaidLibraryPhrase(id) && locked;
+          const best = highScoreLabel(scoreTick >= 0 ? readLocalHighScore(id) : null);
           return <div key={id} className="flex items-center gap-2 border-t border-slate-700 px-3 py-4 sm:px-5">
             <Link className={`flex min-h-12 flex-1 items-center gap-2 font-semibold hover:text-teal-200 ${dim ? 'text-slate-400' : ''}`}
               to={`/main/play/phrases/${id}?lang=${locale}`} onClick={() => {
                 cancel();
                 trackEvent('library_phrase_select', { phrase: id });
               }}>
-              {Number(libraryPhraseInfo(id).number)} {dim ? <LockKeyhole size={15} /> : <ChevronRight size={16} />}
+              <span className="min-w-0">
+                <span className="flex items-center gap-2">{label} {dim ? <LockKeyhole size={15} /> : <ChevronRight size={16} />}</span>
+                <span className="mt-1 block text-xs font-medium text-slate-400">
+                  {t('library.highScore')} {best.score} · {t('library.rank')} {best.rank}
+                </span>
+              </span>
             </Link>
-            <Link className={action} aria-label={`${t('library.practice')} · ${Number(libraryPhraseInfo(id).number)}`}
+            <Link className={action} aria-label={`${t('library.practice')} · ${label}`}
               to={`/main/play/phrases/${id}?lang=${locale}`} onClick={() => {
                 cancel();
                 trackEvent('library_phrase_select', { phrase: id });
               }}>
               <Play size={20} fill="currentColor" />
             </Link>
-            <button className={action} aria-label={`${t(playing ? 'library.stop' : 'library.listen')} · ${Number(libraryPhraseInfo(id).number)}`}
-              onClick={() => void start({ id, kind: 'audio' })}>
+            <button className={action} aria-label={`${t(playing ? 'library.stop' : 'library.listen')} · ${label}`}
+              onClick={() => {
+                if (playing) stopListen();
+                else void startListen(id);
+              }}>
               {playing ? <Square size={16} fill="currentColor" /> : <Ear size={20} />}
             </button>
-            <button className={action} aria-label={`${t('library.score')} · ${Number(libraryPhraseInfo(id).number)}`}
-              onClick={() => void start({ id, kind: 'score' })}><Music2 size={20} /></button>
+            <button className={action} aria-label={`${t('library.score')} · ${label}`}
+              onClick={() => void openScore(id)}><Music2 size={20} /></button>
           </div>;
   };
 
@@ -220,32 +364,49 @@ export function PhraseList({ locale, locked }: { locale: AppLocale; locked: bool
             return next;
           })} renderEntry={renderEntry} />)}
       </div>
-      <nav className="sticky top-0 flex max-h-[calc(100dvh-8rem)] w-6 shrink-0 flex-col overflow-y-auto scrollbar-hidden"
-        aria-label={t('library.plan')}>
+      <nav className="sticky top-0 flex h-[calc(100dvh-8rem)] w-6 shrink-0 touch-none flex-col overflow-hidden"
+        aria-label={t('library.plan')}
+        onPointerDown={event => {
+          event.currentTarget.setPointerCapture(event.pointerId);
+          jumpFromPointer(event);
+        }}
+        onPointerMove={event => {
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) jumpFromPointer(event);
+        }}>
         {categories.map((category, index) =>
-          <button key={category.id} aria-label={headingFor(category)} title={headingFor(category)}
-            className="min-h-8 w-6 shrink-0 font-bold text-teal-200"
-            onClick={() => {
-              setOpen(previous => new Set(previous).add(category.id));
-              document.getElementById('phrase-category-' + category.id)?.scrollIntoView({ block: 'start' });
-            }}>{index + 1}</button>)}
+          <button key={category.id} type="button" aria-label={headingFor(category)} title={headingFor(category)}
+            className="min-h-0 w-6 flex-1 font-bold text-teal-200"
+            onClick={() => jumpToCategory(category.id)}>{index + 1}</button>)}
       </nav>
     </div>}
-    {failure && <button className="mt-4 rounded-lg border border-amber-300 p-3 text-amber-200" onClick={() => void start(failure)}>
+    {failure && <button className="mt-4 rounded-lg border border-amber-300 p-3 text-amber-200" onClick={() => {
+      if (failure.kind === 'audio') void startListen(failure.id);
+      else void openScore(failure.id);
+    }}>
       {t('library.error')} · {t('library.retry')}
     </button>}
-    {showScore && <dialog ref={dialog} onCancel={close} aria-label={t('library.score')}
+    {scoreId && <dialog ref={dialog} onCancel={closeScore} aria-label={t('library.score')}
       className="m-auto w-[94vw] max-w-5xl rounded-2xl bg-slate-900 p-4 text-white backdrop:bg-black/75 scrollbar-hidden">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <strong>{t('library.previewCaption', { id: libraryPhraseInfo(preview.id).number })}</strong>
+        <strong>{isAllLibraryPhrase(scoreId) ? 'All' : t('library.previewCaption', { id: libraryPhraseInfo(scoreId).number })}</strong>
         <Instrument locale={locale} octave />
-        <button aria-label={t('library.close')} onClick={close} className={action}><X /></button>
+        <button className={action} aria-label={`${t(listeningId === scoreId ? 'library.stop' : 'library.listen')} · ${isAllLibraryPhrase(scoreId) ? 'All' : libraryPhraseInfo(scoreId).number}`}
+          onClick={() => {
+            if (listeningId === scoreId) stopListen();
+            else void startListen(scoreId);
+          }}>
+          {listeningId === scoreId ? <Square size={16} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
+        </button>
+        <button aria-label={t('library.close')} onClick={closeScore} className={action}><X /></button>
       </div>
       <div className="relative h-[52dvh]">
         {score ? <Suspense fallback={t('library.loading')}>
-          <Score musicXmlText={score.xml} activeMeasureNumber={1} measureDurationSec={score.duration}
-            scrollActive={false} renderKeyValue={0} isEnglishCopy={locale !== 'ja'} locale={locale}
-            manualScrollEnabled fillParent onRenderState={rendered} />
+          <Score ref={scoreHandle} musicXmlText={score.xml} activeMeasureNumber={activeMeasure}
+            measureDurationSec={score.measureDurationSec} playheadAnimating={listeningId === scoreId}
+            scrollActive renderKeyValue={0} isEnglishCopy={locale !== 'ja'} locale={locale}
+            useImperativePlayhead manualScrollEnabled={listeningId !== scoreId}
+            scrollLayout={OSMD_SCROLL_LAYOUT_PRECISION}
+            fillParent onRenderState={rendered} />
         </Suspense> : t('library.loading')}
       </div>
     </dialog>}

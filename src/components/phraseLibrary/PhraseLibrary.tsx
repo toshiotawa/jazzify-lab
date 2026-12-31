@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Check } from 'lucide-react';
+import { ArrowLeft, Check, Info } from 'lucide-react';
 import GameHeader from '@/components/ui/GameHeader';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
@@ -12,10 +12,11 @@ import { isBillingEntitlementPremium } from '@/utils/membershipDisplay';
 import { categoryTitle, loadCategories, loadMaterial } from './material';
 import { Instrument, PhraseList } from './PhraseList';
 import {
-  accuracy, accuracyPercent, combineGrades, keys, offerCopyKey, practiceStage, resolveOfferRegion, resultHeadline, tempos,
-  isLibraryPhraseId, isPaidLibraryPhrase, libraryPhraseInfo, stageCategoryTitle,
+  accuracy, accuracyPercent, combineGrades, isRankingChallengeRun, keys, offerCopyKey, practiceStage, rankingChallengeBpm, resolveOfferRegion, resultHeadline, tempos,
+  isAllLibraryPhrase, isLibraryPhraseId, isPaidLibraryPhrase, libraryPhraseInfo, stageCategoryTitle,
   type Grade, type LibraryRun, type Material, type PhraseId,
 } from './practice';
+import { recordLibraryHighScore } from './highScore';
 
 const Game = lazy(() => import('@/components/earTraining/EarTrainingChordOSMDScreen'));
 const root = '/main/play/phrases';
@@ -52,6 +53,8 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
   const [attempt, setAttempt] = useState(0);
   const [prior, setPrior] = useState(empty);
   const [result, setResult] = useState({ grade: empty, completed: false });
+  const [challenge, setChallenge] = useState(false);
+  const [challengeInfo, setChallengeInfo] = useState(false);
   const listUrl = `${root}?lang=${locale}`;
   const openLogin = () => {
     const params = new URLSearchParams(location.search);
@@ -98,21 +101,32 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
     return () => controller.abort();
   }, [attempt, id, requestBpm, token]);
 
-  const stage = useMemo(() => typeof resource === 'string' || !id ? null : practiceStage(resource, selected, id),
-    [resource, selected, id]);
+  const isAll = Boolean(id && isAllLibraryPhrase(id));
+  const activeSelected = useMemo(
+    () => (isAll ? [selected[0] ?? 0] : selected),
+    [isAll, selected],
+  );
+  const stage = useMemo(() => typeof resource === 'string' || !id ? null : practiceStage(resource, activeSelected, id),
+    [resource, activeSelected, id]);
   const run = useMemo<LibraryRun>(() => ({
     rounds,
-    detail: `${selected.length === 12 ? t('library.all') : keys.filter((_, i) => selected.includes(i)).join(' · ')} · ${bpm} BPM · ×${Number.isFinite(rounds) ? rounds : '∞'}`,
+    sectionMeasures: typeof resource !== 'string' ? resource.sectionMeasures : undefined,
+    detail: `${activeSelected.length === 12 ? t('library.all') : keys.filter((_, i) => activeSelected.includes(i)).join(' · ')} · ${bpm} BPM · ×${Number.isFinite(rounds) ? rounds : '∞'}`,
     onStart: () => trackEvent('library_practice_start', { phrase: id ?? '', bpm }),
     onFinish: (grade, completed) => {
-      setResult({ grade: combineGrades(prior, grade), completed });
+      const combined = combineGrades(prior, grade);
+      setResult({ grade: combined, completed });
       setPage('result');
       if (completed && demoFirst) trackEvent('library_demo_response');
-      if (completed && (selected.length === 12 || continuingDemo)) {
+      if (completed && (activeSelected.length === 12 || continuingDemo)) {
         trackEvent('library_twelve_keys_complete', { phrase: id ?? '' });
       }
+      if (challenge && completed && id && isRankingChallengeRun(bpm, activeSelected.length, isAll)) {
+        void recordLibraryHighScore(id, combined, Boolean(session));
+        trackEvent('library_high_score_challenge', { phrase: id, correct: combined.correct });
+      }
     },
-  }), [bpm, continuingDemo, demoFirst, id, prior, rounds, selected, t]);
+  }), [activeSelected, bpm, challenge, continuingDemo, demoFirst, id, isAll, prior, resource, rounds, session, t]);
 
   const [catalogCategoryTitle, setCatalogCategoryTitle] = useState('');
   useEffect(() => {
@@ -129,11 +143,14 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
   const phraseHeading = () => {
     if (!id) return '';
     const info = libraryPhraseInfo(id);
+    const category = info.category === '05-major-7th'
+      ? t('library.category')
+      : catalogCategoryTitle || (typeof resource !== 'string'
+        ? stageCategoryTitle(resource.stage, locale)
+        : t('library.plan'));
+    if (info.isAll) return category + ' · All';
     const number = String(Number(info.number));
     if (info.category === '05-major-7th') return t('library.phraseTitle', { id: number });
-    const category = catalogCategoryTitle || (typeof resource !== 'string'
-      ? stageCategoryTitle(resource.stage, locale)
-      : t('library.plan'));
     return category + ' · ' + t('library.phrase', { id: number });
   };
 
@@ -148,16 +165,24 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
     </Suspense>;
   }
   const locked = !session || !entitled(billing);
-  const start = () => {
+  const beginRun = (ranking: boolean) => {
+    const nextBpm = ranking ? rankingChallengeBpm : bpm;
+    setChallenge(ranking);
     setPrior(empty);
-    if (requestBpm !== bpm || (id !== undefined && isPaidLibraryPhrase(id))) {
+    if (ranking) {
+      setBpm(rankingChallengeBpm);
+      setRounds(1);
+      if (!isAll) setSelected(all);
+    }
+    if (requestBpm !== nextBpm || (id !== undefined && isPaidLibraryPhrase(id))) {
       setResource('loading');
-      setRequestBpm(bpm);
+      setRequestBpm(nextBpm);
       setAttempt(value => value + 1);
     }
     setPage('game');
   };
-  const retry = () => start();
+  const start = () => beginRun(false);
+  const retry = () => beginRun(challenge);
   const offerKey = offerCopyKey(resolveOfferRegion({
     billingCurrency: billing?.billing_currency,
     geoCountry,
@@ -184,6 +209,8 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
         <p className="text-sm text-slate-300">{t('library.accuracy')}</p>
         <p className="text-5xl font-bold text-teal-200">{accuracy(result.grade) ?? t('library.ungraded')}</p>
         {result.grade.judged > 0 && <p>{result.grade.correct} / {result.grade.judged}</p>}
+        {result.completed && result.grade.judged > 0 && <p>{t('library.rank')} {resultHeadline(accuracyPercent(result.grade))}</p>}
+        {challenge && result.completed && result.grade.judged > 0 && <p>{t('library.highScore')} {result.grade.correct}</p>}
       </div>
       {demoFirst && result.completed && <button className={primary} onClick={() => {
         setPrior(result.grade);
@@ -197,13 +224,17 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
       <div>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-bold">{t('library.key')}</h2>
-          <button className="flex items-center gap-1 text-teal-200" onClick={() => setSelected(all)}>
-            {selected.length === 12 && <Check size={16} />} {t('library.all')}
+          <button type="button" disabled={isAll}
+            className="flex items-center gap-1 text-teal-200 disabled:cursor-not-allowed disabled:opacity-40"
+            onClick={() => { if (!isAll) setSelected(all); }}>
+            {!isAll && activeSelected.length === 12 && <Check size={16} />} {t('library.all')}
           </button>
         </div>
         <div className="grid grid-cols-6 gap-2">
-          {keys.map((key, index) => <button key={key} type="button" className={chip} aria-pressed={selected.includes(index)}
-            onClick={() => setSelected(selected.includes(index) ? selected.filter(item => item !== index) : [...selected, index])}>
+          {keys.map((key, index) => <button key={key} type="button" className={chip} aria-pressed={activeSelected.includes(index)}
+            onClick={() => setSelected(isAll
+              ? [index]
+              : (selected.includes(index) ? selected.filter(item => item !== index) : [...selected, index]))}>
             {key}
           </button>)}
         </div>
@@ -223,6 +254,15 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
       </label>
       <Instrument locale={locale} octave />
       <button className={primary} disabled={!selected.length} onClick={start}>{t('library.practice')}</button>
+      <div className="flex items-center gap-2">
+        <button className={`${secondary} flex-1`} onClick={() => beginRun(true)}>{t('library.challenge')}</button>
+        <button type="button" className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-slate-600 text-teal-200"
+          aria-label={t('library.challengeInfo')} aria-expanded={challengeInfo}
+          onClick={() => setChallengeInfo(value => !value)}>
+          <Info size={20} />
+        </button>
+      </div>
+      {challengeInfo && <p className="text-sm text-slate-300">{t('library.challengeInfo')}</p>}
     </>;
   };
 

@@ -1,0 +1,148 @@
+import XCTest
+@testable import Jazzify
+
+final class PhraseLibraryOfflineStoreTests: XCTestCase {
+    private var root: URL!
+    private var bundleRoot: URL!
+    private var downloadsRoot: URL!
+
+    private let bundledURL = "https://cdn.example.com/p01_k01_c.mp3"
+    private let downloadedURL = "https://cdn.example.com/p02_k01_c.mp3"
+    private let remoteURL = "https://cdn.example.com/p03_k01_c.mp3"
+
+    override func setUpWithError() throws {
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("PhraseLibraryOfflineStoreTests-" + UUID().uuidString)
+        bundleRoot = root.appendingPathComponent("bundle", isDirectory: true)
+        downloadsRoot = root.appendingPathComponent("downloads", isDirectory: true)
+        try FileManager.default.createDirectory(at: bundleRoot.appendingPathComponent("files"), withIntermediateDirectories: true)
+        let name = PhraseLibraryOfflineStore.fileName(for: bundledURL)
+        try Data("bundled".utf8).write(to: bundleRoot.appendingPathComponent("files").appendingPathComponent(name))
+        let manifest: [String: Any] = [
+            "files": [bundledURL: name],
+            "materials": ["01": ["160": ["stage": ["bpm": 160], "phrases": [["audio_url": bundledURL]]]]]
+        ]
+        try JSONSerialization.data(withJSONObject: manifest).write(to: bundleRoot.appendingPathComponent("manifest.json"))
+    }
+
+    override func tearDownWithError() throws {
+        try? FileManager.default.removeItem(at: root)
+    }
+
+    private func makeStore() -> PhraseLibraryOfflineStore {
+        PhraseLibraryOfflineStore(bundleRoot: bundleRoot, downloadsRoot: downloadsRoot)
+    }
+
+    func testBundledFileResolvesByExactURL() throws {
+        let store = makeStore()
+        let local = store.localFileURL(for: URL(string: bundledURL)!)
+        XCTAssertNotNil(local)
+        XCTAssertEqual(try String(contentsOf: local!, encoding: .utf8), "bundled")
+        XCTAssertTrue(store.isBundled(urlString: bundledURL))
+        // バージョン違いの URL は同梱扱いにしない
+        XCTAssertNil(store.localFileURL(for: URL(string: bundledURL + "?v=2")!))
+        XCTAssertNil(store.localFileURL(for: URL(string: remoteURL)!))
+        XCTAssertNil(store.localFileURL(for: local!))
+    }
+
+    func testDownloadedFileResolvesAndPersistsAcrossInstances() throws {
+        let store = makeStore()
+        try store.writeDownloadedFile(Data("downloaded".utf8), for: downloadedURL)
+        store.recordDownload(phrase: "02", urls: [downloadedURL])
+        let local = store.localFileURL(for: URL(string: downloadedURL)!)
+        XCTAssertEqual(try String(contentsOf: local!, encoding: .utf8), "downloaded")
+
+        let reopened = makeStore()
+        XCTAssertEqual(reopened.downloadedURLs(phrase: "02"), [downloadedURL])
+        XCTAssertTrue(reopened.downloadedFileExists(for: downloadedURL))
+        XCTAssertNotNil(reopened.localFileURL(for: URL(string: downloadedURL)!))
+    }
+
+    func testChangedURLIsTreatedAsNotDownloaded() throws {
+        let store = makeStore()
+        let old = "https://cdn.example.com/p05_v12.mp3"
+        let new = "https://cdn.example.com/p05_v13.mp3"
+        try store.writeDownloadedFile(Data("old".utf8), for: old)
+        store.recordDownload(phrase: "05-major-7th-p05", urls: [old])
+        XCTAssertTrue(store.allAvailable([old]))
+        XCTAssertFalse(store.allAvailable([new]))
+        XCTAssertNil(store.localFileURL(for: URL(string: new)!))
+    }
+
+    func testBundledTakesPrecedenceOverDownloaded() throws {
+        let store = makeStore()
+        try store.writeDownloadedFile(Data("downloaded-copy".utf8), for: bundledURL)
+        let local = store.localFileURL(for: URL(string: bundledURL)!)
+        XCTAssertEqual(try String(contentsOf: local!, encoding: .utf8), "bundled")
+        XCTAssertTrue(local!.path.hasPrefix(bundleRoot.path))
+    }
+
+    func testRemoveDownloadDeletesOnlyUnusedFiles() throws {
+        let store = makeStore()
+        let shared = "https://cdn.example.com/shared.mp3"
+        let only = "https://cdn.example.com/only.mp3"
+        try store.writeDownloadedFile(Data("s".utf8), for: shared)
+        try store.writeDownloadedFile(Data("o".utf8), for: only)
+        store.recordDownload(phrase: "a", urls: [shared, only])
+        store.recordDownload(phrase: "b", urls: [shared])
+        store.removeDownload(phrase: "a")
+        XCTAssertNil(store.downloadedURLs(phrase: "a"))
+        XCTAssertFalse(store.downloadedFileExists(for: only))
+        XCTAssertTrue(store.downloadedFileExists(for: shared))
+        store.removeDownload(phrase: "b")
+        XCTAssertFalse(store.downloadedFileExists(for: shared))
+    }
+
+    func testStoredMaterialPrefersBundledAndFallsBackToSaved() throws {
+        let store = makeStore()
+        let bundled = store.storedMaterialData(phrase: "01", bpm: 160)
+        XCTAssertNotNil(bundled)
+        XCTAssertEqual(PhraseLibraryOfflineStore.assetURLs(inMaterial: bundled!), [bundledURL])
+        XCTAssertNil(store.storedMaterialData(phrase: "01", bpm: 120))
+
+        let saved = Data(#"{"phrases":[{"audio_url":"https://cdn.example.com/a.mp3","music_xml_url":"https://cdn.example.com/a.musicxml"}]}"#.utf8)
+        store.storeMaterialData(saved, phrase: "07-m7b5-p01", bpm: 200)
+        let reopened = makeStore()
+        XCTAssertEqual(reopened.storedMaterialData(phrase: "07-m7b5-p01", bpm: 200), saved)
+        XCTAssertEqual(
+            PhraseLibraryOfflineStore.assetURLs(inMaterial: saved),
+            ["https://cdn.example.com/a.mp3", "https://cdn.example.com/a.musicxml"]
+        )
+    }
+
+    func testCatalogCacheRoundTrip() throws {
+        let store = makeStore()
+        XCTAssertNil(store.cachedCatalogData(name: "catalog"))
+        let data = Data(#"{"categories":[]}"#.utf8)
+        store.cacheCatalogData(data, name: "catalog")
+        XCTAssertEqual(makeStore().cachedCatalogData(name: "catalog"), data)
+    }
+
+    func testOnPlayCacheFallsBackAfterOfflineStore() throws {
+        // 同梱・ダウンロードにない URL は nil を返し、呼び出し側が再生時キャッシュ → CDN に進む。
+        let store = makeStore()
+        XCTAssertNil(store.localFileURL(forRemoteString: "  " + remoteURL + " "))
+        let cache = RemoteAudioFileCache(subdirectory: "PhraseLibraryOfflineStoreTests-" + UUID().uuidString)
+        XCTAssertNil(cache.cachedLocalFileURLIfPresent(for: URL(string: remoteURL)!))
+    }
+
+    func testAppBundleContainsMajor7thPhrase1AndIndex() throws {
+        let store = PhraseLibraryOfflineStore.shared
+        for tempo in PhraseLibraryOfflineStore.tempos {
+            let data = try XCTUnwrap(store.storedMaterialData(phrase: "01", bpm: tempo), "missing bundled material \(tempo)")
+            let urls = PhraseLibraryOfflineStore.assetURLs(inMaterial: data)
+            XCTAssertEqual(urls.count, 24, "tempo \(tempo)")
+            XCTAssertTrue(store.allBundled(urls), "tempo \(tempo)")
+        }
+        let index = try XCTUnwrap(PhraseLibraryBundledIndex.index)
+        XCTAssertEqual(index.categories.count, 19)
+        XCTAssertEqual(index.categories.first?.id, "05-major-7th")
+        XCTAssertEqual(index.phrases.values.reduce(0) { $0 + $1.count }, 318)
+        XCTAssertEqual(index.phrases["05-major-7th"]?.first, "01")
+    }
+
+    @MainActor
+    func testDownloadStateForBundledPhrase() throws {
+        let manager = PhraseLibraryDownloadManager(store: .shared)
+        XCTAssertEqual(manager.state(for: .first), .bundled)
+    }
+}

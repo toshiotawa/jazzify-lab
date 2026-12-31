@@ -11,8 +11,12 @@ import {
   practiceStage,
   resolveOfferRegion,
   responseTargets,
+  isRankingChallengeRun,
   resultHeadline,
+  scoreRank,
   tempos,
+  isLibraryPhraseId, isPaidLibraryPhrase, libraryPhraseInfo,
+  libraryListenLoopSec, libraryListenMeasureNumber, libraryListenTimelineSec,
 } from './practice';
 
 const phrase = (order_index: number): EarTrainingPhrase => ({
@@ -85,15 +89,25 @@ describe('phrase library practice', () => {
     expect(accuracy({ correct: 0, judged: 8 })).toBe('0%');
     expect(accuracy({ correct: 8, judged: 8 })).toBe('100%');
     expect(accuracyPercent({ correct: 6, judged: 140 })).toBe(4);
-    expect(resultHeadline(100)).toBe('Perfect!');
-    expect(resultHeadline(90)).toBe('Perfect!');
-    expect(resultHeadline(89)).toBe('Great!');
-    expect(resultHeadline(70)).toBe('Great!');
-    expect(resultHeadline(69)).toBe('Good!');
-    expect(resultHeadline(40)).toBe('Good!');
-    expect(resultHeadline(4)).toBe('Nice try!');
-    expect(resultHeadline(0)).toBe('Keep going!');
+    expect(resultHeadline(100)).toBe('S');
+    expect(resultHeadline(99)).toBe('A');
+    expect(resultHeadline(80)).toBe('A');
+    expect(resultHeadline(79)).toBe('B');
+    expect(resultHeadline(60)).toBe('B');
+    expect(resultHeadline(59)).toBe('C');
+    expect(resultHeadline(40)).toBe('C');
+    expect(resultHeadline(39)).toBe('D');
+    expect(resultHeadline(20)).toBe('D');
+    expect(resultHeadline(19)).toBe('E');
+    expect(resultHeadline(0)).toBe('E');
     expect(resultHeadline(null)).toBe('Complete!');
+    expect(scoreRank(100)).toBe('S');
+    expect(scoreRank(80)).toBe('A');
+    expect(scoreRank(0)).toBe('E');
+    expect(isRankingChallengeRun(120, 12, false)).toBe(true);
+    expect(isRankingChallengeRun(160, 12, false)).toBe(false);
+    expect(isRankingChallengeRun(120, 1, false)).toBe(false);
+    expect(isRankingChallengeRun(120, 1, true)).toBe(true);
     expect(combineGrades({ correct: 0, judged: 0 }, { correct: 3, judged: 4 })).toEqual({ correct: 3, judged: 4 });
   });
 
@@ -108,5 +122,40 @@ describe('phrase library practice', () => {
     expect(resolveOfferRegion({ geoCountry: 'US' })).toBe('overseas');
     expect(resolveOfferRegion({})).toBe('unknown');
     expect(offerCopyKey('unknown')).toBe('library.offerUnknown');
+  });
+
+  it('supports category All entries with single-key restriction and per-section response scoring', () => {
+    expect(isLibraryPhraseId('05-major-7th-all')).toBe(true);
+    expect(isLibraryPhraseId('14-1625-4bar-all')).toBe(true);
+    expect(isLibraryPhraseId('13-unknown-all')).toBe(false);
+    expect(isPaidLibraryPhrase('05-major-7th-all')).toBe(true);
+    expect(libraryPhraseInfo('05-major-7th-all')).toEqual({
+      category: '05-major-7th', number: 'all', isAll: true,
+    });
+
+    const targets = Array.from({ length: 12 }, (_, i) => ({ measureNumber: i + 1 }));
+    expect(responseTargets(targets, 64, 4).map(t => t.measureNumber)).toEqual([3, 4, 7, 8, 11, 12]);
+    expect(responseTargets(targets, 90, 6).map(t => t.measureNumber)).toEqual([4, 5, 6, 10, 11, 12]);
+    expect(responseTargets(targets, 120, 8).map(t => t.measureNumber)).toEqual([5, 6, 7, 8]);
+
+    const phrases = Array.from({ length: 12 }, (_, order_index) => ({
+      id: 'p' + order_index, stage_id: 's', order_index, title: String(order_index),
+      audio_url: 'a', music_xml_url: 'x', loop_duration_sec: 96, audio_duration_sec: 96, note_count: 0,
+    }));
+    const stage = { id: 's', slug: 'phrase-library-all-v1-160-05-major-7th', title: 'Major 7th All', bpm: 160, loop_measures: 64 } as never;
+    const built = practiceStage({ stage, phrases, sectionMeasures: 4 }, [2, 5, 9], '05-major-7th-all');
+    expect(built.phrases).toHaveLength(1);
+    expect(built.phrases?.[0].title).toBe('D');
+    expect(built.title).toBe('Major 7th · All');
+  });
+
+  it('loops the listen clip and maps wrapped time onto the score measure', () => {
+    expect(libraryListenLoopSec(6, 4)).toBe(3);
+    expect(libraryListenLoopSec(96, 64, 4)).toBe(3);
+    expect(libraryListenTimelineSec(3.2, 3)).toBeCloseTo(0.2);
+    expect(libraryListenTimelineSec(0, 3)).toBe(0);
+    expect(libraryListenMeasureNumber(0, 1.5, 4)).toBe(1);
+    expect(libraryListenMeasureNumber(1.5, 1.5, 4)).toBe(2);
+    expect(libraryListenMeasureNumber(2.9, 1.5, 2)).toBe(2);
   });
 });
