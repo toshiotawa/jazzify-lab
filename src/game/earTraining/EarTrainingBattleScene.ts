@@ -2400,6 +2400,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
         hammer.destroy();
         this.flashPlayer();
         this.showImpactBurst(anchors.player.x, anchors.player.bodyY, 0xfb7185, false);
+        this.showEnemyDamageText(command.damage, anchors.player);
         this.callbacks.onEffectImpact(command.id);
         this.knockCharacter('player', -28, 180);
       },

@@ -189,6 +189,38 @@ describe('scheduleEarTrainingBattleEffect osmdHammer', () => {
     );
     expect(hammerVisuals.length).toBeGreaterThanOrEqual(1);
     expect(scheduleImpact).toHaveBeenCalledWith(7, 500);
+    expect(runtime.damageTexts).toHaveLength(0);
+  });
+
+  it('shows player damage text only when the hammer command includes damage', () => {
+    vi.useFakeTimers();
+    const width = 390;
+    const height = 844;
+    const runtime = createTestRuntime(width, height);
+    const anchors = getBattleAnchors(width, height, baseSnapshot);
+
+    scheduleEarTrainingBattleEffect({
+      runtime,
+      snapshot: baseSnapshot,
+      anchors,
+      width,
+      height,
+      playerTimers: createCharacterMotionTimers(),
+      enemyTimers: createCharacterMotionTimers(),
+      onDirty: () => undefined,
+      onImpact: vi.fn(),
+      scheduleImpact: vi.fn(),
+    }, {
+      id: 8,
+      kind: 'osmdHammer',
+      travelDurationSec: 0.2,
+      damage: 1,
+    });
+
+    vi.advanceTimersByTime(200);
+    expect(runtime.damageTexts).toHaveLength(1);
+    expect(runtime.damageTexts[0]?.text).toBe('-1');
+    vi.useRealTimers();
   });
 });
 

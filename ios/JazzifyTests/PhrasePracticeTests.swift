@@ -242,4 +242,51 @@ final class PhrasePracticeTests: XCTestCase {
         XCTAssertFalse(PhrasePractice.inResponse(measure: 9, measures: 90, sectionMeasures: 6))
         XCTAssertTrue(PhrasePractice.inResponse(measure: 10, measures: 90, sectionMeasures: 6))
     }
+
+    func testFiniteLibraryCombatHpKeepsBothSidesAtLeastOne() {
+        XCTAssertEqual(PhrasePractice.combatMaxHp(questionCount: 8, laps: 1), 9)
+        XCTAssertEqual(PhrasePractice.combatMaxHp(questionCount: 8, laps: 2), 17)
+        XCTAssertNil(PhrasePractice.combatMaxHp(questionCount: 8, laps: 0))
+        XCTAssertNil(PhrasePractice.combatMaxHp(questionCount: nil, laps: 1))
+        XCTAssertNil(PhrasePractice.combatMaxHp(questionCount: 0, laps: 1))
+        XCTAssertEqual(PhrasePractice.combatHp(maxHp: 9, damageTaken: 8), 1)
+
+        let perfect = PhrasePractice.combatHpFromGrade(
+            maxHp: 9, settledHits: 0, settledJudged: 0, currentHits: 8, currentJudged: 8
+        )
+        XCTAssertEqual(perfect?.playerHp, 9)
+        XCTAssertEqual(perfect?.enemyHp, 1)
+
+        let missed = PhrasePractice.combatHpFromGrade(
+            maxHp: 9, settledHits: 0, settledJudged: 0, currentHits: 0, currentJudged: 8
+        )
+        XCTAssertEqual(missed?.playerHp, 1)
+        XCTAssertEqual(missed?.enemyHp, 9)
+
+        let midRun = PhrasePractice.combatHpFromGrade(
+            maxHp: 17, settledHits: 6, settledJudged: 8, currentHits: 2, currentJudged: 4
+        )
+        XCTAssertEqual(midRun?.playerHp, 13)
+        XCTAssertEqual(midRun?.enemyHp, 9)
+        XCTAssertNil(PhrasePractice.combatHpFromGrade(
+            maxHp: nil, settledHits: 1, settledJudged: 1, currentHits: 0, currentJudged: 0
+        ))
+    }
+
+    func testSettlingAKeyThenClearingRuntimeDoesNotDoubleCountHp() {
+        let beforeSettle = PhrasePractice.combatHpFromGrade(
+            maxHp: 9, settledHits: 0, settledJudged: 0, currentHits: 3, currentJudged: 4
+        )
+        let afterSettle = PhrasePractice.combatHpFromGrade(
+            maxHp: 9, settledHits: 3, settledJudged: 4, currentHits: 0, currentJudged: 0
+        )
+        XCTAssertEqual(beforeSettle?.playerHp, afterSettle?.playerHp)
+        XCTAssertEqual(beforeSettle?.enemyHp, afterSettle?.enemyHp)
+
+        let retriedKey = PhrasePractice.combatHpFromGrade(
+            maxHp: 9, settledHits: 3, settledJudged: 4, currentHits: 0, currentJudged: 0
+        )
+        XCTAssertEqual(retriedKey?.playerHp, 8)
+        XCTAssertEqual(retriedKey?.enemyHp, 6)
+    }
 }

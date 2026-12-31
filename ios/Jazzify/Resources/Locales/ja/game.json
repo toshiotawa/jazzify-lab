@@ -531,6 +531,7 @@
   "library.plan": "フレーズライブラリ",
   "library.challenge": "ハイスコア挑戦",
   "library.challengeInfo": "ハイスコア挑戦は BPM 120・すべてのキーで行います。正解数が記録され、ライブラリにハイスコアとランクが表示されます。ランクは 100% が S、80–99% が A、60–79% が B、40–59% が C、20–39% が D、0–19% が E です。",
+  "library.challengeInfoLabel": "ハイスコア挑戦の説明",
   "library.highScore": "ハイスコア",
   "library.practice": "練習する",
   "library.rank": "ランク",

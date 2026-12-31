@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Info } from 'lucide-react';
 import GameHeader from '@/components/ui/GameHeader';
@@ -58,6 +58,7 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
   const [result, setResult] = useState({ grade: empty, completed: false });
   const [challenge, setChallenge] = useState(false);
   const [challengeInfo, setChallengeInfo] = useState(false);
+  const challengeInfoTitleId = useId();
   const listUrl = `${root}?lang=${locale}`;
   const openLogin = () => {
     const params = new URLSearchParams(location.search);
@@ -82,6 +83,15 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
   useEffect(() => {
     void ensureCountry();
   }, [ensureCountry]);
+
+  useEffect(() => {
+    if (!challengeInfo) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setChallengeInfo(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [challengeInfo]);
 
   useEffect(() => {
     if (!token) {
@@ -281,12 +291,11 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
       <div className="flex items-center gap-2">
         <button className={`${secondary} flex-1`} onClick={() => beginRun(true)}>{t('library.challenge')}</button>
         <button type="button" className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-slate-600 text-teal-200"
-          aria-label={t('library.challengeInfo')} aria-expanded={challengeInfo}
-          onClick={() => setChallengeInfo(value => !value)}>
+          aria-label={t('library.challengeInfoLabel')} aria-haspopup="dialog" aria-expanded={challengeInfo}
+          onClick={() => setChallengeInfo(true)}>
           <Info size={20} />
         </button>
       </div>
-      {challengeInfo && <p className="text-sm text-slate-300">{t('library.challengeInfo')}</p>}
     </>;
   };
 
@@ -304,6 +313,28 @@ function LibraryPage({ id, demo }: { id?: PhraseId; demo: boolean }) {
     <div className={`flex-1 overflow-y-auto${id ? ' scrollbar-hidden' : ''}`}>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6">{renderContent()}</div>
     </div>
+    {challengeInfo && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
+        <button
+          type="button"
+          className="absolute inset-0"
+          aria-label={t('library.close')}
+          onClick={() => setChallengeInfo(false)}
+        />
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={challengeInfoTitleId}
+          className="relative w-full max-w-md rounded-xl border border-slate-600 bg-slate-900 p-6 text-white shadow-xl"
+        >
+          <h2 id={challengeInfoTitleId} className="text-lg font-bold">{t('library.challenge')}</h2>
+          <p className="mt-3 text-sm leading-6 text-slate-300">{t('library.challengeInfo')}</p>
+          <button type="button" className={`${primary} mt-6`} onClick={() => setChallengeInfo(false)}>
+            {t('library.close')}
+          </button>
+        </div>
+      </div>
+    )}
   </main>;
 }
 

@@ -82,6 +82,11 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     private var libraryProgress = PhraseLibraryProgress()
     private var libraryResume = false
     private var libraryEnded = false
+    private var libraryMaxHp: Int?
+
+    private var libraryFiniteCombat: Bool {
+        library != nil && (library?.settings.laps ?? 0) >= 1
+    }
 
     private var usesOsmdAutoCombat: Bool {
         library == nil && EarTrainingOsmdCombatStats.usesAutoCombat(stage: stage, hasTutorial: tutorialHooks != nil)
@@ -572,6 +577,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         lobbyPreloadTask?.cancel()
         lobbyAssetsReady = false
         lobbyFailed = false
+        libraryMaxHp = nil
         scoreState = nil
         phraseRunId += 1
         lobbyPreloadTask = Task { @MainActor [weak self] in
@@ -595,10 +601,44 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             guard let cached = self.musicXMLCache[Self.musicXmlCacheKey(phraseId: first.id)] else { return }
             self.applyMusicXmlPrepared(cached, phrase: first)
             self.publishScoreWindow(at: 0)
+            if self.libraryFiniteCombat {
+                self.libraryMaxHp = await self.countLibraryCombatMaxHp()
+                if let maxHp = self.libraryMaxHp, self.gameState == .idle {
+                    self.enemyHp = maxHp
+                    self.playerHp = maxHp
+                }
+            } else {
+                self.libraryMaxHp = nil
+            }
+            guard !Task.isCancelled else { return }
             self.lobbyAssetsReady = true
             if self.library != nil { self.preloadUpcomingPhrases(at: 0, runId: self.phraseRunId) }
             self.autoStartIfReady()
         }
+    }
+
+    private func countLibraryCombatMaxHp() async -> Int? {
+        guard let library, library.settings.laps >= 1 else { return nil }
+        var total = 0
+        for phrase in phrases {
+            guard let rhythm = await prepareRhythm(for: phrase), rhythm.targets.isEmpty == false else {
+                return nil
+            }
+            total += rhythm.targets.count
+        }
+        return PhrasePractice.combatMaxHp(questionCount: total, laps: library.settings.laps)
+    }
+
+    private func syncLibraryHp() {
+        guard let hp = PhrasePractice.combatHpFromGrade(
+            maxHp: libraryMaxHp,
+            settledHits: libraryProgress.score.hits,
+            settledJudged: libraryProgress.score.judged,
+            currentHits: runtimeCompletedTargetCount,
+            currentJudged: runtimeCompletedTargetCount + runtimeFailedTargetCount
+        ) else { return }
+        if enemyHp != hp.enemyHp { enemyHp = hp.enemyHp }
+        if playerHp != hp.playerHp { playerHp = hp.playerHp }
     }
 
     private func preloadUpcomingPhrases(at index: Int, runId: Int) {
@@ -715,6 +755,8 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             )
             clearLibraryPendingGrade()
         }
+        resetPhraseRuntimeState()
+        syncLibraryHp()
         seamlessPreScheduleKey = nil
         seamlessChainHandoff = false
         scoreTimelineArmed = false
@@ -832,7 +874,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             return
         }
 
-        let enemyStartHp = usesOsmdAutoCombat ? (osmdAutoEnemyMaxHp ?? 0) : stage.enemyHp
+        let enemyStartHp = libraryMaxHp ?? (usesOsmdAutoCombat ? (osmdAutoEnemyMaxHp ?? 0) : stage.enemyHp)
         if usesOsmdAutoCombat && enemyStartHp <= 0 {
             finishGameOver(message: isEnglishCopy
                 ? "Could not determine battle targets."
@@ -840,7 +882,8 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             return
         }
         enemyHp = enemyStartHp
-        playerHp = stage.playerHp
+        playerHp = libraryMaxHp ?? stage.playerHp
+        syncLibraryHp()
         phraseIndex = 0
         totalCompletedTargets = 0
         totalJudgedTargets = 0
@@ -1470,6 +1513,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         enemyAttackGaugePercent = 0
         nextLyricQuoteIndex = 0
         scene?.setPlayerQuote(nil)
+        syncLibraryHp()
     }
 
     private func runCountInDisplayOnly(meta: EarTrainingScheduledCountInPhrase) async {
@@ -1988,7 +2032,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             let effectId = triggerBattleEffect(
                 kind: .osmdHammer,
                 label: nil,
-                damage: nil,
+                damage: libraryMaxHp != nil ? 1 : nil,
                 phraseNoteCount: nil,
                 travelDurationSec: travel
             )
@@ -2143,7 +2187,9 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         }
         let chordName = targets[index].label
         let damage: Int
-        if practiceMode {
+        if libraryMaxHp != nil {
+            damage = 1
+        } else if practiceMode {
             damage = 0
         } else if usesOsmdAutoCombat {
             damage = EarTrainingOsmdCombatStats.rollHitDamage()
@@ -2465,6 +2511,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         }
         runtimeCompletedTargetCount = completed
         runtimeFailedTargetCount = failed
+        syncLibraryHp()
         guard publish else { return }
         completedTargetCount = completed
         failedTargetCount = failed
@@ -2762,17 +2809,19 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     var hudModel: EarTrainingHudModel {
         let currentIndex = firstUnresolvedTargetIndex()
         let chips = currentChordChips()
+        let libraryCombat = libraryMaxHp != nil
+        let hideLibraryHpBars = library != nil && libraryMaxHp == nil
         let base = EarTrainingHudModel(
-            playerHp: practiceMode ? stage.playerHp : playerHp,
-            playerMaxHp: stage.playerHp,
-            enemyHp: practiceMode ? resolvedEnemyMaxHp : enemyHp,
-            enemyMaxHp: resolvedEnemyMaxHp,
+            playerHp: libraryCombat ? playerHp : (practiceMode ? stage.playerHp : playerHp),
+            playerMaxHp: libraryMaxHp ?? stage.playerHp,
+            enemyHp: libraryCombat ? enemyHp : (practiceMode ? resolvedEnemyMaxHp : enemyHp),
+            enemyMaxHp: libraryMaxHp ?? resolvedEnemyMaxHp,
             practiceMode: practiceMode,
             timeRemaining: timeRemaining,
             timeLabel: "\(min(phraseIndex + 1, max(1, phrases.count)))/\(max(1, phrases.count))",
             hideTimeLabel: true,
-            hidePlayerHpBar: false,
-            hideEnemyHpBar: false,
+            hidePlayerHpBar: hideLibraryHpBars,
+            hideEnemyHpBar: hideLibraryHpBars,
             hideSettingsButton: false,
             hideBackButton: false,
             enemyAttackGaugePercent: 0,

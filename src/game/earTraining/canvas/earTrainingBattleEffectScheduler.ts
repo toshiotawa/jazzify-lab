@@ -860,6 +860,7 @@ const playOsmdHammerEffect = (ctx: EffectSchedulerContext, command: EarTrainingB
       sparkDuration: 220,
     });
     schedulePlayerKnockback(ctx, -28, 180);
+    showDamageText(runtime, command.damage, anchors.player.x, anchors.player.bodyY);
     effect.osmdHammerActive = false;
     onDirty();
   }, impactMs);

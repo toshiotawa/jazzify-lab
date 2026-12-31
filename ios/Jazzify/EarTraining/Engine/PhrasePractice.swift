@@ -83,6 +83,33 @@ struct PhrasePractice {
         if section >= 2, section % 2 == 0 { return section / 2 }
         return max(1, loopMeasures)
     }
+
+    /// 有限周回だけ全問数+1のHPを使う。∞と問題数不明はダメージなし。
+    static func combatMaxHp(questionCount: Int?, laps: Int) -> Int? {
+        guard let questionCount, questionCount > 0, laps >= 1 else { return nil }
+        return questionCount * laps + 1
+    }
+
+    static func combatHp(maxHp: Int, damageTaken: Int) -> Int {
+        max(1, maxHp - max(0, damageTaken))
+    }
+
+    static func combatHpFromGrade(
+        maxHp: Int?,
+        settledHits: Int,
+        settledJudged: Int,
+        currentHits: Int,
+        currentJudged: Int
+    ) -> (maxHp: Int, playerHp: Int, enemyHp: Int)? {
+        guard let maxHp else { return nil }
+        let correct = settledHits + currentHits
+        let misses = (settledJudged - settledHits) + (currentJudged - currentHits)
+        return (
+            maxHp: maxHp,
+            playerHp: combatHp(maxHp: maxHp, damageTaken: misses),
+            enemyHp: combatHp(maxHp: maxHp, damageTaken: correct)
+        )
+    }
 }
 
 struct PhraseScore: Equatable {

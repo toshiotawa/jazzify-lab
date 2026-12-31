@@ -19,6 +19,9 @@ import {
   isLibraryPhraseId, isPaidLibraryPhrase, libraryPhraseInfo,
   libraryListenLoopSec, libraryListenMeasureNumber, libraryListenTimelineSec,
   libraryListenPlayScore,
+  libraryCombatHp,
+  libraryCombatHpFromGrade,
+  libraryCombatMaxHp,
 } from './practice';
 
 const phrase = (order_index: number): EarTrainingPhrase => ({
@@ -115,6 +118,25 @@ describe('phrase library practice', () => {
 
   it('uses musical time rather than the audio tail', () => {
     expect(musicalDurationSec(160, 4, 4)).toBe(6);
+  });
+
+  it('keeps both sides at HP 1 after a perfect or empty finite run', () => {
+    expect(libraryCombatMaxHp(8, 1)).toBe(9);
+    expect(libraryCombatMaxHp(8, 2)).toBe(17);
+    expect(libraryCombatMaxHp(8, Infinity)).toBeNull();
+    expect(libraryCombatMaxHp(null, 1)).toBeNull();
+    expect(libraryCombatMaxHp(0, 1)).toBeNull();
+    expect(libraryCombatHp(9, 8)).toBe(1);
+    expect(libraryCombatHpFromGrade(9, { correct: 0, judged: 0 }, { correct: 8, judged: 8 })).toEqual({
+      maxHp: 9, playerHp: 9, enemyHp: 1,
+    });
+    expect(libraryCombatHpFromGrade(9, { correct: 0, judged: 0 }, { correct: 0, judged: 8 })).toEqual({
+      maxHp: 9, playerHp: 1, enemyHp: 9,
+    });
+    expect(libraryCombatHpFromGrade(17, { correct: 6, judged: 8 }, { correct: 2, judged: 4 })).toEqual({
+      maxHp: 17, playerHp: 13, enemyHp: 9,
+    });
+    expect(libraryCombatHpFromGrade(null, { correct: 1, judged: 1 }, { correct: 0, judged: 0 })).toBeNull();
   });
 
   it('does not assert a product when the sales region is unknown', () => {

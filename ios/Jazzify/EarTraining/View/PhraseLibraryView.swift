@@ -759,24 +759,23 @@ struct PhraseLibraryView: View {
                         }
                         .buttonStyle(.bordered)
                         Button {
-                            challengeInfo.toggle()
+                            challengeInfo = true
                         } label: {
                             Image(systemName: "info.circle")
                                 .frame(width: 44, height: 44)
                         }
-                        .accessibilityLabel(ja
-                            ? "ハイスコア挑戦は BPM 120・すべてのキーで行います。正解数が記録され、ライブラリにハイスコアとランクが表示されます。ランクは 100% が S、80–99% が A、60–79% が B、40–59% が C、20–39% が D、0–19% が E です。"
-                            : "A high score challenge uses 120 BPM and all keys. The correct-note count is saved, and the library shows the high score and rank. Rank is S at 100%, A at 80–99%, B at 60–79%, C at 40–59%, D at 20–39%, and E at 0–19%.")
-                    }
-                    if challengeInfo {
-                        Text(ja
-                             ? "ハイスコア挑戦は BPM 120・すべてのキーで行います。正解数が記録され、ライブラリにハイスコアとランクが表示されます。ランクは 100% が S、80–99% が A、60–79% が B、40–59% が C、20–39% が D、0–19% が E です。"
-                             : "A high score challenge uses 120 BPM and all keys. The correct-note count is saved, and the library shows the high score and rank. Rank is S at 100%, A at 80–99%, B at 60–79%, C at 40–59%, D at 20–39%, and E at 0–19%.")
-                            .font(.footnote).foregroundStyle(.secondary)
+                        .accessibilityLabel(ja ? "ハイスコア挑戦の説明" : "High score challenge details")
                     }
                 }
             }
             .scrollIndicators(.hidden)
+            .alert(ja ? "ハイスコア挑戦" : "High score challenge", isPresented: $challengeInfo) {
+                Button(ja ? "閉じる" : "Close", role: .cancel) {}
+            } message: {
+                Text(ja
+                     ? "ハイスコア挑戦は BPM 120・すべてのキーで行います。正解数が記録され、ライブラリにハイスコアとランクが表示されます。ランクは 100% が S、80–99% が A、60–79% が B、40–59% が C、20–39% が D、0–19% が E です。"
+                     : "A high score challenge uses 120 BPM and all keys. The correct-note count is saved, and the library shows the high score and rank. Rank is S at 100%, A at 80–99%, B at 60–79%, C at 40–59%, D at 20–39%, and E at 0–19%.")
+            }
         case .notation(let xml):
             VStack(spacing: 12) {
                 HStack {

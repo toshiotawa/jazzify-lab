@@ -84,7 +84,17 @@ import {
 import { useAuthStore } from '@/stores/authStore';
 import { useGameStore } from '@/stores/gameStore';
 import { useGeoStore } from '@/stores/geoStore';
-import { combineGrades, finalizedGrade, musicalDurationSec, nextIndex as nextLibraryIndex, responseTargets, type LibraryRun } from '@/components/phraseLibrary/practice';
+import {
+  combineGrades,
+  finalizedGrade,
+  libraryCombatHpFromGrade,
+  libraryCombatMaxHp,
+  musicalDurationSec,
+  nextIndex as nextLibraryIndex,
+  responseTargets,
+  type LibraryRun,
+} from '@/components/phraseLibrary/practice';
+import { countEarTrainingOsmdLibraryResponseTargets } from '@/utils/countEarTrainingOsmdStageTargetsPerLoop';
 import { getEarTrainingLessonClearConditionText } from '@/utils/earTrainingLessonClearCondition';
 import type { EarTrainingStageFailurePayload } from '@/utils/coachingTaskClearBridge';
 import {
@@ -444,6 +454,10 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     usesOsmdAutoCombat ? 0 : stage.enemy_hp
   ));
   const [playerHp, setPlayerHp] = useState(stage.player_hp);
+  const libraryFiniteCombat = Boolean(library && Number.isFinite(library.rounds) && library.rounds >= 1);
+  const [libraryMaxHp, setLibraryMaxHp] = useState<number | null>(null);
+  const [libraryCountSettled, setLibraryCountSettled] = useState(!libraryFiniteCombat);
+  const libraryMaxHpRef = useRef<number | null>(null);
   useEffect(() => {
     if (typeof performance !== 'undefined' && performance.mark) {
       performance.mark('ear-training:osmd-screen-mounted');
@@ -454,6 +468,42 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   useEffect(() => {
     osmdAutoEnemyMaxHpRef.current = osmdAutoEnemyMaxHp;
   }, [osmdAutoEnemyMaxHp]);
+
+  useEffect(() => {
+    if (!libraryFiniteCombat || !library) {
+      libraryMaxHpRef.current = null;
+      setLibraryMaxHp(null);
+      setLibraryCountSettled(true);
+      return undefined;
+    }
+    let cancelled = false;
+    setLibraryCountSettled(false);
+    void countEarTrainingOsmdLibraryResponseTargets(stage, library.sectionMeasures).then((count) => {
+      if (cancelled) {
+        return;
+      }
+      const maxHp = libraryCombatMaxHp(count, library.rounds);
+      libraryMaxHpRef.current = maxHp;
+      setLibraryMaxHp(maxHp);
+      setLibraryCountSettled(true);
+      if (maxHp != null) {
+        enemyHpRef.current = maxHp;
+        playerHpRef.current = maxHp;
+        setEnemyHp(maxHp);
+        setPlayerHp(maxHp);
+      }
+    }).catch(() => {
+      if (cancelled) {
+        return;
+      }
+      libraryMaxHpRef.current = null;
+      setLibraryMaxHp(null);
+      setLibraryCountSettled(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [library, libraryFiniteCombat, stage]);
 
   useEffect(() => {
     if (!usesOsmdAutoCombat) {
@@ -746,7 +796,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   const [battleAudioReady, setBattleAudioReady] = useState(judgmentInputMethod === 'voice');
   const lobbyReady = windowReady
     && (!usesOsmdAutoCombat || osmdAutoEnemyMaxHp !== null)
-    && (judgmentInputMethod === 'voice' || battleAudioReady);
+    && (judgmentInputMethod === 'voice' || battleAudioReady)
+    && libraryCountSettled;
 
   const clearScheduledTimers = useCallback(() => {
     timersRef.current.forEach(timer => clearTimeout(timer));
@@ -944,6 +995,25 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     state.osuCircleEffectId = undefined;
   }, [triggerBattleEffect]);
 
+  const syncLibraryHp = useCallback(() => {
+    const hp = libraryCombatHpFromGrade(
+      libraryMaxHpRef.current,
+      { correct: totalCompletedTargetsRef.current, judged: totalJudgedTargetsRef.current },
+      finalizedGrade(runtimeByTargetIdRef.current.values()),
+    );
+    if (!hp) {
+      return;
+    }
+    if (enemyHpRef.current !== hp.enemyHp) {
+      enemyHpRef.current = hp.enemyHp;
+      setEnemyHp(hp.enemyHp);
+    }
+    if (playerHpRef.current !== hp.playerHp) {
+      playerHpRef.current = hp.playerHp;
+      setPlayerHp(hp.playerHp);
+    }
+  }, []);
+
   const failTargetIfNeeded = useCallback((targetId: string) => {
     const state = runtimeByTargetIdRef.current.get(targetId);
     if (!state || state.completed) {
@@ -959,7 +1029,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     syncPracticeVoicingHints();
     triggerFeedback('miss');
     setStatusText(t('earTraining.miss'));
-  }, [clearParryVisualSlow, dismissOsuCircleForState, isEnglishCopy, syncPracticeVoicingHints, triggerFeedback]);
+    syncLibraryHp();
+  }, [clearParryVisualSlow, dismissOsuCircleForState, isEnglishCopy, syncLibraryHp, syncPracticeVoicingHints, triggerFeedback]);
 
   const syncActiveOsuApproachCircleTimings = useCallback(() => {
     const approachLeadSec = chordOsmdApproachLeadSec(resolveEffectivePracticeBpm());
@@ -1272,7 +1343,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     sendVoiceExpectedPitchCandidates(EMPTY_EXPECTED_PITCH_CANDIDATES);
     setTargets([...nextTargets]);
     setCompletedTargetCount(0);
-  }, [dismissOsuCircleForState, resetPhraseTimelineIndices, resetVoicingHintDisplay, sendVoiceExpectedPitchCandidates]);
+    syncLibraryHp();
+  }, [dismissOsuCircleForState, resetPhraseTimelineIndices, resetVoicingHintDisplay, sendVoiceExpectedPitchCandidates, syncLibraryHp]);
 
   const resolveHammerLeadMeasures = useCallback(
     (): number => Math.max(1, stage.hammer_lead_measures ?? CHORD_OSMD_HAMMER_LEAD_MEASURES_DEFAULT),
@@ -1297,7 +1369,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     parryChainAnchorRef.current = null;
     clearParryVisualSlow();
     applyMissedHammerDamage();
-  }, [applyMissedHammerDamage, clearParryVisualSlow, dismissOsuCircleForState]);
+    syncLibraryHp();
+  }, [applyMissedHammerDamage, clearParryVisualSlow, dismissOsuCircleForState, syncLibraryHp]);
 
   /** ターゲット差し替え前に、残っている円を消し、未判定をミス確定し、飛行中ハンマーを旧フレーズから切り離す。 */
   const retireTargetsForSeamlessHandoff = useCallback(() => {
@@ -1563,7 +1636,10 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       }
       const impactTimeSec = resolveCalibratedTargetTimeSec(target.targetTimeSec) + CHORD_OSMD_HAMMER_IMPACT_OFFSET_SEC;
       const travelDurationSec = Math.max(0.12, impactTimeSec - phraseTimeSec);
-      const effectId = triggerBattleEffect('osmdHammer', { travelDurationSec });
+      const effectId = triggerBattleEffect('osmdHammer', {
+        travelDurationSec,
+        damage: libraryMaxHpRef.current != null ? 1 : undefined,
+      });
       state.hammerEffectId = effectId;
       const targetId = target.id;
       registerBattleEffectImpact(effectId, () => {
@@ -2479,17 +2555,24 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       totalJudgedTargetsRef.current = 0;
     }
     lastRankRef.current = null;
-    const enemyStartHp = usesOsmdAutoCombat
-      ? (osmdAutoEnemyMaxHpRef.current ?? 0)
-      : stage.enemy_hp;
+    const libraryHp = libraryMaxHpRef.current;
+    const enemyStartHp = libraryHp != null
+      ? libraryHp
+      : usesOsmdAutoCombat
+        ? (osmdAutoEnemyMaxHpRef.current ?? 0)
+        : stage.enemy_hp;
+    const playerStartHp = libraryHp ?? stage.player_hp;
     if (usesOsmdAutoCombat && enemyStartHp <= 0) {
       finishGameOver(t('earTraining.noEvalTargets'));
       return;
     }
     setEnemyHp(enemyStartHp);
-    setPlayerHp(stage.player_hp);
+    setPlayerHp(playerStartHp);
     enemyHpRef.current = enemyStartHp;
-    playerHpRef.current = stage.player_hp;
+    playerHpRef.current = playerStartHp;
+    if (libraryHp != null) {
+      syncLibraryHp();
+    }
     startPhrase(library ? phraseIndexRef.current : 0);
   }, [
     library,
@@ -2507,6 +2590,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     stage.enemy_hp,
     stage.player_hp,
     startPhrase,
+    syncLibraryHp,
     usesOsmdAutoCombat,
     practiceMode,
     onPerformanceStart,
@@ -2672,11 +2756,13 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       lastStatusUpdateAtRef.current = statusNow;
       setStatusText(copy.chordCompleted(target.label));
     }
-    const damage = practiceMode || tutorialNoCombat
-      ? 0
-      : usesOsmdAutoCombat
-        ? rollOsmdHitDamage()
-        : activeDamageConfig.perCorrectNote;
+    const damage = libraryMaxHpRef.current != null
+      ? 1
+      : practiceMode || tutorialNoCombat
+        ? 0
+        : usesOsmdAutoCombat
+          ? rollOsmdHitDamage()
+          : activeDamageConfig.perCorrectNote;
     if (state.osuCircleEffectId !== undefined) {
       triggerBattleEffect('osmdApproachCircleBurst', {
         relatedEffectId: state.osuCircleEffectId,
@@ -2730,11 +2816,13 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     registerBattleEffectImpact(effectId, () => {
       applyEnemyDamage(damage, lastRankRef.current);
     });
+    syncLibraryHp();
   }, [
     activeDamageConfig.perCorrectNote,
     applyEnemyDamage,
     copy,
     practiceMode,
+    syncLibraryHp,
     tutorialNoCombat,
     usesOsmdAutoCombat,
     isTargetIncomplete,
@@ -3155,9 +3243,9 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     practiceMode,
     isMidiConnected,
     playerHp,
-    playerMaxHp: stage.player_hp,
+    playerMaxHp: libraryMaxHp ?? stage.player_hp,
     enemyHp,
-    enemyMaxHp: resolvedEnemyMaxHp,
+    enemyMaxHp: libraryMaxHp ?? resolvedEnemyMaxHp,
     enemyName,
     enemyAvatarUrl: enemyAvatar,
     enemyAvatarFlipX,
@@ -3194,7 +3282,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       staffBand: EAR_TRAINING_OSMD_STAFF_BAND,
     }),
   }, tutorialUi ?? {
-    hidePlayerHpBar: Boolean(library),
+    hidePlayerHpBar: Boolean(library) && libraryMaxHp == null,
     hideSettingsButton: false,
     hideBackButton: false,
     hideLobby: false,
@@ -3221,6 +3309,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     isMidiConnected,
     lastRank,
     lessonProgressText,
+    libraryMaxHp,
     phraseIndex,
     phraseIntroLine,
     phraseIntroSeq,

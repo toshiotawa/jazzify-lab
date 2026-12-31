@@ -230,6 +230,7 @@ final class EarTrainingBattleScene: SKScene, EarTrainingBattleSceneHandle {
         /// プレイヤー反撃ハンマー。フレーズ切替時も着弾まで生存させる。
         let isReflect: Bool
         var onImpact: (() -> Void)?
+        var damage: Int? = nil
     }
 
     private var justParryBodyGlow = JustParryBodyGlowState()
@@ -2302,7 +2303,8 @@ final class EarTrainingBattleScene: SKScene, EarTrainingBattleSceneHandle {
             startRotation: hammer.zRotation,
             spinRadians: 900 * (.pi / 180),
             node: hammer,
-            isReflect: false
+            isReflect: false,
+            damage: command.damage
         )
         osmdHammerFlightsByEffectId[command.id] = flight
         applyOsmdHammerFlightVisual(flight, wallNow: startedAt)
@@ -2324,6 +2326,7 @@ final class EarTrainingBattleScene: SKScene, EarTrainingBattleSceneHandle {
             lightScaleEnd: 1.3,
             lightDuration: 0.26
         )
+        showEnemyDamageText(damage: flight.damage, anchors: battleAnchors().player)
         onEffectImpact?(effectId)
     }
 

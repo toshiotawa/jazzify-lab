@@ -289,6 +289,41 @@ export function nextIndex(completed: number, count: number, rounds: number): num
   return completed >= count * rounds ? null : completed % count;
 }
 
+export interface LibraryCombatHp {
+  maxHp: number;
+  playerHp: number;
+  enemyHp: number;
+}
+
+/** 有限周回だけ全問数+1のHPを使う。∞と問題数不明はダメージなし。 */
+export function libraryCombatMaxHp(questionCount: number | null, rounds: number): number | null {
+  if (questionCount == null || questionCount <= 0 || !Number.isFinite(rounds) || rounds < 1) {
+    return null;
+  }
+  return questionCount * Math.floor(rounds) + 1;
+}
+
+export function libraryCombatHp(maxHp: number, damageTaken: number): number {
+  return Math.max(1, maxHp - Math.max(0, damageTaken));
+}
+
+export function libraryCombatHpFromGrade(
+  maxHp: number | null,
+  settled: Grade,
+  current: Grade,
+): LibraryCombatHp | null {
+  if (maxHp == null) {
+    return null;
+  }
+  const correct = settled.correct + current.correct;
+  const misses = (settled.judged - settled.correct) + (current.judged - current.correct);
+  return {
+    maxHp,
+    playerHp: libraryCombatHp(maxHp, misses),
+    enemyHp: libraryCombatHp(maxHp, correct),
+  };
+}
+
 export function musicalDurationSec(bpm: number, beatsPerMeasure: number, loopMeasures: number): number {
   return (60 / Math.max(1, bpm)) * Math.max(1, beatsPerMeasure) * Math.max(1, loopMeasures);
 }
