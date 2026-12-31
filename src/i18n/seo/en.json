@@ -1,0 +1,65 @@
+{
+  "locale": "en",
+  "keywords": "Jazzify,jazz licks,practice,MIDI,real-time feedback",
+  "ogImage": "https://en.jazzify.jp/og/jazzify-controller-en.jpg",
+  "ogImageAlt": "Jazzify | Your instrument is the controller.",
+  "noscript": "Enable JavaScript to use Jazzify.",
+  "shell": {
+    "footerAria": "Footer links",
+    "blog": "Blog",
+    "iosMidi": "MIDI on iPhone / iPad",
+    "midiChoice": "Choosing a MIDI keyboard",
+    "contact": "Contact",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "legal": "Legal",
+    "faqHeading": "FAQ",
+    "heroAlt": "Jazzify Battle mode showing a jazz lick on the staff above a piano keyboard",
+    "login": "Log in",
+    "signup": "Sign up",
+    "appStoreLabel": "Download on the App Store",
+    "appStoreKicker": "Download on the",
+    "h1": "Play your instrument. Get real-time feedback.",
+    "lines": [
+      "Play your instrument.",
+      "Get real-time feedback."
+    ],
+    "sub": "Practice jazz licks on any instrument. Use your mic or MIDI keyboard.",
+    "instruments": "Supported instruments",
+    "mic": "Any pitched instrument works. Play one note at a time into the mic.",
+    "voice": "Voice",
+    "midi": "MIDI keyboard or digital piano",
+    "variants": "{n} lick variations",
+    "breakdown": "333 jazz licks × 12 keys",
+    "categories": "20 categories",
+    "listen": "Listen to jazz licks",
+    "play": "Play",
+    "stop": "Stop",
+    "error": "Couldn’t play this clip. Please try again.",
+    "close": "Close",
+    "retry": "Retry",
+    "loading": "Loading...",
+    "demoNote": "This is a demo video. Normally you play here, and if you play correctly, the screen shows feedback.",
+    "artAlt": "Keyboard, guitar, double bass, saxophone, trumpet and vocals",
+    "learnMore": "See how it works",
+    "acoustic": "Acoustic guitar"
+  },
+  "title": "Jazzify | Play your instrument. Get real-time feedback.",
+  "ogTitle": "Jazzify | Play your instrument. Get real-time feedback.",
+  "description": "Play your instrument. Get real-time feedback. Practice jazz licks on any instrument. Use your mic or MIDI keyboard. 333 jazz licks × 12 keys.",
+  "ogDescription": "Play your instrument. Get real-time feedback. Practice jazz licks on any instrument. Use your mic or MIDI keyboard. 333 jazz licks × 12 keys.",
+  "faqs": [
+    {
+      "question": "How do I practice a lick?",
+      "answer": "Pick a lick and a key. Listen, then play it back. Jazzify checks each note as you play."
+    },
+    {
+      "question": "Do I need a separate microphone?",
+      "answer": "Your built-in mic works. Use wired headphones to keep the backing track out of the mic. Some exercises require them."
+    },
+    {
+      "question": "Can I use MIDI on iPhone or iPad?",
+      "answer": "Yes. Connect your MIDI keyboard via USB and open the Jazzify app."
+    }
+  ]
+}

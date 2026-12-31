@@ -1,0 +1,250 @@
+{
+  "nl": {
+    "play": "Speel op je eigen instrument.",
+    "feedback": "Krijg direct feedback.",
+    "sub": "Oefen jazzlicks op elk instrument. Speel één noot tegelijk via de microfoon of gebruik een MIDI-keyboard.",
+    "login": "Inloggen",
+    "signup": "Registreren",
+    "library": "333 jazzlicks × 12 toonsoorten"
+  },
+  "sv": {
+    "play": "Spela på ditt instrument.",
+    "feedback": "Få feedback i realtid.",
+    "sub": "Öva jazzlicks på valfritt instrument. Spela en ton i taget med mikrofonen eller använd en MIDI-klaviatur.",
+    "login": "Logga in",
+    "signup": "Skapa konto",
+    "library": "333 jazzlicks × 12 tonarter"
+  },
+  "pl": {
+    "play": "Graj na swoim instrumencie.",
+    "feedback": "Otrzymuj wskazówki w czasie rzeczywistym.",
+    "sub": "Ćwicz frazy jazzowe na dowolnym instrumencie. Graj po jednej nucie do mikrofonu lub użyj klawiatury MIDI.",
+    "login": "Zaloguj się",
+    "signup": "Zarejestruj się",
+    "library": "333 frazy jazzowe × 12 tonacji"
+  },
+  "da": {
+    "play": "Spil på dit instrument.",
+    "feedback": "Få feedback i realtid.",
+    "sub": "Øv jazzlicks på et hvilket som helst instrument. Spil én tone ad gangen med mikrofonen, eller brug et MIDI-keyboard.",
+    "login": "Log ind",
+    "signup": "Opret konto",
+    "library": "333 jazzlicks × 12 tonearter"
+  },
+  "nb": {
+    "play": "Spill på instrumentet ditt.",
+    "feedback": "Få tilbakemelding i sanntid.",
+    "sub": "Øv på jazzfraser på et valgfritt instrument. Spill én tone om gangen med mikrofonen eller bruk et MIDI-keyboard.",
+    "login": "Logg inn",
+    "signup": "Opprett konto",
+    "library": "333 jazzfraser × 12 tonearter"
+  },
+  "fi": {
+    "play": "Soita omalla soittimellasi.",
+    "feedback": "Saat palautetta heti.",
+    "sub": "Harjoittele jazzfraaseja millä tahansa soittimella. Soita mikrofoniin yksi sävel kerrallaan tai käytä MIDI-koskettimistoa.",
+    "login": "Kirjaudu sisään",
+    "signup": "Luo tili",
+    "library": "333 jazzfraasia × 12 sävellajia"
+  },
+  "pt-pt": {
+    "play": "Toca o teu instrumento.",
+    "feedback": "Recebe feedback em tempo real.",
+    "sub": "Pratica frases de jazz em qualquer instrumento. Toca uma nota de cada vez com o microfone ou usa um teclado MIDI.",
+    "login": "Iniciar sessão",
+    "signup": "Criar conta",
+    "library": "333 frases de jazz × 12 tonalidades"
+  },
+  "pt-br": {
+    "play": "Toque seu instrumento.",
+    "feedback": "Receba feedback em tempo real.",
+    "sub": "Pratique frases de jazz em qualquer instrumento. Toque uma nota por vez usando o microfone ou use um teclado MIDI.",
+    "login": "Entrar",
+    "signup": "Criar conta",
+    "library": "333 frases de jazz × 12 tonalidades"
+  },
+  "cs": {
+    "play": "Hrajte na svůj nástroj.",
+    "feedback": "Získejte okamžitou zpětnou vazbu.",
+    "sub": "Cvičte jazzové fráze na jakémkoli nástroji. Do mikrofonu hrajte po jednom tónu nebo použijte MIDI klaviaturu.",
+    "login": "Přihlásit se",
+    "signup": "Registrovat se",
+    "library": "333 jazzových frází × 12 tónin"
+  },
+  "hu": {
+    "play": "Játssz a saját hangszereden!",
+    "feedback": "Azonnali visszajelzést kapsz.",
+    "sub": "Gyakorolj jazzfrázisokat bármilyen hangszeren. A mikrofonnal egyszerre egy hangot játssz, vagy használj MIDI-billentyűzetet.",
+    "login": "Bejelentkezés",
+    "signup": "Regisztráció",
+    "library": "333 jazzfrázis × 12 hangnem"
+  },
+  "ro": {
+    "play": "Cântă la instrumentul tău.",
+    "feedback": "Primești feedback în timp real.",
+    "sub": "Exersează fraze de jazz la orice instrument. Cântă câte o notă la microfon sau folosește o claviatură MIDI.",
+    "login": "Autentificare",
+    "signup": "Creează un cont",
+    "library": "333 de fraze de jazz × 12 tonalități"
+  },
+  "el": {
+    "play": "Παίξε με το όργανό σου.",
+    "feedback": "Πάρε άμεση ανατροφοδότηση.",
+    "sub": "Εξασκήσου σε φράσεις τζαζ με οποιοδήποτε όργανο. Παίξε μία νότα τη φορά στο μικρόφωνο ή χρησιμοποίησε πλήκτρα MIDI.",
+    "login": "Σύνδεση",
+    "signup": "Εγγραφή",
+    "library": "333 φράσεις τζαζ × 12 τονικότητες"
+  },
+  "tr": {
+    "play": "Kendi enstrümanını çal.",
+    "feedback": "Anında geri bildirim al.",
+    "sub": "Caz cümlelerini istediğin enstrümanla çalış. Mikrofona tek tek nota çal veya MIDI klavye kullan.",
+    "login": "Giriş yap",
+    "signup": "Kaydol",
+    "library": "333 caz cümlesi × 12 ton"
+  },
+  "uk": {
+    "play": "Грайте на своєму інструменті.",
+    "feedback": "Отримуйте відгук у реальному часі.",
+    "sub": "Відпрацьовуйте джазові фрази на будь-якому інструменті. Грайте в мікрофон по одній ноті або підключіть MIDI-клавіатуру.",
+    "login": "Увійти",
+    "signup": "Зареєструватися",
+    "library": "333 джазові фрази × 12 тональностей"
+  },
+  "id": {
+    "play": "Mainkan alat musikmu.",
+    "feedback": "Dapatkan umpan balik langsung.",
+    "sub": "Latih frasa jazz dengan alat musik apa pun. Mainkan satu nada setiap kali lewat mikrofon atau gunakan kibor MIDI.",
+    "login": "Masuk",
+    "signup": "Daftar",
+    "library": "333 frasa jazz × 12 tangga nada"
+  },
+  "th": {
+    "play": "เล่นเครื่องดนตรีของคุณ",
+    "feedback": "รับคำแนะนำแบบเรียลไทม์",
+    "sub": "ฝึกวลีแจ๊สด้วยเครื่องดนตรีชนิดใดก็ได้ เล่นทีละโน้ตผ่านไมโครโฟนหรือใช้คีย์บอร์ด MIDI",
+    "login": "เข้าสู่ระบบ",
+    "signup": "สมัครสมาชิก",
+    "library": "333 วลีแจ๊ส × 12 คีย์"
+  },
+  "vi": {
+    "play": "Chơi nhạc cụ của bạn.",
+    "feedback": "Nhận phản hồi tức thì.",
+    "sub": "Luyện các câu jazz trên bất kỳ nhạc cụ nào. Chơi từng nốt qua micrô hoặc dùng bàn phím MIDI.",
+    "login": "Đăng nhập",
+    "signup": "Đăng ký",
+    "library": "333 câu jazz × 12 giọng"
+  },
+  "ms": {
+    "play": "Mainkan alat muzik anda.",
+    "feedback": "Dapatkan maklum balas serta-merta.",
+    "sub": "Latih frasa jazz dengan apa-apa alat muzik. Mainkan satu not pada satu masa melalui mikrofon atau gunakan papan kekunci MIDI.",
+    "login": "Log masuk",
+    "signup": "Daftar",
+    "library": "333 frasa jazz × 12 nada dasar"
+  },
+  "zh-cn": {
+    "play": "用自己的乐器演奏，",
+    "feedback": "实时获得反馈。",
+    "sub": "任何乐器都能练习爵士乐句。用麦克风一次演奏一个音，或连接 MIDI 键盘。",
+    "login": "登录",
+    "signup": "注册",
+    "library": "333 条爵士乐句 × 12 个调"
+  },
+  "sk": {
+    "play": "Hrajte na svojom nástroji.",
+    "feedback": "Získajte okamžitú spätnú väzbu.",
+    "sub": "Cvičte jazzové frázy na akomkoľvek nástroji. Do mikrofónu hrajte po jednom tóne alebo použite MIDI klaviatúru.",
+    "login": "Prihlásiť sa",
+    "signup": "Registrovať sa",
+    "library": "333 jazzových fráz × 12 tónin"
+  },
+  "hr": {
+    "play": "Sviraj na svom instrumentu.",
+    "feedback": "Dobij povratne informacije u stvarnom vremenu.",
+    "sub": "Vježbaj jazz fraze na bilo kojem instrumentu. Sviraj ton po ton u mikrofon ili koristi MIDI klavijaturu.",
+    "login": "Prijava",
+    "signup": "Registracija",
+    "library": "333 jazz fraze × 12 tonaliteta"
+  },
+  "bg": {
+    "play": "Свири на своя инструмент.",
+    "feedback": "Получавай обратна връзка в реално време.",
+    "sub": "Упражнявай джаз фрази на всеки инструмент. Свири по една нота в микрофона или използвай MIDI клавиатура.",
+    "login": "Вход",
+    "signup": "Регистрация",
+    "library": "333 джаз фрази × 12 тоналности"
+  },
+  "sr": {
+    "play": "Sviraj na svom instrumentu.",
+    "feedback": "Dobij povratne informacije u realnom vremenu.",
+    "sub": "Vežbaj džez fraze na bilo kom instrumentu. Sviraj ton po ton u mikrofon ili koristi MIDI klavijaturu.",
+    "login": "Prijava",
+    "signup": "Registracija",
+    "library": "333 džez fraze × 12 tonaliteta"
+  },
+  "sl": {
+    "play": "Igraj na svoj instrument.",
+    "feedback": "Prejmi takojšnje povratne informacije.",
+    "sub": "Vadi jazzovske fraze na katerem koli instrumentu. V mikrofon igraj po en ton ali uporabi klaviaturo MIDI.",
+    "login": "Prijava",
+    "signup": "Registracija",
+    "library": "333 jazzovskih fraz × 12 tonalitet"
+  },
+  "lt": {
+    "play": "Grok savo instrumentu.",
+    "feedback": "Gauk įvertinimą realiuoju laiku.",
+    "sub": "Mokykis džiazo frazių bet kuriuo instrumentu. Į mikrofoną grok po vieną natą arba naudok MIDI klaviatūrą.",
+    "login": "Prisijungti",
+    "signup": "Registruotis",
+    "library": "333 džiazo frazės × 12 tonacijų"
+  },
+  "lv": {
+    "play": "Spēlē savu instrumentu.",
+    "feedback": "Saņem tūlītēju atgriezenisko saiti.",
+    "sub": "Apgūsti džeza frāzes ar jebkuru instrumentu. Spēlē mikrofonā pa vienai notij vai izmanto MIDI klaviatūru.",
+    "login": "Pieteikties",
+    "signup": "Reģistrēties",
+    "library": "333 džeza frāzes × 12 tonalitātes"
+  },
+  "et": {
+    "play": "Mängi oma pilli.",
+    "feedback": "Saa kohe tagasisidet.",
+    "sub": "Harjuta džässifraase mis tahes pillil. Mängi mikrofoni üks noot korraga või kasuta MIDI-klaviatuuri.",
+    "login": "Logi sisse",
+    "signup": "Registreeru",
+    "library": "333 džässifraasi × 12 helistikku"
+  },
+  "hi": {
+    "play": "अपना वाद्ययंत्र बजाएँ।",
+    "feedback": "तुरंत फ़ीडबैक पाएँ।",
+    "sub": "किसी भी वाद्ययंत्र पर जैज़ फ़्रेज़ का अभ्यास करें। माइक्रोफ़ोन के सामने एक बार में एक सुर बजाएँ या MIDI कीबोर्ड इस्तेमाल करें।",
+    "login": "लॉग इन करें",
+    "signup": "खाता बनाएँ",
+    "library": "333 जैज़ फ़्रेज़ × 12 की"
+  },
+  "tl": {
+    "play": "Tugtugin ang iyong instrumento.",
+    "feedback": "Makakuha agad ng feedback.",
+    "sub": "Magpraktis ng mga jazz lick gamit ang kahit anong instrumento. Tumugtog ng tig-isang nota sa mikropono o gumamit ng MIDI keyboard.",
+    "login": "Mag-log in",
+    "signup": "Mag-sign up",
+    "library": "333 jazz lick × 12 key"
+  },
+  "ar": {
+    "play": "اعزف على آلتك.",
+    "feedback": "احصل على ملاحظات فورية.",
+    "sub": "تدرّب على جمل الجاز بأي آلة موسيقية. اعزف نغمة واحدة في كل مرة أمام الميكروفون أو استخدم لوحة مفاتيح MIDI.",
+    "login": "تسجيل الدخول",
+    "signup": "إنشاء حساب",
+    "library": "٣٣٣ جملة جاز × ١٢ مقامًا"
+  },
+  "he": {
+    "play": "נגנו בכלי שלכם.",
+    "feedback": "קבלו משוב בזמן אמת.",
+    "sub": "תרגלו משפטי ג׳אז בכל כלי נגינה. נגנו צליל אחד בכל פעם מול המיקרופון או השתמשו במקלדת MIDI.",
+    "login": "כניסה",
+    "signup": "הרשמה",
+    "library": "333 משפטי ג׳אז × 12 סולמות"
+  }
+}

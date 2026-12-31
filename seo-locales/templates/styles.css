@@ -575,3 +575,61 @@ a:hover {
     padding-block: 2.5rem;
   }
 }
+
+/* Static international pages use the same instrument-first layout as the app. */
+.practice-page, .practice-banner {
+  --text: #fff;
+  --muted: #cbd5e1;
+  --gold: #60d5c1;
+  --border: #ffffff26;
+  background: #111827;
+  color: var(--text);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.practice-page .site-header { background: #111827; position: static; }
+.practice-page .site-footer { margin: 0; padding-block: 1rem; }
+.practice-page img, .practice-banner img { display: block; max-width: 100%; height: auto; border-radius: 0.8rem; }
+.practice-hero { display: grid; grid-template-columns: 42% 56%; gap: 1rem 2%; align-items: center; padding-block: 2rem; }
+.practice-hero h1 { margin: 0; font-size: clamp(1.8rem, 3.45vw, 2.75rem); line-height: 1.14; text-wrap: balance; }
+.practice-hero h1 span { display: block; color: var(--gold); }
+.practice-hero p, .practice-banner p { color: var(--muted); margin: 0.75rem 0 0; text-wrap: balance; }
+.practice-hero img { grid-column: 2; grid-row: 1 / 3; }
+.practice-store {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 4rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid #aaa;
+  border-radius: 0.85rem;
+  color: white;
+  background: black;
+  font-size: 1.1rem;
+  font-weight: bold;
+  text-decoration: none;
+}
+.practice-store .app-store-icon { width: 1.8rem; height: 1.8rem; }
+.practice-page details, .practice-count { border-top: 1px solid var(--border); margin: 0; }
+.practice-page summary, .practice-count { display: flex; align-items: center; gap: 0.6rem; padding-block: 0.9rem; font-weight: bold; }
+.practice-page summary { cursor: pointer; }
+.practice-page summary::-webkit-details-marker { display: none; }
+.practice-page summary::after { content: '+'; color: var(--gold); margin-inline-start: auto; }
+.practice-page details[open] summary::after { content: '−'; }
+.practice-page summary img { width: min(40%, 15rem); margin-inline-start: auto; }
+.practice-page summary:has(img)::after { margin-inline-start: 0; }
+.practice-examples { width: min(100%, 35rem); margin: 0 auto 1rem; }
+.practice-access { display: flex; gap: 0.75rem; }
+.practice-access a { border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.5rem 1rem; color: white; text-decoration: none; }
+.practice-banner { margin-block: 1.5rem; padding: 1.25rem; display: grid; gap: 1rem; align-items: center; grid-template-columns: 1fr auto; border-radius: 1rem; }
+.practice-banner h3 { font-size: 1.35rem; line-height: 1.2; margin: 0.25rem 0 0; text-wrap: balance; }
+.practice-banner img { width: min(100%, 18rem); margin-top: 0.75rem; }
+@media (max-width: 48rem) {
+  .practice-hero, .practice-banner { grid-template-columns: minmax(0, 1fr); text-align: center; padding-block: 1.2rem; }
+  .practice-hero img { grid-area: auto; }
+  .practice-store { justify-self: center; }
+  .practice-banner img { margin-inline: auto; }
+  .practice-page .site-footer__inner, .practice-page .site-footer .site-nav { justify-content: center; }
+}

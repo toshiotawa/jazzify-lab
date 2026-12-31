@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getLandingCopy, resolveLandingInJapan } from '@/components/landing/landingCopy';
 
 describe('landing coaching copy', () => {
-  it('explains the fourteen-day plan and the separate Premium subscription in both languages', () => {
+  it('keeps Japanese coaching and introduces lick practice in English', () => {
     const afterDomestic = Date.parse('2027-02-01T00:00:00+09:00');
     const afterOverseas = Date.parse('2027-02-01T00:00:00-08:00');
     const ja = getLandingCopy(false, { inJapan: true, nowMs: afterDomestic });
@@ -10,8 +10,9 @@ describe('landing coaching copy', () => {
     expect(ja.hero.titleLines.join('')).toBe('独学にも、コーチがいていい。');
     expect(ja.hero.subtitle).toEqual(['毎日のジャズレッスンで、今日の課題がわかる。あなたの楽器でゲームに挑戦。つまずいたら、メッセージで相談できます。']);
     expect(ja.solution.highlights[1]?.paragraphs.join(' ')).toContain('実際のゲーム');
-    expect(en.hero.titleLines.join(' ')).toContain('Daily jazz lessons');
-    expect(en.hero.subtitle.join(' ').toLowerCase()).toContain('your instrument');
+    expect(en.hero.titleLines.join(' ')).toBe('Play your instrument. Get real-time feedback.');
+    expect(en.hero.subtitle.join(' ')).toContain('MIDI keyboard');
+    expect(en.hero.subtitle.join(' ')).toContain('your mic');
     expect(en.solution.highlights[1]?.paragraphs.join(' ').toLowerCase()).toContain('playing the game');
     expect(ja.hero.videoAlt).toContain('バトル');
     expect(en.hero.videoAlt).toContain('Battle');
@@ -25,8 +26,8 @@ describe('landing coaching copy', () => {
     expect(en.solution.highlights[2]?.paragraphs.join(' ')).toContain('saxophone');
     expect(ja.faq.items[0]?.answer.join(' ')).toContain('誤認識');
     expect(ja.faq.items[1]?.answer.join(' ')).toContain('オーディオインターフェース');
-    expect(en.faq.items[0]?.answer.join(' ').toLowerCase()).toContain('unstable pitch');
-    expect(en.faq.items[1]?.answer.join(' ').toLowerCase()).toContain('audio interface');
+    expect(en.faq.items[0]?.answer.join(' ').toLowerCase()).toContain('play it back');
+    expect(en.faq.items[2]?.answer.join(' ').toLowerCase()).toContain('midi keyboard');
   });
 
   it('explains when headphones are needed and links to wired EarPods in each language', () => {
@@ -52,7 +53,7 @@ describe('landing coaching copy', () => {
       expect(guide?.setup).toContain('MIC/GUITAR');
       expect(guide?.setup).toMatch(/LOOPBACK.*off/i);
       expect(guide?.setup).toContain('3.5 mm');
-      expect(copy.faq.items[1]?.answer.join(' ')).toContain('ZOOM AMS-22');
+      if (!english) expect(copy.faq.items[1]?.answer.join(' ')).toContain('ZOOM AMS-22');
       expect(copy.instrumentInput.midi.audioInterface).toBeUndefined();
     }
   });
@@ -67,7 +68,8 @@ describe('landing coaching copy', () => {
     expect(jaOverseas.seo.description).not.toContain('講師');
     expect(jaOverseas.hero.subtitle.join(' ')).not.toContain('講師');
     expect(jaOverseas.solution.highlights[0]?.paragraphs.join(' ')).not.toContain('講師');
-    expect(enJapan.seo.description.toLowerCase()).toContain('instructor');
+    expect(enJapan.seo.description).toBe(enOverseas.seo.description);
+    expect(enJapan.seo.description).toContain('333 jazz licks');
     expect(enJapan.solution.highlights[0]?.paragraphs.join(' ').toLowerCase()).toContain('instructor');
     expect(enOverseas.seo.description.toLowerCase()).not.toContain('instructor');
     expect(enOverseas.hero.subtitle.join(' ').toLowerCase()).not.toContain('instructor');

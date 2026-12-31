@@ -161,7 +161,6 @@ for (const locale of targetLocales) {
   }, null, 2);
 
   const shellFaqHtml = seo.faqs
-    .slice(0, 3)
     .map((item) => `            <dt>${escapeHtml(item.question)}</dt><dd>${escapeHtml(item.answer)}</dd>`)
     .join('\n');
 
@@ -187,8 +186,22 @@ for (const locale of targetLocales) {
     '{{SHELL_SUB}}': escapeHtml(seo.shell.sub),
     '{{SHELL_SIGNUP}}': escapeHtml(seo.shell.signup),
     '{{SHELL_HERO_ALT}}': escapeHtml(seo.shell.heroAlt),
-    '{{SHELL_PRICING_HEADING}}': escapeHtml(seo.shell.pricingHeading),
-    '{{SHELL_PRICING_BODY}}': escapeHtml(seo.shell.pricingBody),
+    '{{AFFILIATE}}': locale === 'en' ? readFileSync(join(root, 'templates', 'en-affiliate.html'), 'utf8') : '',
+    '{{STORE}}': escapeHtml(seo.shell.appStoreLabel),
+    '{{SLUG}}': locale.toLowerCase().replace('-', '_'),
+    '{{LOGIN}}': escapeHtml(seo.shell.login),
+    '{{VARIATIONS}}': escapeHtml(seo.shell.variants.replace('{n}', (333 * 12).toLocaleString(config.bcp47))),
+    '{{BREAKDOWN}}': escapeHtml(seo.shell.breakdown),
+    '{{SHELL_LIBRARY_HTML}}': locale === 'ja' ? '' : `        <p>${escapeHtml(seo.shell.categories)}</p>
+        <ul>
+          <li>Major 7th</li><li>II-V-I</li><li>Tonic Major</li><li>Minor II-V-I</li>
+          <li>Minor 7th (Dorian)</li><li>Im6</li><li>m7(b5)</li><li>V7(alt)</li>
+          <li>V7(mixo)</li><li>7(H/W Dim)</li><li>Short II-V-I</li><li>IV - IVm - I</li>
+          <li>1625 (4 bars)</li><li>2536 (4 bars)</li>
+          <li>V7 to major (2 beats)</li><li>V7 to minor (2 beats)</li>
+          <li>V7 to major (1 bar)</li><li>V7 to minor (1 bar)</li>
+          <li>2536 (H/W Dim, 4 bars)</li><li>II-V (H/W Dim)</li>
+        </ul>`,
     '{{SHELL_FAQ_HEADING}}': escapeHtml(seo.shell.faqHeading),
     '{{SHELL_FAQ_HTML}}': shellFaqHtml,
     '{{SHELL_FOOTER_ARIA}}': escapeHtml(seo.shell.footerAria),

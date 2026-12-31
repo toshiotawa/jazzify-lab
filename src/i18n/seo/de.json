@@ -1,20 +1,18 @@
 {
   "locale": "de",
-  "title": "Jazzify | Dein täglicher Weg zu besserem Jazz.",
-  "description": "Erhalte anhand deines Fragebogens einen 14-Tage-Übungsplan und tägliche Aufgaben mit täglichen Antworten.",
+  "title": "Jazzify | Spiel dein Instrument. Erhalte Feedback in Echtzeit.",
+  "description": "Spiel dein Instrument. Erhalte Feedback in Echtzeit. Übe Jazz-Licks auf jedem Melodieinstrument per Mikrofon oder mit einem MIDI-Keyboard. 333 Jazz-Licks × 12 Tonarten.",
   "keywords": "Jazzify,Jazz Lernspiel,Jazz Klavier,online lernen,Akkorde,Improvisation,MIDI,Gehörbildung",
   "ogImage": "https://de.jazzify.jp/og/jazzify-controller-de.jpg",
-  "ogTitle": "Jazzify | Jazz lernen, indem du dein Instrument spielst",
-  "ogDescription": "Spiele Gitarre, Saxophon oder Klavier und erhalte sofortiges Feedback über Mikrofon oder MIDI. Jazzify zeigt dir, was du heute üben solltest.",
+  "ogTitle": "Jazzify | Spiel dein Instrument. Erhalte Feedback in Echtzeit.",
+  "ogDescription": "Spiel dein Instrument. Erhalte Feedback in Echtzeit. Übe Jazz-Licks auf jedem Melodieinstrument per Mikrofon oder mit einem MIDI-Keyboard. 333 Jazz-Licks × 12 Tonarten.",
   "ogImageAlt": "Jazzify | Dein Instrument ist der Controller.",
   "noscript": "Jazzify ist ein interaktives Jazz-Lernspiel für Klavier, Gitarre, Saxophon und mehr. Bitte aktiviere JavaScript, um die App zu nutzen.",
   "shell": {
-    "h1": "Dein täglicher Weg zu besserem Jazz.",
-    "sub": "Überlass die Übungsplanung Jazzify. Spiele einfach das Spiel auf deinem Instrument.",
-    "signup": "Kostenlos registrieren",
+    "h1": "Spiel dein Instrument. Erhalte Feedback in Echtzeit.",
+    "sub": "Übe Jazz-Licks auf jedem Melodieinstrument per Mikrofon oder mit einem MIDI-Keyboard.",
+    "signup": "Registrieren",
     "heroAlt": "Jazzify Battle-Modus Gameplay",
-    "pricingHeading": "Preise",
-    "pricingBody": "Bibliothek + Lektionen kostet $39.99/Monat mit 7 Tagen kostenloser Testphase für Erst-Abonnenten im Free-Tarif. Nur Bibliothek kostet $19.99/Monat.",
     "faqHeading": "Häufig gestellte Fragen",
     "footerAria": "Footer-Links",
     "blog": "Blog",
@@ -23,32 +21,45 @@
     "contact": "Kontakt",
     "terms": "Nutzungsbedingungen",
     "privacy": "Datenschutz",
-    "legal": "Impressum / Rechtliches"
+    "legal": "Impressum / Rechtliches",
+    "login": "Anmelden",
+    "appStoreLabel": "Im App Store laden",
+    "appStoreKicker": "Laden im",
+    "lines": [
+      "Spiel dein Instrument.",
+      "Erhalte Feedback in Echtzeit."
+    ],
+    "instruments": "Unterstützte Instrumente",
+    "mic": "Jedes Melodieinstrument ist geeignet. Spiele jeweils einen Ton ins Mikrofon.",
+    "voice": "Gesang",
+    "midi": "MIDI-Keyboard oder Digitalpiano",
+    "variants": "{n} Lick-Varianten",
+    "breakdown": "333 Jazz-Licks × 12 Tonarten",
+    "categories": "20 Kategorien",
+    "listen": "Jazz-Licks anhören",
+    "play": "Abspielen",
+    "stop": "Stopp",
+    "error": "Wiedergabe fehlgeschlagen. Bitte erneut versuchen.",
+    "close": "Schließen",
+    "retry": "Erneut versuchen",
+    "loading": "Wird geladen...",
+    "demoNote": "Das ist ein Demo-Video. Normalerweise spielst du hier selbst, und wenn du richtig spielst, erscheint Feedback auf dem Bildschirm.",
+    "artAlt": "Keyboard, Gitarre, Kontrabass, Saxofon, Trompete und Gesang",
+    "learnMore": "So funktioniert’s",
+    "acoustic": "Akustikgitarre"
   },
   "faqs": [
     {
-      "question": "Funktioniert die Mikrofoneingabe mit jedem Instrument?",
-      "answer": "Ja. Sehr leise Instrumente oder instabile Tonhöhen werden möglicherweise ungenau erkannt."
+      "question": "Wie übe ich ein Lick?",
+      "answer": "Wähle ein Lick und eine Tonart. Hör zu und spiel nach. Jazzify prüft jeden Ton, während du spielst."
     },
     {
-      "question": "Brauche ich ein spezielles Mikrofon?",
-      "answer": "Du kannst mit dem eingebauten Mikrofon deines Smartphones oder Computers starten. Für manche Übungen sind Kopfhörer nötig, damit Jazzify das Backing-Track nicht mit deinem Spiel verwechselt."
+      "question": "Brauche ich ein externes Mikrofon?",
+      "answer": "Das eingebaute Mikrofon reicht aus. Kabelgebundene Kopfhörer halten die Begleitung vom Mikrofon fern. Für manche Übungen brauchst du sie."
     },
     {
-      "question": "Ich kann keine Noten lesen. Ist das ein Problem?",
-      "answer": "Überhaupt nicht. Viele Übungen arbeiten mit Tastaturansichten und Gehör. Du gewöhnst dich Schritt für Schritt an die Notation."
-    },
-    {
-      "question": "Kann ich MIDI auf iPhone / iPad nutzen?",
-      "answer": "Ja. In der Jazzify iOS-App kannst du ein MIDI-Keyboard per USB verbinden."
-    },
-    {
-      "question": "Wird im kostenlosen Tarif automatisch abgebucht?",
-      "answer": "Nein. Für die kostenlose Nutzung ist keine Kreditkarte erforderlich."
-    },
-    {
-      "question": "Kann ich dasselbe Konto im Web und auf iOS nutzen?",
-      "answer": "Ja. Kurse und Fortschritt werden synchronisiert. Ein kostenpflichtiges Abo läuft jedoch immer nur über eine Plattform (Web oder App Store)."
+      "question": "Funktioniert MIDI auf dem iPhone oder iPad?",
+      "answer": "Ja. Schließe dein MIDI-Keyboard per USB an und öffne die Jazzify-App."
     }
   ]
 }

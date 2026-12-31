@@ -1,28 +1,5 @@
-import { APP_STORE_ICON_SVG, APP_STORE_URL, DEFAULT_OG_IMAGE, SITE_ORIGIN } from '../registry.mjs';
-import { escapeHtml, renderHreflangTags } from './renderLanding.mjs';
-
-function renderCtaBox({ localeMeta, landingData, slug, position }) {
-  const isIap = localeMeta.billingMode === 'iap';
-  const webUrl = `${SITE_ORIGIN}/?utm_source=seo_${localeMeta.pathSlug}_blog&utm_medium=organic&utm_campaign=${encodeURIComponent(slug)}&utm_content=${position}`;
-
-  return `
-  <aside class="cta-banner" data-cta-position="${escapeHtml(position)}">
-    <h3>${escapeHtml(landingData.cta.blogBoxHeading)}</h3>
-    <p>${escapeHtml(landingData.cta.blogBoxBody)}</p>
-    <div class="cta-row">
-      ${
-        isIap
-          ? `<a class="btn btn-primary" href="${APP_STORE_URL}" target="_blank" rel="noopener noreferrer">${APP_STORE_ICON_SVG}${escapeHtml(landingData.cta.appStorePrimary)}</a>`
-          : `<a class="btn btn-primary" href="${escapeHtml(webUrl)}">${escapeHtml(landingData.cta.webPrimary)}</a>
-             <a class="btn btn-secondary" href="${APP_STORE_URL}" target="_blank" rel="noopener noreferrer">${APP_STORE_ICON_SVG}${escapeHtml(landingData.cta.appStoreSecondary)}</a>`
-      }
-    </div>
-    <div class="cta-banner__notes">
-      <p><strong>${escapeHtml(landingData.disclosures.uiLanguageTitle)}:</strong> ${escapeHtml(landingData.disclosures.uiLanguageBody)}</p>
-      <p><strong>${escapeHtml(landingData.disclosures.billingTitle)}:</strong> ${escapeHtml(landingData.disclosures.billingBody)}</p>
-    </div>
-  </aside>`;
-}
+import { DEFAULT_OG_IMAGE, SITE_ORIGIN } from '../registry.mjs';
+import { escapeHtml, renderCtaBox, renderHreflangTags } from './renderLanding.mjs';
 
 export function renderBlogArticleHtml({
   localeMeta,
@@ -31,14 +8,10 @@ export function renderBlogArticleHtml({
   relatedPosts,
   alternates,
   cssHref,
+  bannerScriptHref,
 }) {
-  const isIap = localeMeta.billingMode === 'iap';
   const canonical = `${SITE_ORIGIN}/${localeMeta.pathSlug}/blog/${post.slug}/`;
   const blogUrl = `/${localeMeta.pathSlug}/blog/`;
-  const webSignupUrl = `${SITE_ORIGIN}/?utm_source=seo_${localeMeta.pathSlug}_blog&utm_medium=organic&utm_campaign=header`;
-  const primaryCtaHref = isIap ? APP_STORE_URL : webSignupUrl;
-  const primaryCtaLabel = isIap ? landingData.cta.appStorePrimary : landingData.cta.webPrimary;
-  const primaryTarget = isIap ? ' target="_blank" rel="noopener noreferrer"' : '';
 
   const publishedDate = post.publishedAt || '2026-07-15';
   const jsonLd = [
@@ -103,6 +76,7 @@ ${renderHreflangTags(alternates)}
   <meta name="twitter:description" content="${escapeHtml(post.description)}" />
   <meta name="twitter:image" content="${DEFAULT_OG_IMAGE}" />
   <link rel="stylesheet" href="${escapeHtml(cssHref)}" />
+  ${bannerScriptHref ? `<script src="${escapeHtml(bannerScriptHref)}" data-current-locale="${escapeHtml(localeMeta.code)}" defer></script>` : ''}
   <script type="application/ld+json">${serializedJsonLd}</script>
 </head>
 <body>
@@ -112,7 +86,6 @@ ${renderHreflangTags(alternates)}
       <nav class="site-nav" aria-label="Blog navigation">
         <a href="/${localeMeta.pathSlug}/">${escapeHtml(landingData.nav.home)}</a>
         <a href="${blogUrl}">${escapeHtml(landingData.nav.blog)}</a>
-        <a class="btn btn-primary btn-sm" href="${escapeHtml(primaryCtaHref)}"${primaryTarget}>${isIap ? APP_STORE_ICON_SVG : ''}${escapeHtml(primaryCtaLabel)}</a>
       </nav>
     </div>
   </header>

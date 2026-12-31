@@ -34,7 +34,7 @@
 {{JSON_LD_FAQ}}
   </script>
 
-  <script>
+{{AFFILIATE}}  <script>
     /* LP 専用アセット: pathname が `/` のときのみ（appPaths.isLandingPath と同期） */
     (function () {
       var path = location.pathname;
@@ -96,15 +96,32 @@
     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     .loading-text { font-size: 1.2rem; color: #93c5fd; text-align: center; }
     html.app-entry-route .lp-static-shell { display: none !important; }
-    .lp-static-shell { --lp-bg: #f4f6fa; --lp-ink: #1e2a3a; --lp-ink-muted: #5b6878; --lp-blue: #2257c5; --lp-blue-dark: #173e93; --lp-gold: #e8a821; --lp-line: #d8e0ec; font-family: "Zen Kaku Gothic New", system-ui, sans-serif; background: #f4f6fa; color: #1e2a3a; min-height: 100vh; padding: 5rem 1.25rem 3rem; max-width: 72rem; margin: 0 auto; line-height: 1.65; }
-    .lp-static-shell h1 { font-size: 1.5rem; color: #173e93; margin: 0 0 1rem; }
-    .lp-static-shell h2 { font-size: clamp(1.5rem, 3vw, 2.25rem); color: #173e93; margin: 2.5rem 0 1rem; }
-    .lp-static-shell p { margin: 0 0 1rem; color: #5b6878; }
-    .lp-static-shell a { color: #2257c5; text-decoration: underline; }
-    .lp-static-shell .lp-muted { color: #5b6878; font-size: 0.9rem; }
-    .lp-static-shell .lp-cta { display: inline-block; margin: 0.5rem 0.75rem 0.5rem 0; padding: 0.75rem 1.5rem; border-radius: 9999px; background: linear-gradient(135deg, #f3b62f, #e8a821); color: #2a1d04; font-weight: 700; text-decoration: none; }
-    .lp-static-shell .lp-faq dt { font-weight: 700; color: #1e2a3a; margin-top: 1.25rem; }
-    .lp-static-shell .lp-faq dd { margin: 0.5rem 0 0; color: #5b6878; }
+    .lp-static-shell {
+      box-sizing: border-box;
+      height: 100dvh;
+      overflow-y: auto;
+      background: #111827;
+      color: #fff;
+      font: 16px/1.6 system-ui, sans-serif;
+      padding: 2rem 1.25rem;
+    }
+    .lp-static-shell main { max-width: 640px; margin: auto; }
+    .lp-static-shell h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; }
+    .lp-static-shell a { color: #60d5c1; }
+    .lp-static-shell .lp-cta {
+      display: inline-block;
+      padding: 1rem 1.5rem;
+      border: 1px solid #a6a6a6;
+      border-radius: 14px;
+      background: black;
+      color: white;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    .lp-static-shell summary { cursor: pointer; }
+    .lp-static-shell dt { font-weight: 600; }
+    .lp-static-shell dd { margin: 0 0 1rem; }
+    .lp-static-shell footer { font-size: .875rem; }
   </style>
 </head>
 <body>
@@ -123,7 +140,7 @@
         <header>
           <h1>{{SHELL_H1}}</h1>
           <p>{{SHELL_SUB}}</p>
-          <p><a class="lp-cta" href="/signup">{{SHELL_SIGNUP}}</a></p>
+          <a class="lp-cta" href="https://apps.apple.com/app/apple-store/id6761457001?mt=8&amp;pt=128644431&amp;ct=lp_{{SLUG}}_ios">{{STORE}}</a>
         </header>
         <figure data-lp-hero style="margin: 2rem 0;">
           <picture>
@@ -131,19 +148,17 @@
             <img src="/newLP/hero-poster.webp?v=battle" alt="{{SHELL_HERO_ALT}}" width="1280" height="720" fetchpriority="high" decoding="async" style="max-width:100%;height:auto;border-radius:12px;border:1px solid #d8e0ec;">
           </picture>
         </figure>
-        <section id="pricing">
-          <h2>{{SHELL_PRICING_HEADING}}</h2>
-          <p>{{SHELL_PRICING_BODY}}</p>
-        </section>
-        <section id="faq" class="lp-faq">
-          <h2>{{SHELL_FAQ_HEADING}}</h2>
+        <p>{{VARIATIONS}} · {{BREAKDOWN}}</p>
+{{SHELL_LIBRARY_HTML}}
+        <details id="faq" class="lp-faq">
+          <summary>{{SHELL_FAQ_HEADING}}</summary>
           <dl>
 {{SHELL_FAQ_HTML}}
           </dl>
-        </section>
+        </details>
         <footer>
           <nav aria-label="{{SHELL_FOOTER_ARIA}}">
-            <p><a href="#pricing">{{SHELL_PRICING_HEADING}}</a> · <a href="#faq">FAQ</a> · <a href="/blog/">{{SHELL_BLOG}}</a> · <a href="/signup">{{SHELL_SIGNUP}}</a></p>
+            <p><a href="/login">{{LOGIN}}</a> · <a href="/blog/">{{SHELL_BLOG}}</a> · <a href="/signup">{{SHELL_SIGNUP}}</a></p>
             <p><a href="/help/ios-midi">{{SHELL_IOS_MIDI}}</a> · <a href="/help/midi-keyboard-choice">{{SHELL_MIDI_CHOICE}}</a> · <a href="/contact">{{SHELL_CONTACT}}</a> · <a href="/terms">{{SHELL_TERMS}}</a> · <a href="/privacy">{{SHELL_PRIVACY}}</a> · <a href="/legal/tokushoho">{{SHELL_LEGAL}}</a></p>
           </nav>
           <p class="lp-muted" style="margin-top: 1.5rem;">© Jazzify</p>
