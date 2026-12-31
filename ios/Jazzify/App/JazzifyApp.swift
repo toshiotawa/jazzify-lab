@@ -30,6 +30,9 @@ struct JazzifyApp: App {
             .task {
                 await appState.bootstrap()
             }
+            .task {
+                await appState.observeStorefront()
+            }
             .onChange(of: scenePhase) { phase in
                 guard phase == .active else { return }
                 Task { await appState.forceRefreshBilling() }

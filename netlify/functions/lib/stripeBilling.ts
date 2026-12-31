@@ -16,6 +16,7 @@ import {
   checkoutPriceIdForLookupKey,
   stripePriceCatalogEntry,
 } from '../../../src/utils/stripePriceCatalog';
+import type { SalesPlan } from '../../../src/utils/salesPlan';
 import {
   authenticateRequest,
   billingCorsHeaders,
@@ -854,15 +855,6 @@ export interface JapanStripeEligibilityInput {
   preferred_locale?: string | null;
 }
 
-export const isJapanLibraryOnlyBlocked = (
-  profileCountry: string | null | undefined,
-  geoCountry: string | null | undefined,
-  japanEligible: boolean,
-): boolean =>
-  japanEligible ||
-  isJapanCountryCode(profileCountry) === true ||
-  isJapanCountryCode(geoCountry) === true;
-
 export const isJapanStripeEligible = (profile: JapanStripeEligibilityInput): boolean => {
   if (profile.billing_currency === 'USD') return false;
 
@@ -910,6 +902,48 @@ const CHECKOUT_REGION_BLOCK_COPY: Record<
       'You appear to be outside Japan, but your account region or billing currency is set for Japan (JPY) checkout. Sync your region to your current location (USD) using the button below or in Account settings, then try again. If you use a VPN, try turning it off.',
   },
   unsupported_region_tax: UNSUPPORTED_WEB_CHECKOUT_REGION_COPY,
+};
+
+interface SalesBlock {
+  code:
+    | 'japan_library_only_unavailable'
+    | 'overseas_lesson_unavailable'
+    | 'sales_region_unconfirmed'
+    | 'region_mismatch_use_japan';
+  messageJa: string;
+  messageEn: string;
+}
+
+/** 地域ごとの販売プランと合わない新規申込を止める。null なら申し込める。 */
+export const salesBlockForCheckout = (
+  salesPlan: SalesPlan | null,
+  requested: SalesPlan,
+  isUsdCheckout: boolean,
+): SalesBlock | null => {
+  if (salesPlan === null) {
+    return {
+      code: 'sales_region_unconfirmed',
+      messageJa: 'お住まいの地域を確認できないため、お申し込みいただけません。アカウント設定で地域を確認してください。',
+      messageEn: 'We could not confirm your region, so checkout is unavailable. Please check your region in Account settings.',
+    };
+  }
+  if (salesPlan !== requested) {
+    return requested === 'library'
+      ? {
+          code: 'japan_library_only_unavailable',
+          messageJa: '日本ではライブラリ単体プランにお申し込みいただけません。',
+          messageEn: 'Library-only subscriptions are not available in Japan.',
+        }
+      : {
+          code: 'overseas_lesson_unavailable',
+          messageJa: '日本国外ではレッスンプランにお申し込みいただけません。',
+          messageEn: 'The Lesson plan is only available in Japan.',
+        };
+  }
+  if (salesPlan === 'lesson' && isUsdCheckout) {
+    return { code: 'region_mismatch_use_japan', ...CHECKOUT_REGION_BLOCK_COPY.region_mismatch_use_japan };
+  }
+  return null;
 };
 
 const hasExplicitProfileRegionOrCurrency = (profile: JapanStripeEligibilityInput): boolean =>

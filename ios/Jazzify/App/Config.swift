@@ -34,15 +34,6 @@ enum Config {
         return url
     }()
 
-    /// Phrase library JSON is served by the current Netlify deploy preview until production includes the function.
-    static let phraseLibraryBaseURL: URL = {
-        #if DEBUG
-        return URL(string: "https://deploy-preview-1206.jazzify.jp")!
-        #else
-        return webAppBaseURL
-        #endif
-    }()
-
     /// Web app terms & privacy (browser / marketing).
     static var termsWebURL: URL { webAppBaseURL.appendingPathComponent("terms") }
     static var privacyWebURL: URL { webAppBaseURL.appendingPathComponent("privacy") }

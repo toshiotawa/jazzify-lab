@@ -15,11 +15,6 @@ const AMS_22_KO: AudioInterfaceCopy = {
   url: 'https://zoomcorp.com/en/interfaces-audio/interfaces-audio/ams-series/',
 };
 
-export const KO_OVERSEAS_COACHING = {
-  seo: '설문 조사에 맞춘 14일 프로그램과 매일 운동을 받고 매일 답변을 얻으세요.',
-  solution: '각 작업 블록마다 매일 답변이 제공됩니다.',
-};
-
 export const KO_JAPAN_COACHING = {
   seo: '14일 프로그램, 매일 운동, 14일마다 제공되는 종합 피드백을 받아보세요.',
   solution: '하루에 한 번 정도 메시지에 답장합니다. 14일마다 진행 상황 점검 및 다음 목표 설정.',
@@ -28,7 +23,7 @@ export const KO_JAPAN_COACHING = {
 export const COPY_KO: LandingCopy = {
   seo: {
     title: 'Jazzify | 혼자 연습해도 매일 재즈 레슨을',
-    description: KO_OVERSEAS_COACHING.seo,
+    description: KO_JAPAN_COACHING.seo,
   },
   header: {
     nav: [
@@ -61,7 +56,7 @@ export const COPY_KO: LandingCopy = {
     communities: ['글로벌 디스코드 커뮤니티'],
     imageAlt: 'Jazzify 디스코드 커뮤니티',
     cta: '무료로 시작하기',
-    note: '디스코드 커뮤니티 이용 권한은 라이브러리 및 라이브러리 + 레슨에 포함되어 있습니다.',
+    note: '디스코드 커뮤니티는 유료 구독에 포함되어 있습니다.',
   },
   promoVideo: {
     eyebrow: '프레젠테이션 동영상',
@@ -337,11 +332,11 @@ export const COPY_KO: LandingCopy = {
       features: ['기본 경험', '로그인 시험', '화면 키보드 부분 테스트'],
       cta: '무료로 시작하기',
     },
-    coachingBundle: {
+    paidPlan: {
       name: '라이브러리 + 레슨',
-      price: '$39.99',
-      jpyAmount: null,
-      priceSuffix: '/월',
+      price: '¥5,980',
+      jpyAmount: 5980,
+      priceSuffix: '/월(세금 포함)',
       badge: '7일 무료 · Free 신규 가입',
       highlights: [{ text: 'Free 플랜에서 첫 구독 시 7일 무료 체험', jpyAmount: null }],
       features: [
@@ -353,10 +348,7 @@ export const COPY_KO: LandingCopy = {
       ],
       cta: '7일 무료 체험 시작하기',
     },
-    premiumNote: '라이브러리 단독은 월 $12.99입니다.',
-    notes: [
-      '청구는 미국 달러(USD)로 이루어집니다.',
-    ],
+    notes: [],
   },
   fit: {
     heading: 'Jazzify가 고객님께 적합한가요?',
@@ -410,7 +402,7 @@ export const COPY_KO: LandingCopy = {
       },
       {
         question: '누가 디스코드 커뮤니티에 가입할 수 있나요?',
-        answer: ['유료 회원(라이브러리 또는 라이브러리 + 레슨)만 해당됩니다.'],
+        answer: ['유료 회원만 가입할 수 있습니다.'],
       },
       {
         question: '웹과 iOS에서 동일한 계정을 사용할 수 있나요?',

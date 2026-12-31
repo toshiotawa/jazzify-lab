@@ -8,7 +8,6 @@ import {
 import { isKnownStripePriceId } from '../../src/utils/stripePriceCatalog';
 import {
   STRIPE_SUBSCRIPTION_EXPAND,
-  assertUsdPriceEligibleForManagedPayments,
   authenticateRequest,
   billingCorsHeaders,
   extractActiveScheduleId,
@@ -279,6 +278,16 @@ export const handler: Handler = async (event) => {
     }
 
     if (target === 'coaching_monthly') {
+      if (billingCurrency === 'USD') {
+        return {
+          statusCode: 403,
+          headers: billingCorsHeaders,
+          body: JSON.stringify({
+            error: 'The Lesson plan is only available in Japan.',
+            error_code: 'overseas_lesson_unavailable',
+          }),
+        };
+      }
       if (row.plan_code !== 'core_monthly' || !premiumItem || coachingPlanItem) {
         return {
           statusCode: 409,
@@ -318,9 +327,6 @@ export const handler: Handler = async (event) => {
         stripe,
         stripeCoachingPlanLookupKeyForCurrency(billingCurrency),
       );
-      if (billingCurrency === 'USD') {
-        assertUsdPriceEligibleForManagedPayments(coachingPrice);
-      }
 
       if (action === 'preview') {
         const previewProrationDate = Math.floor(Date.now() / 1000);

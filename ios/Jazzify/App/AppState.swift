@@ -1,4 +1,5 @@
 import Foundation
+import StoreKit
 import SwiftUI
 import Supabase
 
@@ -309,8 +310,21 @@ final class AppState: ObservableObject {
         self.authState = .unauthenticated
     }
 
-    func updateOfferRegion(storefrontCountryCode: String?) {
-        offerRegion = PhraseOfferRegion.fromStorefront(storefrontCountryCode)
+    func refreshOfferRegion() async {
+        updateOfferRegion(storefrontCountryCode: await Storefront.current?.countryCode)
+    }
+
+    /// App Store の国の変更に追従する（変更時だけ通知される）。
+    func observeStorefront() async {
+        await refreshOfferRegion()
+        for await storefront in Storefront.updates {
+            updateOfferRegion(storefrontCountryCode: storefront.countryCode)
+        }
+    }
+
+    private func updateOfferRegion(storefrontCountryCode: String?) {
+        let region = PhraseOfferRegion.fromStorefront(storefrontCountryCode)
+        if offerRegion != region { offerRegion = region }
     }
 
     private func activateAuthenticatedState(userId: UUID, profile: Profile) async {

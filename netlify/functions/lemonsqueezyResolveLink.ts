@@ -8,9 +8,10 @@ import {
 import {
   readLemonStoreIdFromProcessEnv,
   resolveCheckoutVariants,
-  resolveProfileBillingCurrency,
   type BillingCurrency,
 } from './lib/lemonPlanCatalog';
+import { salesBlockForCheckout } from './lib/stripeBilling';
+import { resolveSalesPlan } from '../../src/utils/salesPlan';
 
 interface NetlifyEvent {
   httpMethod: string;
@@ -238,31 +239,21 @@ export const handler = async (event: NetlifyEvent, _context: NetlifyContext) => 
     }
 
     const geoCountry = readGeoCountryFromHeaders(event.headers);
-    const profileCountry = typeof profile.country === 'string' ? profile.country.trim().toUpperCase() : '';
-    const geo = typeof geoCountry === 'string' ? geoCountry.trim().toUpperCase() : '';
-    if (
-      profileCountry === 'JP' ||
-      profileCountry === 'JPN' ||
-      profileCountry === 'JAPAN' ||
-      geo === 'JP' ||
-      geo === 'JPN' ||
-      geo === 'JAPAN' ||
-      profile.billing_currency === 'JPY'
-    ) {
+    const salesBlock = salesBlockForCheckout(
+      resolveSalesPlan({ country: profile.country, geoCountry, billing_currency: profile.billing_currency }),
+      'library',
+      true,
+    );
+    if (salesBlock) {
       return {
         statusCode: 403,
         headers: responseHeaders,
-        body: JSON.stringify({
-          error: 'Library-only subscriptions are not available in Japan.',
-          error_code: 'japan_library_only_unavailable',
-        }),
+        body: JSON.stringify({ error: salesBlock.messageEn, error_code: salesBlock.code }),
       };
     }
 
-    const billingCurrency = resolveProfileBillingCurrency({
-      billing_currency: typeof profile.billing_currency === 'string' ? profile.billing_currency : null,
-      preferred_locale: profile.preferred_locale,
-    });
+    // ここに来るのは海外のライブラリ申込だけなので、表示言語に関係なくUSDで請求する。
+    const billingCurrency: BillingCurrency = 'USD';
     if (profile.billing_currency !== billingCurrency) {
       await supabase.from('profiles').update({ billing_currency: billingCurrency }).eq('id', userId);
     }

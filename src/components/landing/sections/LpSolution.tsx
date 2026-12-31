@@ -29,6 +29,9 @@ const HIGHLIGHT_SHOTS: readonly HighlightShot[] = [
   },
 ];
 
+/** レッスンを販売しない海外では、練習プランの代わりにフレーズ練習の画面を見せる。 */
+const PHRASE_SHOT_INDEX = 2;
+
 /** 「あなたの楽器で」を強調するハイライトのインデックス */
 const INSTRUMENT_HIGHLIGHT_INDEX = 2;
 
@@ -188,7 +191,7 @@ const LpInstrumentInput: React.FC = () => {
 };
 
 export const LpSolution: React.FC = () => {
-  const { copy, isEnglish } = useLandingCopy();
+  const { copy, inJapan, isEnglish } = useLandingCopy();
 
   return (
     <>
@@ -196,7 +199,7 @@ export const LpSolution: React.FC = () => {
         if (index === INSTRUMENT_HIGHLIGHT_INDEX) {
           return <LpInstrumentInput key={item.title} />;
         }
-        const shot = HIGHLIGHT_SHOTS[index];
+        const shot = HIGHLIGHT_SHOTS[index === 0 && !inJapan ? PHRASE_SHOT_INDEX : index];
         if (!shot) {
           return null;
         }

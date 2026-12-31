@@ -46,7 +46,7 @@ const WEB_TOKUSHOHO_JA: TokushohoPageCopy = {
     {
       label: '販売価格',
       value:
-        'ライブラリ：月額2,980円（税込） / ライブラリ＋レッスン：月額5,980円（税込）（既存のStripe月額ライブラリ会員からの即時アップグレード時は残期間分の差額を日割り請求）※年額プラン（34,800円（税込））は新規受付を終了しており、既存契約者のみ継続・月額プランへの変更が可能です。',
+        'ライブラリ：月額2,980円（税込） / ライブラリ＋レッスン：月額5,980円（税込）（既存のStripe月額ライブラリ会員からの即時アップグレード時は残期間分の差額を日割り請求）※年額プラン（34,800円（税込））は新規受付を終了しており、既存契約者のみ継続・月額プランへの変更が可能です。新規のお申込みは、日本国内ではライブラリ＋レッスンプラン、日本国外ではライブラリプランのみ受け付けます。',
     },
     {
       label: '商品代金以外の必要料金',
@@ -120,7 +120,7 @@ const WEB_TOKUSHOHO_EN: TokushohoPageCopy = {
     {
       label: 'Price',
       value:
-        'Library: ¥2,980/month (tax included) or $12.99/month. Library + Lesson: ¥5,980/month (tax included) or $39.99/month (existing monthly Stripe Library members can upgrade immediately with the prorated difference billed at the time of upgrade). Billing currency depends on your account region. Annual plans (¥34,800/year or $99.99/year) are closed to new signups; existing annual subscribers continue until cancelled or switched to monthly.',
+        'Library: ¥2,980/month (tax included) or $12.99/month. Library + Lesson: ¥5,980/month (tax included) (existing monthly Stripe Library members can upgrade immediately with the prorated difference billed at the time of upgrade). Billing currency depends on your account region. Annual plans (¥34,800/year or $99.99/year) are closed to new signups; existing annual subscribers continue until cancelled or switched to monthly. New signups are limited to Library + Lesson in Japan and to Library outside Japan.',
     },
     {
       label: 'Fees other than product price',
@@ -192,7 +192,7 @@ const IOS_TOKUSHOHO_JA: TokushohoPageCopy = {
     {
       label: '販売方法',
       value:
-        '本アプリの有料プランは、ライブラリプラン（月額）および上位プランであるライブラリ＋レッスンプラン（月額）の2種類で、いずれもApple Inc.が運営するApp Storeを通じたアプリ内課金（In-App Purchase）の自動更新サブスクリプションにより提供されます。なお、年額ライブラリプランは新規受付を終了しており、既存の年額契約者のみ継続および月額プランへの変更が可能です。価格は利用時点のApp Store上の表示に従います。',
+        '本アプリの有料プランは、ライブラリプラン（月額）および上位プランであるライブラリ＋レッスンプラン（月額）の2種類で、いずれもApple Inc.が運営するApp Storeを通じたアプリ内課金（In-App Purchase）の自動更新サブスクリプションにより提供されます。なお、年額ライブラリプランは新規受付を終了しており、既存の年額契約者のみ継続および月額プランへの変更が可能です。価格は利用時点のApp Store上の表示に従います。新規のお申込みは、日本国内ではライブラリ＋レッスンプラン、日本国外ではライブラリプランのみ受け付けます。',
     },
     {
       label: '無料トライアル',
@@ -256,7 +256,7 @@ const IOS_TOKUSHOHO_EN: TokushohoPageCopy = {
     {
       label: 'Sales method',
       value:
-        'Paid plans in the App are the Library Plan (monthly) and the higher-tier Library + Lesson Plan (monthly), both sold as auto-renewing subscriptions through In-App Purchase on the App Store operated by Apple Inc. The annual Library Plan is closed to new signups; only existing annual subscribers may continue it or switch to a monthly plan. Displayed prices and billing currency follow the App Store display at the time of purchase.',
+        'Paid plans in the App are the Library Plan (monthly) and the higher-tier Library + Lesson Plan (monthly), both sold as auto-renewing subscriptions through In-App Purchase on the App Store operated by Apple Inc. The annual Library Plan is closed to new signups; only existing annual subscribers may continue it or switch to a monthly plan. Displayed prices and billing currency follow the App Store display at the time of purchase. New signups are limited to Library + Lesson in Japan and to Library outside Japan.',
     },
     {
       label: 'Free trial',
@@ -386,7 +386,7 @@ const WEB_TOKUSHOHO_DE: TokushohoPageCopy = {
     {
       label: 'Preis',
       value:
-        'Bibliothek: ¥2,980/Monat (inkl. Steuer) oder $12.99/Monat. Bibliothek + Lektionen: ¥5,980/Monat (inkl. Steuer) oder $39.99/Monat (bestehende monatliche Stripe Bibliothek-Mitglieder können sofort gegen anteilige Berechnung upgraden). Die Abrechnungswährung richtet sich nach Ihrer Kontoregion. Jahrespläne (¥34,800/Jahr oder $99.99/Jahr) sind für Neuanmeldungen geschlossen.',
+        'Bibliothek: ¥2,980/Monat (inkl. Steuer) oder $12.99/Monat. Bibliothek + Lektionen: ¥5,980/Monat (inkl. Steuer) (bestehende monatliche Stripe Bibliothek-Mitglieder können sofort gegen anteilige Berechnung upgraden). Die Abrechnungswährung richtet sich nach Ihrer Kontoregion. Jahrespläne (¥34,800/Jahr oder $99.99/Jahr) sind für Neuanmeldungen geschlossen. Neuanmeldungen sind in Japan nur für Bibliothek + Lektionen und außerhalb Japans nur für Bibliothek möglich.',
     },
     {
       label: 'Zusätzliche Kosten',
@@ -528,7 +528,7 @@ const WEB_TOKUSHOHO_FR: TokushohoPageCopy = {
     { label: 'URL', value: 'https://fr.jazzify.jp/', href: 'https://fr.jazzify.jp/' },
     {
       label: 'Tarifs',
-      value: 'Bibliothèque : ¥2,980/mois ou $12.99/mois. Bibliothèque + Leçons : ¥5,980/mois ou $39.99/mois (selon la devise du compte). Plans annuels fermés aux nouvelles inscriptions.',
+      value: 'Bibliothèque : ¥2,980/mois ou $12.99/mois. Bibliothèque + Leçons : ¥5,980/mois (selon la devise du compte). Plans annuels fermés aux nouvelles inscriptions. Les nouvelles souscriptions sont limitées à Bibliothèque + Leçons au Japon et à Bibliothèque hors du Japon.',
     },
     {
       label: 'Paiement',
@@ -570,7 +570,7 @@ const WEB_TOKUSHOHO_ZH_HANT: TokushohoPageCopy = {
     { label: 'URL', value: 'https://zh-hant.jazzify.jp/', href: 'https://zh-hant.jazzify.jp/' },
     {
       label: '價格',
-      value: '資料庫：¥2,980/月或 $12.99/月。資料庫＋課程：¥5,980/月或 $39.99/月（依帳戶幣別）。年度方案已停止新訂閱。',
+      value: '資料庫：¥2,980/月或 $12.99/月。資料庫＋課程：¥5,980/月（依帳戶幣別）。年度方案已停止新訂閱。新訂閱在日本僅限資料庫＋課程方案，在日本以外地區僅限資料庫方案。',
     },
     {
       label: '付款',
@@ -644,7 +644,7 @@ const WEB_TOKUSHOHO_KO: TokushohoPageCopy = {
     { label: 'URL', value: 'https://ko.jazzify.jp/', href: 'https://ko.jazzify.jp/' },
     {
       label: '요금',
-      value: '라이브러리: ¥2,980/월 또는 $12.99/월. 라이브러리 + 레슨: ¥5,980/월 또는 $39.99/월(계정 통화 기준). 연간 플랜은 신규 가입 종료.',
+      value: '라이브러리: ¥2,980/월 또는 $12.99/월. 라이브러리 + 레슨: ¥5,980/월(계정 통화 기준). 연간 플랜은 신규 가입 종료. 신규 가입은 일본에서는 라이브러리 + 레슨, 일본 외 지역에서는 라이브러리만 가능합니다.',
     },
     {
       label: '해지 및 환불',
@@ -682,7 +682,7 @@ const WEB_TOKUSHOHO_IT: TokushohoPageCopy = {
     { label: 'URL', value: 'https://it.jazzify.jp/', href: 'https://it.jazzify.jp/' },
     {
       label: 'Tarifs',
-      value: 'Libreria : ¥2,980/mois ou $12.99/mois. Libreria + Lezioni : ¥5,980/mois ou $39.99/mois (selon la devise du compte). Plans annuels fermés aux nouvelles inscriptions.',
+      value: 'Libreria : ¥2,980/mois ou $12.99/mois. Libreria + Lezioni : ¥5,980/mois (selon la devise du compte). Plans annuels fermés aux nouvelles inscriptions. Le nuove iscrizioni sono limitate a Libreria + Lezioni in Giappone e a Libreria fuori dal Giappone.',
     },
     {
       label: 'Paiement',
@@ -760,7 +760,7 @@ const WEB_TOKUSHOHO_ES: TokushohoPageCopy = {
     { label: 'URL', value: 'https://es.jazzify.jp/', href: 'https://es.jazzify.jp/' },
     {
       label: 'Precios',
-      value: 'Biblioteca: ¥2,980/mes o $12.99/mes. Biblioteca + Lecciones: ¥5,980/mes o $39.99/mes (según moneda de la cuenta). Planes anuales cerrados a nuevas altas.',
+      value: 'Biblioteca: ¥2,980/mes o $12.99/mes. Biblioteca + Lecciones: ¥5,980/mes (según moneda de la cuenta). Planes anuales cerrados a nuevas altas. Las nuevas altas se limitan a Biblioteca + Lecciones en Japón y a Biblioteca fuera de Japón.',
     },
     {
       label: 'Pago',

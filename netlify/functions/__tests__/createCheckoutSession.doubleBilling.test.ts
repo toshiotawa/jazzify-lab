@@ -230,6 +230,31 @@ describe('createCheckoutSession double-billing guards', () => {
     expect(mockState.sessionsCreate).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['coaching_plan', 'US', 'USD', 'en', 'overseas_lesson_unavailable'],
+    ['bundle', 'US', 'USD', 'ja', 'overseas_lesson_unavailable'],
+    ['coaching_plan', 'JP', null, 'en', 'region_mismatch_use_japan'],
+    ['premium', 'JP', null, 'en', 'japan_library_only_unavailable'],
+    ['coaching_plan', null, null, 'en', 'sales_region_unconfirmed'],
+    ['premium', null, null, 'en', 'sales_region_unconfirmed'],
+  ])(
+    'refuses %s for country %s, currency %s, locale %s with %s',
+    async (product, country, currency, locale, code) => {
+      vi.stubEnv('STRIPE_ENABLE_GLOBAL_PREMIUM_CHECKOUT', 'true');
+      if (mockState.profileResult.data) {
+        Object.assign(mockState.profileResult.data, {
+          country, billing_currency: currency, preferred_locale: locale,
+        });
+      }
+      const res = await handler(makeEvent({ product, plan: 'monthly' }), emptyContext);
+      vi.unstubAllEnvs();
+      expect(res?.statusCode).toBe(403);
+      expect(JSON.parse(res?.body ?? '{}')).toMatchObject({ error_code: code });
+      expect(mockState.customersCreate).not.toHaveBeenCalled();
+      expect(mockState.sessionsCreate).not.toHaveBeenCalled();
+    },
+  );
+
   it("blocks 'coaching_plan' checkout with 409 when Apple subscription is in billing_retry / payment_issue_no_access", async () => {
     mockState.subscriptionResult = {
       data: {

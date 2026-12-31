@@ -18,7 +18,7 @@ describe('Step 4 zh-Hant locale integration', () => {
   it('returns Traditional Chinese landing copy when locale=zh-Hant while preserving English fallback for untranslated locales', () => {
     const zhHant = getLandingCopy(true, { locale: 'zh-Hant', inJapan: false });
     expect(zhHant.header.signup).toBe('免費註冊');
-    expect(zhHant.pricing.premiumNote).toContain('$12.99');
+    expect(zhHant.pricing.paidPlan.price).toBe('$12.99');
     expect(zhHant.seo.title).toContain('Jazzify');
 
     const enLocale = getLandingCopy(true, { locale: 'en', inJapan: false });

@@ -57,7 +57,7 @@ struct MainTabView: View {
             }
             .tint(.purple)
             .task {
-                appState.updateOfferRegion(storefrontCountryCode: await Storefront.current?.countryCode)
+                await appState.refreshOfferRegion()
                 guard !didChooseInitialTab else { return }
                 if appState.phraseAfterLogin == nil && appState.phraseEntry == nil {
                     selectedTab = homeTab

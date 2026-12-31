@@ -17,9 +17,9 @@ import {
   getStripeClient,
   isBlockingEntitlementState,
   resolveCampaignTargetPlan,
-  isJapanLibraryOnlyBlocked,
   resolveCheckoutRegionDecision,
   resolveStripePriceByLookupKey,
+  salesBlockForCheckout,
   shouldApplyCoachingPlanCampaignCoupon,
   stripeCoachingPlanLookupKeyForCurrency,
   stripeLookupKeyForPlan,
@@ -31,6 +31,7 @@ import {
 } from './lib/stripeBilling';
 import { fetchMigrationMappingForUser } from './lib/billingMigration';
 import { isMarketingCampaignActive } from '../../src/utils/marketingCampaignCore';
+import { resolveSalesPlan } from '../../src/utils/salesPlan';
 
 type CheckoutRequestBody = {
   product?: unknown;
@@ -294,18 +295,25 @@ export const handler: Handler = async (event, _context) => {
       };
     }
 
-    if (
-      productKind === 'premium' &&
-      isJapanLibraryOnlyBlocked(profile.country, geoCountry, regionDecision.japanEligible)
-    ) {
+    const salesPlan = resolveSalesPlan({
+      country: profile.country,
+      geoCountry,
+      billing_currency: profile.billing_currency,
+    });
+    const salesBlock = salesBlockForCheckout(
+      salesPlan,
+      isCoachingPlanCheckout ? 'lesson' : 'library',
+      checkoutKind === 'global_usd_managed_payments',
+    );
+    if (salesBlock) {
       return {
         statusCode: 403,
         headers: billingCorsHeaders,
         body: JSON.stringify({
-          error: 'Library-only subscriptions are not available in Japan.',
-          error_code: 'japan_library_only_unavailable',
-          message_ja: '日本ではライブラリ単体プランにお申し込みいただけません。',
-          message_en: 'Library-only subscriptions are not available in Japan.',
+          error: salesBlock.messageEn,
+          error_code: salesBlock.code,
+          message_ja: salesBlock.messageJa,
+          message_en: salesBlock.messageEn,
         }),
       };
     }

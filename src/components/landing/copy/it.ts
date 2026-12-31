@@ -15,11 +15,6 @@ const AMS_22_IT: AudioInterfaceCopy = {
   url: 'https://zoomcorp.com/en/us/audio-interface/audio-interfaces/ams-series/',
 };
 
-export const IT_OVERSEAS_COACHING = {
-  seo: 'Ricevi un piano di 14 giorni ed esercizi quotidiani su misura dal tuo questionario, con risposte giorno per giorno.',
-  solution: 'Risposte quotidiane ti accompagnano in ogni blocco di studio.',
-};
-
 export const IT_JAPAN_COACHING = {
   seo: 'Ricevi un piano di 14 giorni, esercizi quotidiani e un feedback completo ogni 14 giorni.',
   solution: 'Risposte ai messaggi circa una volta al giorno. Un riepilogo e il prossimo obiettivo ogni 14 giorni.',
@@ -28,7 +23,7 @@ export const IT_JAPAN_COACHING = {
 export const COPY_IT: LandingCopy = {
   seo: {
     title: 'Jazzify | Lezioni jazz ogni giorno',
-    description: IT_OVERSEAS_COACHING.seo,
+    description: IT_JAPAN_COACHING.seo,
   },
   header: {
     nav: [
@@ -61,7 +56,7 @@ export const COPY_IT: LandingCopy = {
     communities: ['Global Discord Community'],
     imageAlt: 'Comunità Discord Jazzify',
     cta: 'Inizia gratis',
-    note: 'L’accesso alla comunità Discord è incluso in Libreria e Libreria + Lezioni.',
+    note: 'L’accesso alla comunità Discord è incluso negli abbonamenti a pagamento.',
   },
   promoVideo: {
     eyebrow: 'VIDEO DI PRESENTAZIONE',
@@ -337,11 +332,11 @@ export const COPY_IT: LandingCopy = {
       features: ['Esperienza di base', 'Test connessione MIDI', 'Prova parziale su tastiera su schermo'],
       cta: 'Inizia gratis',
     },
-    coachingBundle: {
+    paidPlan: {
       name: 'Libreria + Lezioni',
-      price: '$39.99',
-      jpyAmount: null,
-      priceSuffix: '/mese',
+      price: '¥5,980',
+      jpyAmount: 5980,
+      priceSuffix: '/mese (tasse incluse)',
       badge: '7 giorni gratis · Nuovo da Free',
       highlights: [{ text: 'Prova gratuita di 7 giorni per il primo passaggio dal piano Free', jpyAmount: null }],
       features: [
@@ -353,10 +348,7 @@ export const COPY_IT: LandingCopy = {
       ],
       cta: 'Avvia la prova di 7 giorni',
     },
-    premiumNote: 'Solo Libreria costa $12.99/mese.',
-    notes: [
-      'La fatturazione avviene in dollari statunitensi (USD).',
-    ],
+    notes: [],
   },
   fit: {
     heading: 'Jazzify fa per te?',
@@ -410,7 +402,7 @@ export const COPY_IT: LandingCopy = {
       },
       {
         question: 'Chi può unirsi alla comunità Discord?',
-        answer: ['Solo gli abbonati a pagamento (Libreria o Libreria + Lezioni).'],
+        answer: ['Solo gli abbonati a pagamento.'],
       },
       {
         question: 'Posso usare lo stesso account su Web e iOS?',

@@ -15,11 +15,6 @@ const AMS_22_ZH_HANT: AudioInterfaceCopy = {
   url: 'https://zoomcorp.com/tw/interfaces-audio/interfaces-audio/ams-series/',
 };
 
-export const ZH_HANT_OVERSEAS_COACHING = {
-  seo: '依問卷量身打造的 14 天計畫、每日練習，並可獲得每日回覆。',
-  solution: '每個學習區塊都有每日回覆陪伴你。',
-};
-
 export const ZH_HANT_JAPAN_COACHING = {
   seo: '14 天計畫、每日練習，並每 14 天獲得一次完整回饋。',
   solution: '訊息大約每天回覆一次；每 14 天檢視進度並設定下一個目標。',
@@ -28,7 +23,7 @@ export const ZH_HANT_JAPAN_COACHING = {
 export const COPY_ZH_HANT: LandingCopy = {
   seo: {
     title: 'Jazzify | 自學爵士，每天都有課程陪你。',
-    description: ZH_HANT_OVERSEAS_COACHING.seo,
+    description: ZH_HANT_JAPAN_COACHING.seo,
   },
   header: {
     nav: [
@@ -61,7 +56,7 @@ export const COPY_ZH_HANT: LandingCopy = {
     communities: ['Global Discord Community'],
     imageAlt: 'Jazzify Discord 社群',
     cta: '免費開始',
-    note: '資料庫 與 資料庫 + 課程 皆包含 Discord 社群權限。',
+    note: '付費方案皆包含 Discord 社群權限。',
   },
   promoVideo: {
     eyebrow: '介紹影片',
@@ -337,11 +332,11 @@ export const COPY_ZH_HANT: LandingCopy = {
       features: ['基礎體驗', 'MIDI 連線測試', '部分練習支援螢幕鍵盤試玩'],
       cta: '免費開始',
     },
-    coachingBundle: {
+    paidPlan: {
       name: '資料庫 + 課程',
-      price: '$39.99',
-      jpyAmount: null,
-      priceSuffix: '/月',
+      price: '¥5,980',
+      jpyAmount: 5980,
+      priceSuffix: '/月（含稅）',
       badge: '7 天免費 · Free 首次訂閱',
       highlights: [{ text: '從 Free 首次訂閱享 7 天免費試用', jpyAmount: null }],
       features: [
@@ -353,10 +348,7 @@ export const COPY_ZH_HANT: LandingCopy = {
       ],
       cta: '開始 7 天免費試用',
     },
-    premiumNote: '僅資料庫為每月 $12.99。',
-    notes: [
-      '結帳幣別為美元（USD）。',
-    ],
+    notes: [],
   },
   fit: {
     heading: 'Jazzify 適合你嗎？',
@@ -410,7 +402,7 @@ export const COPY_ZH_HANT: LandingCopy = {
       },
       {
         question: '誰可以加入 Discord 社群？',
-        answer: ['僅限付費會員（資料庫 或 資料庫 + 課程）。'],
+        answer: ['僅限付費會員。'],
       },
       {
         question: '網頁版與 iOS 可以使用同一個帳號嗎？',

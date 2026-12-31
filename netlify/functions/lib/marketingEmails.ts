@@ -179,7 +179,7 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
       return {
         subject: '查看方案價格',
         body: input.includeTrialCta
-          ? '可在 Jazzify App「設定 → 訂閱項目」查看資料庫與進階方案（符合資格可享 7 天免費試用）。'
+          ? '可在 Jazzify App「設定 → 訂閱項目」查看課程方案（符合資格可享 7 天免費試用）。'
           : '可在 Jazzify App「設定 → 訂閱項目」訂閱資料庫。',
         path: '/main',
         label: '開啟 App',
@@ -188,7 +188,7 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
     return {
       subject: '查看方案價格',
       body: input.includeTrialCta
-        ? '可在帳戶頁面查看 資料庫與課程方案（首次訂閱可享 7 天免費試用）。'
+        ? '可在帳戶頁面查看課程方案（首次訂閱可享 7 天免費試用）。'
         : '可在帳戶頁面查看可用方案詳情。',
       path: '/main/account',
       label: '在 Jazzify 中開啟',
@@ -199,7 +199,7 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
       return {
         subject: 'Scopri i piani',
         body: input.includeTrialCta
-          ? 'Libreria e i piani superiori (con 7 giorni di prova gratuita se idoneo) sono in Impostazioni → Abbonamenti nell’app Jazzify.'
+          ? 'Il piano Lezioni (con 7 giorni di prova gratuita se idoneo) è in Impostazioni → Abbonamenti nell’app Jazzify.'
           : 'Puoi abbonarti a Libreria in Impostazioni → Abbonamenti nell’app Jazzify.',
         path: '/main',
         label: 'Apri app',
@@ -208,7 +208,7 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
     return {
       subject: 'Scopri i piani',
       body: input.includeTrialCta
-        ? 'Libreria e lezioni (7 giorni di prova gratuita per le prime iscrizioni da Free) sono nella schermata account.'
+        ? 'Il piano Lezioni (7 giorni di prova gratuita per le prime iscrizioni da Free) è nella schermata account.'
         : 'I dettagli dei piani disponibili sono nella schermata account.',
       path: '/main/account',
       label: 'Apri in Jazzify',
@@ -219,7 +219,7 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
       return {
         subject: '요금 플랜 보기',
         body: input.includeTrialCta
-          ? '라이브러리 및 상위 플랜(자격에 따라 7일 무료 체험)은 Jazzify 앱 설정 → 구독에서 확인할 수 있어요.'
+          ? '레슨 플랜(자격에 따라 7일 무료 체험)은 Jazzify 앱 설정 → 구독에서 확인할 수 있어요.'
           : 'Jazzify 앱 설정 → 구독에서 라이브러리를 구독할 수 있어요.',
         path: '/main',
         label: '앱 열기',
@@ -228,7 +228,7 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
     return {
       subject: '요금 플랜 보기',
       body: input.includeTrialCta
-        ? '라이브러리와 레슨(첫 가입 시 7일 무료 체험) 안내는 계정 화면에서 확인할 수 있어요.'
+        ? '레슨 플랜(첫 가입 시 7일 무료 체험) 안내는 계정 화면에서 확인할 수 있어요.'
         : '이용 가능한 플랜 상세는 계정 화면에서 확인할 수 있어요.',
       path: '/main/account',
       label: 'Jazzify에서 열기',
@@ -239,7 +239,7 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
       return {
         subject: 'Découvrir nos offres',
         body: input.includeTrialCta
-          ? 'Retrouvez Bibliothèque et les formules supérieures (avec essai gratuit de 7 jours selon éligibilité) dans l’app Jazzify sous Réglages → Abonnements.'
+          ? 'Retrouvez la formule Leçons (avec essai gratuit de 7 jours selon éligibilité) dans l’app Jazzify sous Réglages → Abonnements.'
           : 'Vous pouvez souscrire à Bibliothèque dans l’app Jazzify sous Réglages → Abonnements.',
         path: '/main',
         label: 'Ouvrir l’app',
@@ -248,7 +248,7 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
     return {
       subject: 'Découvrir nos offres',
       body: input.includeTrialCta
-        ? 'Retrouvez les détails de Bibliothèque et des Leçons (7 jours gratuits pour la première souscription) dans votre compte.'
+        ? 'Retrouvez les détails de la formule Leçons (7 jours gratuits pour la première souscription) dans votre compte.'
         : 'Retrouvez tous les détails des formules disponibles dans votre compte.',
       path: '/main/account',
       label: 'Ouvrir dans Jazzify',
@@ -259,7 +259,7 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
       return {
         subject: 'Tarifoptionen ansehen',
         body: input.includeTrialCta
-          ? 'Bibliothek und höhere Tarife (ggf. mit 7 Tagen kostenloser Testphase) findest du in der Jazzify-App unter Einstellungen → Abonnements.'
+          ? 'Den Lektionen-Tarif (ggf. mit 7 Tagen kostenloser Testphase) findest du in der Jazzify-App unter Einstellungen → Abonnements.'
           : 'Du kannst Bibliothek in der Jazzify-App unter Einstellungen → Abonnements abschließen.',
         path: '/main',
         label: 'App öffnen',
@@ -268,7 +268,7 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
     return {
       subject: 'Tarifoptionen ansehen',
       body: input.includeTrialCta
-        ? 'Details zu Bibliothek und Lektionen (7 Tage kostenlos testen für Erst-Abonnenten) findest du in deinem Konto.'
+        ? 'Details zum Lektionen-Tarif (7 Tage kostenlos testen für Erst-Abonnenten) findest du in deinem Konto.'
         : 'Details zu den verfügbaren Tarifen findest du in deinem Konto.',
       path: '/main/account',
       label: 'In Jazzify öffnen',
@@ -279,8 +279,8 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
       return {
         subject: 'プランを確認する',
         body: input.includeTrialCta
-          ? 'ライブラリや上位プラン（初回7日間無料トライアル付き）は、Jazzifyアプリの「設定 → サブスクリプション」から確認できます。'
-          : '続きを利用するには、Jazzifyアプリの「設定 → サブスクリプション」からライブラリに加入できます。',
+          ? 'レッスン（初回7日間無料トライアル付き）は、Jazzifyアプリの「設定 → サブスクリプション」から確認できます。'
+          : 'プランの詳細は、Jazzifyアプリの「設定 → サブスクリプション」から確認できます。',
         path: '/main',
         label: 'アプリを開く',
       };
@@ -288,7 +288,7 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
     return {
       subject: 'Review your plan options',
       body: input.includeTrialCta
-        ? 'You can review Library and higher plans (with a 7-day free trial where eligible) in the Jazzify app under Settings → Subscriptions.'
+        ? 'You can review the Lesson plan (with a 7-day free trial where eligible) in the Jazzify app under Settings → Subscriptions.'
         : 'To continue, you can subscribe to Library in the Jazzify app under Settings → Subscriptions.',
       path: '/main',
       label: 'Open the app',
@@ -298,7 +298,7 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
     return {
       subject: 'プランを確認する',
       body: input.includeTrialCta
-        ? 'ライブラリやレッスン（初回7日間無料トライアル付き）の詳細は、アカウント画面で確認できます。ご自身の練習に合うか、内容を見てからご検討ください。'
+        ? 'レッスン（初回7日間無料トライアル付き）の詳細は、アカウント画面で確認できます。ご自身の練習に合うか、内容を見てからご検討ください。'
         : '利用できる内容やプランの詳細はアカウント画面で確認できます。ご自身の練習に合うか、内容を見てからご検討ください。',
       path: '/main/account',
       label: 'Jazzifyで確認する',
@@ -307,7 +307,7 @@ const paywallMessage = (input: MarketingEmailInput): { subject: string; body: st
   return {
     subject: 'Review your plan options',
     body: input.includeTrialCta
-      ? 'You can review Library and Lesson (with a 7-day free trial for first-time subscribers) from your account, then decide whether they fit your practice.'
+      ? 'You can review the Lesson plan (with a 7-day free trial for first-time subscribers) from your account, then decide whether it fits your practice.'
       : 'You can review plan details from your account. Take a look and decide whether they fit your practice.',
     path: '/main/account',
     label: 'Open in Jazzify',

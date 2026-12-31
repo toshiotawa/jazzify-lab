@@ -121,6 +121,10 @@ final class StoreManager: ObservableObject {
         purchaseState = .purchasing
 
         do {
+            let region = PhraseOfferRegion.fromStorefront(await Storefront.current?.countryCode)
+            guard SalesPlan.productID(for: region) == product.id else {
+                throw StoreError.notSoldInRegion
+            }
             let result = try await product.purchase(options: [.appAccountToken(userId)])
 
             switch result {
@@ -439,6 +443,7 @@ enum StoreError: LocalizedError {
     case notSignedIn
     case serverSyncFailed(String)
     case syncBlockedByOtherProvider
+    case notSoldInRegion
 
     var errorDescription: String? {
         switch self {
@@ -450,6 +455,13 @@ enum StoreError: LocalizedError {
             return "購入内容のサーバー反映に失敗しました（\(detail)）。通信状況を確認のうえ「購入を復元」をお試しください。"
         case .syncBlockedByOtherProvider:
             return "Web版で有効なご契約があるため、アプリ内購入を反映できませんでした。二重課金防止のため、Web版またはApp Storeの契約状況をご確認ください。"
+        case .notSoldInRegion:
+            let saved = UserDefaults.standard.string(forKey: "preferred_locale")
+            return L10n.t(
+                "pricing.salesRegionUnconfirmed",
+                locale: saved.flatMap { AppLocale.normalize($0) } ?? Config.appLocale,
+                namespace: "billing"
+            )
         }
     }
 }

@@ -234,9 +234,3 @@ enum CoachingTrialEvent: String, Sendable {
     case completed
     case iosIntroSeen = "ios_intro_seen"
 }
-
-enum CoachingPaywallSelection {
-    static func fallbackProductID(coachingProductID: String?) -> String? {
-        coachingProductID
-    }
-}

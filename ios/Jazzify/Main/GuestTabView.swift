@@ -45,7 +45,7 @@ struct GuestTabView: View {
         }
         .tint(.purple)
         .task {
-            appState.updateOfferRegion(storefrontCountryCode: await Storefront.current?.countryCode)
+            await appState.refreshOfferRegion()
         }
         .onChange(of: appState.requestedGuestTab) { tab in
             guard let tab else { return }

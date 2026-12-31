@@ -6,7 +6,6 @@ import { useGeoStore } from '@/stores/geoStore';
 import { isGeoBillingContextPending } from '@/utils/geoBillingContext';
 import {
   hasBillingRegionMismatch,
-  isJapanLibraryOnlyBlocked,
   isWebCheckoutBlockedByTaxRegion,
   resolveDisplayBillingCurrency,
   resolveEffectiveBillingCountry,
@@ -14,6 +13,7 @@ import {
   type BillingCurrency,
 } from '@/utils/billingCurrency';
 import { normalizeIsoCountryCode } from '@/utils/managedPaymentsCountries';
+import { resolveSalesPlan, salesPlanCurrency } from '@/utils/salesPlan';
 import { isIOSWebView } from '@/utils/iosbridge';
 import { trackEvent } from '@/utils/analytics/ga';
 import { recordUserMilestoneFireAndForget } from '@/utils/analytics/milestones';
@@ -141,7 +141,12 @@ export function useInAppCheckout({
 
   const billingPayload = billingError ? null : (localBillingPayload ?? hookBillingPayload);
 
-  const billingCurrency = resolveDisplayBillingCurrency({
+  const salesPlan = resolveSalesPlan({
+    country: profile?.country,
+    geoCountry,
+    billing_currency: profile?.billing_currency,
+  });
+  const billingCurrency = salesPlanCurrency(salesPlan) ?? resolveDisplayBillingCurrency({
     profileBillingCurrency: profile?.billing_currency ?? billingPayload?.billing_currency ?? null,
     isEnglishCopy,
   });
@@ -195,6 +200,7 @@ export function useInAppCheckout({
   });
 
   const canOfferBundle =
+    salesPlan === 'lesson' &&
     useStripeCheckout &&
     !isIOSWebView() &&
     billingPayload?.coaching_subscription == null &&
@@ -423,16 +429,7 @@ export function useInAppCheckout({
     }
 
     const isBundle = useStripeCheckout && planForCheckout === 'bundle_monthly';
-    if (
-      !isBundle &&
-      isJapanLibraryOnlyBlocked({
-        country: profile.country ?? null,
-        geoCountry: geoCountry ?? null,
-        billing_currency: profile.billing_currency ?? null,
-        preferred_locale: profile.preferred_locale ?? null,
-        isEnglishCopy,
-      })
-    ) {
+    if (salesPlan !== (isBundle ? 'lesson' : 'library')) {
       return;
     }
     const checkoutValue = isBundle
@@ -545,7 +542,7 @@ export function useInAppCheckout({
     billingUnavailable,
     isAppleManagedBilling,
     canOfferBundle,
-    geoCountry,
+    salesPlan,
   ]);
 
   const trackPaywallView = useCallback(() => {

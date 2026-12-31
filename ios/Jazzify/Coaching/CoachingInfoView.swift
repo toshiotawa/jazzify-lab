@@ -100,36 +100,38 @@ struct CoachingInfoView: View {
                     .background(Color.white.opacity(0.06))
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 } else if appState.canShowIAP {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Button {
-                            showSubscription = true
-                        } label: {
-                            HStack(spacing: 8) {
-                                Text(
-                                    isArchive
-                                        ? L10n.t("readOnly.resume", locale: locale, namespace: "coaching")
-                                        : appState.isPremium
-                                            ? L10n.t("info.iosUpgrade", locale: locale, namespace: "coaching")
-                                            : L10n.t("info.iosStart", locale: locale, namespace: "coaching")
-                                )
-                                .font(.headline)
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.subheadline.bold())
+                    if appState.offerRegion == .japan {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Button {
+                                showSubscription = true
+                            } label: {
+                                HStack(spacing: 8) {
+                                    Text(
+                                        isArchive
+                                            ? L10n.t("readOnly.resume", locale: locale, namespace: "coaching")
+                                            : appState.isPremium
+                                                ? L10n.t("info.iosUpgrade", locale: locale, namespace: "coaching")
+                                                : L10n.t("info.iosStart", locale: locale, namespace: "coaching")
+                                    )
+                                    .font(.headline)
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .font(.subheadline.bold())
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
                             }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(Color(hex: "047857"))
+                            .buttonStyle(.borderedProminent)
+                            .tint(Color(hex: "047857"))
 
-                        Text(
-                            appState.isPremium
-                                ? L10n.t("info.iosTrialUpgradeNote", locale: locale, namespace: "coaching")
-                                : L10n.t("info.iosTrialNewNote", locale: locale, namespace: "coaching")
-                        )
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                            Text(
+                                appState.isPremium
+                                    ? L10n.t("info.iosTrialUpgradeNote", locale: locale, namespace: "coaching")
+                                    : L10n.t("info.iosTrialNewNote", locale: locale, namespace: "coaching")
+                            )
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        }
                     }
                 } else {
                     HStack(alignment: .top, spacing: 8) {

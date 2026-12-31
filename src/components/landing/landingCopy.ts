@@ -1,5 +1,6 @@
 import { practiceCopy } from '@/components/landing/copy/practice';
 import type { AppLocale } from '@/i18n/locales';
+import { OVERSEAS_LIBRARY_COPY } from '@/components/landing/copy/overseasLibrary';
 import { LANDING_COPY_BY_LOCALE } from '@/components/landing/copy/registry';
 import {
   type AudioInterfaceCopy,
@@ -8,15 +9,14 @@ import {
   EARPODS_EN,
   EARPODS_JA,
   HELP_IOS_MIDI_PATH,
-  HELP_MIDI_KEYBOARD_CHOICE_PATH,
 } from '@/components/landing/landingLinks';
 import { isJapanResidentCountry } from '@/utils/coachingAccess';
+import { PREMIUM_PRICING_USD, formatUsdAmount } from '@/utils/premiumPricing';
 import {
   MARKETING_CAMPAIGN,
   formatMarketingCampaignPriceLabel,
   getMarketingCampaignDisplayCopy,
   isMarketingCampaignActive,
-  type MarketingCampaignAudience,
 } from '@/utils/marketingCampaign';
 
 /**
@@ -261,8 +261,7 @@ interface LandingPricingCopy {
   lead: string;
   freeIntro: string[];
   free: LandingPricingPlan;
-  coachingBundle: LandingPricingPlan;
-  premiumNote: string;
+  paidPlan: LandingPricingPlan;
   notes: string[];
 }
 
@@ -392,7 +391,7 @@ const COMMUNITY_JA: LandingCommunityCopy = {
   communities: [],
   imageAlt: '有料プラン限定のDiscordコミュニティで練習日記や練習報告を共有するイメージ',
   cta: '有料プランでコミュニティに参加する',
-  note: 'Discordコミュニティはライブラリ以上の有料プラン会員限定です。無料プランでは参加できません。',
+  note: '無料プランでは参加できません。',
 };
 
 const COMMUNITY_EN: LandingCommunityCopy = {
@@ -405,7 +404,7 @@ const COMMUNITY_EN: LandingCommunityCopy = {
   communities: [],
   imageAlt: 'Illustration of the paid-plan Discord community for sharing practice diaries and reports',
   cta: 'Join the community with a paid plan',
-  note: 'The Discord community is limited to Library and Lesson plan members. It is not included in Free.',
+  note: 'The Discord community is not included in Free.',
 };
 
 const COPY_JA: LandingCopy = {
@@ -732,7 +731,7 @@ const COPY_JA: LandingCopy = {
       features: ['基本体験（コース第1章）', 'MIDIキーボードの接続確認', '画面鍵盤での一部体験'],
       cta: '無料で始める',
     },
-    coachingBundle: {
+    paidPlan: {
       name: 'ライブラリ＋レッスン',
       price: '¥5,980',
       jpyAmount: 5980,
@@ -750,7 +749,6 @@ const COPY_JA: LandingCopy = {
       ],
       cta: '初回7日間無料で始める',
     },
-    premiumNote: '',
     notes: [],
   },
   fit: {
@@ -824,7 +822,7 @@ const COPY_JA: LandingCopy = {
       {
         question: 'Discordコミュニティには誰が参加できますか？',
         answer: [
-          'Discordコミュニティは有料プラン（ライブラリ、またはライブラリ＋レッスン）の会員限定です。',
+          'Discordコミュニティは有料プランの会員限定です。',
           '無料プランでは参加できません。参加はアプリ内の有料会員向け連携から行います。',
         ],
       },
@@ -1178,11 +1176,11 @@ const COPY_EN: LandingCopy = {
       features: ['Core practice experience', 'MIDI keyboard connection check', 'Partial play with on-screen keys'],
       cta: 'Start for free',
     },
-    coachingBundle: {
+    paidPlan: {
       name: 'Library + Lesson',
-      price: '$39.99',
-      jpyAmount: null,
-      priceSuffix: '/month',
+      price: '¥5,980',
+      jpyAmount: 5980,
+      priceSuffix: '/month (tax incl.)',
       badge: '7-day trial · New from Free',
       highlights: [
         { text: '7-day free trial for first-time signups from Free', jpyAmount: null },
@@ -1196,10 +1194,7 @@ const COPY_EN: LandingCopy = {
       ],
       cta: 'Start 7-day free trial',
     },
-    premiumNote: 'Library only is $12.99/month.',
-    notes: [
-      'Prices are charged in US dollars (USD).',
-    ],
+    notes: [],
   },
   fit: {
     heading: 'Is Jazzify for you?',
@@ -1258,29 +1253,18 @@ const JA_JAPAN_COACHING: CoachingRegionLines = {
   solution: 'メッセージの返信は1日1回をめどに行い、講師が14日ごとにフィードバックして次の目標を設定します。',
 };
 
-const JA_OVERSEAS_COACHING: CoachingRegionLines = {
-  seo: '初回アンケートをもとに14日間の練習プランを作成。毎日の練習プランとメッセージサポートで、ジャズの練習を続けられます。',
-  solution: 'メッセージの返信は1日1回をめどに行い、練習プランを導きます。',
-};
-
 const EN_JAPAN_COACHING: CoachingRegionLines = {
   seo: COPY_EN.seo.description,
   solution: 'Messages are answered roughly once a day. An instructor gives feedback and sets the next goal every 14 days.',
 };
 
-const EN_OVERSEAS_COACHING: CoachingRegionLines = {
-  seo: COPY_EN.seo.description,
-  solution: 'Daily message replies support your practice as you work through each block.',
-};
-
 export interface LandingCopyOptions {
+  /** 国内はレッスン、海外はライブラリを案内する。省略時は日本語だけ国内として扱う。 */
   inJapan?: boolean;
   /** Target UI locale (falls back to `en` for unlocalized locales). */
   locale?: AppLocale;
   /** Override "now" for campaign auto-hide tests. */
   nowMs?: number;
-  /** Override the Japanese LP campaign audience in tests. */
-  campaignAudience?: MarketingCampaignAudience;
 }
 
 /** 国が分かるときは居住地、未取得のときは公開ホストで日本向け文面を決める。言語では決めない。 */
@@ -1307,19 +1291,63 @@ const applyCoachingRegion = (copy: LandingCopy, lines: CoachingRegionLines): Lan
   },
 });
 
+const applyOverseasLibrary = (copy: LandingCopy, locale: AppLocale, replaceHero: boolean): LandingCopy => {
+  const library = OVERSEAS_LIBRARY_COPY[locale];
+  return {
+    ...copy,
+    campaign: null,
+    seo: replaceHero ? { title: library.seoTitle, description: library.summary } : copy.seo,
+    hero: replaceHero
+      ? { ...copy.hero, titleLines: library.heroTitleLines, subtitle: [library.summary] }
+      : copy.hero,
+    solution: {
+      highlights: copy.solution.highlights.map((item, index) => (
+        index === 0
+          ? {
+              title: library.practiceTitle,
+              paragraphs: [library.summary],
+              imageAlt: copy.solution.highlights[2]?.imageAlt ?? item.imageAlt,
+            }
+          : item
+      )),
+    },
+    pricing: {
+      ...copy.pricing,
+      lead: library.pricingLead,
+      free: { ...copy.pricing.free, price: '$0' },
+      paidPlan: {
+        name: library.planName,
+        price: formatUsdAmount(PREMIUM_PRICING_USD.monthly),
+        jpyAmount: null,
+        priceSuffix: library.priceSuffix,
+        badge: null,
+        highlights: [],
+        features: library.features,
+        cta: library.planCta,
+      },
+      notes: [library.currencyNote],
+    },
+    finalCta: {
+      ...copy.finalCta,
+      body: [library.finalBody],
+      cta: copy.pricing.free.cta,
+      note: library.finalNote,
+    },
+  };
+};
+
 const applyMarketingCampaign = (
   copy: LandingCopy,
   english: boolean,
-  audience: MarketingCampaignAudience,
   nowMs: number,
   locale?: AppLocale,
 ): LandingCopy => {
-  if (!isMarketingCampaignActive(audience, nowMs)) {
+  if (!isMarketingCampaignActive('domestic', nowMs)) {
     return { ...copy, campaign: null };
   }
 
-  const campaignTexts = getMarketingCampaignDisplayCopy(audience, english, locale);
-  const priceLabel = formatMarketingCampaignPriceLabel(audience, english);
+  const campaignTexts = getMarketingCampaignDisplayCopy('domestic', english, locale);
+  const priceLabel = formatMarketingCampaignPriceLabel('domestic', english, locale);
 
   return {
     ...copy,
@@ -1332,10 +1360,10 @@ const applyMarketingCampaign = (
     pricing: {
       ...copy.pricing,
       lead: `${copy.pricing.lead} ${campaignTexts.pricingLeadAddon}`,
-      coachingBundle: {
-        ...copy.pricing.coachingBundle,
+      paidPlan: {
+        ...copy.pricing.paidPlan,
         price: priceLabel,
-        jpyAmount: audience === 'domestic' ? MARKETING_CAMPAIGN.priceJpy : null,
+        jpyAmount: MARKETING_CAMPAIGN.priceJpy,
         priceSuffix: campaignTexts.campaignPriceSuffix,
         badge: campaignTexts.pricingBadge,
         highlights: [
@@ -1345,14 +1373,14 @@ const applyMarketingCampaign = (
           },
           {
             text: campaignTexts.pricingHighlight,
-            jpyAmount: audience === 'domestic' ? MARKETING_CAMPAIGN.priceJpy : null,
+            jpyAmount: MARKETING_CAMPAIGN.priceJpy,
           },
           {
             text: campaignTexts.thenRegular.replace(
               '{regular}',
-              `${copy.pricing.coachingBundle.price}${copy.pricing.coachingBundle.priceSuffix}`,
+              `${copy.pricing.paidPlan.price}${copy.pricing.paidPlan.priceSuffix}`,
             ),
-            jpyAmount: copy.pricing.coachingBundle.jpyAmount,
+            jpyAmount: copy.pricing.paidPlan.jpyAmount,
           },
         ],
         cta: campaignTexts.startCta,
@@ -1366,17 +1394,11 @@ export const getLandingCopy = (english: boolean, options?: LandingCopyOptions): 
   const isNonJa = effectiveLocale !== 'ja';
   const localizedPack = LANDING_COPY_BY_LOCALE[effectiveLocale];
   const base = localizedPack?.copy ?? (isNonJa ? COPY_EN : COPY_JA);
-  const lines = localizedPack
-    ? (options?.inJapan === true ? localizedPack.japanCoaching : localizedPack.overseasCoaching)
-    : isNonJa
-      ? (options?.inJapan === true ? EN_JAPAN_COACHING : EN_OVERSEAS_COACHING)
-      : (options?.inJapan === true ? JA_JAPAN_COACHING : JA_OVERSEAS_COACHING);
-  const withCoaching = applyCoachingRegion(base, lines);
-  // Promotions on the LP follow the display language, independent of billing country.
-  if (effectiveLocale !== 'ja') {
+  const inJapan = options?.inJapan ?? !isNonJa;
+  if (isNonJa) {
     const { title, description, shell, faqs } = practiceCopy[effectiveLocale];
-    return {
-      ...withCoaching,
+    const practice: LandingCopy = {
+      ...base,
       campaign: null,
       seo: { title, description },
       hero: { ...base.hero, titleLines: shell.lines, subtitle: [shell.sub], videoAlt: shell.heroAlt },
@@ -1385,12 +1407,14 @@ export const getLandingCopy = (english: boolean, options?: LandingCopyOptions): 
         items: faqs.map(({ question, answer }) => ({ question, answer: [answer] })),
       },
     };
+    if (!inJapan) return applyOverseasLibrary(practice, effectiveLocale, false);
+    const lines = localizedPack?.japanCoaching ?? EN_JAPAN_COACHING;
+    return applyCoachingRegion(practice, lines);
   }
-  const audience = options?.campaignAudience ?? 'domestic';
+  if (!inJapan) return applyOverseasLibrary(base, effectiveLocale, true);
   return applyMarketingCampaign(
-    withCoaching,
-    isNonJa,
-    audience,
+    applyCoachingRegion(base, JA_JAPAN_COACHING),
+    false,
     options?.nowMs ?? Date.now(),
     effectiveLocale,
   );

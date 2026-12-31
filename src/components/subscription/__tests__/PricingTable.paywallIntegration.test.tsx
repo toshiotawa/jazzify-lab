@@ -261,7 +261,7 @@ describe('PricingTable inline checkout integration', () => {
     expect(mockState.createStripeCheckoutSession).not.toHaveBeenCalled();
   });
 
-  it('starts premium checkout when the overseas library-only link is clicked', async () => {
+  it('starts premium checkout when an overseas user picks the library plan', async () => {
     vi.stubEnv('VITE_ENABLE_STRIPE_GLOBAL_PREMIUM_CHECKOUT', 'true');
     mockState.profile.country = 'US';
     mockState.profile.preferred_locale = 'en';
@@ -270,7 +270,7 @@ describe('PricingTable inline checkout integration', () => {
     mockState.fetchBillingStatusPayload.mockResolvedValueOnce(freeBillingPayload);
     renderPricing();
 
-    const cta = await screen.findByRole('button', { name: /ライブラリ単体|Library only/ });
+    const cta = await screen.findByRole('button', { name: 'ライブラリを始める' });
     await waitFor(() => {
       expect(cta).toBeEnabled();
     });

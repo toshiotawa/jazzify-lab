@@ -1,9 +1,10 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Link, Navigate } from 'react-router-dom';
 import PublicPageHelmet from '@/components/seo/PublicPageHelmet';
 import { useAuthStore } from '@/stores/authStore';
 import { useGeoStore } from '@/stores/geoStore';
 import { resolveAudienceLocale, shouldUseEnglishCopy } from '@/utils/globalAudience';
+import { isGeoBillingContextPending } from '@/utils/geoBillingContext';
 import { useTranslation } from '@/i18n/useTranslation';
 import type { AppLocale } from '@/i18n/locales';
 import {
@@ -14,6 +15,11 @@ import {
 const CoachingPublicPage: React.FC = () => {
   const profile = useAuthStore((state) => state.profile);
   const geoCountry = useGeoStore((state) => state.country);
+  const geoStatus = useGeoStore((state) => state.status);
+  const ensureCountry = useGeoStore((state) => state.ensureCountry);
+  useEffect(() => {
+    void ensureCountry();
+  }, [ensureCountry]);
   const en = shouldUseEnglishCopy({
     rank: profile?.rank,
     country: profile?.country ?? geoCountry,
@@ -34,13 +40,20 @@ const CoachingPublicPage: React.FC = () => {
     readCoachingCopyHostname(),
   );
 
+  if (!coachingInJapan) {
+    // 海外ではレッスンを販売しない。国の判定が終わるまでは国内の人を戻さない。
+    return isGeoBillingContextPending(geoCountry, profile?.country, geoStatus)
+      ? null
+      : <Navigate to="/" replace />;
+  }
+
   const examples: readonly (readonly [string, string, string])[] = [
     ['plan', t('public.ex1Title'), t('public.ex1Body')],
     ['slides', t('public.ex2Title'), t('public.ex2Body')],
     [
       'messages',
       t('public.ex3Title'),
-      coachingInJapan ? t('public.ex3BodyJapan') : t('public.ex3BodyGlobal'),
+      t('public.ex3BodyJapan'),
     ],
   ];
 
@@ -61,9 +74,9 @@ const CoachingPublicPage: React.FC = () => {
       body: t('info.pillar3Body'),
     },
     {
-      tag: coachingInJapan ? t('public.pillar4TagJapan') : t('public.pillar4TagGlobal'),
-      title: coachingInJapan ? t('info.pillar4TitleJapan') : t('info.pillar4TitleGlobal'),
-      body: coachingInJapan ? t('info.pillar4BodyJapan') : t('info.pillar4BodyGlobal'),
+      tag: t('public.pillar4TagJapan'),
+      title: t('info.pillar4TitleJapan'),
+      body: t('info.pillar4BodyJapan'),
     },
   ];
 
@@ -74,7 +87,7 @@ const CoachingPublicPage: React.FC = () => {
     [
       '04',
       t('public.step4Title'),
-      coachingInJapan ? t('public.step4BodyJapan') : t('public.step4BodyGlobal'),
+      t('public.step4BodyJapan'),
     ],
   ];
 
@@ -83,11 +96,11 @@ const CoachingPublicPage: React.FC = () => {
     { q: t('public.faq2Q'), a: t('public.faq2A') },
     {
       q: t('public.faq3Q'),
-      a: coachingInJapan ? t('public.faq3AJapan') : t('public.faq3AGlobal'),
+      a: t('public.faq3AJapan'),
     },
     {
       q: t('public.faq4Q'),
-      a: coachingInJapan ? t('public.faq4AJapan') : t('public.faq4AGlobal'),
+      a: t('public.faq4AJapan'),
     },
   ];
 

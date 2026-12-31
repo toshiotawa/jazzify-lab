@@ -17,9 +17,9 @@ interface MockSupabaseConfig {
     data: {
       email: string;
       rank: string;
-      country: string;
+      country: string | null;
       preferred_locale: string;
-      billing_currency: string;
+      billing_currency: string | null;
     } | null;
     error: QueryError;
   };
@@ -224,5 +224,49 @@ describe('lemonsqueezyResolveLink', () => {
       error: 'Failed to verify existing subscription',
     });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['JP', 'JPY', 'japan_library_only_unavailable'],
+    [null, null, 'sales_region_unconfirmed'],
+    ['US', 'JPY', 'sales_region_unconfirmed'],
+  ])('blocks library checkout for country=%s currency=%s', async (country, currency, code) => {
+    createClientMock.mockReturnValue(
+      buildSupabaseMock({
+        profile: {
+          data: { email: 'user@example.com', rank: 'free', country, preferred_locale: 'en', billing_currency: currency },
+          error: null,
+        },
+      }),
+    );
+
+    const res = await handler(
+      { httpMethod: 'POST', headers: { Authorization: 'Bearer valid-jwt' }, body: null, isBase64Encoded: false },
+      {},
+    );
+
+    expect(res.statusCode).toBe(403);
+    expect(JSON.parse(res.body ?? '{}')).toMatchObject({ error_code: code });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('charges USD to an overseas user who reads Japanese', async () => {
+    createClientMock.mockReturnValue(
+      buildSupabaseMock({
+        profile: {
+          data: { email: 'user@example.com', rank: 'free', country: 'US', preferred_locale: 'ja', billing_currency: null },
+          error: null,
+        },
+      }),
+    );
+
+    const res = await handler(
+      { httpMethod: 'POST', headers: { Authorization: 'Bearer valid-jwt' }, body: null, isBase64Encoded: false },
+      {},
+    );
+
+    expect(res.statusCode).toBe(200);
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(String(init.body)).toContain('"enabled_variants":[333]');
   });
 });

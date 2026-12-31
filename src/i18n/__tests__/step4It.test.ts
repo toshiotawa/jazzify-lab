@@ -18,7 +18,7 @@ describe('Step 4 it locale integration', () => {
   it('returns Italian landing copy when locale=it', () => {
     const itLocale = getLandingCopy(true, { locale: 'it', inJapan: false });
     expect(itLocale.header.signup).toBe('Registrati');
-    expect(itLocale.pricing.premiumNote).toContain('$12.99');
+    expect(itLocale.pricing.paidPlan.price).toBe('$12.99');
     expect(itLocale.seo.title).toContain('Jazzify');
 
     expect(getLandingCopy(true, { locale: 'en', inJapan: false }).header.signup).toBe('Sign up');

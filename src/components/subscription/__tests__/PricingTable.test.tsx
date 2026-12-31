@@ -128,7 +128,7 @@ describe('PricingTable', () => {
     mockState.billingPayload = null;
   });
 
-  it('renders the coaching plan card and a small premium-only link', () => {
+  it('renders only the lesson plan card in Japan', () => {
     renderPricing();
 
     expect(screen.getByRole('heading', { name: '2027年ジャズ始めようキャンペーン' })).toBeDefined();
@@ -151,7 +151,7 @@ describe('PricingTable', () => {
     expect(screen.queryByRole('button', { name: /ライブラリ単体/ })).toBeNull();
   });
 
-  it('starts premium checkout inline when the overseas library-only link is clicked', () => {
+  it('shows only the library plan overseas and starts its checkout', () => {
     vi.stubEnv('VITE_ENABLE_STRIPE_PREMIUM_CHECKOUT', 'true');
     vi.stubEnv('VITE_ENABLE_STRIPE_COACHING_CHECKOUT', 'true');
     mockState.profile.country = 'US';
@@ -159,9 +159,42 @@ describe('PricingTable', () => {
     mockState.geoCountry = 'US';
     renderPricing();
 
-    fireEvent.click(screen.getByRole('button', { name: /ライブラリ単体|Library only/ }));
+    expect(screen.getByRole('heading', { name: 'ライブラリ' })).toBeDefined();
+    expect(screen.queryByRole('heading', { name: 'ライブラリ＋レッスン' })).toBeNull();
+    expect(screen.queryByText(/レッスン|7日間無料|キャンペーン/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'ライブラリを始める' }));
     expect(mockState.handleCheckout).toHaveBeenCalledWith('monthly');
     vi.unstubAllEnvs();
+  });
+
+  it('offers no plan when the region cannot be confirmed', () => {
+    mockState.geoCountry = 'US';
+    renderPricing();
+
+    expect(screen.getByText('お住まいの地域を確認できないため、プランを表示できません。')).toBeDefined();
+    expect(screen.queryByRole('heading', { name: 'ライブラリ' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'ライブラリ＋レッスン' })).toBeNull();
+    expect(screen.queryByText(/¥|\$/)).toBeNull();
+  });
+
+  it('keeps showing the current library plan to overseas library members', () => {
+    mockState.profile.rank = 'premium';
+    mockState.profile.country = 'US';
+    mockState.profile.billing_currency = 'USD';
+    mockState.geoCountry = 'US';
+    mockState.billingPayload = {
+      provider: 'stripe',
+      entitlement_state: 'active',
+      plan_code: 'core_monthly',
+      billing_currency: 'USD',
+      can_start_coaching: true,
+      coaching_subscription: null,
+    };
+    renderPricing();
+
+    const current = screen.getByRole('button', { name: '現在のプラン' });
+    expect((current as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByText(/レッスン/)).toBeNull();
   });
 
   it('starts bundle checkout inline when coaching CTA is clicked', () => {
@@ -208,6 +241,8 @@ describe('PricingTable', () => {
   it('disables web checkout CTA and shows regional alert in tax-unsupported countries such as Brazil', () => {
     vi.stubEnv('VITE_ENABLE_STRIPE_PREMIUM_CHECKOUT', 'true');
     vi.stubEnv('VITE_ENABLE_STRIPE_COACHING_CHECKOUT', 'true');
+    mockState.profile.country = 'BR';
+    mockState.profile.billing_currency = 'USD';
     mockState.geoCountry = 'BR';
     renderPricing();
 
@@ -223,7 +258,7 @@ describe('PricingTable', () => {
     mockState.geoCountry = 'US';
     renderPricing();
 
-    expect(screen.getAllByText(/\$39\.99|\$4\.99/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/\$39\.99|\$4\.99/)).toBeNull();
     expect(screen.getAllByText(/\$12\.99/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/¥5,980/)).toBeNull();
     expect(screen.queryByText(/¥2,980/)).toBeNull();

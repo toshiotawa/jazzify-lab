@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { handler } from '../../netlify/functions/stripeChangePlan';
 
-const { retrieveUpcoming, update, current } = vi.hoisted(() => ({
+const { retrieveUpcoming, update, current, subscriptionCurrency } = vi.hoisted(() => ({
+  subscriptionCurrency: { value: 'JPY' },
   retrieveUpcoming: vi.fn(),
   update: vi.fn(),
   current: {
@@ -33,12 +34,11 @@ vi.mock('../../netlify/functions/lib/stripeBilling', async (importOriginal) => (
     provider_subscription_id: current.id,
     entitlement_state: 'active',
     plan_code: 'core_monthly',
-    billing_currency: 'USD',
+    billing_currency: subscriptionCurrency.value,
   }),
   getStripeClient: () => ({ invoices: { retrieveUpcoming }, subscriptions: { update } }),
   retrieveExpandedStripeSubscription: async () => current,
   userHasCurrentCoaching: async () => false,
-  assertUsdPriceEligibleForManagedPayments: vi.fn(),
   resolveStripePriceByLookupKey: async () => ({ id: 'price_2', unit_amount: 4000 }),
   mirrorStripeSubscription: async () => ({ kind: 'ignored' }),
 }));
@@ -53,6 +53,19 @@ describe('Stripe upcoming invoices', () => {
   beforeEach(() => {
     retrieveUpcoming.mockReset();
     update.mockReset().mockResolvedValue(current);
+  });
+
+  it.each(['preview', 'confirm'])('refuses to %s a Lesson upgrade for USD subscriptions', async action => {
+    subscriptionCurrency.value = 'USD';
+    try {
+      const response = await changePlan(action, Math.floor(Date.now() / 1000));
+      expect(response?.statusCode).toBe(403);
+      expect(JSON.parse(response?.body ?? '{}').error_code).toBe('overseas_lesson_unavailable');
+      expect(retrieveUpcoming).not.toHaveBeenCalled();
+      expect(update).not.toHaveBeenCalled();
+    } finally {
+      subscriptionCurrency.value = 'JPY';
+    }
   });
 
   it('uses the same item, behavior and timestamp for preview and confirmation', async () => {

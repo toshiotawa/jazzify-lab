@@ -15,11 +15,6 @@ const AMS_22_DE: AudioInterfaceCopy = {
   url: 'https://zoomcorp.com/de/de/audio-interface/audio-interfaces/ams-series/',
 };
 
-export const DE_OVERSEAS_COACHING = {
-  seo: 'Erhalte anhand deines Fragebogens einen 14-Tage-Übungsplan und tägliche Aufgaben mit täglichen Antworten.',
-  solution: 'Tägliche Antworten begleiten dich beim Üben durch jeden Block.',
-};
-
 export const DE_JAPAN_COACHING = {
   seo: 'Erhalte anhand deines Fragebogens einen 14-Tage-Übungsplan, tägliche Aufgaben und alle 14 Tage Feedback.',
   solution: 'Nachrichten werden etwa einmal täglich beantwortet. Alle 14 Tage gibt es Feedback und das nächste Ziel.',
@@ -28,7 +23,7 @@ export const DE_JAPAN_COACHING = {
 export const COPY_DE: LandingCopy = {
   seo: {
     title: 'Jazzify | Jazz-Lektionen für jeden Tag',
-    description: DE_OVERSEAS_COACHING.seo,
+    description: DE_JAPAN_COACHING.seo,
   },
   header: {
     nav: [
@@ -61,7 +56,7 @@ export const COPY_DE: LandingCopy = {
     communities: ['Global Discord Community'],
     imageAlt: 'Jazzify Discord-Community',
     cta: 'Kostenlos starten',
-    note: 'Der Zugang zur Discord-Community ist in Bibliothek und Bibliothek + Lektionen enthalten.',
+    note: 'Die Discord-Community ist in den bezahlten Tarifen enthalten.',
   },
   promoVideo: {
     eyebrow: 'PROMO-VIDEO',
@@ -337,11 +332,11 @@ export const COPY_DE: LandingCopy = {
       features: ['Kern-Übungserfahrung', 'MIDI-Verbindungstest', 'Teilweise mit Bildschirmtasten'],
       cta: 'Kostenlos starten',
     },
-    coachingBundle: {
+    paidPlan: {
       name: 'Bibliothek + Lektionen',
-      price: '$39.99',
-      jpyAmount: null,
-      priceSuffix: '/Monat',
+      price: '¥5,980',
+      jpyAmount: 5980,
+      priceSuffix: '/Monat (inkl. Steuern)',
       badge: '7 Tage gratis · Neu ab Free',
       highlights: [{ text: '7 Tage kostenlos testen für Erst-Abonnenten ab Free', jpyAmount: null }],
       features: [
@@ -353,10 +348,7 @@ export const COPY_DE: LandingCopy = {
       ],
       cta: '7 Tage kostenlos testen',
     },
-    premiumNote: 'Nur Bibliothek kostet $12.99/Monat.',
-    notes: [
-      'Die Abrechnung erfolgt in US-Dollar (USD).',
-    ],
+    notes: [],
   },
   fit: {
     heading: 'Passt Jazzify zu dir?',
@@ -410,7 +402,7 @@ export const COPY_DE: LandingCopy = {
       },
       {
         question: 'Wer darf in die Discord-Community?',
-        answer: ['Nur bezahlte Tarife (Bibliothek oder Bibliothek + Lektionen).'],
+        answer: ['Nur Mitglieder mit bezahltem Tarif.'],
       },
       {
         question: 'Kann ich dasselbe Konto im Web und auf iOS nutzen?',

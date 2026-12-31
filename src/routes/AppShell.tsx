@@ -17,6 +17,7 @@ import { getHashBase, useHashMonitor } from '@/hooks/useHashMonitor';
 import { appNavigatePath } from '@/utils/appNavigation';
 import { appHomePath, resolveInJapan } from '@/utils/appShell';
 import AppHashRedirect from '@/routes/AppHashRedirect';
+import DashboardRedirect from '@/routes/DashboardRedirect';
 import GameRoutes from '@/routes/GameRoutes';
 
 const LazyAdminDashboard = React.lazy(() => import('@/components/admin/AdminDashboard'));
@@ -224,7 +225,7 @@ const AppShell: React.FC = () => {
           <MidiWarningModal />
           <Routes>
             <Route index element={<Navigate to={homePath} replace />} />
-            <Route path="dashboard" element={<Navigate to={homePath} replace />} />
+            <Route path="dashboard" element={<DashboardRedirect homePath={homePath} locale={audienceLocale} />} />
             <Route path="lessons" element={<Navigate to="/main/courses" replace />} />
             <Route
               path="lessons/:lessonId"
