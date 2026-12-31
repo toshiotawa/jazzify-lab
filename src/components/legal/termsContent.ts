@@ -701,10 +701,10 @@ const iosHighlightsEn: string[] = [
   'Personal information is handled under the iOS Privacy Policy.',
 ];
 
-const LAST_UPDATED = '2026年7月5日';
-const LAST_UPDATED_EN = 'July 5, 2026';
+const LAST_UPDATED = '2027年1月1日';
+const LAST_UPDATED_EN = 'January 1, 2027';
 
-const LAST_UPDATED_DE = '5. Juli 2026';
+const LAST_UPDATED_DE = '1. Januar 2027';
 
 const webTermsDe: TermsArticle[] = [
   {
@@ -1025,7 +1025,7 @@ const iosHighlightsDe: string[] = [
   'Streaming und Video-Uploads sind grundsätzlich erlaubt (Artikel 9).',
 ];
 
-const LAST_UPDATED_FR = '5 juillet 2026';
+const LAST_UPDATED_FR = '1er janvier 2027';
 
 const webTermsFr: TermsArticle[] = [
   {
@@ -1159,7 +1159,7 @@ const webTermsFr: TermsArticle[] = [
   },
 ];
 
-const LAST_UPDATED_ZH_HANT = '2026年7月5日';
+const LAST_UPDATED_ZH_HANT = '2027年1月1日';
 
 const webTermsZhHant: TermsArticle[] = [
   {
@@ -1517,7 +1517,7 @@ const iosHighlightsZhHant: string[] = [
 ];
 
 
-const LAST_UPDATED_IT = '5 luglio 2026';
+const LAST_UPDATED_IT = '1 gennaio 2027';
 
 const webTermsIt: TermsArticle[] = [
   {
@@ -1874,7 +1874,7 @@ const iosHighlightsIt: string[] = [
   'Streaming e pubblicazione di video sono in linea di principio consentiti (Articolo 9), anche per contenuti a pagamento.',
 ];
 
-const LAST_UPDATED_KO = '2026년 7월 5일';
+const LAST_UPDATED_KO = '2027년 1월 1일';
 
 const webTermsKo: TermsArticle[] = [
   {
@@ -2342,7 +2342,7 @@ const iosHighlightsFr: string[] = [
   'Streaming et vidéos en principe autorisés (Article 9).',
 ];
 
-const LAST_UPDATED_ES = '5 de julio de 2026';
+const LAST_UPDATED_ES = '1 de enero de 2027';
 
 const webTermsEs: TermsArticle[] = [
   {
