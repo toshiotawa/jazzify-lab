@@ -18,7 +18,7 @@ describe('Step 4 es locale integration', () => {
   it('returns Spanish landing copy when locale=es while preserving English fallback for untranslated locales', () => {
     const es = getLandingCopy(true, { locale: 'es', inJapan: false });
     expect(es.header.signup).toBe('Registrarse');
-    expect(es.pricing.premiumNote).toContain('$19.99');
+    expect(es.pricing.premiumNote).toContain('$12.99');
     expect(es.seo.title).toContain('Jazzify');
 
     const itLocale = getLandingCopy(true, { locale: 'it', inJapan: false });

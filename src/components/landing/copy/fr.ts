@@ -353,7 +353,7 @@ export const COPY_FR: LandingCopy = {
       ],
       cta: 'Démarrer l’essai de 7 jours',
     },
-    premiumNote: 'Premium seul coûte $19.99/mois.',
+    premiumNote: 'Premium seul coûte $12.99/mois.',
     notes: [
       'La facturation est effectuée en dollars américains (USD).',
     ],
