@@ -29,7 +29,7 @@ describe('English landing page', () => {
     const store = screen.getByRole('link', { name: 'Download Jazzify on the App Store' });
     expect(store.getAttribute('href')).toContain('id6761457001');
     expect(container.querySelector('video, iframe, #pricing')).toBeNull();
-    expect(container.querySelectorAll('main img')).toHaveLength(1);
+    expect(container.querySelectorAll('main picture img')).toHaveLength(1);
     const html = readFileSync('index-en.html', 'utf8');
     const shell = new DOMParser().parseFromString(html, 'text/html');
     for (const root of [container, shell.body]) {
@@ -49,6 +49,14 @@ describe('English landing page', () => {
     const faq = main.getByText('FAQ');
     const library = main.getByText('333 jazz licks × 12 keys');
     const answer = main.getByText(/Your built-in mic works/);
+    const guitar = main.getByText('Guitar');
+    expect(guitar).not.toBeVisible();
+    fireEvent.click(main.getByText('Supported instruments'));
+    expect(guitar).toBeVisible();
+    expect(main.getByText('Acoustic guitar')).toBeVisible();
+    expect(main.getByText(/Any pitched instrument works/)).toBeVisible();
+    expect(document.querySelectorAll('.lp-instrument-example')).toHaveLength(9);
+    expect(main.getByText('Voice')).toBeVisible();
     const category = main.getByText('II-V (H/W Dim)');
     expect(answer).not.toBeVisible();
     expect(category).not.toBeVisible();
