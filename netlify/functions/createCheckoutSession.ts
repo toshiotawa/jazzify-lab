@@ -29,7 +29,7 @@ import {
   type StripeProductKind,
 } from './lib/stripeBilling';
 import { fetchMigrationMappingForUser } from './lib/billingMigration';
-import { isMarketingCampaignActive } from '../../src/utils/marketingCampaign';
+import { isMarketingCampaignActive } from '../../src/utils/marketingCampaignCore';
 
 type CheckoutRequestBody = {
   product?: unknown;
