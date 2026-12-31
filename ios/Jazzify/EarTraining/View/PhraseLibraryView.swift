@@ -439,9 +439,8 @@ struct PhraseLibraryView: View {
 
     private var library: some View {
         NavigationStack {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
+            ScrollView {
+                LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
                         if guest {
                             demoCard
                         }
@@ -508,36 +507,8 @@ struct PhraseLibraryView: View {
                             ProgressView().frame(maxWidth: .infinity).padding()
                         }
                     }
-                    .padding(.trailing, 24)
-                }
-                .overlay(alignment: .trailing) {
-                    if let catalog, !catalog.isEmpty {
-                        GeometryReader { geo in
-                            let rowHeight = geo.size.height / CGFloat(catalog.count)
-                            VStack(spacing: 0) {
-                                ForEach(Array(catalog.enumerated()), id: \.element.id) { index, category in
-                                    Button(String(index + 1)) {
-                                        jump(to: category, proxy: proxy)
-                                    }
-                                    .font(.caption2.bold())
-                                    .frame(width: 24, height: rowHeight)
-                                    .accessibilityLabel(category.title(locale: app.locale.rawValue))
-                                }
-                            }
-                            .contentShape(Rectangle())
-                            .gesture(
-                                DragGesture(minimumDistance: 0)
-                                    .onChanged { value in
-                                        let index = min(catalog.count - 1, max(0, Int(value.location.y / max(rowHeight, 1))))
-                                        jump(to: catalog[index], proxy: proxy)
-                                    }
-                            )
-                        }
-                        .frame(width: 24)
-                    }
                 }
                 .background(Color(hex: "0f172a"))
-            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if !embedded {
@@ -679,11 +650,6 @@ struct PhraseLibraryView: View {
             text += ja ? "\n目安: 約\(size)" : "\nApproximate size: \(size)"
         }
         return text
-    }
-
-    private func jump(to category: PhraseLibraryCatalog.Category, proxy: ScrollViewProxy) {
-        expanded.insert(category.id)
-        proxy.scrollTo(category.id, anchor: .top)
     }
 
     private func row(_ phrase: LibraryPhrase) -> some View {

@@ -18,7 +18,6 @@ import {
 } from '@/utils/notationInstrument';
 import { trackEvent } from '@/utils/analytics/ga';
 import { categoryTitle, loadCategories, loadCategory, loadMaterial, type LibraryCategory } from './material';
-import { categoryIndexAtOffset } from './indexRail';
 import {
   isAllLibraryPhrase, isPaidLibraryPhrase, libraryListenLoopSec, libraryListenMeasureNumber,
   libraryListenTimelineSec, libraryPhraseInfo, type PhraseId,
@@ -297,23 +296,6 @@ export function PhraseList({ locale, locked }: { locale: AppLocale; locked: bool
     return stopPlayhead;
   }, [listeningId, score, scoreId, stopPlayhead]);
 
-  const headingFor = (category: LibraryCategory) =>
-    category.id === '05-major-7th' ? t('library.category') : categoryTitle(category, locale);
-  const jumpToCategory = (categoryId: string) => {
-    setOpen(previous => {
-      if (previous.has(categoryId)) return previous;
-      const next = new Set(previous);
-      next.add(categoryId);
-      return next;
-    });
-    document.getElementById('phrase-category-' + categoryId)?.scrollIntoView({ block: 'start' });
-  };
-  const jumpFromPointer = (event: React.PointerEvent<HTMLElement>) => {
-    if (!categories?.length) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const category = categories[categoryIndexAtOffset(event.clientY - rect.top, rect.height, categories.length)];
-    if (category) jumpToCategory(category.id);
-  };
   const entryLabel = (id: PhraseId) =>
     isAllLibraryPhrase(id) ? 'All' : String(Number(libraryPhraseInfo(id).number));
   const renderEntry = (id: PhraseId) => {
@@ -359,30 +341,14 @@ export function PhraseList({ locale, locked }: { locale: AppLocale; locked: bool
       <button type="button" className="mt-2 min-h-11 text-teal-200"
         onClick={() => setCatalogAttempt(value => value + 1)}>{t('library.retry')}</button>
     </div> : categories === null ? <p role="status">{t('library.loading')}</p> :
-    <div className="flex items-start gap-3">
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        {categories.map(category => <PhraseChapter key={category.id} category={category} locale={locale}
-          open={open.has(category.id)} onToggle={() => setOpen(previous => {
-            const next = new Set(previous);
-            if (next.has(category.id)) next.delete(category.id);
-            else next.add(category.id);
-            return next;
-          })} renderEntry={renderEntry} />)}
-      </div>
-      <nav className="sticky top-0 flex h-[calc(100dvh-8rem)] w-6 shrink-0 touch-none flex-col overflow-hidden"
-        aria-label={t('library.plan')}
-        onPointerDown={event => {
-          event.currentTarget.setPointerCapture(event.pointerId);
-          jumpFromPointer(event);
-        }}
-        onPointerMove={event => {
-          if (event.currentTarget.hasPointerCapture(event.pointerId)) jumpFromPointer(event);
-        }}>
-        {categories.map((category, index) =>
-          <button key={category.id} type="button" aria-label={headingFor(category)} title={headingFor(category)}
-            className="min-h-0 w-6 flex-1 font-bold text-teal-200"
-            onClick={() => jumpToCategory(category.id)}>{index + 1}</button>)}
-      </nav>
+    <div className="flex flex-col gap-3">
+      {categories.map(category => <PhraseChapter key={category.id} category={category} locale={locale}
+        open={open.has(category.id)} onToggle={() => setOpen(previous => {
+          const next = new Set(previous);
+          if (next.has(category.id)) next.delete(category.id);
+          else next.add(category.id);
+          return next;
+        })} renderEntry={renderEntry} />)}
     </div>}
     {failure && <button className="mt-4 rounded-lg border border-amber-300 p-3 text-amber-200" onClick={() => {
       if (failure.kind === 'audio') void startListen(failure.id);
