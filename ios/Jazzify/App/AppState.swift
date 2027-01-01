@@ -72,7 +72,7 @@ final class AppState: ObservableObject {
                 guard let self else { return }
                 if connected && self.phraseWasOffline {
                     self.syncPhraseScores()
-                    Task { await AppleAdsAttributionService.shared.attemptAttributionIfNeeded() }
+                    Task { await self.handleForegroundAppleAdsAttribution() }
                 }
                 self.phraseWasOffline = !connected
             }

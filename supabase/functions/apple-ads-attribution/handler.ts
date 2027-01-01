@@ -3,9 +3,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const APPLE_ATTRIBUTION_API_URL = "https://api-adservices.apple.com/api/v1/";
 const APPLE_MAX_ATTEMPTS = 3;
 const APPLE_404_RETRY_DELAY_MS = 5000;
-const APPLE_REQUEST_TIMEOUT_MS = 8000;
+const APPLE_REQUEST_TIMEOUT_MS = 5000;
+const MAX_REQUEST_BODY_BYTES = 8192;
 
-const CLIENT_ID_RE = /^[A-Za-z0-9._-]{8,64}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TOKEN_RE = /^[A-Za-z0-9+/=_-]{8,4096}$/;
 
@@ -44,6 +44,7 @@ export interface AppleAdsAttributionRow extends AppleAdsAttributionPayload {
   analytics_client_id: string;
   user_id: string | null;
   raw: Record<string, unknown>;
+  token_hash?: string | null;
   linked_at: string | null;
   created_at?: string;
   updated_at?: string;
@@ -53,12 +54,14 @@ export interface AppleAdsAttributionInsert extends AppleAdsAttributionPayload {
   analytics_client_id: string;
   user_id: string | null;
   raw: Record<string, unknown>;
+  token_hash: string | null;
   linked_at: string | null;
 }
 
 export type InsertAttributionResult =
   | { kind: "inserted"; row: AppleAdsAttributionRow }
   | { kind: "conflict"; row: AppleAdsAttributionRow | null }
+  | { kind: "token_reused" }
   | { kind: "error" };
 
 export type LinkUserResult =
@@ -71,6 +74,7 @@ export type LinkUserResult =
 export interface AttributionStore {
   getUserFromJwt(jwt: string): Promise<{ id: string } | null>;
   findByClientId(clientId: string): Promise<{ row: AppleAdsAttributionRow | null; error: boolean }>;
+  findByTokenHash(tokenHash: string): Promise<{ row: AppleAdsAttributionRow | null; error: boolean }>;
   insertIfAbsent(row: AppleAdsAttributionInsert): Promise<InsertAttributionResult>;
   linkUserIfNull(clientId: string, userId: string, linkedAt: string): Promise<LinkUserResult>;
 }
@@ -99,6 +103,7 @@ const ATTRIBUTION_SELECT_COLUMNS = [
   "claim_type",
   "supply_placement",
   "raw",
+  "token_hash",
   "linked_at",
   "created_at",
   "updated_at",
@@ -125,6 +130,24 @@ function createSupabaseStore(supabaseUrl: string, serviceRoleKey: string): Attri
     };
   };
 
+  const findByTokenHash = async (
+    tokenHash: string,
+  ): Promise<{ row: AppleAdsAttributionRow | null; error: boolean }> => {
+    const { data, error } = await client
+      .from("apple_ads_attributions")
+      .select(ATTRIBUTION_SELECT_COLUMNS)
+      .eq("token_hash", tokenHash)
+      .maybeSingle();
+
+    if (error) {
+      return { row: null, error: true };
+    }
+    return {
+      row: (data as AppleAdsAttributionRow | null) ?? null,
+      error: false,
+    };
+  };
+
   return {
     async getUserFromJwt(jwt: string): Promise<{ id: string } | null> {
       const { data, error } = await client.auth.getUser(jwt);
@@ -135,6 +158,7 @@ function createSupabaseStore(supabaseUrl: string, serviceRoleKey: string): Attri
     },
 
     findByClientId,
+    findByTokenHash,
 
     async insertIfAbsent(row: AppleAdsAttributionInsert): Promise<InsertAttributionResult> {
       const { data, error } = await client
@@ -143,6 +167,16 @@ function createSupabaseStore(supabaseUrl: string, serviceRoleKey: string): Attri
         .select(ATTRIBUTION_SELECT_COLUMNS);
 
       if (error) {
+        if (error.code === "23505" && row.token_hash) {
+          const tokenMatch = await findByTokenHash(row.token_hash);
+          if (
+            !tokenMatch.error &&
+            tokenMatch.row &&
+            tokenMatch.row.analytics_client_id !== row.analytics_client_id
+          ) {
+            return { kind: "token_reused" };
+          }
+        }
         return { kind: "error" };
       }
 
@@ -210,10 +244,77 @@ function normalizeClientId(value: unknown): string | null {
   if (typeof value !== "string") {
     return null;
   }
-  if (!CLIENT_ID_RE.test(value)) {
-    return null;
+  return UUID_RE.test(value) ? value.toLowerCase() : null;
+}
+
+async function sha256Hex(value: string): Promise<string> {
+  const data = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function visibleLinkedUserId(
+  rowUserId: string | null,
+  authenticatedUserId: string | null,
+): string | null {
+  if (authenticatedUserId !== null && rowUserId === authenticatedUserId) {
+    return rowUserId;
   }
-  return UUID_RE.test(value) ? value.toLowerCase() : value;
+  return null;
+}
+
+async function readJsonBodyWithLimit(
+  req: Request,
+  maxBytes: number,
+): Promise<{ ok: true; value: unknown } | { ok: false; status: number; error: string }> {
+  const contentLengthHeader = req.headers.get("Content-Length");
+  if (contentLengthHeader !== null) {
+    const contentLength = Number(contentLengthHeader);
+    if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+      return { ok: false, status: 413, error: "Payload too large" };
+    }
+  }
+
+  if (!req.body) {
+    return { ok: false, status: 400, error: "Invalid JSON body" };
+  }
+
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        totalBytes += value.byteLength;
+        if (totalBytes > maxBytes) {
+          await reader.cancel();
+          return { ok: false, status: 413, error: "Payload too large" };
+        }
+        chunks.push(value);
+      }
+    }
+  } catch {
+    return { ok: false, status: 400, error: "Invalid JSON body" };
+  }
+
+  const combined = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    const text = new TextDecoder().decode(combined);
+    return { ok: true, value: JSON.parse(text) };
+  } catch {
+    return { ok: false, status: 400, error: "Invalid JSON body" };
+  }
 }
 
 function isValidAttributionToken(value: unknown): value is string {
@@ -230,7 +331,7 @@ function extractBearerToken(req: Request): string | null {
 }
 
 function parseOptionalBigIntNumber(value: unknown): number | null {
-  if (typeof value !== "number" || !Number.isFinite(value) || !Number.isInteger(value)) {
+  if (typeof value !== "number" || !Number.isSafeInteger(value)) {
     return null;
   }
   return value;
@@ -339,6 +440,8 @@ async function fetchAppleAttribution(
       return { kind: "resolved", payload, raw: record };
     }
 
+    await response.body?.cancel();
+
     if (response.status === 400) {
       return { kind: "invalid", reason: "apple_invalid_token" };
     }
@@ -368,14 +471,12 @@ export async function handleAppleAdsAttributionRequest(
     return jsonResponse({ error: "Method not allowed" }, 405);
   }
 
-  let bodyJson: unknown;
-  try {
-    bodyJson = await req.json();
-  } catch {
-    return jsonResponse({ status: "invalid", error: "Invalid JSON body" }, 400);
+  const parsedBody = await readJsonBodyWithLimit(req, MAX_REQUEST_BODY_BYTES);
+  if (!parsedBody.ok) {
+    return jsonResponse({ status: "invalid", error: parsedBody.error }, parsedBody.status);
   }
 
-  const body = asRecord(bodyJson);
+  const body = asRecord(parsedBody.value);
   if (!body) {
     return jsonResponse({ status: "invalid", error: "Invalid JSON body" }, 400);
   }
@@ -442,8 +543,8 @@ export async function handleAppleAdsAttributionRequest(
     return jsonResponse({ status: "retry_later", reason: "db_error" });
   }
 
-  if (existingLookup.row) {
-    let linkedUserId = existingLookup.row.user_id;
+  const resolveExistingRow = async (existingRow: AppleAdsAttributionRow) => {
+    let linkedUserId = existingRow.user_id;
     if (linkedUserId === null && authenticatedUserId !== null) {
       const linkResult = await store.linkUserIfNull(clientId, authenticatedUserId, nowIso);
       if (linkResult.kind === "linked" || linkResult.kind === "already_linked") {
@@ -453,9 +554,28 @@ export async function handleAppleAdsAttributionRequest(
     return jsonResponse({
       status: "resolved",
       already_recorded: true,
-      linked_user_id: linkedUserId,
-      payload: toPayload(existingLookup.row),
+      linked_user_id: visibleLinkedUserId(linkedUserId, authenticatedUserId),
+      payload: toPayload(existingRow),
     });
+  };
+
+  if (existingLookup.row) {
+    return await resolveExistingRow(existingLookup.row);
+  }
+
+  const tokenHash = await sha256Hex(token);
+  const tokenLookup = await store.findByTokenHash(tokenHash);
+  if (tokenLookup.error) {
+    return jsonResponse({ status: "retry_later", reason: "db_error" });
+  }
+  if (tokenLookup.row) {
+    if (tokenLookup.row.analytics_client_id !== clientId) {
+      return jsonResponse({
+        status: "invalid",
+        reason: "token_reused",
+      });
+    }
+    return await resolveExistingRow(tokenLookup.row);
   }
 
   const appleResult = await fetchAppleAttribution(token, fetchFn, sleepMs);
@@ -478,6 +598,7 @@ export async function handleAppleAdsAttributionRequest(
     user_id: authenticatedUserId,
     ...appleResult.payload,
     raw: appleResult.raw,
+    token_hash: tokenHash,
     linked_at: authenticatedUserId ? nowIso : null,
   });
 
@@ -485,30 +606,25 @@ export async function handleAppleAdsAttributionRequest(
     return jsonResponse({ status: "retry_later", reason: "db_error" });
   }
 
+  if (insertResult.kind === "token_reused") {
+    return jsonResponse({
+      status: "invalid",
+      reason: "token_reused",
+    });
+  }
+
   if (insertResult.kind === "conflict") {
     const existingRow = insertResult.row;
     if (!existingRow) {
       return jsonResponse({ status: "retry_later", reason: "db_error" });
     }
-    let linkedUserId = existingRow.user_id;
-    if (linkedUserId === null && authenticatedUserId !== null) {
-      const linkResult = await store.linkUserIfNull(clientId, authenticatedUserId, nowIso);
-      if (linkResult.kind === "linked" || linkResult.kind === "already_linked") {
-        linkedUserId = linkResult.userId;
-      }
-    }
-    return jsonResponse({
-      status: "resolved",
-      already_recorded: true,
-      linked_user_id: linkedUserId,
-      payload: toPayload(existingRow),
-    });
+    return await resolveExistingRow(existingRow);
   }
 
   return jsonResponse({
     status: "resolved",
     already_recorded: false,
-    linked_user_id: insertResult.row.user_id,
+    linked_user_id: visibleLinkedUserId(insertResult.row.user_id, authenticatedUserId),
     payload: toPayload(insertResult.row),
   });
 }

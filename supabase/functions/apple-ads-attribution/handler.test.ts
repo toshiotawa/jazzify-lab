@@ -38,6 +38,15 @@ class InMemoryAttributionStore implements AttributionStore {
     return { row: this.rows.get(clientId) ?? null, error: false };
   }
 
+  async findByTokenHash(tokenHash: string) {
+    for (const row of this.rows.values()) {
+      if (row.token_hash === tokenHash) {
+        return { row, error: false };
+      }
+    }
+    return { row: null, error: false };
+  }
+
   async insertIfAbsent(row: AppleAdsAttributionInsert) {
     if (this.failNextInsert) {
       this.failNextInsert = false;
@@ -46,6 +55,16 @@ class InMemoryAttributionStore implements AttributionStore {
     const existing = this.rows.get(row.analytics_client_id);
     if (existing) {
       return { kind: "conflict" as const, row: existing };
+    }
+    if (row.token_hash) {
+      for (const storedRow of this.rows.values()) {
+        if (
+          storedRow.token_hash === row.token_hash &&
+          storedRow.analytics_client_id !== row.analytics_client_id
+        ) {
+          return { kind: "token_reused" as const };
+        }
+      }
     }
     const stored: AppleAdsAttributionRow = { ...row };
     this.rows.set(row.analytics_client_id, stored);
@@ -70,6 +89,7 @@ class InMemoryAttributionStore implements AttributionStore {
 }
 
 const VALID_CLIENT_ID = "550e8400-e29b-41d4-a716-446655440000";
+const VALID_CLIENT_ID_2 = "660e8400-e29b-41d4-a716-446655440000";
 const VALID_TOKEN = "YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY3ODkw+/=";
 const USER_1 = "11111111-1111-4111-8111-111111111111";
 const USER_2 = "22222222-2222-4222-8222-222222222222";
@@ -154,6 +174,10 @@ Deno.test("record paid attribution succeeds and persists all fields", async () =
   assertEquals(saved.user_id, USER_1);
   assertEquals(saved.linked_at, "2027-01-02T00:00:00.000Z");
   assertEquals(saved.org_id, 1234567890);
+  assert(
+    typeof saved.token_hash === "string" && /^[0-9a-f]{64}$/.test(saved.token_hash),
+    "token_hash should be 64-char SHA-256 hex",
+  );
 });
 
 Deno.test("record organic (attribution=false) is stored and returns resolved", async () => {
@@ -447,7 +471,7 @@ Deno.test("link action requires valid JWT, links once, and does not overwrite an
   assertEquals(store.rows.get(VALID_CLIENT_ID)?.user_id, USER_1);
 });
 
-Deno.test("input validation rejects malformed client_id, invalid token charset, and non-POST", async () => {
+Deno.test("input validation rejects non-UUID client_id, invalid token charset, oversized body, and non-POST", async () => {
   const store = new InMemoryAttributionStore();
 
   const getRes = await handleAppleAdsAttributionRequest(
@@ -456,11 +480,26 @@ Deno.test("input validation rejects malformed client_id, invalid token charset, 
   );
   assertEquals(getRes.status, 405);
 
-  const badClientRes = await handleAppleAdsAttributionRequest(
+  const shortClientRes = await handleAppleAdsAttributionRequest(
     makeReq({ analytics_client_id: "short", attribution_token: VALID_TOKEN }),
     { store },
   );
-  assertEquals(badClientRes.status, 400);
+  assertEquals(shortClientRes.status, 400);
+
+  const nonUuidClientRes = await handleAppleAdsAttributionRequest(
+    makeReq({ analytics_client_id: "client-id-not-a-uuid-1234", attribution_token: VALID_TOKEN }),
+    { store },
+  );
+  assertEquals(nonUuidClientRes.status, 400);
+
+  const badHexUuidRes = await handleAppleAdsAttributionRequest(
+    makeReq({
+      analytics_client_id: "550e8400-e29b-41d4-a716-44665544000z",
+      attribution_token: VALID_TOKEN,
+    }),
+    { store },
+  );
+  assertEquals(badHexUuidRes.status, 400);
 
   const badTokenCharsetRes = await handleAppleAdsAttributionRequest(
     makeReq({ analytics_client_id: VALID_CLIENT_ID, attribution_token: "bad token with spaces!" }),
@@ -473,4 +512,163 @@ Deno.test("input validation rejects malformed client_id, invalid token charset, 
     { store },
   );
   assertEquals(tooLongTokenRes.status, 400);
+
+  const oversizedBodyRes = await handleAppleAdsAttributionRequest(
+    makeReq({
+      analytics_client_id: VALID_CLIENT_ID,
+      attribution_token: VALID_TOKEN,
+      padding: "x".repeat(9000),
+    }),
+    { store },
+  );
+  assertEquals(oversizedBodyRes.status, 413);
+});
+
+Deno.test("token reuse across different analytics_client_id returns invalid token_reused without calling Apple", async () => {
+  const store = new InMemoryAttributionStore();
+  let appleCalls = 0;
+  const fetchFn: typeof fetch = async () => {
+    appleCalls++;
+    return Response.json({ attribution: true, campaignId: 777 });
+  };
+
+  const firstRes = await handleAppleAdsAttributionRequest(
+    makeReq({
+      analytics_client_id: VALID_CLIENT_ID,
+      attribution_token: VALID_TOKEN,
+    }),
+    { store, fetchFn, sleepMs: async () => {}, anonKey: "anon-key-value" },
+  );
+  assertEquals(firstRes.status, 200);
+  assertEquals((await firstRes.json()).status, "resolved");
+  assertEquals(appleCalls, 1);
+
+  // Same client_id -> idempotent resolved, no Apple call
+  const sameClientRes = await handleAppleAdsAttributionRequest(
+    makeReq({
+      analytics_client_id: VALID_CLIENT_ID,
+      attribution_token: VALID_TOKEN,
+    }),
+    { store, fetchFn, sleepMs: async () => {}, anonKey: "anon-key-value" },
+  );
+  assertEquals(sameClientRes.status, 200);
+  const sameJson = await sameClientRes.json();
+  assertEquals(sameJson.status, "resolved");
+  assertEquals(sameJson.already_recorded, true);
+  assertEquals(appleCalls, 1);
+
+  // Different client_id with same token -> HTTP 200 { status: "invalid", reason: "token_reused" }, no Apple call, no insert
+  const reusedRes = await handleAppleAdsAttributionRequest(
+    makeReq({
+      analytics_client_id: VALID_CLIENT_ID_2,
+      attribution_token: VALID_TOKEN,
+    }),
+    { store, fetchFn, sleepMs: async () => {}, anonKey: "anon-key-value" },
+  );
+  assertEquals(reusedRes.status, 200);
+  const reusedJson = await reusedRes.json();
+  assertEquals(reusedJson.status, "invalid");
+  assertEquals(reusedJson.reason, "token_reused");
+  assertEquals(appleCalls, 1);
+  assertEquals(store.rows.has(VALID_CLIENT_ID_2), false);
+});
+
+Deno.test("linked_user_id is omitted unless caller is authenticated as that exact user", async () => {
+  const store = new InMemoryAttributionStore();
+  store.users.set("jwt-user-1", USER_1);
+  store.users.set("jwt-user-2", USER_2);
+  store.rows.set(VALID_CLIENT_ID, {
+    analytics_client_id: VALID_CLIENT_ID,
+    user_id: USER_1,
+    attribution: true,
+    org_id: 1,
+    campaign_id: 2,
+    ad_group_id: null,
+    keyword_id: null,
+    ad_id: null,
+    country_or_region: "JP",
+    conversion_type: "Download",
+    click_date: null,
+    impression_date: null,
+    claim_type: "Click",
+    supply_placement: null,
+    raw: { attribution: true },
+    token_hash: null,
+    linked_at: "2027-01-02T00:00:00.000Z",
+  });
+
+  // Unauthenticated caller gets null
+  const unauthRes = await handleAppleAdsAttributionRequest(
+    makeReq({ analytics_client_id: VALID_CLIENT_ID, attribution_token: VALID_TOKEN }),
+    { store, anonKey: "anon-key-value" },
+  );
+  assertEquals((await unauthRes.json()).linked_user_id, null);
+
+  // Different authenticated user gets null
+  const otherUserRes = await handleAppleAdsAttributionRequest(
+    makeReq(
+      { analytics_client_id: VALID_CLIENT_ID, attribution_token: VALID_TOKEN },
+      { bearer: "jwt-user-2" },
+    ),
+    { store, anonKey: "anon-key-value" },
+  );
+  assertEquals((await otherUserRes.json()).linked_user_id, null);
+
+  // Same authenticated user receives linked_user_id
+  const ownerRes = await handleAppleAdsAttributionRequest(
+    makeReq(
+      { analytics_client_id: VALID_CLIENT_ID, attribution_token: VALID_TOKEN },
+      { bearer: "jwt-user-1" },
+    ),
+    { store, anonKey: "anon-key-value" },
+  );
+  assertEquals((await ownerRes.json()).linked_user_id, USER_1);
+});
+
+Deno.test("non-200 Apple response body is cancelled and unsafe integer ids become null", async () => {
+  const store = new InMemoryAttributionStore();
+  let cancelledCount = 0;
+
+  const makeStreamResponse = (status: number) => {
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode("error"));
+      },
+      cancel() {
+        cancelledCount++;
+      },
+    });
+    return new Response(stream, { status });
+  };
+
+  let call = 0;
+  const res = await handleAppleAdsAttributionRequest(
+    makeReq({
+      analytics_client_id: VALID_CLIENT_ID,
+      attribution_token: VALID_TOKEN,
+    }),
+    {
+      store,
+      fetchFn: async () => {
+        call++;
+        if (call === 1) {
+          return makeStreamResponse(404);
+        }
+        return Response.json({
+          attribution: true,
+          orgId: 9007199254740992, // Number.MAX_SAFE_INTEGER + 1 -> unsafe -> null
+          campaignId: 123456,
+        });
+      },
+      sleepMs: async () => {},
+      anonKey: "anon-key-value",
+    },
+  );
+
+  assertEquals(res.status, 200);
+  const json = await res.json();
+  assertEquals(json.status, "resolved");
+  assertEquals(json.payload.org_id, null);
+  assertEquals(json.payload.campaign_id, 123456);
+  assertEquals(cancelledCount, 1);
 });

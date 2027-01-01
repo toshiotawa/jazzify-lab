@@ -164,7 +164,7 @@ struct LiveAppleAdsAttributionSender: AppleAdsAttributionSending {
 
         var request = URLRequest(url: endpointURL)
         request.httpMethod = "POST"
-        request.timeoutInterval = 30
+        request.timeoutInterval = 60
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(Config.supabaseAnonKey, forHTTPHeaderField: "apikey")
         if let accessToken, !accessToken.isEmpty {
@@ -182,7 +182,7 @@ struct LiveAppleAdsAttributionSender: AppleAdsAttributionSending {
         guard let http = response as? HTTPURLResponse else {
             return .retryLater
         }
-        if http.statusCode == 400 {
+        if http.statusCode == 400 || http.statusCode == 413 {
             return .invalid
         }
         guard (200..<300).contains(http.statusCode) else {
@@ -462,6 +462,8 @@ actor AppleAdsAttributionService {
                     attributionToken: attributionToken,
                     accessToken: session?.accessToken
                 )
+                let completedAt = clock.now()
+                storage.lastAttemptAt = completedAt
                 switch result {
                 case .resolved(let payload, let linkedUserId):
                     storage.status = .resolved
@@ -478,10 +480,12 @@ actor AppleAdsAttributionService {
                 case .invalid:
                     storage.status = .terminalInvalid
                 case .retryLater:
-                    markExhaustedIfLimitReached(now: now, firstSeenAt: firstSeenAt)
+                    markExhaustedIfLimitReached(now: completedAt, firstSeenAt: firstSeenAt)
                 }
             } catch {
-                markExhaustedIfLimitReached(now: now, firstSeenAt: firstSeenAt)
+                let failedAt = clock.now()
+                storage.lastAttemptAt = failedAt
+                markExhaustedIfLimitReached(now: failedAt, firstSeenAt: firstSeenAt)
             }
         }
     }
@@ -520,13 +524,19 @@ actor AppleAdsAttributionService {
         guard !inFlightLink else { return }
         guard storage.linkAttemptCount < Self.maxLinkAttempts else { return }
 
+        inFlightLink = true
+        defer { inFlightLink = false }
+
         guard let session = await sessionProvider.currentSession(),
               session.userId == userId else {
             return
         }
 
-        inFlightLink = true
-        defer { inFlightLink = false }
+        guard storage.status == .resolved, storage.linkedUserId == nil else {
+            pendingLinkUserId = nil
+            return
+        }
+        guard storage.linkAttemptCount < Self.maxLinkAttempts else { return }
 
         storage.linkAttemptCount += 1
         let clientId = storage.analyticsClientId()
@@ -536,6 +546,10 @@ actor AppleAdsAttributionService {
                 clientId: clientId,
                 accessToken: session.accessToken
             )
+            guard storage.linkedUserId == nil else {
+                pendingLinkUserId = nil
+                return
+            }
             switch result {
             case .linked(let linkedId):
                 storage.linkedUserId = linkedId.uuidString.lowercased()
