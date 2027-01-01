@@ -142,6 +142,8 @@
   "voice.chHint": "연주 소리가 들어오는 채널을 선택하세요. 변경 시 마이크가 재연결됩니다.",
   "voice.chN": "입력 {{ch}} (다채널 I/F)",
   "voice.channelLabel": "마이크 입력 채널",
+  "voice.echoCancelHint": "이어폰·믹서 사용 시, 또는 연주 소리가 약해지면 끄세요.",
+  "voice.echoCancelLabel": "에코 캔슬(기기 스피커 사용 시)",
   "voice.detectedCh": "감지된 채널 수: {{count}}ch{{rate}}",
   "voice.detectedConcert": "실음 {{note}}",
   "voice.detectedNote": "감지된 음",

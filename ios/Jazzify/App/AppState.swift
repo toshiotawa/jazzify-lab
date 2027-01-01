@@ -47,13 +47,25 @@ final class AppState: ObservableObject {
     private let billing = BillingService.shared
     private let store = StoreManager.shared
 
-    init() {
-        let saved = UserDefaults.standard.string(forKey: "preferred_locale")
-        if let saved, let loc = AppLocale.normalize(saved) {
-            self.locale = loc
-        } else {
-            self.locale = Config.appLocale
+    static let preferredLocaleKey = "preferred_locale"
+
+    /// 保存済みの表示言語（ゲストの選択を含む）。未保存・不正値は `fallback`。
+    static func resolveSavedLocale(
+        defaults: UserDefaults = .standard,
+        fallback: AppLocale = Config.appLocale
+    ) -> AppLocale {
+        if let saved = defaults.string(forKey: preferredLocaleKey),
+           let loc = AppLocale.normalize(saved) {
+            return loc
         }
+        return fallback
+    }
+
+    /// フルスクリーンのライブラリを閉じ終えてから Lesson タブへ遷移するためのフラグ
+    private var pendingLessonTabAfterPhraseDismiss = false
+
+    init() {
+        self.locale = Self.resolveSavedLocale()
         phrasePath.pathUpdateHandler = { [weak self] path in
             let connected = path.status == .satisfied
             Task { @MainActor [weak self] in
@@ -171,8 +183,7 @@ final class AppState: ObservableObject {
             self.lastBillingCheckedAt = nil
             self.billingStatusLoadFailed = false
             self.profileSetupError = nil
-            UserDefaults.standard.removeObject(forKey: "preferred_locale")
-            self.locale = Config.appLocale
+            // 未ログイン起動ではゲストが選んだ表示言語（init で復元済み）を維持する
             self.authState = .unauthenticated
         }
 
@@ -401,13 +412,31 @@ final class AppState: ObservableObject {
         self.lastBillingCheckedAt = nil
         self.billingStatusLoadFailed = false
         self.profileSetupError = nil
-        UserDefaults.standard.removeObject(forKey: "preferred_locale")
+        UserDefaults.standard.removeObject(forKey: Self.preferredLocaleKey)
         self.locale = Config.appLocale
+        CoachingTrialGuestStore.clear()
         self.requestedTab = nil
         self.requestedGuestTab = nil
         self.presentLogin = false
         self.phraseEntry = nil
+        self.pendingLessonTabAfterPhraseDismiss = false
         self.authState = .unauthenticated
+    }
+
+    /// フルスクリーンのライブラリを閉じ、カバーが完全に閉じた後（`consumePendingLessonTabAfterPhraseDismiss`）に Lesson タブへ遷移する。
+    func openLessonTabAfterDismissingPhraseLibrary() {
+        pendingLessonTabAfterPhraseDismiss = true
+        phraseEntry = nil
+    }
+
+    func consumePendingLessonTabAfterPhraseDismiss() {
+        guard pendingLessonTabAfterPhraseDismiss else { return }
+        pendingLessonTabAfterPhraseDismiss = false
+        if case .authenticated = authState {
+            requestedTab = .coaching
+        } else {
+            requestedGuestTab = .lesson
+        }
     }
 
     func refreshOfferRegion() async {
@@ -434,6 +463,7 @@ final class AppState: ObservableObject {
         if let prefLocale = profile.preferredLocale,
            let loc = AppLocale.normalize(prefLocale) {
             self.locale = loc
+            UserDefaults.standard.set(loc.rawValue, forKey: Self.preferredLocaleKey)
         }
 
         if let simpleEnharmonicDisplay = profile.simpleEnharmonicDisplay {
@@ -454,7 +484,7 @@ final class AppState: ObservableObject {
 
     func updateLocale(_ newLocale: AppLocale) async {
         self.locale = newLocale
-        UserDefaults.standard.set(newLocale.rawValue, forKey: "preferred_locale")
+        UserDefaults.standard.set(newLocale.rawValue, forKey: Self.preferredLocaleKey)
 
         guard let userId = profile?.id else { return }
         try? await supabase.updatePreferredLocale(userId: userId, locale: newLocale)

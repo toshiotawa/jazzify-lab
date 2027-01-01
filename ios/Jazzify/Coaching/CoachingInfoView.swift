@@ -100,7 +100,7 @@ struct CoachingInfoView: View {
                     .background(Color.white.opacity(0.06))
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 } else if appState.canShowIAP {
-                    if appState.offerRegion == .japan {
+                    if appState.offerRegion == .japan && locale == .ja {
                         VStack(alignment: .leading, spacing: 8) {
                             Button {
                                 showSubscription = true

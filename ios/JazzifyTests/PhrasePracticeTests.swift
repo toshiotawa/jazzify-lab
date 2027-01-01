@@ -63,10 +63,54 @@ final class PhrasePracticeTests: XCTestCase {
         XCTAssertTrue(PhraseShell.showsLessonTab(region: .overseas, locale: .en, hasLessonAccess: true))
     }
 
-    func testSalesPlanSellsOneProductPerRegion() {
-        XCTAssertEqual(SalesPlan.productID(for: .japan), Config.iapCoachingProductID)
-        XCTAssertEqual(SalesPlan.productID(for: .overseas), Config.iapProductID)
-        XCTAssertNil(SalesPlan.productID(for: .unknown))
+    func testGuestDefaultsToLibraryTabAndSignedInJapaneseKeepsLessonHome() {
+        XCTAssertEqual(PhraseShell.defaultGuestTab(region: .japan, locale: .ja), .library)
+        XCTAssertEqual(PhraseShell.defaultGuestTab(region: .japan, locale: .en), .library)
+        XCTAssertEqual(PhraseShell.defaultGuestTab(region: .overseas, locale: .en), .library)
+        XCTAssertEqual(PhraseShell.defaultGuestTab(region: .unknown, locale: .ja), .library)
+        XCTAssertTrue(PhraseShell.prefersLessonHome(region: .japan, locale: .ja))
+    }
+
+    func testSalesPlanProductIDsByRegionAndLocale() {
+        XCTAssertEqual(SalesPlan.productIDs(for: .japan, locale: .ja), [Config.iapCoachingProductID])
+        XCTAssertEqual(SalesPlan.defaultProductID(for: .japan, locale: .ja), Config.iapCoachingProductID)
+        XCTAssertFalse(SalesPlan.isRegionLanguageUnavailable(region: .japan, locale: .ja))
+
+        for locale in AppLocale.publishedCases where locale != .ja {
+            XCTAssertEqual(SalesPlan.productIDs(for: .japan, locale: locale), [])
+            XCTAssertNil(SalesPlan.defaultProductID(for: .japan, locale: locale))
+            XCTAssertTrue(SalesPlan.isRegionLanguageUnavailable(region: .japan, locale: locale))
+        }
+
+        for locale in [AppLocale.en, .ja] {
+            XCTAssertEqual(
+                SalesPlan.productIDs(for: .overseas, locale: locale),
+                [Config.iapYearlyProductID, Config.iapProductID]
+            )
+            XCTAssertEqual(SalesPlan.defaultProductID(for: .overseas, locale: locale), Config.iapYearlyProductID)
+            XCTAssertFalse(SalesPlan.isRegionLanguageUnavailable(region: .overseas, locale: locale))
+        }
+
+        for locale in [AppLocale.ja, .en] {
+            XCTAssertEqual(SalesPlan.productIDs(for: .unknown, locale: locale), [])
+            XCTAssertNil(SalesPlan.defaultProductID(for: .unknown, locale: locale))
+            XCTAssertFalse(SalesPlan.isRegionLanguageUnavailable(region: .unknown, locale: locale))
+        }
+    }
+
+    func testYearlyDiscountPercentAndMonthlyEquivalent() throws {
+        let monthly = try XCTUnwrap(Decimal(string: "12.99"))
+        let yearly = try XCTUnwrap(Decimal(string: "99.99"))
+        XCTAssertEqual(SalesPlan.yearlyDiscountPercent(monthlyPrice: monthly, yearlyPrice: yearly), 36)
+
+        XCTAssertNil(SalesPlan.yearlyDiscountPercent(monthlyPrice: monthly, yearlyPrice: monthly * 12))
+        XCTAssertNil(SalesPlan.yearlyDiscountPercent(monthlyPrice: monthly, yearlyPrice: monthly * 13))
+        XCTAssertNil(SalesPlan.yearlyDiscountPercent(monthlyPrice: monthly, yearlyPrice: 0))
+        XCTAssertNil(SalesPlan.yearlyDiscountPercent(monthlyPrice: 0, yearlyPrice: yearly))
+
+        XCTAssertEqual(SalesPlan.yearlyMonthlyEquivalentPrice(yearlyPrice: yearly), yearly / 12)
+        XCTAssertNil(SalesPlan.yearlyMonthlyEquivalentPrice(yearlyPrice: 0))
+        XCTAssertNil(SalesPlan.yearlyMonthlyEquivalentPrice(yearlyPrice: -1))
     }
 
     func testPlansOfferRequiresKnownRegionAndSignedInUserWithoutContract() {
@@ -84,9 +128,12 @@ final class PhrasePracticeTests: XCTestCase {
             _ billing: BillingStatusResponse?,
             signedIn: Bool = true,
             failed: Bool = false,
-            region: PhraseOfferRegion = .overseas
+            region: PhraseOfferRegion = .overseas,
+            locale: AppLocale = .ja
         ) -> Bool {
-            SalesPlan.offersPlans(signedIn: signedIn, billing: billing, billingLoadFailed: failed, region: region)
+            SalesPlan.offersPlans(
+                signedIn: signedIn, billing: billing, billingLoadFailed: failed, region: region, locale: locale
+            )
         }
         let lesson = CoachingBillingStatus(
             provider: .apple, status: .active, entitlementState: .active,
@@ -101,6 +148,10 @@ final class PhrasePracticeTests: XCTestCase {
         XCTAssertFalse(offers(billing(.expired), signedIn: false, region: .japan))
         XCTAssertFalse(offers(billing(.expired, coaching: lesson), region: .japan))
         XCTAssertFalse(offers(billing(.expired), region: .unknown))
+        XCTAssertFalse(offers(billing(.expired), region: .japan, locale: .en))
+        XCTAssertFalse(offers(billing(.expired), region: .japan, locale: .de))
+        XCTAssertTrue(offers(billing(.expired), region: .japan, locale: .ja))
+        XCTAssertTrue(offers(billing(.expired), region: .overseas, locale: .en))
         XCTAssertFalse(offers(billing(.active)))
         XCTAssertFalse(offers(billing(.paymentIssueNoAccess)))
         XCTAssertFalse(offers(billing(.expired, coaching: lesson)))

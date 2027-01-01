@@ -142,6 +142,8 @@
   "voice.chHint": "請選擇樂器輸入的聲道，變更後將重新連接麥克風。",
   "voice.chN": "輸入 {{ch}}（多聲道介面）",
   "voice.channelLabel": "麥克風輸入聲道",
+  "voice.echoCancelHint": "使用耳機、混音器，或演奏聲變弱時請關閉。",
+  "voice.echoCancelLabel": "回音消除（使用裝置喇叭時）",
   "voice.detectedCh": "偵測聲道數：{{count}}ch{{rate}}",
   "voice.detectedConcert": "實際音 {{note}}",
   "voice.detectedNote": "偵測到的音",

@@ -142,6 +142,8 @@
   "voice.chHint": "Select the channel carrying your instrument. Changing this reconnects the microphone.",
   "voice.chN": "Input {{ch}} (multi-channel interface)",
   "voice.channelLabel": "Microphone input channel",
+  "voice.echoCancelHint": "Turn off when using earphones or a mixer, or if playing sounds too quiet.",
+  "voice.echoCancelLabel": "Echo cancellation (built-in speakers)",
   "voice.detectedCh": "Detected channels: {{count}}ch{{rate}}",
   "voice.detectedConcert": "Concert {{note}}",
   "voice.detectedNote": "Detected note",

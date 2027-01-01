@@ -536,6 +536,7 @@
   "library.practice": "Practicar",
   "library.rank": "Rango",
   "library.previewCaption": "Frase {{id}} · C · 160 BPM",
+  "library.unavailableInRegionLanguage": "Este plan no está disponible en tu región e idioma.",
   "library.viewPlans": "Ver planes",
   "library.recheck": "Volver a comprobar el acceso",
   "library.remaining": "Tocar las otras 11 tonalidades",

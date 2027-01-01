@@ -142,6 +142,8 @@
   "voice.chHint": "Wähle den Kanal deines Instruments. Das Mikrofon wird dabei neu verbunden.",
   "voice.chN": "Eingang {{ch}} (Mehrkanal-I/F)",
   "voice.channelLabel": "Mikrofon-Eingangskanal",
+  "voice.echoCancelHint": "Bei Kopfhörern, Mischpult oder zu leisem Spielton ausschalten.",
+  "voice.echoCancelLabel": "Echounterdrückung (Gerätelautsprecher)",
   "voice.detectedCh": "Erkannte Kanäle: {{count}}ch{{rate}}",
   "voice.detectedConcert": "Klingend {{note}}",
   "voice.detectedNote": "Erkannter Ton",

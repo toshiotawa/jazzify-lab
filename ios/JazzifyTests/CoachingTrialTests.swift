@@ -215,4 +215,37 @@ final class CoachingTrialTests: XCTestCase {
         XCTAssertFalse(CoachingTrialClosing.playsClearJingle(entry: .trial))
         XCTAssertFalse(CoachingTrialClosing.playsClearJingle(entry: .settings))
     }
+
+    func testGuestTrialCompletionPersistsAndMigratesToUserPending() throws {
+        let suite = "CoachingTrialTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let userId = UUID()
+
+        XCTAssertFalse(CoachingTrialGuestStore.isCompleted(defaults: defaults))
+
+        CoachingTrialGuestStore.markCompleted(defaults: defaults)
+        XCTAssertTrue(CoachingTrialGuestStore.isCompleted(defaults: defaults))
+        // 再起動相当: 同じ suite を開き直しても完了状態が残る
+        let reopened = try XCTUnwrap(UserDefaults(suiteName: suite))
+        XCTAssertTrue(CoachingTrialGuestStore.isCompleted(defaults: reopened))
+
+        CoachingTrialGuestStore.migrateGuestCompletionToPendingIfNeeded(userId: userId, defaults: defaults)
+        XCTAssertFalse(CoachingTrialGuestStore.isCompleted(defaults: defaults))
+        XCTAssertTrue(CoachingTrialPendingStore.pending(userId: userId, defaults: defaults).completed)
+
+        CoachingTrialGuestStore.markCompleted(defaults: defaults)
+        CoachingTrialGuestStore.clear(defaults: defaults)
+        XCTAssertFalse(CoachingTrialGuestStore.isCompleted(defaults: defaults))
+    }
+
+    func testMigrateWithoutGuestCompletionDoesNotCreatePending() throws {
+        let suite = "CoachingTrialTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let userId = UUID()
+
+        CoachingTrialGuestStore.migrateGuestCompletionToPendingIfNeeded(userId: userId, defaults: defaults)
+        XCTAssertFalse(CoachingTrialPendingStore.pending(userId: userId, defaults: defaults).completed)
+    }
 }

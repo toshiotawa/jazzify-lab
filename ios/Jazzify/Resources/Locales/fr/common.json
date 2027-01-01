@@ -141,6 +141,8 @@
   "voice.ch2": "Entrée 2 / Droite (interface 2+ can.)",
   "voice.chHint": "Sélectionnez le canal de votre instrument. Le micro sera reconnecté.",
   "voice.chN": "Entrée {{ch}} (multicanal)",
+  "voice.echoCancelHint": "Désactivez avec des écouteurs, une table de mixage, ou si le jeu devient trop faible.",
+  "voice.echoCancelLabel": "Annulation d’écho (haut-parleurs de l’appareil)",
   "voice.channelLabel": "Canal d’entrée micro",
   "voice.detectedCh": "Canaux détectés : {{count}}ch{{rate}}",
   "voice.detectedConcert": "Réel {{note}}",

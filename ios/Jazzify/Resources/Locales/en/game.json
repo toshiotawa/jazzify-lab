@@ -536,6 +536,7 @@
   "library.practice": "Practice",
   "library.rank": "Rank",
   "library.previewCaption": "Phrase {{id}} · C · 160 BPM",
+  "library.unavailableInRegionLanguage": "This plan isn't available in your region and language.",
   "library.viewPlans": "View plans",
   "library.recheck": "Check access again",
   "library.remaining": "Play the other 11 keys",
