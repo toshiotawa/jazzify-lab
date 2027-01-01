@@ -50,6 +50,7 @@ const EarTrainingPianoOverlay = forwardRef<EarTrainingPianoOverlayHandle, EarTra
   const onPianoKeyDownRef = useRef(onPianoKeyDown);
   const onPianoKeyUpRef = useRef(onPianoKeyUp);
   const [renderer, setRenderer] = useState<PIXINotesRendererInstance | null>(null);
+  const [pianoHeight, setPianoHeight] = useState(PIANO_HEIGHT);
   const [containerWidth, setContainerWidth] = useState(0);
 
   useEffect(() => {
@@ -79,21 +80,22 @@ const EarTrainingPianoOverlay = forwardRef<EarTrainingPianoOverlayHandle, EarTra
       return undefined;
     }
 
-    const updateWidth = () => {
+    const updateSize = () => {
+      setPianoHeight(root.clientHeight || PIANO_HEIGHT);
       setContainerWidth(Math.max(320, Math.floor(root.clientWidth || getWindow().innerWidth)));
     };
-    updateWidth();
+    updateSize();
 
     const platformWindow = getWindow();
-    platformWindow.addEventListener('resize', updateWidth);
+    platformWindow.addEventListener('resize', updateSize);
     let observer: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(updateWidth);
+      observer = new ResizeObserver(updateSize);
       observer.observe(root);
     }
 
     return () => {
-      platformWindow.removeEventListener('resize', updateWidth);
+      platformWindow.removeEventListener('resize', updateSize);
       observer?.disconnect();
     };
   }, []);
@@ -134,35 +136,35 @@ const EarTrainingPianoOverlay = forwardRef<EarTrainingPianoOverlayHandle, EarTra
     renderer.updateSettings({
       noteNameStyle: 'abc',
       simpleDisplayMode: true,
-      pianoHeight: PIANO_HEIGHT,
+      pianoHeight,
       noteHeight: 12,
       noteWidth: Math.max(whiteKeyWidth - 2, 16),
       transpose: 0,
       practiceGuide: 'off',
       showHitLine: false,
-      viewportHeight: PIANO_HEIGHT,
+      viewportHeight: pianoHeight,
       timingAdjustment: 0,
     });
     renderer.setTouchActionMode(allowHorizontalScroll ? 'pan-x' : 'none');
-  }, [allowHorizontalScroll, containerWidth, renderer, whiteKeyCount]);
+  }, [allowHorizontalScroll, containerWidth, pianoHeight, renderer, whiteKeyCount]);
 
   return (
     <div
       ref={rootRef}
-      className="pointer-events-auto absolute inset-x-0 bottom-0 z-20 h-[88px] bg-black/20"
+      className="pointer-events-auto absolute inset-x-0 bottom-0 z-20 h-[var(--battle-piano-height,88px)] bg-black/20"
     >
       <div className={allowHorizontalScroll ? 'absolute inset-0 overflow-x-auto overflow-y-hidden' : 'absolute inset-0 overflow-hidden'}>
         <div
-          className={allowHorizontalScroll ? 'h-[88px]' : 'h-full w-full'}
-          style={allowHorizontalScroll ? { width: pianoWidth, height: PIANO_HEIGHT } : undefined}
+          className={allowHorizontalScroll ? 'h-full' : 'h-full w-full'}
+          style={allowHorizontalScroll ? { width: pianoWidth, height: pianoHeight } : undefined}
         >
           <PIXINotesRenderer
             width={pianoWidth}
-            height={PIANO_HEIGHT}
+            height={pianoHeight}
             minMidi={minMidi}
             maxMidi={maxMidi}
             onReady={handleRendererReady}
-            className={allowHorizontalScroll ? 'h-[88px]' : 'h-full w-full'}
+            className={allowHorizontalScroll ? 'h-full' : 'h-full w-full'}
           />
         </div>
       </div>

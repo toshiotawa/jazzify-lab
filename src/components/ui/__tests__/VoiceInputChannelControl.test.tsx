@@ -3,6 +3,7 @@ import { expect, vi } from 'vitest';
 import { VoiceInputChannelControl } from '../VoiceInputChannelControl';
 import { VoiceRecognitionSensitivityControl } from '../VoiceRecognitionSensitivityControl';
 import { useStandaloneNoteInput } from '@/hooks/useStandaloneNoteInput';
+import { resetVoiceInputRuntimeStatus, updateVoiceInputRuntimeStatus } from '@/utils/pitchInput/voiceInputRuntimeStatus';
 import { useGameStore } from '@/stores/gameStore';
 
 const { connect, disconnect, setSensitivity } = vi.hoisted(() => ({
@@ -61,6 +62,7 @@ describe('VoiceInputChannelControl with a microphone session', () => {
 
   afterEach(() => {
     cleanup();
+    resetVoiceInputRuntimeStatus();
     useGameStore.getState().resetSettings();
   });
 
@@ -110,6 +112,15 @@ describe('VoiceInputChannelControl with a microphone session', () => {
     render(<SessionWithOverride />);
     await act(async () => { await Promise.resolve(); });
     await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'demo-mic', 1, 3, 'chord', false));
+  });
+
+  it('reports a rejected echo setting only when the browser confirms it', () => {
+    useGameStore.getState().setVoiceEchoCancellation(true);
+    updateVoiceInputRuntimeStatus({ connected: true, actualEchoCancellation: null });
+    render(<VoiceInputChannelControl isEnglishCopy={false} />);
+    expect(screen.queryByText(/エコーキャンセルが適用されていません/)).toBeNull();
+    act(() => { updateVoiceInputRuntimeStatus({ actualEchoCancellation: false }); });
+    expect(screen.getByText(/エコーキャンセルが適用されていません/)).toBeInTheDocument();
   });
 
   it('reconnects when speaker echo cancellation is toggled and blocks it on Input 2', async () => {

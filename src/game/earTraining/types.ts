@@ -107,6 +107,7 @@ export interface EarTrainingBattleSnapshot {
   timeLabelHidden?: boolean;
   practiceMode: boolean;
   isMidiConnected: boolean;
+  voiceInput?: boolean;
   playerHp: number;
   playerMaxHp: number;
   enemyHp: number;

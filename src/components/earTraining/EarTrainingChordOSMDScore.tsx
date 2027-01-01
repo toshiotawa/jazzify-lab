@@ -10,6 +10,7 @@ import React, {
   useState,
 } from 'react';
 import { OpenSheetMusicDisplay, type IOSMDOptions } from 'opensheetmusicdisplay';
+import './EarTrainingChordOSMDScore.css';
 import { cn } from '@/utils/cn';
 import { useGameStore } from '@/stores/gameStore';
 import type { AppLocale } from '@/i18n/locales';
@@ -826,9 +827,6 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
   ]);
 
   useEffect(() => {
-    if (!fillParent) {
-      return;
-    }
     const viewportEl = viewportRef.current;
     if (!viewportEl || typeof ResizeObserver === 'undefined') {
       return;
@@ -847,7 +845,7 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
     return () => {
       observer.disconnect();
     };
-  }, [fillParent, refitScoreScale]);
+  }, [refitScoreScale]);
 
   const handleManualScrollPointerDown = useCallback((event: React.PointerEvent<HTMLDivElement>): void => {
     if (!manualScrollEnabled || event.button !== 0 || isTwoFingerTouchRef.current) {
@@ -1025,7 +1023,7 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
         'pointer-events-auto flex flex-col items-center gap-1 rounded-md border border-white/15 bg-slate-900/70 py-1 px-1 text-xs font-semibold text-white shadow-sm',
         fillParent
           ? 'absolute right-2 top-2 z-20'
-          : 'fixed right-[max(12px,env(safe-area-inset-right))] top-[36%] z-20 -translate-y-1/2',
+          : 'osmd-battle-zoom absolute right-[max(12px,env(safe-area-inset-right))] top-[36%] z-20 -translate-y-1/2',
       )}
     >
       <button
@@ -1076,10 +1074,10 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
         fillParent
           ? 'absolute inset-0 h-full w-full'
           : cn(
-            'pointer-events-none absolute left-1/2 top-[36%] w-[98vw] max-w-[98vw] -translate-x-1/2 -translate-y-1/2',
+            'osmd-battle-score pointer-events-none absolute left-1/2 top-[36%] w-[98%] -translate-x-1/2 -translate-y-1/2',
             multiStaffBattleBand
-              ? 'h-[min(420px,58vh)]'
-              : 'h-[min(360px,52vh)]',
+              ? 'h-[min(420px,58dvh)]'
+              : 'h-[min(360px,52dvh)]',
           ),
         !fillParent && scoreZClassName,
         fillParent && 'z-0 bg-transparent',

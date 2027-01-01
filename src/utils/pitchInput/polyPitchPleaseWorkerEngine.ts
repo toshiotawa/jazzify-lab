@@ -98,7 +98,10 @@ export const initPolyPitchWorkerEngine = async (
   initialSensitivity = 3,
 ): Promise<PolyPitchWorkerEngine> => {
   const sensitivity = normalizePitchSensitivity(initialSensitivity);
-  const baseUrl = PITCH_PLEASE_ASSET_BASE;
+  // Avoid Vite's ?import transform for already-built modules under public/vendor.
+  const baseUrl = import.meta.env.DEV
+    ? new URL(PITCH_PLEASE_ASSET_BASE, globalThis.location.origin).href
+    : PITCH_PLEASE_ASSET_BASE;
   const { loadModel, resolveKernel } = await loadVendorModules(baseUrl);
   const [loaded, kernel] = await Promise.all([
     loadModel('piano', undefined, baseUrl),

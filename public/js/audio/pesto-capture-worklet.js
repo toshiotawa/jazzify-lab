@@ -70,6 +70,7 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
       : DEFAULT_MAX_IN_FLIGHT;
 
     this.enableRecoveryCache = opts.enableRecoveryCache !== false;
+    this.echoCheckUntil = opts.checkEchoInput ? currentTime + 2 : 0;
 
     this.workerPort = null;
     this.generationId = 0;
@@ -286,6 +287,8 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
     const sourceStartSample = sourceEndSample - this.targetChunk;
     const sourceEndTimeSec = this.streamStartTimeSec + sourceEndSample / TARGET_RATE;
     fillChunkMetrics(chunk, this.metricsScratch);
+    // Any non-zero PCM, including a quiet room, proves that capture has started.
+    if (this.echoCheckUntil && this.metricsScratch.peak > 0) this.echoCheckUntil = 0;
 
     if (this.sabEnabled && this.sabHeader && this.sabSlotSeq && this.sabMeta && this.sabSlots && this.sabHistory
         && typeof Atomics !== 'undefined') {
@@ -350,6 +353,10 @@ class PestoCaptureProcessor extends AudioWorkletProcessor {
   }
 
   process(inputs) {
+    if (this.echoCheckUntil && currentTime >= this.echoCheckUntil) {
+      this.echoCheckUntil = 0;
+      this.port.postMessage({ type: 'silentEchoInput' });
+    }
     const inputBus = inputs[0];
     if (!inputBus || inputBus.length === 0) {
       return true;

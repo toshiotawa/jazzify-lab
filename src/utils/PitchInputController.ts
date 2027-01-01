@@ -2,6 +2,13 @@
  * PitchInputController - PESTO v2 ONNX による音声入力コントローラー
  */
 
+import {
+  acquireMicrophoneStream,
+  CAPTURE_WORKLET_URL,
+  createAudioContextForStream,
+  stopVoiceStream,
+  watchVoiceContext,
+} from '@/utils/pitchInput/voiceCapture';
 import { log } from '@/utils/logger';
 import { normalizeOnsetSensitivity, type PitchSensitivityScale } from '@/utils/pitchInput/pitchOnsetTracker';
 import { shouldUseEnglishCopy } from '@/utils/globalAudience';
@@ -35,7 +42,7 @@ import {
   voiceInputChannelUnavailableMessage,
 } from '@/utils/pitchInput/polyPitchCaptureStream';
 import {
-  isVoiceDeviceNotFoundConstraintError,
+  isIOSVoiceCapture,
   normalizeVoiceInputChannel,
   voiceMicrophoneConstraints,
 } from '@/utils/pitchInput/voiceMicrophoneSupport';
@@ -153,14 +160,14 @@ export class PitchInputController {
       return;
     }
     const tracks = this.mediaStream.getAudioTracks();
-    const isAlive = tracks.length > 0 && tracks[0].readyState === 'live';
+    const isAlive = tracks.length > 0 && tracks[0].readyState === 'live' && !tracks[0].muted;
     if (!isAlive) {
-      this.mediaStream.getTracks().forEach((track) => track.stop());
+      stopVoiceStream(this.mediaStream);
       this.mediaStream = null;
       return;
     }
     if (PitchInputController._cachedStream && PitchInputController._cachedStream !== this.mediaStream) {
-      PitchInputController._cachedStream.getTracks().forEach((track) => track.stop());
+      stopVoiceStream(PitchInputController._cachedStream);
     }
     PitchInputController._cachedStream = this.mediaStream;
     PitchInputController._cachedEchoCancellation = this.echoCancellation;
@@ -195,7 +202,7 @@ export class PitchInputController {
   /** デバイス列挙・権限確認後に残った一時ストリームを解放する（権限済みフラグは維持） */
   static releaseCachedStream(): void {
     if (PitchInputController._cachedStream) {
-      PitchInputController._cachedStream.getTracks().forEach((track) => track.stop());
+      stopVoiceStream(PitchInputController._cachedStream);
       PitchInputController._cachedStream = null;
       PitchInputController._cachedEchoCancellation = false;
     }
@@ -252,7 +259,7 @@ export class PitchInputController {
 
   static clearCachedPermission(): void {
     if (PitchInputController._cachedStream) {
-      PitchInputController._cachedStream.getTracks().forEach((t) => t.stop());
+      stopVoiceStream(PitchInputController._cachedStream);
       PitchInputController._cachedStream = null;
     }
     PitchInputController._cachedEchoCancellation = false;
@@ -439,12 +446,7 @@ export class PitchInputController {
   }
 
   static isIOS(): boolean {
-    if (typeof navigator === 'undefined' || typeof window === 'undefined') {
-      return false;
-    }
-    const ua = navigator.userAgent;
-    return /iPad|iPhone|iPod/.test(ua) ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return isIOSVoiceCapture();
   }
 
   static async getAudioDevices(options?: GetAudioDevicesOptions): Promise<AudioDeviceInfo[]> {
@@ -495,12 +497,9 @@ export class PitchInputController {
     }
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: voiceMicrophoneConstraints(deviceId),
-        video: false,
-      });
+      const { stream } = await acquireMicrophoneStream(deviceId, 1, false, false);
       if (PitchInputController._cachedStream) {
-        PitchInputController._cachedStream.getTracks().forEach((t) => t.stop());
+        stopVoiceStream(PitchInputController._cachedStream);
       }
       PitchInputController._cachedStream = stream;
       PitchInputController._cachedEchoCancellation = false;
@@ -564,7 +563,7 @@ export class PitchInputController {
       if (cached) {
         const tracks = cached.getAudioTracks();
         const cachedDeviceId = tracks[0]?.getSettings().deviceId;
-        const isAlive = tracks.length > 0 && tracks[0].readyState === 'live';
+        const isAlive = tracks.length > 0 && tracks[0].readyState === 'live' && !tracks[0].muted;
         const deviceMatch = !deviceId || cachedDeviceId === deviceId;
         const echoMatch = PitchInputController._cachedEchoCancellation === this.echoCancellation;
         if (isAlive && deviceMatch && echoMatch) {
@@ -574,30 +573,16 @@ export class PitchInputController {
             voiceMicrophoneConstraints(deviceId, this.inputChannel, this.echoCancellation),
           );
         } else {
-          cached.getTracks().forEach((t) => t.stop());
+          stopVoiceStream(cached);
           PitchInputController._cachedStream = null;
           PitchInputController._cachedEchoCancellation = false;
         }
       }
 
       if (!this.mediaStream) {
-        try {
-          this.mediaStream = await navigator.mediaDevices.getUserMedia({
-            audio: voiceMicrophoneConstraints(deviceId, this.inputChannel, this.echoCancellation),
-            video: false,
-          });
-        } catch (error) {
-          if (deviceId && isVoiceDeviceNotFoundConstraintError(error)) {
-            this.echoCancellation = false;
-            useGameStore.getState().setVoiceEchoCancellation(false);
-            this.mediaStream = await navigator.mediaDevices.getUserMedia({
-              audio: voiceMicrophoneConstraints(undefined, this.inputChannel, false),
-              video: false,
-            });
-          } else {
-            throw error;
-          }
-        }
+        const acquired = await acquireMicrophoneStream(deviceId, this.inputChannel, this.echoCancellation);
+        this.mediaStream = acquired.stream;
+        this.echoCancellation = acquired.echoCancellation;
         PitchInputController._permissionGranted = true;
       }
 
@@ -615,20 +600,8 @@ export class PitchInputController {
         throw new Error('AudioContext is not supported');
       }
 
-      try {
-        this.audioContext = new AudioContextClass({
-          sampleRate: 48000,
-          latencyHint: 'interactive',
-        });
-        this.audioContext.createMediaStreamSource(this.mediaStream).disconnect();
-      } catch {
-        if (this.audioContext) {
-          await this.audioContext.close().catch(() => undefined);
-        }
-        this.audioContext = new AudioContextClass({
-          latencyHint: 'interactive',
-        });
-      }
+      const graph = await createAudioContextForStream(AudioContextClass, this.mediaStream);
+      this.audioContext = graph.audioContext;
       this.diagnosticTrack = this.mediaStream.getAudioTracks()[0] ?? null;
       this.trackedAudioTrack = this.diagnosticTrack;
       this.trackedAudioTrack?.addEventListener('ended', this.onTrackEnded);
@@ -639,15 +612,13 @@ export class PitchInputController {
       this.watchDiagnosticEvents(document, ['visibilitychange'], 'document');
       this.watchDiagnosticEvents(window, ['pagehide', 'pageshow', 'offline', 'online'], 'window');
 
-      if (this.audioContext.state === 'suspended') {
-        await this.audioContext.resume();
-      }
+      this.diagnosticCleanups.push(watchVoiceContext(this.audioContext, this.diagnosticTrack));
 
       this.cachedInputLatencySec = this.resolveCachedInputLatencySec();
 
       await this.setupWorker();
       this.configureDiagnostics();
-      await this.setupWorklet();
+      await this.setupWorklet(graph.sourceNode);
 
       const tracks = this.mediaStream.getAudioTracks();
       if (tracks.length > 0) {
@@ -922,21 +893,29 @@ export class PitchInputController {
     });
   }
 
-  private async setupWorklet(): Promise<void> {
+  private async setupWorklet(source: MediaStreamAudioSourceNode): Promise<void> {
     if (!this.audioContext || !this.mediaStream || !this.workerChannel) {
       throw new Error('AudioContext, mediaStream, or worker channel not initialized');
     }
 
-    await this.audioContext.audioWorklet.addModule('/js/audio/pesto-capture-worklet.js?v=input-channel-3');
+    await this.audioContext.audioWorklet.addModule(CAPTURE_WORKLET_URL);
     this.workletNode = new AudioWorkletNode(
       this.audioContext,
       'pesto-capture-processor',
       {
         channelCountMode: 'max',
         channelInterpretation: 'discrete',
-        processorOptions: { inputChannel: this.inputChannel - 1 },
+        processorOptions: {
+          inputChannel: this.inputChannel - 1,
+          ...(this.echoCancellation && isIOSVoiceCapture() ? { checkEchoInput: true } : {}),
+        },
       },
     );
+    this.workletNode.port.onmessage = (event: MessageEvent<{ type?: string }>) => {
+      if (event.data?.type === 'silentEchoInput' && this.echoCancellation && !document.hidden) {
+        useGameStore.getState().setVoiceEchoCancellation(false);
+      }
+    };
     this.workletNode.addEventListener('processorerror', () => this.recordDiagnostic('workletProcessorError'));
 
     this.workletNode.port.postMessage(
@@ -956,7 +935,6 @@ export class PitchInputController {
       this.silentGainNode.connect(this.audioContext.destination);
     }
 
-    const source = this.audioContext.createMediaStreamSource(this.mediaStream);
     source.connect(this.workletNode);
     this.workletNode.connect(this.silentGainNode);
   }
@@ -1071,6 +1049,7 @@ export class PitchInputController {
 
     if (this.workletNode) {
       this.workletNode.disconnect();
+      this.workletNode.port.onmessage = null;
       this.workletNode.port.close();
       this.workletNode = null;
     }
@@ -1101,7 +1080,7 @@ export class PitchInputController {
     if (retainStream) {
       this.retainMediaStreamForReuse();
     } else if (this.mediaStream) {
-      this.mediaStream.getTracks().forEach((track) => track.stop());
+      stopVoiceStream(this.mediaStream);
       this.mediaStream = null;
     }
 

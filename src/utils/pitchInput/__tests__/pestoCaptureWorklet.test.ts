@@ -19,18 +19,19 @@ interface CaptureProcessor {
   process: (inputs: Float32Array[][]) => boolean;
 }
 
-const createCapture = (inputChannel: 1 | 2 = 1) => {
+const createCapture = (inputChannel: 1 | 2 = 1, checkEchoInput = false) => {
+  const report = vi.fn();
   const context = {
     Float32Array,
     ArrayBuffer: structuredClone(new ArrayBuffer(0)).constructor,
     sampleRate: 48_000,
     currentTime: 0,
-    AudioWorkletProcessor: class { port = {}; },
+    AudioWorkletProcessor: class { port = { postMessage: report }; },
     registerProcessor: () => undefined,
   };
   const source = readFileSync(resolve(process.cwd(), 'public/js/audio/pesto-capture-worklet.js'), 'utf8');
-  const Processor: new (options: { processorOptions: { inputChannel: number } }) => CaptureProcessor = runInNewContext(`${source}\nPestoCaptureProcessor;`, context);
-  const processor = new Processor({ processorOptions: { inputChannel: inputChannel - 1 } });
+  const Processor: new (options: { processorOptions: { inputChannel: number; checkEchoInput: boolean } }) => CaptureProcessor = runInNewContext(`${source}\nPestoCaptureProcessor;`, context);
+  const processor = new Processor({ processorOptions: { inputChannel: inputChannel - 1, checkEchoInput } });
   const chunks: CapturedChunk[] = [];
   let onChunk: ((chunk: CapturedChunk) => void) | undefined;
   const port: CapturePort = { postMessage: (message, transfer) => {
@@ -56,10 +57,31 @@ const createCapture = (inputChannel: 1 | 2 = 1) => {
     if (!isArrayBuffer(buffer)) throw new Error('unexpected buffer');
     port.onmessage?.({ data: structuredClone({ type: 'recycle', buffer }, { transfer: [buffer] }) });
   };
-  return { processor, chunks, feed, feedInput, feedChannels, context, recycle, setOnChunk: (handler: typeof onChunk) => { onChunk = handler; } };
+  return { report, processor, chunks, feed, feedInput, feedChannels, context, recycle, setOnChunk: (handler: typeof onChunk) => { onChunk = handler; } };
 };
 
 describe('PESTO capture with the iOS queue limit', () => {
+  it('reports a silent echo-cancelled mic once, including an empty bus', () => {
+    const { context, feedChannels, feedInput, report } = createCapture(1, true);
+    feedInput(new Float32Array(480));
+    expect(report).not.toHaveBeenCalledWith({ type: 'silentEchoInput' });
+    report.mockClear();
+    context.currentTime = 2;
+    feedChannels([]);
+    feedChannels([]);
+    expect(report).toHaveBeenCalledExactlyOnceWith({ type: 'silentEchoInput' });
+  });
+
+  it('keeps echo cancellation for very quiet signals and never checks raw inputs', () => {
+    for (const enabled of [false, true]) {
+      const { context, feedChannels, feedInput, report } = createCapture(1, enabled);
+      feedInput(new Float32Array(480).fill(enabled ? 1e-10 : 0));
+      context.currentTime = 3;
+      feedChannels([]);
+      expect(report).not.toHaveBeenCalledWith({ type: 'silentEchoInput' });
+    }
+  });
+
   it.each<1 | 2>([1, 2])('captures only Input %s for PCM, level measurements and gap recovery', (inputChannel) => {
     const { feedChannels, chunks, recycle, setOnChunk } = createCapture(inputChannel);
     const left = new Float32Array(128).fill(-0.5);

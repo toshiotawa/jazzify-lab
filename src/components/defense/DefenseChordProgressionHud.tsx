@@ -9,8 +9,6 @@ interface DefenseChordProgressionHudProps {
   readonly chips: readonly DefenseProgressionChip[];
 }
 
-const CHIP_WIDTH_PX = 82;
-
 export const DefenseChordProgressionHud: React.FC<DefenseChordProgressionHudProps> = ({
   chips,
 }) => {
@@ -36,7 +34,7 @@ export const DefenseChordProgressionHud: React.FC<DefenseChordProgressionHudProp
       className="pointer-events-none flex w-full justify-center px-4"
       aria-hidden
     >
-      <div className="flex max-w-full items-center justify-center">
+      <div className="defense-chips flex max-w-full items-center justify-center">
         {visibleChips.map((chip) => (
           <div
             key={chip.id}
@@ -45,7 +43,7 @@ export const DefenseChordProgressionHud: React.FC<DefenseChordProgressionHudProp
                 ? 'bg-[#facc15] text-[#020617] ring-1 ring-[#fef08a]/90'
                 : 'bg-[#020617]/72 text-slate-200 ring-1 ring-white/10'
             }`}
-            style={{ minWidth: CHIP_WIDTH_PX - 6 }}
+            style={{ minWidth: 'var(--defense-chip-width, min(76px, 18vw))' }}
           >
             {chip.name}
           </div>

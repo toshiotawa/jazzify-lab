@@ -1,4 +1,11 @@
 import {
+  acquireMicrophoneStream,
+  CAPTURE_WORKLET_URL,
+  createAudioContextForStream,
+  stopVoiceStream,
+  watchVoiceContext,
+} from '@/utils/pitchInput/voiceCapture';
+import {
   MIDI_PIANO_MAX,
   MIDI_PIANO_MIN,
   scalePolyOnsetForSensitivity,
@@ -21,9 +28,8 @@ import {
 } from '@/utils/pitchInput/polyPitchLatencyStats';
 import {
   extractVoiceConstraintName,
-  isVoiceDeviceNotFoundConstraintError,
+  isIOSVoiceCapture,
   normalizeVoiceInputChannel,
-  voiceMicrophoneConstraints,
 } from '@/utils/pitchInput/voiceMicrophoneSupport';
 import { useGameStore } from '@/stores/gameStore';
 import { updateVoiceInputRuntimeStatus } from '@/utils/pitchInput/voiceInputRuntimeStatus';
@@ -43,7 +49,6 @@ const DIAG_FRAME_BATCH_SIZE = 16;
 const PITCH_PLEASE_START_ERROR = 'PitchPlease を開始できませんでした';
 const MICROPHONE_ERROR = 'マイクへのアクセスに失敗しました';
 const ENGINE = 'pitchplease-piano';
-const CAPTURE_WORKLET_URL = '/js/audio/pesto-capture-worklet.js?v=input-channel-3';
 // PitchPlease は 11.6ms (256@22.05kHz) ホップで推論するため 10ms (480@48kHz) 送信で十分。
 // 200Hz → 100Hz へ IPC とオブジェクト生成を半減させ、録画時のスパイク耐性 (120ms) と整合させる。
 const POLY_CAPTURE_CHUNK_SIZE = 480;
@@ -137,38 +142,6 @@ const resolveAudioContextConstructor = (): typeof AudioContext | null => {
   return null;
 };
 
-const createAudioContextForStream = async (
-  AudioContextClass: typeof AudioContext,
-  stream: MediaStream,
-): Promise<{ audioContext: AudioContext; sourceNode: MediaStreamAudioSourceNode }> => {
-  const attempt = async (options: AudioContextOptions): Promise<{
-    audioContext: AudioContext;
-    sourceNode: MediaStreamAudioSourceNode;
-  }> => {
-    const audioContext = new AudioContextClass(options);
-    try {
-      if (audioContext.state === 'suspended') {
-        await audioContext.resume();
-      }
-      const sourceNode = audioContext.createMediaStreamSource(stream);
-      sourceNode.channelCountMode = 'max';
-      sourceNode.channelInterpretation = 'discrete';
-      return { audioContext, sourceNode };
-    } catch (error) {
-      await audioContext.close().catch(() => undefined);
-      throw error;
-    }
-  };
-
-  try {
-    return await attempt({ sampleRate: 48_000, latencyHint: 'interactive' });
-  } catch {
-    // 44.1kHz / 96kHz / 192kHz 固定のオーディオインターフェースや Firefox では
-    // sampleRate: 48000 指定で createMediaStreamSource が失敗する場合があるためネイティブレートへフォールバック。
-    return attempt({ latencyHint: 'interactive' });
-  }
-};
-
 const releaseActivePolyNotes = (
   active: Uint8Array,
   onNoteOff: (midi: number) => void,
@@ -177,36 +150,6 @@ const releaseActivePolyNotes = (
     if (active[midi] === 0) continue;
     active[midi] = 0;
     onNoteOff(midi);
-  }
-};
-
-const acquireMicrophoneStream = async (
-  deviceId: string | undefined,
-  inputChannel: number,
-  echoCancellation: boolean,
-): Promise<{ stream: MediaStream; echoCancellation: boolean }> => {
-  try {
-    return {
-      stream: await navigator.mediaDevices.getUserMedia({
-        audio: voiceMicrophoneConstraints(deviceId, inputChannel, echoCancellation),
-        video: false,
-      }),
-      echoCancellation,
-    };
-  } catch (error) {
-    // 保存済みデバイス ID（取り外したオーディオ I/F やローテーション後の古い ID）が
-    // 見つからない場合はシステム既定デバイスへフォールバックする。
-    if (deviceId && isVoiceDeviceNotFoundConstraintError(error)) {
-      useGameStore.getState().setVoiceEchoCancellation(false);
-      return {
-        stream: await navigator.mediaDevices.getUserMedia({
-          audio: voiceMicrophoneConstraints(undefined, inputChannel, false),
-          video: false,
-        }),
-        echoCancellation: false,
-      };
-    }
-    throw error;
   }
 };
 
@@ -355,14 +298,7 @@ export class PolyPitchVoiceInput {
     }
   };
 
-  private readonly onAudioContextStateChange = (): void => {
-    const ctx = this.audioContext;
-    if (!ctx) return;
-    const state = ctx.state as string;
-    if (state === 'suspended' || state === 'interrupted') {
-      void ctx.resume().catch(() => undefined);
-    }
-  };
+  private stopWatchingContext: (() => void) | null = null;
 
   private readonly onTrackEnded = (): void => {
     const message = 'マイク入力が切断されました。デバイス接続を確認してください。';
@@ -379,6 +315,11 @@ export class PolyPitchVoiceInput {
       inputChannel?: number;
     } | null;
     if (!data || typeof data.type !== 'string') return;
+
+    if (data.type === 'silentEchoInput' && this.echoCancellation && !document.hidden) {
+      useGameStore.getState().setVoiceEchoCancellation(false);
+      return;
+    }
 
     if (data.type === 'channelInfo' && typeof data.channelCount === 'number' && data.channelCount > 0) {
       updateVoiceInputRuntimeStatus({
@@ -617,6 +558,7 @@ export class PolyPitchVoiceInput {
             queueLimitMs: POLY_CAPTURE_QUEUE_LIMIT_MS,
             maxInFlight: POLY_CAPTURE_MAX_IN_FLIGHT,
             enableRecoveryCache: false,
+            ...(this.echoCancellation && isIOSVoiceCapture() ? { checkEchoInput: true } : {}),
           },
         },
       );
@@ -652,9 +594,9 @@ export class PolyPitchVoiceInput {
       this.generationId = owned.generationId;
       committed = true;
 
-      this.audioContext.addEventListener?.('statechange', this.onAudioContextStateChange);
       const track = stream.getAudioTracks()[0] ?? null;
       this.trackedAudioTrack = track;
+      this.stopWatchingContext = watchVoiceContext(this.audioContext, track);
       track?.addEventListener?.('ended', this.onTrackEnded);
 
       this.diagnosticUnsubscribe = pitchDiagnosticRecording.subscribe(this.onDiagnosticStateChange);
@@ -718,8 +660,8 @@ export class PolyPitchVoiceInput {
       await owned.audioContext.close().catch(() => undefined);
       owned.audioContext = null;
     }
-    if (owned.ownsStream) {
-      owned.stream?.getTracks().forEach((track) => track.stop());
+    if (owned.ownsStream && owned.stream) {
+      stopVoiceStream(owned.stream);
     }
     owned.stream = null;
     owned.ownsStream = false;
@@ -736,7 +678,8 @@ export class PolyPitchVoiceInput {
     this.clearWorkerReadyWait();
     this.diagnosticUnsubscribe?.();
     this.diagnosticUnsubscribe = null;
-    this.audioContext?.removeEventListener?.('statechange', this.onAudioContextStateChange);
+    this.stopWatchingContext?.();
+    this.stopWatchingContext = null;
     this.trackedAudioTrack?.removeEventListener?.('ended', this.onTrackEnded);
     this.trackedAudioTrack = null;
     this.flushDiagFrameBatch();
@@ -749,6 +692,7 @@ export class PolyPitchVoiceInput {
     this.sourceNode = null;
     if (this.workletNode) {
       this.workletNode.port.onmessage = null;
+      this.workletNode.port.onmessage = null;
       this.workletNode.disconnect();
     }
     this.workletNode = null;
@@ -760,8 +704,8 @@ export class PolyPitchVoiceInput {
       await this.audioContext.close().catch(() => undefined);
       this.audioContext = null;
     }
-    if (this.ownsStream) {
-      this.stream?.getTracks().forEach((track) => track.stop());
+    if (this.ownsStream && this.stream) {
+      stopVoiceStream(this.stream);
     }
     this.stream = null;
     this.ownsStream = false;

@@ -1,3 +1,69 @@
+/* Keep the score above the character row even with browser controls open. */
+.defense-game-screen [data-defense-call-response-score] svg[role="img"] {
+  max-height: 38dvh;
+}
+
+@media (max-width: 480px), (max-height: 480px) {
+  .defense-game-screen .defense-controls {
+    right: 4px;
+    max-width: calc(100% - 8px);
+    gap: 4px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .defense-controls button {
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+
+  .defense-controls span {
+    min-width: 36px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 359px) {
+  .defense-game-screen .defense-controls {
+    gap: 2px;
+  }
+
+  .defense-controls button {
+    padding-inline: 3px;
+  }
+
+  .defense-controls span {
+    min-width: 30px;
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .defense-game-screen .defense-controls {
+    top: 12dvh;
+  }
+
+  .defense-game-screen .defense-progression {
+    right: 356px;
+    --defense-progression-top: calc(12dvh + 2px);
+  }
+}
+
+/* A full four-chord row would run underneath the controls. */
+@media (max-width: 707px) and (max-height: 480px) and (orientation: landscape) {
+  .defense-progression .defense-chips {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    --defense-chip-width: 52px;
+  }
+
+  .defense-chips > div {
+    height: 20px;
+    padding: 0 2px;
+    font-size: 11px;
+  }
+}
+
 /* The cue is outside the score box: below it in portrait, beside it when
    the piano leaves too little vertical room in a short landscape viewport. */
 @media (max-height: 440px) and (orientation: landscape) {

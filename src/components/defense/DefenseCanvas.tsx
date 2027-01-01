@@ -8,6 +8,7 @@ import {
   getEffectiveCanvasDpr,
 } from '@/utils/canvasOptimizations';
 
+import { getBattleViewport } from '@/game/earTraining/canvas/earTrainingBattleLayout';
 import { BACKGROUND_IMAGE_URLS } from '@/game/earTraining/canvas/earTrainingBattleBackground';
 import { BATTLE_EFFECT_SPRITE_URLS } from '@/game/earTraining/canvas/earTrainingBattleImageAssets';
 import {
@@ -114,17 +115,19 @@ export const DefenseCanvas = forwardRef<DefenseCanvasHandle, DefenseCanvasProps>
         canvas.height = Math.floor(height * dpr);
         canvas.style.width = `${width}px`;
         canvas.style.height = `${height}px`;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        sizeRef.current = { width, height };
+        const scene = getBattleViewport(width, height);
+        ctx.setTransform(canvas.width / scene.width, 0, 0, canvas.height / scene.height, 0, 0);
+        sizeRef.current = scene;
         if (assetsRef.current) {
           invalidateBackgroundCache(assetsRef.current.backgroundCache);
         }
       };
 
       resize();
-      window.addEventListener('resize', resize);
+      const observer = new ResizeObserver(resize);
+      if (canvas.parentElement) observer.observe(canvas.parentElement);
       return () => {
-        window.removeEventListener('resize', resize);
+        observer.disconnect();
         ctxRef.current = null;
       };
     }, []);

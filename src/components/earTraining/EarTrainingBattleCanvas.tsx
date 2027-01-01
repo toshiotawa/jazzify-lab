@@ -49,7 +49,7 @@ import {
   scheduleEarTrainingBattleDeferredImages,
 } from '@/game/earTraining/canvas/earTrainingBattleImagePreload';
 import { createCameraRuntime, isCameraActive } from '@/game/earTraining/canvas/earTrainingBattleCamera';
-import { getBattleAnchors, resolveStaffReservedBottomY } from '@/game/earTraining/canvas/earTrainingBattleLayout';
+import { getBattleAnchors, getBattleViewport, resolveStaffReservedBottomY } from '@/game/earTraining/canvas/earTrainingBattleLayout';
 import {
   createParryBeatSyncFromSlowPhaseMs,
   PARRY_SLOW_PHASE_MS,
@@ -234,11 +234,9 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
   const lastPhraseRunIdRef = useRef<number | null>(null);
 
   const applySnapshotToRuntime = useCallback((nextSnapshot: EarTrainingBattleSnapshot) => {
-    const container = containerRef.current;
-    if (!container) return;
-    const width = Math.max(320, container.clientWidth);
-    const height = Math.max(480, container.clientHeight);
-    const runtime = ensureRuntime(width, height);
+    const runtime = runtimeRef.current;
+    if (!runtime) return;
+    const { width, height } = runtime;
     const prevPhraseRunId = lastPhraseRunIdRef.current;
     if (prevPhraseRunId !== null && prevPhraseRunId !== nextSnapshot.phraseRunId) {
       clearTransientBattleEffectsForRunChange(runtime, performance.now());
@@ -290,7 +288,7 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
       clearCharacterMotionTimers(enemyTimersRef.current);
     }
     markDirty();
-  }, [ensureRuntime, markDirty]);
+  }, [markDirty]);
 
   useImperativeHandle(ref, () => ({
     updateSnapshot: (nextSnapshot: EarTrainingBattleSnapshot) => {
@@ -303,11 +301,9 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
       markDirty();
     },
     triggerEffect: (command: EarTrainingBattleEffectCommand) => {
-      const container = containerRef.current;
-      if (!container || !runtimeRef.current) return;
-      const width = Math.max(320, container.clientWidth);
-      const height = Math.max(480, container.clientHeight);
       const runtime = runtimeRef.current;
+      if (!runtime) return;
+      const { width, height } = runtime;
       const anchors = getBattleAnchors(
         width,
         height,
@@ -387,11 +383,12 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
       ...(getBattleIdleFrames(snapshot.enemyAvatarUrl) ?? [snapshot.enemyAvatarUrl]),
     ];
 
+    const measureScene = () => getBattleViewport(container.clientWidth, container.clientHeight);
+
     const criticalUrls = getEarTrainingBattleCriticalUrls(avatarUrls, battleMode);
     const cachedImages = copyCachedBattleImages(criticalUrls);
     if (cachedImages.size > 0) {
-      const width = Math.max(320, container.clientWidth);
-      const height = Math.max(480, container.clientHeight);
+      const { width, height } = measureScene();
       const runtime = ensureRuntime(width, height);
       applyEarTrainingBattleImageMap(runtime, cachedImages, avatarUrls, battleMode);
     }
@@ -431,19 +428,32 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
     const resizeCanvas = (): void => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const width = Math.max(320, container.clientWidth);
-      const height = Math.max(480, container.clientHeight);
+      const { width, height } = measureScene();
       const dpr = getEffectiveCanvasDpr();
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
+      const cssWidth = container.clientWidth;
+      const cssHeight = container.clientHeight;
+      canvas.width = cssWidth * dpr;
+      canvas.height = cssHeight * dpr;
+      canvas.style.width = `${cssWidth}px`;
+      canvas.style.height = `${cssHeight}px`;
       const ctx = canvas.getContext('2d', { alpha: false });
       if (ctx) {
         applyWebCanvasShadowBlurGuard(ctx);
         drawCtxRef.current = ctx;
       }
-      ensureRuntime(width, height);
+      const previousWidth = runtimeRef.current?.width ?? width;
+      const runtime = ensureRuntime(width, height);
+      if (previousWidth !== width) {
+        const ratio = width / previousWidth;
+        for (const actor of [runtime.player, runtime.enemy]) {
+          actor.x *= ratio;
+          actor.walkFromX *= ratio;
+          actor.walkToX *= ratio;
+          actor.knockbackFromX *= ratio;
+          actor.knockbackToX *= ratio;
+        }
+        syncCharactersFromSnapshot(runtime, snapshotRef.current, width);
+      }
       markDirty();
     };
 
@@ -493,11 +503,9 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
     ) {
       playFireMagicSe();
     }
-    const container = containerRef.current;
-    if (!container || !runtimeRef.current) return;
-    const width = Math.max(320, container.clientWidth);
-    const height = Math.max(480, container.clientHeight);
     const runtime = runtimeRef.current;
+    if (!runtime) return;
+    const { width, height } = runtime;
     const anchors = getBattleAnchors(
       width,
       height,
@@ -602,8 +610,7 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
         drawCtxRef.current = ctx;
       }
 
-      const dpr = getEffectiveCanvasDpr();
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(canvas.width / runtime.width, 0, 0, canvas.height / runtime.height, 0, 0);
       ctx.imageSmoothingEnabled = false;
 
       drawEarTrainingBattle(ctx, snapshotRef.current, runtime, now);
@@ -643,8 +650,10 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
+    const runtime = runtimeRef.current;
+    if (!runtime || !rect.width || !rect.height) return;
+    const x = (clientX - rect.left) * runtime.width / rect.width;
+    const y = (clientY - rect.top) * runtime.height / rect.height;
     for (const region of hudHitRegionsRef.current) {
       const { rect: hit } = region;
       if (x >= hit.x && x <= hit.x + hit.width && y >= hit.y && y <= hit.y + hit.height) {

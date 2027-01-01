@@ -34,7 +34,6 @@ import { DefenseResult } from '@/components/defense/DefenseResult';
 import { WeakReviewCompleteOverlay } from '@/components/common/WeakReviewCompleteOverlay';
 import EarTrainingSettingsModal from '@/components/earTraining/EarTrainingSettingsModal';
 import { GameStartPanel } from '@/components/ui/GameStartPanel';
-import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import DeferredEarTrainingPianoOverlay, {
   type EarTrainingPianoOverlayHandle,
 } from '@/components/earTraining/DeferredEarTrainingPianoOverlay';
@@ -185,7 +184,7 @@ import { isRecordingLightweightPerformanceMode } from '@/utils/gamePerformanceMo
 import type { MutableDefenseSceneHud } from '@/game/defense/defenseSceneHud';
 import { DEFENSE_HUD_HEIGHT_PX, DEFENSE_PLAYER_X_RATIO } from '@/game/defense/defenseSceneLayout';
 import { createDefenseRuntime } from '@/game/defense/defenseTypes';
-import { CHARACTER_DISPLAY_SIZE, PIANO_OVERLAY_HEIGHT } from '@/game/earTraining/canvas/earTrainingBattleLayout';
+import { CHARACTER_DISPLAY_SIZE } from '@/game/earTraining/canvas/earTrainingBattleLayout';
 import { useResolvedWebKeyboardRange } from '@/hooks/useResolvedWebKeyboardRange';
 import { useStandaloneNoteInput } from '@/hooks/useStandaloneNoteInput';
 import { useAuthStore } from '@/stores/authStore';
@@ -2954,8 +2953,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   }, [qaHookRef, onQaMount, isSeparateTracksStage, isSharedProgressionStage, isTutorialSession, stage.phrases, stage.playStyle]);
 
   return (
-    <div className="defense-game-screen relative h-[100dvh] overflow-hidden bg-slate-950 text-white">
-      <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} locale={audienceLocale} />
+    <div className="defense-game-screen relative h-[100dvh] [--battle-piano-height:min(88px,18dvh)] overflow-hidden bg-slate-950 text-white">
       {showEndlessModal && (
         <DefenseEndlessContinueModal
           isEnglishCopy={isEnglishCopy}
@@ -2969,8 +2967,8 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
 
       {!isTensionQuestion && progressionChips.length > 0 && (
         <div
-          className="pointer-events-none absolute left-0 right-0 z-20"
-          style={{ top: DEFENSE_HUD_HEIGHT_PX + 4 }}
+          className="defense-progression pointer-events-none absolute left-0 right-0 z-20"
+          style={{ top: `var(--defense-progression-top, ${DEFENSE_HUD_HEIGHT_PX + 4}px)` }}
         >
           <DefenseChordProgressionHud chips={progressionChips} />
         </div>
@@ -3136,7 +3134,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
           className="absolute z-40"
           style={{
             left: `calc(${DEFENSE_PLAYER_X_RATIO * 100}% + ${CHARACTER_DISPLAY_SIZE / 2 + 12}px)`,
-            bottom: PIANO_OVERLAY_HEIGHT + 8,
+            bottom: 'calc(var(--battle-piano-height) + 8px)',
           }}
         >
           <DefensePracticeHud
@@ -3153,7 +3151,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
       )}
 
       {!isTutorialSession ? (
-        <div className="absolute right-3 top-[56px] z-40 flex items-center gap-2">
+        <div className="defense-controls absolute right-3 top-[56px] z-40 flex items-center gap-2">
           {!isChordVoicingStage ? (
             <DefenseSpeedStepper
               speedPercent={practiceSpeedPercent}
@@ -3191,7 +3189,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
 
       <div
         className="absolute bottom-0 left-0 right-0 z-30"
-        style={{ height: PIANO_OVERLAY_HEIGHT }}
+        style={{ height: 'var(--battle-piano-height)' }}
       >
         <DeferredEarTrainingPianoOverlay
           ref={pianoRef}

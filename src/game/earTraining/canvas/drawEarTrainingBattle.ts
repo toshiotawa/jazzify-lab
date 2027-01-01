@@ -138,10 +138,10 @@ const drawUtilityButton = (
   ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
   ctx.strokeRect(rect.x, rect.y, rect.width, rect.height);
   ctx.fillStyle = '#e2e8f0';
-  ctx.font = `900 15px ${HUD_FONT}`;
+  ctx.font = rect.height > 36 ? `900 26px ${HUD_FONT}` : `900 15px ${HUD_FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(label, rect.x + rect.width / 2, rect.y + rect.height / 2);
+  ctx.fillText(label, rect.x + rect.width / 2, rect.y + rect.height / 2, rect.width - 4);
 };
 
 const drawHud = (
@@ -172,19 +172,21 @@ const drawHud = (
     ctx.fillText(snapshot.timeLabel, width / 2, 18);
   }
 
-  const utilBtnW = 58;
-  const utilBtnH = 36;
+  const wideBattle = runtime.chordOsmdBattle && width > runtime.height * 1.4 && runtime.height === 700;
+  const utilBtnW = wideBattle ? 144 : 58;
+  const utilBtnH = wideBattle ? 70 : 36;
+  const utilY = wideBattle ? 34 : 56;
   const utilRightPad = 12;
   const utilGap = 10;
   const utilBackX = width - utilRightPad - utilBtnW;
   const utilSettingsX = utilBackX - utilGap - utilBtnW;
   if (!snapshot.hideSettingsButton) {
-    const rect = { x: utilSettingsX, y: 56, width: utilBtnW, height: utilBtnH };
+    const rect = { x: utilSettingsX, y: utilY, width: utilBtnW, height: utilBtnH };
     drawUtilityButton(ctx, rect, snapshot.hudLabels.settings);
     runtime.hudHitRegions.push({ id: 'settings', rect, onClick: () => undefined });
   }
   if (!snapshot.hideBackButton) {
-    const rect = { x: utilBackX, y: 56, width: utilBtnW, height: utilBtnH };
+    const rect = { x: utilBackX, y: utilY, width: utilBtnW, height: utilBtnH };
     drawUtilityButton(ctx, rect, snapshot.hudLabels.backShort);
     runtime.hudHitRegions.push({ id: 'back', rect, onClick: () => undefined });
   }
@@ -228,10 +230,13 @@ const drawHud = (
 
   if (!snapshot.hideMidiStatus) {
     ctx.fillStyle = snapshot.isMidiConnected ? '#bbf7d0' : '#94a3b8';
-    ctx.font = `900 10px ${HUD_FONT}`;
+    ctx.font = wideBattle ? `900 23px ${HUD_FONT}` : `900 10px ${HUD_FONT}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText(snapshot.isMidiConnected ? 'MIDI ON' : 'MIDI OFF', 18, 64);
+    const status = snapshot.voiceInput
+      ? (snapshot.isMidiConnected ? 'MIC ON' : 'MIC OFF')
+      : (snapshot.isMidiConnected ? 'MIDI ON' : 'MIDI OFF');
+    ctx.fillText(status, 18, 64);
   }
 };
 
@@ -911,6 +916,7 @@ export const computeHudLayoutSnapshotKey = (
     snapshot.hideSettingsButton ? 1 : 0,
     snapshot.hideBackButton ? 1 : 0,
     snapshot.hideMidiStatus ? 1 : 0,
+    snapshot.voiceInput ? 1 : 0,
     snapshot.isMidiConnected ? 1 : 0,
     chordsKey,
     slotsKey,

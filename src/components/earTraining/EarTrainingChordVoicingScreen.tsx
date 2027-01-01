@@ -2495,7 +2495,7 @@ const EarTrainingChordVoicingScreen: React.FC<EarTrainingChordVoicingScreenProps
 
   return (
     <div className={cn(
-      'relative h-[100dvh] w-full overflow-hidden bg-slate-950 text-white',
+      'relative h-[100dvh] [--battle-piano-height:min(88px,18dvh)] w-full overflow-hidden bg-slate-950 text-white',
       feedback === 'miss' && 'bg-red-950',
       feedback === 'clear' && 'bg-white text-slate-950',
     )}>
@@ -2517,7 +2517,7 @@ const EarTrainingChordVoicingScreen: React.FC<EarTrainingChordVoicingScreenProps
         <div
           ref={staffOverlayRef}
           className={cn(
-            'pointer-events-none absolute left-1/2 top-[44%] w-[min(720px,82vw)] -translate-x-1/2 -translate-y-1/2',
+            'pointer-events-none absolute left-1/2 top-[44%] w-[min(720px,82vw)] [&_svg]:max-h-[38dvh] -translate-x-1/2 -translate-y-1/2',
             showLobbyControls ? 'z-0' : 'z-10',
           )}
         >

@@ -32,7 +32,6 @@ import { useResolvedWebKeyboardRange } from '@/hooks/useResolvedWebKeyboardRange
 import { collectMidisFromMusicXmlText, computeEarTrainingStageMidiMidis } from '@/utils/webKeyboardDisplayRange';
 import { cn } from '@/utils/cn';
 import { GameStartPanel } from '@/components/ui/GameStartPanel';
-import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import { useStandaloneNoteInput } from '@/hooks/useStandaloneNoteInput';
 import {
   playEarTrainingClearJingle,
@@ -3242,6 +3241,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     timeLabelHidden: !library,
     practiceMode,
     isMidiConnected,
+    voiceInput: judgmentInputMethod === 'voice',
     playerHp,
     playerMaxHp: libraryMaxHp ?? stage.player_hp,
     enemyHp,
@@ -3307,6 +3307,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     gameState,
     hudLabels,
     isMidiConnected,
+    judgmentInputMethod,
     lastRank,
     lessonProgressText,
     libraryMaxHp,
@@ -3401,11 +3402,10 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
 
   return (
     <div className={cn(
-      'relative h-[100dvh] w-full overflow-hidden bg-slate-950 text-white',
+      'relative h-[100dvh] [--battle-piano-height:min(88px,18dvh)] w-full overflow-hidden bg-slate-950 text-white',
       feedback === 'miss' && 'bg-red-950',
       feedback === 'clear' && 'bg-white text-slate-950',
     )}>
-      <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} locale={audienceLocale} />
       <div className={cn('relative h-full w-full', showLobbyControls ? 'z-30' : 'z-0')}>
         <EarTrainingBattleRenderer
           ref={phaserGameRef}

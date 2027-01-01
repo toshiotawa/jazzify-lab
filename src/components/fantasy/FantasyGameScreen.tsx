@@ -252,45 +252,6 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
   // スマホ横画面でのモンスターエリア高さを動的に調整
   const [monsterAreaHeight, setMonsterAreaHeight] = useState<number>(200);
   
-  /* Ready → Start 判定 */
-  // isReadyはローカルstateで管理済み
-  
-  // ★★★ 追加: モンスターエリアのサイズ監視 ★★★
-  useEffect(() => {
-    const update = () => {
-      if (monsterAreaRef.current) {
-        setMonsterAreaWidth(monsterAreaRef.current.clientWidth);
-        // 端末の向き・サイズに応じて高さを決定
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-        const isLandscape = vw > vh;
-        const isMobile = vw < 900; // タブレット未満をモバイル扱い
-        if (isMobile && isLandscape) {
-          // 横画面ではUIを圧縮し、描画コンテナを拡大
-          // 画面高の約55%を上限に、最大320pxまで拡大（ダメージテキスト表示のため増加）
-          const h = Math.min(320, Math.max(240, Math.floor(vh * 0.55)));
-          setMonsterAreaHeight(h);
-        } else {
-          // 縦 or デスクトップは従来相当（ダメージテキスト表示のため増加）
-          const h = Math.min(280, Math.max(220, Math.floor(vh * 0.35)));
-          setMonsterAreaHeight(h);
-        }
-      }
-    };
-    update(); // 初期化時
-    const ro = new ResizeObserver(update); // 動的リサイズ
-    if (monsterAreaRef.current) {
-      ro.observe(monsterAreaRef.current);
-    }
-    window.addEventListener('resize', update);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', update);
-    };
-  }, []);
-  
-  // BGM再生は gameState が確定してから制御（下でuseEffectを定義）
-  
   // ★★★ 楽譜表示エリアの高さ（Progression_Timing用） ★★★
   const [sheetMusicHeight, setSheetMusicHeight] = useState<number>(SHEET_HEIGHT_DEFAULT_1);
   const sheetMusicStavesRef = useRef<number>(1);
@@ -563,6 +524,34 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
     displayOpts: { lang: 'en', simple: false }, // コードネーム表示は常に英語、簡易表記OFF
     isReady
   });
+
+  const showStartScreen = !overlay && !gameState.isCompleting && (!gameState.isGameActive || !gameState.currentChordTarget);
+  // 開始画面には描画領域がないため、プレイ画面に切り替わってから計測する。
+  useEffect(() => {
+    const area = monsterAreaRef.current;
+    if (showStartScreen || !area) return;
+    const update = () => {
+      setMonsterAreaWidth(area.clientWidth);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      if (vw > vh && vh <= 480 && !gameState.isTaikoMode) {
+        // ヘッダー・鍵盤・敵のステータスと余白を確保する。太鼓は専用レーン高を維持。
+        setMonsterAreaHeight(Math.max(96, vh - 40 - 120 - 80 - 32));
+      } else if (vw > vh && vw < 900) {
+        setMonsterAreaHeight(Math.min(320, Math.max(240, Math.floor(vh * 0.55))));
+      } else {
+        setMonsterAreaHeight(Math.min(280, Math.max(220, Math.floor(vh * 0.35))));
+      }
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(area);
+    window.addEventListener('resize', update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [showStartScreen, gameState.isTaikoMode]);
 
   // Progression_Timing用の楽譜表示フラグ
   // musicXmlが存在する場合のみOSMD楽譜を表示
@@ -1571,7 +1560,7 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
   }, []);
 
   // ゲーム開始前画面（オーバーレイ表示中は表示しない）
-  if (!overlay && !gameState.isCompleting && (!gameState.isGameActive || !gameState.currentChordTarget)) {
+  if (showStartScreen) {
     // progressionモードかどうかを判定
     const isProgressionMode = stage.mode.startsWith('progression') || stage.mode === 'timing_combining';
     
@@ -1844,7 +1833,7 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
                 className="relative w-full mx-auto"
                 style={{
                   // スマホ横画面ではUIエリアを圧縮
-                  height: (window.innerWidth > window.innerHeight && window.innerWidth < 900)
+                  height: (window.innerWidth > window.innerHeight && (window.innerWidth < 900 || window.innerHeight <= 480))
                     ? 'min(80px,16vw)'
                     : 'min(120px,22vw)'
                 }}
