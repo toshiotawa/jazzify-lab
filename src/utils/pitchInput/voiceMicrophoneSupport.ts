@@ -28,7 +28,7 @@ const microphoneConstraints = (
   if (channel > 1) {
     return { ...base, channelCount: { min: channel } };
   }
-  return { ...base, channelCount: { ideal: 2 } };
+  return { ...base, channelCount: { ideal: echoCancellation && isIOSVoiceCapture() ? 1 : 2 } };
 };
 
 export const isVoiceMicrophoneSupported = (): boolean =>
@@ -62,3 +62,9 @@ export const isVoiceDeviceNotFoundConstraintError = (error: unknown): boolean =>
 };
 
 export const voiceMicrophoneConstraints = microphoneConstraints;
+
+export const isIOSVoiceCapture = (): boolean =>
+  typeof navigator !== 'undefined' && (
+    /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );

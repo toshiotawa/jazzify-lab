@@ -128,6 +128,21 @@ describe('PolyPitchVoiceInput', () => {
     vi.unstubAllGlobals();
   });
 
+  it('iPadOSでAEC初期化に失敗したら同じマイクを通常入力で再取得する', async () => {
+    const audioSession = { type: 'auto' };
+    vi.stubGlobal('navigator', { platform: 'MacIntel', maxTouchPoints: 5, audioSession, mediaDevices: { getUserMedia } });
+    getUserMedia.mockRejectedValueOnce(new DOMException('busy', 'NotReadableError'))
+      .mockResolvedValueOnce(createStream(1).stream);
+    const input = new PolyPitchVoiceInput();
+    expect(await input.connect(callbacks(), 'mic', 1, 3, true)).toBe(true);
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
+    expect(getUserMedia.mock.calls[0][0].audio).toMatchObject({ echoCancellation: true, channelCount: { ideal: 1 } });
+    expect(getUserMedia.mock.calls[1][0].audio).toMatchObject({ echoCancellation: false, deviceId: { exact: 'mic' } });
+    expect(audioSession.type).toBe('play-and-record');
+    await input.disconnect();
+    expect(audioSession.type).toBe('auto');
+  });
+
   it('重なった connect は最後の 1 台だけ残す', async () => {
     const input = new PolyPitchVoiceInput();
     const firstCallbacks = callbacks();

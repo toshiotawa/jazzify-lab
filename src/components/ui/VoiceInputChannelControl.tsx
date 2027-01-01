@@ -96,7 +96,9 @@ export const VoiceInputChannelControl = ({
         <span>{t('voice.echoCancelLabel')}</span>
       </label>
       <p className="text-xs text-gray-400">
-        {t('voice.echoCancelHint')}
+        {echoCancellation && runtimeStatus.connected && runtimeStatus.actualEchoCancellation === false
+          ? t('voice.echoCancelUnavailable')
+          : t('voice.echoCancelHint')}
       </p>
     </div>
   );

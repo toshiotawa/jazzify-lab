@@ -57,7 +57,10 @@ ort.env.wasm.numThreads = getPestoWasmThreadCount();
 ort.env.wasm.simd = true;
 // Bypass immutable pre-COEP script responses cached by existing clients.
 ort.env.wasm.wasmPaths = {
-  mjs: '/ort/ort-wasm-simd-threaded.mjs?coep=credentialless-v1',
+  // Use an absolute URL in dev so Vite does not rewrite public assets with ?import.
+  mjs: import.meta.env.DEV
+    ? new URL('/ort/ort-wasm-simd-threaded.mjs?coep=credentialless-v1', globalThis.location.origin).href
+    : '/ort/ort-wasm-simd-threaded.mjs?coep=credentialless-v1',
   wasm: '/ort/ort-wasm-simd-threaded.wasm',
 };
 

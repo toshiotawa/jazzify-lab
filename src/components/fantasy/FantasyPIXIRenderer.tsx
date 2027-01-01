@@ -174,6 +174,14 @@ export class FantasyPIXIInstance {
   }
 
   resize(width: number, height: number): void {
+    // 回転時は敵リストが変わらないため、移動中の位置と目標位置を同時に補正する。
+    if (width !== this.width && this.width > 0) {
+      const scale = width / this.width;
+      for (const monster of this.monsters) {
+        monster.x *= scale;
+        monster.targetX *= scale;
+      }
+    }
     this.width = width;
     this.height = height;
     this.configureCanvasSize(width, height);

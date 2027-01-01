@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+import { isIOSVoiceCapture } from '@/utils/pitchInput/voiceMicrophoneSupport';
 import { isPestoIsolatedPath } from '@/utils/pitchInput/pestoIsolation';
 import ToastContainer from '@/components/ui/ToastContainer';
 import LoadingScreen from '@/components/ui/LoadingScreen';
@@ -48,11 +49,32 @@ const App: React.FC = () => {
     if (!mediaDevices) {
       return undefined;
     }
+    // Opening the iOS mic can itself emit devicechange. Only reconnect for a
+    // changed audio route, not for new labels or an unrelated camera event.
+    let disposed = false;
+    const readAudioDevices = async () => {
+      const devices = await mediaDevices.enumerateDevices();
+      return devices.filter(({ kind }) => kind === 'audioinput' || kind === 'audiooutput')
+        .map(({ kind, deviceId }) => [kind, deviceId]);
+    };
+    const initial = isIOSVoiceCapture() && typeof mediaDevices.enumerateDevices === 'function'
+      ? readAudioDevices().catch(() => null)
+      : null;
+    const disableEcho = () => {
+      if (!disposed) useGameStore.getState().setVoiceEchoCancellation(false);
+    };
     const handleDeviceChange = () => {
-      useGameStore.getState().setVoiceEchoCancellation(false);
+      if (!initial) {
+        disableEcho();
+        return;
+      }
+      void Promise.all([initial, readAudioDevices()]).then(([before, after]) => {
+        if (!before || JSON.stringify(before) !== JSON.stringify(after)) disableEcho();
+      }).catch(disableEcho);
     };
     mediaDevices.addEventListener('devicechange', handleDeviceChange);
     return () => {
+      disposed = true;
       mediaDevices.removeEventListener('devicechange', handleDeviceChange);
     };
   }, [voiceEchoCancellation]);

@@ -93,6 +93,43 @@ describe('PitchInputController microphone setup', () => {
     expect(controller.getSensitivity()).toBe(4);
   });
 
+  it('keeps the iPhone microphone session through cache reuse and restores playback on release', async () => {
+    const audioSession = { type: 'playback' };
+    vi.stubGlobal('navigator', { userAgent: 'iPhone CriOS', audioSession, mediaDevices: { getUserMedia } });
+    expect(await controller.connect(undefined, 1, 'pesto', true)).toBe(true);
+    expect(audioSession.type).toBe('play-and-record');
+    expect(getUserMedia).toHaveBeenCalledWith({
+      audio: expect.objectContaining({ echoCancellation: true, channelCount: { ideal: 1 } }), video: false,
+    });
+    expect(createWorklet.mock.calls[0][2].processorOptions.checkEchoInput).toBe(true);
+    await controller.disconnect({ retainStream: true });
+    expect(audioSession.type).toBe('play-and-record');
+    expect(await controller.connect(undefined, 1, 'pesto', true)).toBe(true);
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+    await controller.disconnect();
+    expect(audioSession.type).toBe('playback');
+  });
+
+  it('resumes interrupted iOS input and removes the listener on disconnect', async () => {
+    const resume = vi.fn().mockResolvedValue(undefined);
+    expect(await controller.connect()).toBe(true);
+    const ctx = Object.assign(createWorklet.mock.calls[0][0], { state: 'interrupted', resume });
+    ctx.dispatchEvent(new Event('statechange'));
+    expect(resume).toHaveBeenCalledTimes(1);
+    await controller.disconnect();
+    ctx.dispatchEvent(new Event('statechange'));
+    expect(resume).toHaveBeenCalledTimes(1);
+  });
+
+  it('restores the audio session on permission denial without a second prompt', async () => {
+    const audioSession = { type: 'auto' };
+    vi.stubGlobal('navigator', { userAgent: 'iPhone Safari', audioSession, mediaDevices: { getUserMedia } });
+    getUserMedia.mockRejectedValueOnce(new DOMException('denied', 'NotAllowedError'));
+    expect(await controller.connect(undefined, 1, 'pesto', true)).toBe(false);
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+    expect(audioSession.type).toBe('auto');
+  });
+
   it('rejects connect after destroy', async () => {
     controller.destroy();
     expect(await controller.connect('external-mic')).toBe(false);

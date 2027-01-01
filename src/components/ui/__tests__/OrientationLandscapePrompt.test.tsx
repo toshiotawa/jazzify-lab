@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
@@ -27,16 +27,18 @@ describe('OrientationLandscapePrompt', () => {
     vi.restoreAllMocks();
   });
 
-  it('asks a portrait phone to rotate to landscape', () => {
+  it('suggests landscape without blocking portrait play', () => {
     mockMatchMedia(true);
     render(<OrientationLandscapePrompt locale="ja" />);
-    expect(screen.getByRole('dialog', { name: 'デバイスを横向きにしてください' })).toBeDefined();
-    expect(screen.getByText('画面を横向きにしてください')).toBeDefined();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('横向きにすると広く表示できます');
+    fireEvent.click(screen.getByRole('button', { name: '閉じる' }));
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('hides the prompt when the phone is already landscape', () => {
     mockMatchMedia(false);
     render(<OrientationLandscapePrompt locale="ja" />);
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
   });
 });

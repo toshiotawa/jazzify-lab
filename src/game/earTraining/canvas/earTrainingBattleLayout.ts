@@ -2,6 +2,18 @@ import type { EarTrainingBattleSnapshot, EarTrainingStaffBandConfig } from '@/ga
 import { computeBattleStaffSvgHeight, CHORD_VOICING_BATTLE_STAFF_CONTAINER_MAX_WIDTH_RATIO, CHORD_VOICING_BATTLE_STAFF_RENDER_WIDTH } from '@/components/earTraining/ChordVoicingStaff';
 
 export const PIANO_OVERLAY_HEIGHT = 88;
+
+// Leave a character row between the score (up to 65%) and the keyboard.
+// Only the logical scene grows. The canvas backing store follows the viewport.
+export const getBattleViewport = (clientWidth: number, clientHeight: number) => {
+  if (clientWidth <= 0 || clientHeight <= 0) return { width: 320, height: 700 };
+  const scale = Math.min(1, clientHeight / 700, clientWidth / 320);
+  return {
+    width: Math.round(clientWidth / scale),
+    height: Math.round(clientHeight / scale),
+  };
+};
+
 export const HUD_HEIGHT = 150;
 export const PHRASE_INTRO_FADE_MS = 2600;
 export const PHRASE_INTRO_EMPHASIS_FADE_MS = 3900;

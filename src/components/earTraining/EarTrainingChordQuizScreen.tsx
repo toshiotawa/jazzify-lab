@@ -1283,7 +1283,7 @@ const EarTrainingChordQuizScreen: React.FC<EarTrainingChordQuizScreenProps> = ({
 
   return (
     <div className={cn(
-      'relative h-[100dvh] w-full overflow-hidden bg-slate-950 text-white',
+      'relative h-[100dvh] [--battle-piano-height:min(88px,18dvh)] w-full overflow-hidden bg-slate-950 text-white',
       feedback === 'clear' && 'bg-white text-slate-950',
     )}>
       <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} locale={audienceLocale} />

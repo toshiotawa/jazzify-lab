@@ -6,6 +6,7 @@ import {
   EAR_TRAINING_OSMD_STAFF_BAND,
   getDemoBubblePosition,
   getDemoBubbleVisualTopY,
+  getBattleViewport,
   getFloorY,
   PIANO_OVERLAY_HEIGHT,
   resolveStaffReservedBottomY,
@@ -14,6 +15,28 @@ import {
   SIDE_BUBBLE_TAIL_LENGTH_PX,
   STAFF_RESERVED_MARGIN_PX,
 } from '@/game/earTraining/canvas/earTrainingBattleLayout';
+
+describe('battle viewport', () => {
+  it.each([[734, 304], [667, 260], [844, 320], [932, 430], [390, 664], [390, 844]])(
+    'keeps characters between the score and keyboard at %i x %i',
+    (width, height) => {
+      const scene = getBattleViewport(width, height);
+      const scale = height / scene.height;
+      expect(Math.abs(scene.width * scale - width)).toBeLessThan(1);
+      const floor = getFloorY(scene.height);
+      expect((floor - CHARACTER_DISPLAY_SIZE) * scale).toBeGreaterThan(height * 0.65);
+      expect(floor * scale).toBeLessThan(height - Math.min(PIANO_OVERLAY_HEIGHT, height * 0.18));
+    },
+  );
+
+  it('keeps the backing layout bounded while hidden during rotation', () => {
+    expect(getBattleViewport(844, 0)).toEqual({ width: 320, height: 700 });
+  });
+
+  it('preserves the desktop scene dimensions', () => {
+    expect(getBattleViewport(1280, 800)).toEqual({ width: 1280, height: 800 });
+  });
+});
 
 describe('earTrainingBattleLayout staff band', () => {
   it('returns zero reserved bottom when staff band is absent', () => {

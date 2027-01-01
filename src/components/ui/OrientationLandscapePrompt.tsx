@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FaMobileAlt, FaSyncAlt } from 'react-icons/fa';
+import { FaMobileAlt, FaTimes } from 'react-icons/fa';
 import type { AppLocale } from '@/i18n/locales';
 import { useTranslation } from '@/i18n/useTranslation';
 import { resolveFallbackAppLocale } from '@/utils/globalAudience';
@@ -29,6 +29,7 @@ const OrientationLandscapePrompt: React.FC<OrientationLandscapePromptProps> = ({
   locale,
 }) => {
   const { t } = useTranslation(resolveFallbackAppLocale(isEnglishCopy, locale), 'common');
+  const [dismissed, setDismissed] = useState(false);
   const [isMobilePortrait, setIsMobilePortrait] = useState<boolean>(readInitialIsMobilePortrait);
 
   useEffect(() => {
@@ -62,53 +63,25 @@ const OrientationLandscapePrompt: React.FC<OrientationLandscapePromptProps> = ({
     };
   }, []);
 
-  if (!isMobilePortrait) return null;
+  if (!isMobilePortrait || dismissed) return null;
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('orientation.aria')}
-      className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-6 bg-gradient-to-b from-[#0a0618] via-[#120a26] to-[#05030e] px-6 text-center text-white"
-      style={{ touchAction: 'none' }}
+      role="status"
+      className="pointer-events-none fixed inset-x-0 top-[max(8px,env(safe-area-inset-top))] z-[60] flex justify-center px-3"
     >
-      <div className="relative flex items-center justify-center">
-        <div className="absolute h-28 w-28 rounded-full bg-purple-500/20 blur-2xl" aria-hidden />
-        <FaMobileAlt
-          aria-hidden
-          className="text-6xl text-purple-200"
-          style={{
-            animation: 'orientation-rotate 2.2s ease-in-out infinite',
-            transformOrigin: '50% 50%',
-          }}
-        />
-        <FaSyncAlt
-          aria-hidden
-          className="absolute -right-8 -top-2 text-2xl text-amber-300"
-          style={{ animation: 'orientation-spin 2.2s linear infinite' }}
-        />
+      <div className="flex max-w-full items-center gap-2 rounded-full bg-slate-950/90 pl-4 text-sm text-white shadow-lg">
+        <FaMobileAlt className="shrink-0 rotate-90" aria-hidden />
+        <span>{t('orientation.title')}</span>
+        <button
+          type="button"
+          aria-label={t('common.close')}
+          className="pointer-events-auto grid h-11 w-11 shrink-0 place-items-center rounded-full"
+          onClick={() => setDismissed(true)}
+        >
+          <FaTimes aria-hidden />
+        </button>
       </div>
-
-      <div className="space-y-2">
-        <h2 className="text-xl font-bold tracking-wide text-amber-100 sm:text-2xl">
-          {t('orientation.title')}
-        </h2>
-        <p className="text-sm leading-relaxed text-violet-100/80 sm:text-base">
-          {t('orientation.body')}
-        </p>
-      </div>
-
-      <style>{`
-        @keyframes orientation-rotate {
-          0%, 20% { transform: rotate(0deg); }
-          50%, 70% { transform: rotate(-90deg); }
-          100% { transform: rotate(-90deg); }
-        }
-        @keyframes orientation-spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
     </div>
   );
 };

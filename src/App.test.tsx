@@ -60,6 +60,25 @@ it('turns speaker echo cancellation off when devices change after the settings p
   useGameStore.getState().resetSettings();
 });
 
+it('keeps iOS echo cancellation for an unchanged audio route but resets it on a new mic', async () => {
+  const enumerateDevices = vi.fn().mockResolvedValue([{ kind: 'audioinput', deviceId: 'built-in' }]);
+  const mediaDevices = Object.assign(new EventTarget(), { enumerateDevices });
+  vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { mediaDevices }));
+  Object.defineProperty(navigator, 'userAgent', { value: 'iPhone CriOS', configurable: true });
+  useGameStore.getState().resetSettings();
+  useGameStore.getState().updateSettings({ inputMethod: 'voice' });
+  useGameStore.getState().setVoiceEchoCancellation(true);
+  const view = render(<MemoryRouter initialEntries={['/main/dashboard']}><App /></MemoryRouter>);
+  enumerateDevices.mockResolvedValue([{ kind: 'audioinput', deviceId: 'built-in', label: 'Mic' }]);
+  await act(async () => { mediaDevices.dispatchEvent(new Event('devicechange')); });
+  expect(useGameStore.getState().voiceEchoCancellation).toBe(true);
+  enumerateDevices.mockResolvedValue([{ kind: 'audioinput', deviceId: 'usb' }]);
+  await act(async () => { mediaDevices.dispatchEvent(new Event('devicechange')); });
+  expect(useGameStore.getState().voiceEchoCancellation).toBe(false);
+  view.unmount();
+  useGameStore.getState().resetSettings();
+});
+
 it('reloads on leaving games so public pages receive their own document policy', () => {
   const replace = vi.fn();
   vi.stubGlobal('window', Object.assign(Object.create(window), {

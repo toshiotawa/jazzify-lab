@@ -1,0 +1,17 @@
+/* In a 700-unit battle, controls end at y=104 and character art starts at y=460.
+   Reserve the middle band for notation and keep zoom outside the scroll viewport. */
+@media (max-height: 700px), (max-width: 480px) {
+  .ear-training-osmd-score.osmd-battle-score {
+    top: 40%;
+    left: 8px;
+    width: calc(100% - 76px);
+    height: 48%;
+    transform: translateY(-50%);
+    translate: none;
+  }
+
+  .osmd-battle-zoom[class] {
+    top: 40%;
+    right: 6px;
+  }
+}
