@@ -2,7 +2,7 @@
 /**
  * Translate JSON patch values inside an idempotent i18n SQL migration (de|ko, en|ko, …).
  *
- *   node ./scripts/translate-i18n-sql-json.mjs --in=supabase/migrations/20261225152000_i18n_ko_catalog.sql --langpair=de|ko [--resume]
+ *   node ./scripts/translate-i18n-sql-json.mjs --in=supabase/unapplied-i18n-catalogs/20261225152000_i18n_ko_catalog.sql --langpair=de|ko [--resume]
  */
 import { createReadStream, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
