@@ -272,8 +272,9 @@ const renderBackgroundToCanvas = (
   height: number,
   loadedImages: Map<string, HTMLImageElement>,
   timingCalibrationLayout = false,
+  compactFloorY = 0,
 ): void => {
-  const floorY = resolveFloorY(height, timingCalibrationLayout);
+  const floorY = compactFloorY > 0 ? compactFloorY : resolveFloorY(height, timingCalibrationLayout);
   drawJazzBarBackdrop(ctx, width, height, floorY);
   drawStageLighting(ctx, width, height, floorY);
   drawStageProp(ctx, loadedImages.get('bgDoubleBass'), width * 0.075, floorY, width * 0.12, 0.5, 1, 0.82);
@@ -317,24 +318,27 @@ export const drawCachedBackground = (
   cache: BackgroundCacheState,
   loadedImages: Map<string, HTMLImageElement>,
   timingCalibrationLayout = false,
+  compactFloorY = 0,
 ): void => {
   if (
     !cache.canvas
     || cache.width !== width
     || cache.height !== height
     || cache.timingCalibrationLayout !== timingCalibrationLayout
+    || cache.compactFloorY !== compactFloorY
   ) {
     const offscreen = document.createElement('canvas');
     offscreen.width = width;
     offscreen.height = height;
     const offCtx = offscreen.getContext('2d');
     if (offCtx) {
-      renderBackgroundToCanvas(offCtx, width, height, loadedImages, timingCalibrationLayout);
+      renderBackgroundToCanvas(offCtx, width, height, loadedImages, timingCalibrationLayout, compactFloorY);
     }
     cache.canvas = offscreen;
     cache.width = width;
     cache.height = height;
     cache.timingCalibrationLayout = timingCalibrationLayout;
+    cache.compactFloorY = compactFloorY;
   }
   if (cache.canvas) {
     ctx.drawImage(cache.canvas, 0, 0, width, height);
@@ -346,4 +350,5 @@ export const invalidateBackgroundCache = (cache: BackgroundCacheState): void => 
   cache.width = 0;
   cache.height = 0;
   cache.timingCalibrationLayout = false;
+  cache.compactFloorY = 0;
 };

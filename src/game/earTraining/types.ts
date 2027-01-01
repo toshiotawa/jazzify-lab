@@ -107,6 +107,8 @@ export interface EarTrainingBattleSnapshot {
   timeLabelHidden?: boolean;
   practiceMode: boolean;
   isMidiConnected: boolean;
+  /** true のとき接続表示をマイク入力として描く。 */
+  voiceInputActive?: boolean;
   playerHp: number;
   playerMaxHp: number;
   enemyHp: number;

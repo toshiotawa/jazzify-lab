@@ -19,7 +19,6 @@ import {
   EarTrainingTutorialSceneHost,
   showTutorialFinishCta,
 } from '@/components/earTraining/tutorial/EarTrainingTutorialSceneHost';
-import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import { fetchEarTrainingTutorialScript } from '@/components/earTraining/tutorial/fetchEarTrainingTutorialScript';
 import type {
   EarTrainingTutorialOsmdSceneResult,
@@ -328,7 +327,6 @@ export const EarTrainingTimingAdjustmentExperience: React.FC<
           : 'fixed inset-0 z-50 bg-black'
       }
     >
-      <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} locale={audienceLocale} />
       <div className="relative h-full min-h-0 w-full overflow-hidden">
         {playbackReady && currentScene.type !== 'finish' && displayScene ? (
           <EarTrainingTutorialSceneHost

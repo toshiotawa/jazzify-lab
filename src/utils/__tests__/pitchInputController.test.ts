@@ -328,6 +328,19 @@ describe('PitchInputController microphone setup', () => {
     expect(terminate).toHaveBeenCalledTimes(1);
   });
 
+  it('forwards a note after the microphone reconnects', async () => {
+    const onNoteOn = vi.fn();
+    const reconnecting = new PitchInputController({ onNoteOn, onNoteOff: vi.fn() });
+    expect(await reconnecting.connect('external-mic')).toBe(true);
+    await reconnecting.disconnect();
+    expect(await reconnecting.connect('external-mic')).toBe(true);
+    worker.dispatchEvent(new MessageEvent('message', {
+      data: { type: 'noteOn', note: 60, audioContextTime: 1, postedAtMs: performance.now() },
+    }));
+    expect(onNoteOn).toHaveBeenCalledWith(60, 64, expect.any(Number));
+    await reconnecting.disconnect();
+  });
+
   it('sends score candidates on init and restores them after reconnecting the shared worker', async () => {
     const candidates = { pitchClassMask: 1, midis: [60], repeatPitchClassMask: 1 };
     controller.setExpectedPitchCandidates(candidates);

@@ -70,6 +70,7 @@ export const DefenseCanvas = forwardRef<DefenseCanvasHandle, DefenseCanvasProps>
         width: 0,
         height: 0,
         timingCalibrationLayout: false,
+        compactFloorY: 0,
         canvas: null,
       };
 

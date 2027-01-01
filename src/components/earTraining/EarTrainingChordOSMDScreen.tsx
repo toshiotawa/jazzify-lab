@@ -24,7 +24,13 @@ import type {
   EarTrainingBattleSceneHandle,
   EarTrainingBattleSnapshot,
 } from '@/game/earTraining/types';
-import { EAR_TRAINING_OSMD_STAFF_BAND } from '@/game/earTraining/canvas/earTrainingBattleLayout';
+import {
+  EAR_TRAINING_OSMD_STAFF_BAND,
+  isShortLandscapeBattleViewport,
+  readBattleSafeAreaInsets,
+  resolveShortLandscapeBattleLayout,
+  type EarTrainingShortLandscapeLayout,
+} from '@/game/earTraining/canvas/earTrainingBattleLayout';
 import { resolveOsuApproachCirclePhraseTiming } from '@/game/earTraining/canvas/earTrainingBattleOsuCircleTiming';
 import { resolveOsuCircleNoteLabels } from '@/game/earTraining/canvas/earTrainingBattleOsuCircleNoteLabels';
 import { resolveOsuCircleColorIndex } from '@/game/earTraining/canvas/earTrainingBattleOsuCircleColors';
@@ -32,7 +38,6 @@ import { useResolvedWebKeyboardRange } from '@/hooks/useResolvedWebKeyboardRange
 import { collectMidisFromMusicXmlText, computeEarTrainingStageMidiMidis } from '@/utils/webKeyboardDisplayRange';
 import { cn } from '@/utils/cn';
 import { GameStartPanel } from '@/components/ui/GameStartPanel';
-import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import { useStandaloneNoteInput } from '@/hooks/useStandaloneNoteInput';
 import {
   playEarTrainingClearJingle,
@@ -318,6 +323,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   const navigateAppHash = useNavigateAppHash();
   const tutorialUi = tutorial?.bindings.ui;
   const timingCalibrationMode = tutorial?.bindings.timingCalibrationMode === true;
+  const battleRootRef = useRef<HTMLDivElement | null>(null);
+  const [shortLandscapeLayout, setShortLandscapeLayout] = useState<EarTrainingShortLandscapeLayout | null>(null);
   const playSession = tutorial?.bindings.playSession;
   const playSessionWrittenOffset = playSession
     ? getWrittenSemitoneOffset(
@@ -3242,6 +3249,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     timeLabelHidden: !library,
     practiceMode,
     isMidiConnected,
+    voiceInputActive: judgmentInputMethod === 'voice',
     playerHp,
     playerMaxHp: libraryMaxHp ?? stage.player_hp,
     enemyHp,
@@ -3307,6 +3315,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     gameState,
     hudLabels,
     isMidiConnected,
+    judgmentInputMethod,
     lastRank,
     lessonProgressText,
     libraryMaxHp,
@@ -3399,13 +3408,51 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     startBattle,
   ]);
 
+  useEffect(() => {
+    const root = battleRootRef.current;
+    if (!root || timingCalibrationMode) {
+      setShortLandscapeLayout(null);
+      return undefined;
+    }
+    const update = (): void => {
+      const width = root.clientWidth;
+      const height = root.clientHeight;
+      const insets = readBattleSafeAreaInsets();
+      const next = isShortLandscapeBattleViewport(width, height)
+        ? resolveShortLandscapeBattleLayout(width, height, insets.right, insets.top)
+        : null;
+      setShortLandscapeLayout((current) => {
+        if (current === next) return current;
+        if (
+          current
+          && next
+          && current.width === next.width
+          && current.height === next.height
+          && current.pianoHeight === next.pianoHeight
+          && current.scoreTop === next.scoreTop
+          && current.scoreHeight === next.scoreHeight
+          && current.controlTop === next.controlTop
+          && current.zoomRightPx === next.zoomRightPx
+        ) {
+          return current;
+        }
+        return next;
+      });
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [timingCalibrationMode]);
+
   return (
-    <div className={cn(
+    <div
+      ref={battleRootRef}
+      className={cn(
       'relative h-[100dvh] w-full overflow-hidden bg-slate-950 text-white',
       feedback === 'miss' && 'bg-red-950',
       feedback === 'clear' && 'bg-white text-slate-950',
     )}>
-      <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} locale={audienceLocale} />
       <div className={cn('relative h-full w-full', showLobbyControls ? 'z-30' : 'z-0')}>
         <EarTrainingBattleRenderer
           ref={phaserGameRef}
@@ -3416,6 +3463,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
           disableCorrectSe
           battleMode="chord_osmd"
           getPhraseTimelineSec={getPhraseTimelineSec}
+          allowShortLandscapeLayout={!timingCalibrationMode}
         />
       </div>
 
@@ -3443,6 +3491,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
             showScoreLyrics={stage.show_score_lyrics_in_battle === true}
             notationInstrumentId={playSession?.notationInstrumentId}
             notationOctaveShift={playSession?.notationOctaveShift}
+            shortLandscapeLayout={shortLandscapeLayout}
           />
         );
       })}
@@ -3501,6 +3550,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
           maxMidi={keyboardRange.maxMidi}
           onPianoKeyDown={handlePianoKeyDown}
           onPianoKeyUp={handlePianoKeyUp}
+          pianoHeight={shortLandscapeLayout?.pianoHeight}
         />
       ) : null}
 

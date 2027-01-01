@@ -34,7 +34,6 @@ import { DefenseResult } from '@/components/defense/DefenseResult';
 import { WeakReviewCompleteOverlay } from '@/components/common/WeakReviewCompleteOverlay';
 import EarTrainingSettingsModal from '@/components/earTraining/EarTrainingSettingsModal';
 import { GameStartPanel } from '@/components/ui/GameStartPanel';
-import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import DeferredEarTrainingPianoOverlay, {
   type EarTrainingPianoOverlayHandle,
 } from '@/components/earTraining/DeferredEarTrainingPianoOverlay';
@@ -2955,7 +2954,6 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
 
   return (
     <div className="defense-game-screen relative h-[100dvh] overflow-hidden bg-slate-950 text-white">
-      <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} locale={audienceLocale} />
       {showEndlessModal && (
         <DefenseEndlessContinueModal
           isEnglishCopy={isEnglishCopy}

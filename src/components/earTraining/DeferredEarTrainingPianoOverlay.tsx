@@ -13,11 +13,13 @@ interface DeferredEarTrainingPianoOverlayProps {
   onPianoKeyDown: (note: number) => void;
   onPianoKeyUp: (note: number) => void;
   allowHorizontalScroll?: boolean;
+  pianoHeight?: number;
 }
 
-const PIANO_OVERLAY_FALLBACK = (
+const pianoOverlayFallback = (pianoHeight: number) => (
   <div
-    className="pointer-events-auto absolute inset-x-0 bottom-0 z-20 h-[88px] bg-slate-900/85"
+    className="pointer-events-auto absolute inset-x-0 bottom-0 z-20 bg-slate-900/85"
+    style={{ height: pianoHeight }}
     aria-hidden="true"
   />
 );
@@ -25,9 +27,9 @@ const PIANO_OVERLAY_FALLBACK = (
 const DeferredEarTrainingPianoOverlay = React.forwardRef<
   EarTrainingPianoOverlayHandle,
   DeferredEarTrainingPianoOverlayProps
->((props, ref) => (
-  <Suspense fallback={PIANO_OVERLAY_FALLBACK}>
-    <LazyEarTrainingPianoOverlay ref={ref} {...props} />
+>(({ pianoHeight = 88, ...props }, ref) => (
+  <Suspense fallback={pianoOverlayFallback(pianoHeight)}>
+    <LazyEarTrainingPianoOverlay ref={ref} pianoHeight={pianoHeight} {...props} />
   </Suspense>
 ));
 

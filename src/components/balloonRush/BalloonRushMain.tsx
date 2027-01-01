@@ -37,7 +37,6 @@ import {
 } from '@/utils/balloonRushSurvivalBridge';
 import BalloonRushGameScreen from '@/components/balloonRush/BalloonRushGameScreen';
 import SurvivalRunPrepModal from '@/components/survival/SurvivalRunPrepModal';
-import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import type { SurvivalCharacter } from '@/components/survival/SurvivalTypes';
 import { recordAssignmentStartFireAndForget } from '@/utils/analytics/assignmentStarts';
 
@@ -332,7 +331,6 @@ const BalloonRushMain: React.FC = () => {
             </button>
           </div>
         </div>
-        <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} />
       </div>
     );
   }
@@ -363,7 +361,6 @@ const BalloonRushMain: React.FC = () => {
             }}
           />
         </div>
-        <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} />
       </>
     );
   }
@@ -384,7 +381,6 @@ const BalloonRushMain: React.FC = () => {
         onLessonFail={handleLessonFail}
         onBack={handleBack}
       />
-      <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} />
     </>
   );
 };

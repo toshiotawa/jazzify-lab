@@ -48,7 +48,6 @@ import {
   computeCodeRunKeyboardHeight,
   isCodeRunMobileViewport,
 } from '@/utils/codeRunLayout';
-import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import {
   canUseElementFullscreen,
   exitAppFullscreen,
@@ -707,7 +706,6 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
   const mobilePixelScaleFactor = isMobileViewport ? CODE_RUN_MOBILE_SCALE_FACTOR : 1;
 
   return (
-    <>
     <div
       ref={localRootRef}
       className="flex h-dvh min-h-dvh flex-col overflow-hidden bg-black text-white"
@@ -940,8 +938,6 @@ const CodeRunGameScreen: React.FC<CodeRunGameScreenProps> = ({
         />
       )}
     </div>
-    <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} />
-    </>
   );
 };
 

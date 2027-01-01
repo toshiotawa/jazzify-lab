@@ -34,7 +34,13 @@ import {
   getFloorY,
   getPianoHeight,
   HUD_HEIGHT,
+  isShortLandscapeBattleViewport,
   PIANO_OVERLAY_HEIGHT,
+  readBattleSafeAreaInsets,
+  resolveShortLandscapeBattleLayout,
+  SHORT_LANDSCAPE_CONTROL_BUTTON_HEIGHT,
+  SHORT_LANDSCAPE_CONTROL_BUTTON_WIDTH,
+  type EarTrainingShortLandscapeLayout,
   resolveStaffReservedBottomY,
   SIDE_BUBBLE_TAIL_LENGTH_PX,
 } from '@/game/earTraining/canvas/earTrainingBattleLayout';
@@ -351,6 +357,8 @@ interface PhraseSlotLiveRefs {
 export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingBattleSceneHandle {
   private callbacks: EarTrainingBattleCallbacks = EMPTY_CALLBACKS;
   private snapshot: EarTrainingBattleSnapshot | null = null;
+  private allowShortLandscapeLayout = false;
+  private shortLandscapeLayout: EarTrainingShortLandscapeLayout | null = null;
   private loadingTextureKeys = new Set<string>();
   private backgroundLayer: Phaser.GameObjects.Container | null = null;
   private characterLayer: Phaser.GameObjects.Container | null = null;
@@ -654,20 +662,56 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
     }
   }
 
+  setAllowShortLandscapeLayout(enabled: boolean): void {
+    if (this.allowShortLandscapeLayout === enabled) {
+      return;
+    }
+    this.allowShortLandscapeLayout = enabled;
+    this.refreshShortLandscapeLayout();
+    this.handleResize();
+  }
+
+  private refreshShortLandscapeLayout(): void {
+    const width = Math.max(320, this.scale.width);
+    const rawHeight = Math.max(1, this.scale.height);
+    const timing = this.snapshot?.timingCalibrationLayout === true;
+    const insets = readBattleSafeAreaInsets();
+    this.shortLandscapeLayout = this.allowShortLandscapeLayout
+      && !timing
+      && isShortLandscapeBattleViewport(width, rawHeight)
+      ? resolveShortLandscapeBattleLayout(width, rawHeight, insets.right, insets.top)
+      : null;
+  }
+
+  private resolveSceneHeight(): number {
+    return this.shortLandscapeLayout?.height ?? Math.max(480, this.scale.height);
+  }
+
+  private resolveSceneFloorY(height: number): number {
+    return this.shortLandscapeLayout?.floorY ?? getFloorY(height);
+  }
+
+  private resolveCharacterSize(): number {
+    return this.shortLandscapeLayout?.characterSize ?? CHARACTER_DISPLAY_SIZE;
+  }
+
   private handleResize = (): void => {
+    this.refreshShortLandscapeLayout();
     this.syncStaffReservedBottomY();
     this.clearBackgroundScene();
     this.queueSceneRebuild();
   };
 
   private syncStaffReservedBottomY(): boolean {
-    const height = Math.max(480, this.scale.height);
+    const height = this.resolveSceneHeight();
     const width = Math.max(320, this.scale.width);
     const band = this.snapshot?.staffBand;
     const nextKey = band
       ? `${band.centerRatio}|${band.heightRatio ?? ''}|${band.heightMaxPx ?? ''}|${band.chordVoicing ? 1 : 0}|${band.hideChordLabels ? 1 : 0}`
       : '';
-    const nextY = resolveStaffReservedBottomY(height, width, band);
+    const nextY = this.shortLandscapeLayout
+      ? this.shortLandscapeLayout.staffReservedBottomY
+      : resolveStaffReservedBottomY(height, width, band);
     const changed = nextKey !== this.lastStaffBandKey || nextY !== this.staffReservedBottomY;
     this.lastStaffBandKey = nextKey;
     this.staffReservedBottomY = nextY;
@@ -707,10 +751,11 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
   private rebuildScene(): void {
     this.pendingSceneRebuild = false;
     this.lastSceneRebuildAt = this.time.now;
+    this.refreshShortLandscapeLayout();
     this.syncStaffReservedBottomY();
 
     const width = Math.max(320, this.scale.width);
-    const height = Math.max(480, this.scale.height);
+    const height = this.resolveSceneHeight();
     const backgroundSizeKey = `${width}x${height}`;
 
     if (!this.backgroundLayer || this.lastBackgroundSizeKey !== backgroundSizeKey) {
@@ -740,7 +785,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
       return;
     }
     const width = Math.max(320, this.scale.width);
-    const height = Math.max(480, this.scale.height);
+    const height = this.resolveSceneHeight();
     this.clearUiScene();
     this.hudLayer = this.add.container(0, 0);
     this.phraseLayer = this.add.container(0, 0);
@@ -756,7 +801,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
       return;
     }
     const width = Math.max(320, this.scale.width);
-    const height = Math.max(480, this.scale.height);
+    const height = this.resolveSceneHeight();
     this.stopPhraseSlotCurrentTween();
     this.phraseSlotRefs = null;
     this.phraseLayer?.destroy(true);
@@ -876,7 +921,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
       return;
     }
 
-    const floorY = getFloorY(height);
+    const floorY = this.resolveSceneFloorY(height);
     const backdrop = this.add.graphics();
     this.drawJazzBarBackdrop(backdrop, width, height, floorY);
 
@@ -1107,7 +1152,8 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
       return;
     }
 
-    const hudBg = this.add.rectangle(0, 0, width, HUD_HEIGHT, 0x020617, 0.66).setOrigin(0, 0);
+    const compact = this.shortLandscapeLayout;
+    const hudBg = this.add.rectangle(0, 0, width, compact?.hudHeight ?? HUD_HEIGHT, 0x020617, 0.66).setOrigin(0, 0);
     hudBg.setStrokeStyle(1, 0xffffff, 0.08);
     this.hudLayer.add(hudBg);
 
@@ -1127,16 +1173,15 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
       this.timeText = time;
     }
 
-    const utilBtnW = 58;
-    const utilBtnH = 36;
-    const utilRightPad = 12;
-    const utilGap = 10;
-    const utilBackX = width - utilRightPad - utilBtnW;
-    const utilSettingsX = utilBackX - utilGap - utilBtnW;
+    const utilBtnW = compact ? SHORT_LANDSCAPE_CONTROL_BUTTON_WIDTH : 58;
+    const utilBtnH = compact ? SHORT_LANDSCAPE_CONTROL_BUTTON_HEIGHT : 36;
+    const utilBackX = compact ? compact.backX : width - 12 - utilBtnW;
+    const utilSettingsX = compact ? compact.settingsX : utilBackX - 10 - utilBtnW;
+    const utilY = compact ? compact.controlTop : 56;
     if (!snapshot.hideSettingsButton) {
       this.drawUtilityButton(
         utilSettingsX,
-        56,
+        utilY,
         utilBtnW,
         utilBtnH,
         snapshot.hudLabels.settings,
@@ -1146,7 +1191,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
     if (!snapshot.hideBackButton) {
       this.drawUtilityButton(
         utilBackX,
-        56,
+        utilY,
         utilBtnW,
         utilBtnH,
         snapshot.hudLabels.backShort,
@@ -1170,7 +1215,10 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
     }
 
     if (!snapshot.hideMidiStatus) {
-      const midiStatus = this.add.text(18, 64, snapshot.isMidiConnected ? 'MIDI ON' : 'MIDI OFF', {
+      const inputLabel = snapshot.voiceInputActive
+        ? (snapshot.isMidiConnected ? 'MIC ON' : 'MIC OFF')
+        : (snapshot.isMidiConnected ? 'MIDI ON' : 'MIDI OFF');
+      const midiStatus = this.add.text(18, compact ? compact.controlTop + 8 : 64, inputLabel, {
         color: snapshot.isMidiConnected ? '#bbf7d0' : '#94a3b8',
         fontFamily: 'Arial, sans-serif',
         fontSize: '10px',
@@ -1303,7 +1351,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
     if (!snapshot || !this.characterLayer) {
       return;
     }
-    const floorY = getFloorY(height);
+    const floorY = this.resolveSceneFloorY(height);
     this.playerView = this.createCharacter(width * 0.23, floorY, true, snapshot.playerAvatarUrl, false);
     this.enemyView = this.createCharacter(width * 0.77, floorY, false, snapshot.enemyAvatarUrl, snapshot.enemyAvatarFlipX);
     if (!snapshot.fixedCharacterPositions) {
@@ -1334,8 +1382,8 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
 
     const footContainer = view.container;
     const existingRoot = this.playerQuoteBubbleRoot;
-    const sceneH = Math.max(480, this.scale.height);
-    const floorY = getFloorY(sceneH);
+    const sceneH = this.resolveSceneHeight();
+    const floorY = this.resolveSceneFloorY(sceneH);
     if (!existingRoot || existingRoot.parentContainer !== footContainer) {
       existingRoot?.destroy(true);
       const root = this.make.container({ x: 0, y: 0, add: false });
@@ -1483,8 +1531,8 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
 
     const footContainer = view.container;
     const existingRoot = this.partnerQuoteBubbleRoot;
-    const sceneH = Math.max(480, this.scale.height);
-    const floorY = getFloorY(sceneH);
+    const sceneH = this.resolveSceneHeight();
+    const floorY = this.resolveSceneFloorY(sceneH);
     if (!existingRoot || existingRoot.parentContainer !== footContainer) {
       existingRoot?.destroy(true);
       const root = this.make.container({ x: 0, y: 0, add: false });
@@ -1622,8 +1670,8 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
     if (snapshot.attackGaugeHidden) {
       return;
     }
-    const floorY = getFloorY(height);
-    const attackGaugePos = getEnemyAttackGaugePosition(width, height);
+    const floorY = this.resolveSceneFloorY(height);
+    const attackGaugePos = getEnemyAttackGaugePosition(width, height, this.shortLandscapeLayout);
     this.drawEnemyAttackGauge(attackGaugePos.x, attackGaugePos.y);
     if (snapshot.demoLoopActive) {
       const demoPos = getDemoBubblePosition(width, height, this.staffReservedBottomY);
@@ -1635,9 +1683,10 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
     const container = this.add.container(x, y);
     const textureKey = hashText(avatarUrl);
     const shouldFlipX = !isPlayer && (avatarFlipX || EAR_TRAINING_ENEMY_AVATAR_FLIP_X_URLS.has(avatarUrl));
-    const shadow = this.add.ellipse(0, 4, CHARACTER_SHADOW_WIDTH, CHARACTER_SHADOW_HEIGHT, 0x000000, 0.34);
+    const shadowScale = this.resolveCharacterSize() / CHARACTER_DISPLAY_SIZE;
+    const shadow = this.add.ellipse(0, 4, CHARACTER_SHADOW_WIDTH * shadowScale, CHARACTER_SHADOW_HEIGHT * shadowScale, 0x000000, 0.34);
     const image = this.textures.exists(textureKey)
-      ? this.add.sprite(0, 0, textureKey).setOrigin(0.5, 1).setDisplaySize(CHARACTER_DISPLAY_SIZE, CHARACTER_DISPLAY_SIZE)
+      ? this.add.sprite(0, 0, textureKey).setOrigin(0.5, 1).setDisplaySize(this.resolveCharacterSize(), this.resolveCharacterSize())
       : null;
     image?.setFlipX(shouldFlipX);
     const idleFrames = getBattleIdleFrames(avatarUrl);
@@ -1831,7 +1880,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
       return;
     }
     const width = Math.max(320, this.scale.width);
-    const height = Math.max(480, this.scale.height);
+    const height = this.resolveSceneHeight();
     const cx = width / 2;
     const cy = Math.max(HUD_HEIGHT + 40, Math.round(height * 0.35));
     const duration = 700;
@@ -1878,7 +1927,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
     const visibleSlots = slots.slice(firstVisibleIndex, firstVisibleIndex + visibleCount);
     const totalWidth = visibleSlots.length * slotSize + (visibleSlots.length - 1) * gap;
     const startX = Math.max(16, (width - totalWidth) / 2);
-    const y = height - getPianoHeight() - slotSize - 18;
+    const y = height - (this.shortLandscapeLayout?.pianoHeight ?? getPianoHeight()) - slotSize - 18;
     const isCircleMode = snapshot.slotKind === 'circle';
     const entries: PhraseSlotLiveEntry[] = [];
 
@@ -2213,7 +2262,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
     }
 
     const width = Math.max(320, this.scale.width);
-    const height = Math.max(480, this.scale.height);
+    const height = this.resolveSceneHeight();
     this.drawCountInOverlay(width, height);
   }
 
@@ -2243,7 +2292,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
     this.holdCharacterForAction('player', 'cast', 720);
     this.showCorrectPlayerPose();
     const width = Math.max(320, this.scale.width);
-    const height = Math.max(480, this.scale.height);
+    const height = this.resolveSceneHeight();
     const anchors = this.getBattleAnchors(width, height);
     if (command.originPoint) {
       this.playEnergyToPlayer(command.originPoint.x, command.originPoint.y, anchors);
@@ -2275,7 +2324,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
       return;
     }
     const width = Math.max(320, this.scale.width);
-    const height = Math.max(480, this.scale.height);
+    const height = this.resolveSceneHeight();
     const label = command.label ?? 'Good';
     const isSuperPerfect = label === 'Perfect' && (command.phraseNoteCount ?? 0) >= 6;
     const displayLabel = isSuperPerfect ? 'Awesome!' : label;
@@ -2308,7 +2357,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
     }
     this.holdCharacterForAction('enemy', 'attack', heavy ? 980 : 760);
     const width = Math.max(320, this.scale.width);
-    const height = Math.max(480, this.scale.height);
+    const height = this.resolveSceneHeight();
     const anchors = this.getBattleAnchors(width, height);
     if (heavy) {
       this.showFloatingResultText(command.label ?? 'Fail', anchors.player.x, anchors.player.resultTextY, '#fecaca');
@@ -2372,7 +2421,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
       return;
     }
     const width = Math.max(320, this.scale.width);
-    const height = Math.max(480, this.scale.height);
+    const height = this.resolveSceneHeight();
     const anchors = this.getBattleAnchors(width, height);
     this.showEnemyHammerThrowWave(anchors);
     const travelMs = Math.max(120, Math.round((command.travelDurationSec ?? 0.72) * 1000));
@@ -2413,7 +2462,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
     }
     this.holdCharacterForAction('player', 'cast', 620);
     const width = Math.max(320, this.scale.width);
-    const height = Math.max(480, this.scale.height);
+    const height = this.resolveSceneHeight();
     const anchors = this.getBattleAnchors(width, height);
     const relatedId = command.relatedEffectId;
     const hammer = relatedId === undefined ? undefined : this.osmdHammerNodesByEffectId.get(relatedId);
@@ -2457,7 +2506,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
       return;
     }
     const width = Math.max(320, this.scale.width);
-    const height = Math.max(480, this.scale.height);
+    const height = this.resolveSceneHeight();
     const anchors = this.getBattleAnchors(width, height);
     this.holdCharacterForAction('player', 'attack', 1320);
     this.showFloatingResultText(command.label ?? 'Bonus', anchors.player.x, anchors.player.resultTextY, '#fef08a');
@@ -2465,14 +2514,15 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
   }
 
   private getBattleAnchors(width: number, height: number): BattleAnchors {
-    const floorY = getFloorY(height);
+    const floorY = this.resolveSceneFloorY(height);
+    const characterSize = this.resolveCharacterSize();
     const createAnchors = (x: number): CharacterAnchors => ({
       x,
       footY: floorY,
-      bodyY: floorY - CHARACTER_DISPLAY_SIZE * 0.52,
-      headY: floorY - CHARACTER_DISPLAY_SIZE * 0.96,
-      castY: floorY - CHARACTER_DISPLAY_SIZE * 0.42,
-      resultTextY: floorY - CHARACTER_DISPLAY_SIZE * 1.12,
+      bodyY: floorY - characterSize * 0.52,
+      headY: floorY - characterSize * 0.96,
+      castY: floorY - characterSize * 0.42,
+      resultTextY: floorY - characterSize * 1.12,
     });
     return {
       player: createAnchors(this.playerView?.container.x ?? width * 0.23),
@@ -2749,7 +2799,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
       return;
     }
     const width = Math.max(320, this.scale.width);
-    const height = Math.max(480, this.scale.height);
+    const height = this.resolveSceneHeight();
     const anchors = this.getBattleAnchors(width, height);
     this.showFloatingResultText(
       command.label ?? '',
@@ -2853,7 +2903,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
       0,
       0,
       Math.max(320, this.scale.width),
-      Math.max(480, this.scale.height),
+      this.resolveSceneHeight(),
       color,
       alpha,
     ).setOrigin(0, 0);
@@ -2918,7 +2968,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
     this.stopCharacterMotion(view);
     view.motion.state = 'idle';
     view.motion.targetX = clampBattleCharacterX(view.container.x, view.motion.range);
-    view.container.setPosition(view.motion.targetX, getFloorY(Math.max(480, this.scale.height)));
+    view.container.setPosition(view.motion.targetX, this.resolveSceneFloorY(this.resolveSceneHeight()));
     view.container.setAngle(0);
 
     const token = view.motion.token;
@@ -2946,7 +2996,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
       return;
     }
 
-    view.container.setPosition(currentX, getFloorY(Math.max(480, this.scale.height)));
+    view.container.setPosition(currentX, this.resolveSceneFloorY(this.resolveSceneHeight()));
     const token = view.motion.token;
     view.motion.motionTween = this.tweens.add({
       targets: view.container,
@@ -3010,7 +3060,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
         tweens: [{ angle: 7, duration: 90 }, { angle: 0, duration: 150 }],
       });
     }
-    view.container.setPosition(clampBattleCharacterX(view.container.x, view.motion.range), getFloorY(Math.max(480, this.scale.height)));
+    view.container.setPosition(clampBattleCharacterX(view.container.x, view.motion.range), this.resolveSceneFloorY(this.resolveSceneHeight()));
     view.container.setAngle(0);
 
     const token = view.motion.token;
@@ -3021,7 +3071,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
       if (this.snapshot?.fixedCharacterPositions) {
         this.stopCharacterMotion(view);
         view.motion.state = 'idle';
-        const floorYFixed = getFloorY(Math.max(480, this.scale.height));
+        const floorYFixed = this.resolveSceneFloorY(this.resolveSceneHeight());
         const homeXFixed = clampBattleCharacterX(view.motion.range.homeX, view.motion.range);
         view.container.setPosition(homeXFixed, floorYFixed);
         view.container.setAngle(0);
@@ -3041,7 +3091,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
       }
       if (this.snapshot?.fixedCharacterPositions) {
         view.motion.state = 'idle';
-        const floorYRecover = getFloorY(Math.max(480, this.scale.height));
+        const floorYRecover = this.resolveSceneFloorY(this.resolveSceneHeight());
         const homeXRecover = clampBattleCharacterX(view.motion.range.homeX, view.motion.range);
         view.container.setPosition(homeXRecover, floorYRecover);
         view.container.setAngle(0);
@@ -3133,7 +3183,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
     if (this.snapshot?.fixedCharacterPositions) {
       this.stopCharacterMotion(view);
       view.motion.state = 'idle';
-      const floorY = getFloorY(Math.max(480, this.scale.height));
+      const floorY = this.resolveSceneFloorY(this.resolveSceneHeight());
       const homeX = clampBattleCharacterX(view.motion.range.homeX, view.motion.range);
       view.container.setPosition(homeX, floorY);
       view.container.setAngle(0);
@@ -3143,7 +3193,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
 
     this.stopCharacterMotion(view);
     view.motion.state = 'knockback';
-    const floorY = getFloorY(Math.max(480, this.scale.height));
+    const floorY = this.resolveSceneFloorY(this.resolveSceneHeight());
     const startX = clampBattleCharacterX(view.container.x, view.motion.range);
     const targetX = clampBattleCharacterX(startX + distance, view.motion.range);
     view.container.setPosition(startX, floorY);
@@ -3276,7 +3326,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
     image
       .setTexture(asset.key)
       .setFlipX(false)
-      .setDisplaySize(CHARACTER_DISPLAY_SIZE, CHARACTER_DISPLAY_SIZE);
+      .setDisplaySize(this.resolveCharacterSize(), this.resolveCharacterSize());
     view.fallback.setVisible(false);
     this.activePlayerPoseName = poseName;
     return true;
@@ -3306,7 +3356,7 @@ export class EarTrainingBattleScene extends Phaser.Scene implements EarTrainingB
     image
       .setTexture(defaultTextureKey)
       .setFlipX(false)
-      .setDisplaySize(CHARACTER_DISPLAY_SIZE, CHARACTER_DISPLAY_SIZE);
+      .setDisplaySize(this.resolveCharacterSize(), this.resolveCharacterSize());
     if (this.anims.exists(defaultTextureKey)) image.play(defaultTextureKey);
     view.fallback.setVisible(false);
   }

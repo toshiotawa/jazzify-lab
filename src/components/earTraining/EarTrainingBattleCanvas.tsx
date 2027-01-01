@@ -49,7 +49,13 @@ import {
   scheduleEarTrainingBattleDeferredImages,
 } from '@/game/earTraining/canvas/earTrainingBattleImagePreload';
 import { createCameraRuntime, isCameraActive } from '@/game/earTraining/canvas/earTrainingBattleCamera';
-import { getBattleAnchors, resolveStaffReservedBottomY } from '@/game/earTraining/canvas/earTrainingBattleLayout';
+import {
+  getBattleAnchors,
+  readBattleSafeAreaInsets,
+  resolveBattleCanvasSize,
+  resolveShortLandscapeBattleLayout,
+  resolveStaffReservedBottomY,
+} from '@/game/earTraining/canvas/earTrainingBattleLayout';
 import {
   createParryBeatSyncFromSlowPhaseMs,
   PARRY_SLOW_PHASE_MS,
@@ -90,6 +96,8 @@ interface EarTrainingBattleCanvasProps {
   battleMode?: EarTrainingMode;
   /** OSMD: 描画フレームごとに最新 phrase タイムライン秒を取得 */
   getPhraseTimelineSec?: () => number | null;
+  /** 譜面バトルの短い横画面だけ、実表示高に合わせて縮小する。 */
+  allowShortLandscapeLayout?: boolean;
 }
 
 const createInitialRuntime = (
@@ -112,7 +120,7 @@ const createInitialRuntime = (
   screenFlash: null,
   startButtonPulsePhase: 0,
   loadedImages: new Map(),
-  backgroundCache: { width: 0, height: 0, timingCalibrationLayout: false, canvas: null },
+  backgroundCache: { width: 0, height: 0, timingCalibrationLayout: false, compactFloorY: 0, canvas: null },
   camera: createCameraRuntime(),
   structuralKey: '',
   hudLayoutKey: '',
@@ -129,6 +137,7 @@ const createInitialRuntime = (
   phraseTimelineSec: null,
   chordOsmdBattle: false,
   timingCalibrationLayout: Boolean(snapshot.timingCalibrationLayout),
+  compactLayout: null,
   lastParryAt: 0,
   parryFinishLocked: false,
   parryBeatSync: createParryBeatSyncFromSlowPhaseMs(PARRY_SLOW_PHASE_MS),
@@ -145,7 +154,11 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
   disableCorrectSe = true,
   battleMode,
   getPhraseTimelineSec,
+  allowShortLandscapeLayout = false,
 }, ref) => {
+  const allowShortLandscapeRef = useRef(allowShortLandscapeLayout);
+  allowShortLandscapeRef.current = allowShortLandscapeLayout;
+  const safeInsetsRef = useRef({ top: 0, right: 0 });
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const snapshotRef = useRef(snapshot);
@@ -198,7 +211,7 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
     impactTimersRef.current.set(effectId, timer);
   }, []);
 
-  const ensureRuntime = useCallback((width: number, height: number): EarTrainingBattleDrawRuntime => {
+  const ensureRuntime = useCallback((width: number, height: number, compact = false): EarTrainingBattleDrawRuntime => {
     if (!runtimeRef.current) {
       runtimeRef.current = createInitialRuntime(width, height, snapshotRef.current);
     }
@@ -206,11 +219,21 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
     runtimeRef.current.height = height;
     runtimeRef.current.chordOsmdBattle = battleMode === 'chord_osmd';
     runtimeRef.current.timingCalibrationLayout = snapshotRef.current.timingCalibrationLayout === true;
-    runtimeRef.current.staffReservedBottomY = resolveStaffReservedBottomY(
-      height,
-      width,
-      snapshotRef.current.timingCalibrationLayout ? undefined : snapshotRef.current.staffBand,
-    );
+    runtimeRef.current.compactLayout = compact && !runtimeRef.current.timingCalibrationLayout
+      ? resolveShortLandscapeBattleLayout(
+        width,
+        height,
+        safeInsetsRef.current.right,
+        safeInsetsRef.current.top,
+      )
+      : null;
+    runtimeRef.current.staffReservedBottomY = runtimeRef.current.compactLayout
+      ? runtimeRef.current.compactLayout.staffReservedBottomY
+      : resolveStaffReservedBottomY(
+        height,
+        width,
+        snapshotRef.current.timingCalibrationLayout ? undefined : snapshotRef.current.staffBand,
+      );
     return runtimeRef.current;
   }, [battleMode]);
 
@@ -236,9 +259,12 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
   const applySnapshotToRuntime = useCallback((nextSnapshot: EarTrainingBattleSnapshot) => {
     const container = containerRef.current;
     if (!container) return;
-    const width = Math.max(320, container.clientWidth);
-    const height = Math.max(480, container.clientHeight);
-    const runtime = ensureRuntime(width, height);
+    const { width, height, compact } = resolveBattleCanvasSize(
+      container.clientWidth,
+      container.clientHeight,
+      allowShortLandscapeRef.current,
+    );
+    const runtime = ensureRuntime(width, height, compact);
     const prevPhraseRunId = lastPhraseRunIdRef.current;
     if (prevPhraseRunId !== null && prevPhraseRunId !== nextSnapshot.phraseRunId) {
       clearTransientBattleEffectsForRunChange(runtime, performance.now());
@@ -305,8 +331,11 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
     triggerEffect: (command: EarTrainingBattleEffectCommand) => {
       const container = containerRef.current;
       if (!container || !runtimeRef.current) return;
-      const width = Math.max(320, container.clientWidth);
-      const height = Math.max(480, container.clientHeight);
+      const { width, height } = resolveBattleCanvasSize(
+        container.clientWidth,
+        container.clientHeight,
+        allowShortLandscapeRef.current,
+      );
       const runtime = runtimeRef.current;
       const anchors = getBattleAnchors(
         width,
@@ -314,6 +343,7 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
         runtime.player.x,
         runtime.enemy.x,
         runtime.timingCalibrationLayout,
+        runtime.compactLayout,
       );
       scheduleEarTrainingBattleEffect({
         runtime,
@@ -390,9 +420,12 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
     const criticalUrls = getEarTrainingBattleCriticalUrls(avatarUrls, battleMode);
     const cachedImages = copyCachedBattleImages(criticalUrls);
     if (cachedImages.size > 0) {
-      const width = Math.max(320, container.clientWidth);
-      const height = Math.max(480, container.clientHeight);
-      const runtime = ensureRuntime(width, height);
+      const { width, height, compact } = resolveBattleCanvasSize(
+        container.clientWidth,
+        container.clientHeight,
+        allowShortLandscapeRef.current,
+      );
+      const runtime = ensureRuntime(width, height, compact);
       applyEarTrainingBattleImageMap(runtime, cachedImages, avatarUrls, battleMode);
     }
 
@@ -431,8 +464,12 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
     const resizeCanvas = (): void => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const width = Math.max(320, container.clientWidth);
-      const height = Math.max(480, container.clientHeight);
+      safeInsetsRef.current = readBattleSafeAreaInsets();
+      const { width, height, compact } = resolveBattleCanvasSize(
+        container.clientWidth,
+        container.clientHeight,
+        allowShortLandscapeRef.current,
+      );
       const dpr = getEffectiveCanvasDpr();
       canvas.width = width * dpr;
       canvas.height = height * dpr;
@@ -443,7 +480,7 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
         applyWebCanvasShadowBlurGuard(ctx);
         drawCtxRef.current = ctx;
       }
-      ensureRuntime(width, height);
+      ensureRuntime(width, height, compact);
       markDirty();
     };
 
@@ -461,6 +498,7 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
     markDirty,
     snapshot.enemyAvatarUrl,
     snapshot.playerAvatarUrl,
+    allowShortLandscapeLayout,
   ]);
 
   useEffect(() => {
@@ -495,8 +533,11 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
     }
     const container = containerRef.current;
     if (!container || !runtimeRef.current) return;
-    const width = Math.max(320, container.clientWidth);
-    const height = Math.max(480, container.clientHeight);
+    const { width, height } = resolveBattleCanvasSize(
+      container.clientWidth,
+      container.clientHeight,
+      allowShortLandscapeRef.current,
+    );
     const runtime = runtimeRef.current;
     const anchors = getBattleAnchors(
       width,
@@ -504,6 +545,7 @@ const EarTrainingBattleCanvas = forwardRef<EarTrainingBattleSceneHandle, EarTrai
       runtime.player.x,
       runtime.enemy.x,
       runtime.timingCalibrationLayout,
+      runtime.compactLayout,
     );
     scheduleEarTrainingBattleEffect({
       runtime,

@@ -4,7 +4,6 @@ import GameHeader from '@/components/ui/GameHeader';
 import CodeRunDescentMap from '@/components/play/codeRunMap/CodeRunDescentMap';
 import CodeRunGameScreen from '@/components/survival/codeRun/CodeRunGameScreen';
 import LoadingScreen from '@/components/ui/LoadingScreen';
-import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import type { PlayMapNode } from '@/platform/supabasePlayMap';
 import {
   fetchPlayMapNodeClears,
@@ -238,7 +237,6 @@ const CodeRunMapMain: React.FC = () => {
         onSelectNode={(node) => { void startFromNode(node); }}
         onSelectQuestNode={(node) => { void startFromNode(node); }}
       />
-      <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} />
     </div>
   );
 };

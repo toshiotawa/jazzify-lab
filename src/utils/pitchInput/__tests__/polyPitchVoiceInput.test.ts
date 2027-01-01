@@ -301,6 +301,30 @@ describe('PolyPitchVoiceInput', () => {
     expect(hooks.onError).toHaveBeenCalledWith('detector stopped');
   });
 
+  it('再接続後も Worker の noteOn を渡す', async () => {
+    const input = new PolyPitchVoiceInput();
+    const first = callbacks();
+    const firstPending = input.connect(first);
+    await vi.waitFor(() => {
+      expect(pendingMics.length).toBeGreaterThan(0);
+    });
+    pendingMics[0]?.(createStream().stream);
+    await expect(firstPending).resolves.toBe(true);
+    await input.disconnect();
+
+    const second = callbacks();
+    const secondPending = input.connect(second);
+    await vi.waitFor(() => {
+      expect(pendingMics.length).toBeGreaterThan(1);
+    });
+    pendingMics[1]?.(createStream().stream);
+    await expect(secondPending).resolves.toBe(true);
+    dispatchWorker({ type: 'noteOn', note: 67, audioContextTime: 2 });
+    expect(second.onNoteOn).toHaveBeenCalledWith(67, expect.any(Number));
+    expect(first.onNoteOn).not.toHaveBeenCalled();
+    await input.disconnect();
+  });
+
   it('Worker の noteOn を domTimeStamp 付きで渡す', async () => {
     const input = new PolyPitchVoiceInput();
     const hooks = callbacks();

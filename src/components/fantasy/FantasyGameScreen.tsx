@@ -5,7 +5,6 @@
 
 import React, { useState, useEffect, useCallback, useRef, useMemo, useImperativeHandle, forwardRef, MutableRefObject } from 'react';
 import { cn } from '@/utils/cn';
-import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import { devLog } from '@/utils/logger';
 import { playNote, stopNote, initializeAudioSystem, updateGlobalVolume } from '@/utils/MidiController';
 import { useGameMidiSession } from '@/hooks/useGameMidiSession';
@@ -1706,7 +1705,6 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
     <div className={cn(
       `${fitAllKeys ? 'h-full' : 'min-h-[var(--dvh,100dvh)]'} bg-black text-white relative overflow-hidden select-none flex flex-col fantasy-game-screen`
     )}>
-      <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} locale={audienceLocale} />
       {/* ===== ヘッダー ===== */}
       <div className="relative z-30 p-1 text-white flex-shrink-0" style={{ minHeight: '40px', paddingTop: isIOSWebView() ? `max(48px, ${iosSafeAreaInsetTopCss('48px')})` : 'max(4px, env(safe-area-inset-top))' }}>
         {isDailyChallenge ? (

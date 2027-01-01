@@ -98,6 +98,19 @@ describe('GameVoiceInput', () => {
     expect(pitchPlease.setExpectedPitchClassMask).toHaveBeenCalledWith(1);
   });
 
+  it('reconnects the same chord engine with the new microphone session', async () => {
+    const { GameVoiceInput } = await import('@/utils/pitchInput/gameVoiceInput');
+    const input = new GameVoiceInput();
+    const callbacks = { onNoteOn: vi.fn(), onNoteOff: vi.fn() };
+    expect(await input.connect(callbacks, undefined, 1, 3, 'chord')).toBe(true);
+    expect(await input.connect(callbacks, 'external-mic', 1, 3, 'chord')).toBe(true);
+    expect(order).toEqual([
+      'pitchplease-connect',
+      'pitchplease-connect',
+    ]);
+    expect(pitchPlease.connect).toHaveBeenLastCalledWith(callbacks, 'external-mic', 1, 3, false);
+  });
+
   it('restores score candidates after reconnecting the same engine', async () => {
     const { GameVoiceInput } = await import('@/utils/pitchInput/gameVoiceInput');
     const input = new GameVoiceInput();

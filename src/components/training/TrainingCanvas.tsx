@@ -59,6 +59,7 @@ export const TrainingCanvas = forwardRef<TrainingCanvasHandle, TrainingCanvasPro
         width: 0,
         height: 0,
         timingCalibrationLayout: false,
+        compactFloorY: 0,
         canvas: null,
       };
 

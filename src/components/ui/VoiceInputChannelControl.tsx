@@ -83,10 +83,10 @@ export const VoiceInputChannelControl = ({
       <p className="text-xs text-gray-400">
         {t('voice.chHint')}
       </p>
-      <label className="flex items-start gap-2 text-sm text-purple-200">
+      <label className="flex min-h-11 items-center gap-2 text-sm text-purple-200">
         <input
           type="checkbox"
-          className="mt-1"
+          className="h-5 w-5"
           checked={echoCancellation && canEnableEchoCancellation}
           disabled={!canEnableEchoCancellation}
           onChange={(event) => {
@@ -96,8 +96,16 @@ export const VoiceInputChannelControl = ({
         <span>{t('voice.echoCancelLabel')}</span>
       </label>
       <p className="text-xs text-gray-400">
-        {t('voice.echoCancelHint')}
+        {canEnableEchoCancellation ? t('voice.echoCancelHint') : t('voice.echoCancelChannelHint')}
       </p>
+      {echoCancellation && runtimeStatus.connected && runtimeStatus.actualEchoCancellation === false ? (
+        <p className="text-xs text-amber-300">{t('voice.echoCancelUnavailable')}</p>
+      ) : null}
+      {runtimeStatus.connected ? (
+        <p className="text-xs text-emerald-300">
+          {runtimeStatus.noteHeard ? t('voice.noteHeard') : t('voice.waitingForNote')}
+        </p>
+      ) : null}
     </div>
   );
 };

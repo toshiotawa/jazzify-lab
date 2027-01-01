@@ -108,15 +108,17 @@ export const getBattleAnchors = (
   playerX: number,
   enemyX: number,
   timingCalibrationLayout = false,
+  compact: EarTrainingShortLandscapeLayout | null = null,
 ): BattleAnchors => {
-  const floorY = resolveFloorY(height, timingCalibrationLayout);
+  const floorY = resolveRuntimeFloorY(height, timingCalibrationLayout, compact);
+  const characterSize = resolveRuntimeCharacterSize(compact);
   const createAnchors = (x: number): CharacterAnchors => ({
     x,
     footY: floorY,
-    bodyY: floorY - CHARACTER_DISPLAY_SIZE * 0.52,
-    headY: floorY - CHARACTER_DISPLAY_SIZE * 0.96,
-    castY: floorY - CHARACTER_DISPLAY_SIZE * 0.42,
-    resultTextY: floorY - CHARACTER_DISPLAY_SIZE * 1.12,
+    bodyY: floorY - characterSize * 0.52,
+    headY: floorY - characterSize * 0.96,
+    castY: floorY - characterSize * 0.42,
+    resultTextY: floorY - characterSize * 1.12,
   });
   return {
     player: createAnchors(playerX),
@@ -146,6 +148,7 @@ export const getPhraseSlotViewport = (
   width: number,
   height: number,
   snapshot: Pick<EarTrainingBattleSnapshot, 'phraseSlots' | 'currentNoteIndex'>,
+  pianoHeight = PIANO_OVERLAY_HEIGHT,
 ): PhraseSlotViewport => {
   const slots = snapshot.phraseSlots.length > 0 ? snapshot.phraseSlots : ['_'];
   const slotSize = clamp((width - 48) / Math.min(Math.max(8, slots.length), 11), 22, 36);
@@ -161,7 +164,7 @@ export const getPhraseSlotViewport = (
   const visibleSlotsCount = Math.min(visibleCount, slots.length - firstVisibleIndex);
   const totalWidth = visibleSlotsCount * slotSize + (visibleSlotsCount - 1) * gap;
   const startX = Math.max(16, (width - totalWidth) / 2);
-  const y = height - getPianoHeight() - slotSize - 18;
+  const y = height - pianoHeight - slotSize - 18;
   return { slotSize, gap, startX, y, firstVisibleIndex, visibleCount: visibleSlotsCount };
 };
 
@@ -185,11 +188,16 @@ export const getChordHudLayout = (
   return { itemWidth, startX, y: 104, firstVisibleIndex, visibleCount: chordsCount };
 };
 
-export const getEnemyAttackGaugePosition = (width: number, height: number): { x: number; y: number } => {
-  const floorY = getFloorY(height);
+export const getEnemyAttackGaugePosition = (
+  width: number,
+  height: number,
+  compact: EarTrainingShortLandscapeLayout | null = null,
+): { x: number; y: number } => {
+  const floorY = compact?.floorY ?? getFloorY(height);
+  const hudHeight = compact?.hudHeight ?? HUD_HEIGHT;
   return {
     x: width * 0.77,
-    y: Math.max(HUD_HEIGHT + 12, floorY - 128),
+    y: Math.max(hudHeight + 12, floorY - 128),
   };
 };
 
@@ -355,3 +363,108 @@ export const getCountInOverlayLayout = (width: number, height: number): { x: num
   const radius = clamp(Math.round(Math.min(width, height) * 0.08), 44, 70);
   return { x: width / 2, y: Math.round(height * 0.42), radius };
 };
+
+export const SHORT_LANDSCAPE_BATTLE_MAX_HEIGHT_PX = 500;
+export const SHORT_LANDSCAPE_CONTROL_BUTTON_WIDTH = 58;
+export const SHORT_LANDSCAPE_CONTROL_BUTTON_HEIGHT = 32;
+export const SHORT_LANDSCAPE_ZOOM_WIDTH = 118;
+
+export interface EarTrainingShortLandscapeLayout {
+  readonly width: number;
+  readonly height: number;
+  readonly hudHeight: number;
+  readonly pianoHeight: number;
+  readonly characterSize: number;
+  readonly floorY: number;
+  readonly scoreTop: number;
+  readonly scoreHeight: number;
+  readonly controlTop: number;
+  readonly settingsX: number;
+  readonly backX: number;
+  readonly zoomRightPx: number;
+  readonly staffReservedBottomY: number;
+}
+
+export const isShortLandscapeBattleViewport = (width: number, height: number): boolean =>
+  width > height && height > 0 && height <= SHORT_LANDSCAPE_BATTLE_MAX_HEIGHT_PX;
+
+export const resolveBattleCanvasSize = (
+  clientWidth: number,
+  clientHeight: number,
+  allowShortLandscape: boolean,
+): { width: number; height: number; compact: boolean } => {
+  const width = Math.max(320, clientWidth);
+  const rawHeight = Math.max(1, clientHeight);
+  const compact = allowShortLandscape && isShortLandscapeBattleViewport(width, rawHeight);
+  return {
+    width,
+    height: compact ? rawHeight : Math.max(480, rawHeight),
+    compact,
+  };
+};
+
+export const readBattleSafeAreaInsets = (): { top: number; right: number } => {
+  if (typeof document === 'undefined' || !document.body) {
+    return { top: 0, right: 0 };
+  }
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-right:env(safe-area-inset-right)';
+  document.body.appendChild(probe);
+  const style = getComputedStyle(probe);
+  const top = Number.parseFloat(style.paddingTop) || 0;
+  const right = Number.parseFloat(style.paddingRight) || 0;
+  probe.remove();
+  return { top, right };
+};
+
+export const resolveShortLandscapeBattleLayout = (
+  width: number,
+  height: number,
+  safeRightPx = 0,
+  safeTopPx = 0,
+): EarTrainingShortLandscapeLayout => {
+  const controlTop = 34 + Math.max(0, safeTopPx);
+  const hudHeight = controlTop + SHORT_LANDSCAPE_CONTROL_BUTTON_HEIGHT + 6;
+  const pianoHeight = clamp(Math.round(height * 0.17), 44, PIANO_OVERLAY_HEIGHT);
+  const floorY = height - pianoHeight - 4;
+  const scoreTop = hudHeight + 2;
+  const minCharacterBand = 52;
+  const maxScoreHeight = Math.max(64, floorY - minCharacterBand - scoreTop);
+  const preferredScoreHeight = Math.min(160, Math.round(height * 0.38));
+  const scoreHeight = Math.min(preferredScoreHeight, maxScoreHeight);
+  const characterBand = floorY - (scoreTop + scoreHeight);
+  const characterSize = clamp(Math.floor(characterBand - 2), 36, CHARACTER_DISPLAY_SIZE);
+  const rightPad = 12 + Math.max(0, safeRightPx);
+  const backX = width - rightPad - SHORT_LANDSCAPE_CONTROL_BUTTON_WIDTH;
+  const settingsX = backX - 8 - SHORT_LANDSCAPE_CONTROL_BUTTON_WIDTH;
+  const zoomRightPx = width - (settingsX - 8);
+  return {
+    width,
+    height,
+    hudHeight,
+    pianoHeight,
+    characterSize,
+    floorY,
+    scoreTop,
+    scoreHeight,
+    controlTop,
+    settingsX,
+    backX,
+    zoomRightPx,
+    staffReservedBottomY: scoreTop + scoreHeight + STAFF_RESERVED_MARGIN_PX,
+  };
+};
+
+export const resolveRuntimeFloorY = (
+  height: number,
+  timingCalibrationLayout: boolean,
+  compact: EarTrainingShortLandscapeLayout | null,
+): number => (compact ? compact.floorY : resolveFloorY(height, timingCalibrationLayout));
+
+export const resolveRuntimeCharacterSize = (
+  compact: EarTrainingShortLandscapeLayout | null,
+): number => compact?.characterSize ?? CHARACTER_DISPLAY_SIZE;
+
+export const resolveRuntimePianoHeight = (
+  compact: EarTrainingShortLandscapeLayout | null,
+): number => compact?.pianoHeight ?? PIANO_OVERLAY_HEIGHT;

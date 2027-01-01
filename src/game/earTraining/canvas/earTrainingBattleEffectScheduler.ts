@@ -295,7 +295,7 @@ const playOsmdApproachCircleEffect = (
   const clampedTargetY = clampOsuCircleTargetYAbovePiano(
     positioned.targetY,
     ctx.height,
-    PIANO_OVERLAY_HEIGHT,
+    runtime.compactLayout?.pianoHeight ?? PIANO_OVERLAY_HEIGHT,
     OSU_CIRCLE_OUTER_START_RADIUS_PX * 0.55 + 12,
   );
   spawnOsuCircle(runtime.osuCirclePool, {

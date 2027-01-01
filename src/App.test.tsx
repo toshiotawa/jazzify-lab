@@ -44,16 +44,43 @@ it.each(['/main/dashboard', '/login', '/main/play/training'])('reloads only acro
   }
 });
 
-it('turns speaker echo cancellation off when devices change after the settings panel is closed', () => {
-  const mediaDevices = new EventTarget();
+it('keeps speaker echo cancellation when the same microphone list is announced again', async () => {
+  const mediaDevices = new EventTarget() as EventTarget & {
+    enumerateDevices: () => Promise<Array<{ kind: string; deviceId: string }>>;
+  };
+  mediaDevices.enumerateDevices = async () => [{ kind: 'audioinput', deviceId: 'built-in' }];
   vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { mediaDevices }));
   useGameStore.getState().resetSettings();
   useGameStore.getState().updateSettings({ inputMethod: 'voice' });
   useGameStore.getState().setVoiceEchoCancellation(true);
   const view = render(<MemoryRouter initialEntries={['/main/dashboard']}><App /></MemoryRouter>);
+  await act(async () => { await Promise.resolve(); });
   expect(useGameStore.getState().voiceEchoCancellation).toBe(true);
-  act(() => {
+  await act(async () => {
     mediaDevices.dispatchEvent(new Event('devicechange'));
+    await Promise.resolve();
+  });
+  expect(useGameStore.getState().voiceEchoCancellation).toBe(true);
+  view.unmount();
+  useGameStore.getState().resetSettings();
+});
+
+it('turns speaker echo cancellation off when the microphone list changes', async () => {
+  const mediaDevices = new EventTarget() as EventTarget & {
+    enumerateDevices: () => Promise<Array<{ kind: string; deviceId: string }>>;
+  };
+  let ids = ['built-in'];
+  mediaDevices.enumerateDevices = async () => ids.map((deviceId) => ({ kind: 'audioinput', deviceId }));
+  vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { mediaDevices }));
+  useGameStore.getState().resetSettings();
+  useGameStore.getState().updateSettings({ inputMethod: 'voice' });
+  useGameStore.getState().setVoiceEchoCancellation(true);
+  const view = render(<MemoryRouter initialEntries={['/main/dashboard']}><App /></MemoryRouter>);
+  await act(async () => { await Promise.resolve(); });
+  ids = ['built-in', 'headset'];
+  await act(async () => {
+    mediaDevices.dispatchEvent(new Event('devicechange'));
+    await Promise.resolve();
   });
   expect(useGameStore.getState().voiceEchoCancellation).toBe(false);
   view.unmount();

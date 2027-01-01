@@ -639,9 +639,15 @@ export class PitchInputController {
       this.watchDiagnosticEvents(document, ['visibilitychange'], 'document');
       this.watchDiagnosticEvents(window, ['pagehide', 'pageshow', 'offline', 'online'], 'window');
 
-      if (this.audioContext.state === 'suspended') {
+      if (this.audioContext.state === 'suspended' || (this.audioContext.state as string) === 'interrupted') {
         await this.audioContext.resume();
       }
+      document.addEventListener('visibilitychange', this.resumeAudioContext);
+      window.addEventListener('pointerdown', this.resumeAudioContext);
+      this.diagnosticCleanups.push(() => {
+        document.removeEventListener('visibilitychange', this.resumeAudioContext);
+        window.removeEventListener('pointerdown', this.resumeAudioContext);
+      });
 
       this.cachedInputLatencySec = this.resolveCachedInputLatencySec();
 
@@ -701,6 +707,17 @@ export class PitchInputController {
       return false;
     }
   }
+
+  private readonly resumeAudioContext = (): void => {
+    const ctx = this.audioContext;
+    if (!ctx || document.visibilityState === 'hidden') {
+      return;
+    }
+    const state = ctx.state as string;
+    if (state === 'suspended' || state === 'interrupted') {
+      void ctx.resume().catch(() => undefined);
+    }
+  };
 
   private readonly onTrackEnded = (): void => {
     const message = voiceUserMessage(

@@ -1,7 +1,7 @@
 import type { EarTrainingBattleEffectCommand } from '@/game/earTraining/types';
 import type { TutorialResolvedTextSegment } from '@/types/tutorialStyledText';
 import type { CanvasCameraRuntime } from './earTrainingBattleCamera';
-import type { EarTrainingRect } from './earTrainingBattleLayout';
+import type { EarTrainingRect, EarTrainingShortLandscapeLayout } from './earTrainingBattleLayout';
 import type { OsuCircleSlot } from './earTrainingBattleOsuCirclePool';
 import type { OsuShatterSlot } from './earTrainingBattleOsuCircleShatterPool';
 import type { ParrySparkSlot } from './earTrainingBattleParrySparkPool';
@@ -251,6 +251,7 @@ export interface BackgroundCacheState {
   width: number;
   height: number;
   timingCalibrationLayout: boolean;
+  compactFloorY: number;
   canvas: HTMLCanvasElement | null;
 }
 
@@ -295,6 +296,8 @@ export interface EarTrainingBattleDrawRuntime {
   chordOsmdBattle: boolean;
   /** OSMD タイミング調整: 譜面非表示時の床レイアウト */
   timingCalibrationLayout: boolean;
+  /** 短い横画面の譜面バトルだけ実高に合わせる。null は従来レイアウト。 */
+  compactLayout: EarTrainingShortLandscapeLayout | null;
   lastParryAt: number;
   /** 小節最終音符フィニッシュ中は連続パリィでモーションをキャンセルしない */
   parryFinishLocked: boolean;

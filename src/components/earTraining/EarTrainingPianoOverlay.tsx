@@ -33,9 +33,10 @@ interface EarTrainingPianoOverlayProps {
   onPianoKeyDown: (midiNote: number) => void;
   onPianoKeyUp: (midiNote: number) => void;
   allowHorizontalScroll?: boolean;
+  pianoHeight?: number;
 }
 
-const PIANO_HEIGHT = 88;
+const DEFAULT_PIANO_HEIGHT = 88;
 const MIN_SCROLL_WHITE_KEY_WIDTH = 28;
 
 const EarTrainingPianoOverlay = forwardRef<EarTrainingPianoOverlayHandle, EarTrainingPianoOverlayProps>(({
@@ -44,6 +45,7 @@ const EarTrainingPianoOverlay = forwardRef<EarTrainingPianoOverlayHandle, EarTra
   onPianoKeyDown,
   onPianoKeyUp,
   allowHorizontalScroll = false,
+  pianoHeight = DEFAULT_PIANO_HEIGHT,
 }, ref) => {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const rendererRef = useRef<PIXINotesRendererInstance | null>(null);
@@ -134,35 +136,36 @@ const EarTrainingPianoOverlay = forwardRef<EarTrainingPianoOverlayHandle, EarTra
     renderer.updateSettings({
       noteNameStyle: 'abc',
       simpleDisplayMode: true,
-      pianoHeight: PIANO_HEIGHT,
+      pianoHeight,
       noteHeight: 12,
       noteWidth: Math.max(whiteKeyWidth - 2, 16),
       transpose: 0,
       practiceGuide: 'off',
       showHitLine: false,
-      viewportHeight: PIANO_HEIGHT,
+      viewportHeight: pianoHeight,
       timingAdjustment: 0,
     });
     renderer.setTouchActionMode(allowHorizontalScroll ? 'pan-x' : 'none');
-  }, [allowHorizontalScroll, containerWidth, renderer, whiteKeyCount]);
+  }, [allowHorizontalScroll, containerWidth, pianoHeight, renderer, whiteKeyCount]);
 
   return (
     <div
       ref={rootRef}
-      className="pointer-events-auto absolute inset-x-0 bottom-0 z-20 h-[88px] bg-black/20"
+      className="pointer-events-auto absolute inset-x-0 bottom-0 z-20 bg-black/20"
+      style={{ height: pianoHeight }}
     >
       <div className={allowHorizontalScroll ? 'absolute inset-0 overflow-x-auto overflow-y-hidden' : 'absolute inset-0 overflow-hidden'}>
         <div
-          className={allowHorizontalScroll ? 'h-[88px]' : 'h-full w-full'}
-          style={allowHorizontalScroll ? { width: pianoWidth, height: PIANO_HEIGHT } : undefined}
+          className={allowHorizontalScroll ? undefined : 'h-full w-full'}
+          style={allowHorizontalScroll ? { width: pianoWidth, height: pianoHeight } : undefined}
         >
           <PIXINotesRenderer
             width={pianoWidth}
-            height={PIANO_HEIGHT}
+            height={pianoHeight}
             minMidi={minMidi}
             maxMidi={maxMidi}
             onReady={handleRendererReady}
-            className={allowHorizontalScroll ? 'h-[88px]' : 'h-full w-full'}
+            className="h-full w-full"
           />
         </div>
       </div>

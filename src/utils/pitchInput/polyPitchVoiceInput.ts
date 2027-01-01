@@ -355,6 +355,17 @@ export class PolyPitchVoiceInput {
     }
   };
 
+  private readonly resumeAudioContext = (): void => {
+    const ctx = this.audioContext;
+    if (!ctx || document.visibilityState === 'hidden') {
+      return;
+    }
+    const state = ctx.state as string;
+    if (state === 'suspended' || state === 'interrupted') {
+      void ctx.resume().catch(() => undefined);
+    }
+  };
+
   private readonly onAudioContextStateChange = (): void => {
     const ctx = this.audioContext;
     if (!ctx) return;
@@ -653,6 +664,8 @@ export class PolyPitchVoiceInput {
       committed = true;
 
       this.audioContext.addEventListener?.('statechange', this.onAudioContextStateChange);
+      document.addEventListener('visibilitychange', this.resumeAudioContext);
+      window.addEventListener('pointerdown', this.resumeAudioContext);
       const track = stream.getAudioTracks()[0] ?? null;
       this.trackedAudioTrack = track;
       track?.addEventListener?.('ended', this.onTrackEnded);
@@ -737,6 +750,8 @@ export class PolyPitchVoiceInput {
     this.diagnosticUnsubscribe?.();
     this.diagnosticUnsubscribe = null;
     this.audioContext?.removeEventListener?.('statechange', this.onAudioContextStateChange);
+    document.removeEventListener('visibilitychange', this.resumeAudioContext);
+    window.removeEventListener('pointerdown', this.resumeAudioContext);
     this.trackedAudioTrack?.removeEventListener?.('ended', this.onTrackEnded);
     this.trackedAudioTrack = null;
     this.flushDiagFrameBatch();

@@ -6,6 +6,7 @@ interface VoiceInputRuntimeStatus {
   readonly sampleRate: number | null;
   readonly actualEchoCancellation: boolean | null;
   readonly lastError: string | null;
+  readonly noteHeard: boolean;
 }
 
 const initialStatus: VoiceInputRuntimeStatus = {
@@ -16,6 +17,7 @@ const initialStatus: VoiceInputRuntimeStatus = {
   sampleRate: null,
   actualEchoCancellation: null,
   lastError: null,
+  noteHeard: false,
 };
 
 let currentStatus: VoiceInputRuntimeStatus = initialStatus;
@@ -46,6 +48,7 @@ export const updateVoiceInputRuntimeStatus = (patch: Partial<VoiceInputRuntimeSt
     && next.sampleRate === currentStatus.sampleRate
     && next.actualEchoCancellation === currentStatus.actualEchoCancellation
     && next.lastError === currentStatus.lastError
+    && next.noteHeard === currentStatus.noteHeard
   ) {
     return;
   }

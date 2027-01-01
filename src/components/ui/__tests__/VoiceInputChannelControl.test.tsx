@@ -130,5 +130,6 @@ describe('VoiceInputChannelControl with a microphone session', () => {
     await waitFor(() => expect(connect).toHaveBeenLastCalledWith(expect.any(Object), 'external-mic', 2, 3, 'chord', false));
     expect(useGameStore.getState().voiceEchoCancellation).toBe(false);
     expect(screen.getByRole('checkbox', { name: 'エコーキャンセル（本体スピーカー使用時）' })).toBeDisabled();
+    expect(screen.getByText('入力2以上では使えません。入力1に切り替えてください。')).toBeInTheDocument();
   });
 });

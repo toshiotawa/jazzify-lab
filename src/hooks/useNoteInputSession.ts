@@ -4,6 +4,7 @@ import { useGameStore } from '@/stores/gameStore';
 import { MIDIController, updateGlobalVolume } from '@/utils/MidiController';
 import type { GameVoiceInput } from '@/utils/pitchInput/gameVoiceInput';
 import { isVoiceMicrophoneSupported } from '@/utils/pitchInput/voiceMicrophoneSupport';
+import { updateVoiceInputRuntimeStatus } from '@/utils/pitchInput/voiceInputRuntimeStatus';
 import { normalizeVoiceRecognitionMode } from '@/utils/pitchInput/voiceRecognitionMode';
 import {
   EMPTY_EXPECTED_PITCH_CANDIDATES,
@@ -209,6 +210,7 @@ export const useNoteInputSession = (
         poly.setExpectedPitchCandidates(expectedPitchCandidatesRef.current);
         const ok = await poly.connect({
           onNoteOn: (note, domTimeStampMs) => {
+            updateVoiceInputRuntimeStatus({ noteHeard: true });
             noteHandlerRef.current(note, domTimeStampMs);
             keyHighlightHandlerRef.current(note, true);
           },

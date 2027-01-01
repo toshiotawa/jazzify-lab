@@ -8,7 +8,12 @@ import {
   getDemoBubbleVisualTopY,
   getFloorY,
   PIANO_OVERLAY_HEIGHT,
+  isShortLandscapeBattleViewport,
+  resolveBattleCanvasSize,
+  resolveShortLandscapeBattleLayout,
   resolveStaffReservedBottomY,
+  SHORT_LANDSCAPE_CONTROL_BUTTON_WIDTH,
+  SHORT_LANDSCAPE_ZOOM_WIDTH,
   SIDE_BUBBLE_CHAR_GAP_PX,
   SIDE_BUBBLE_EDGE_MARGIN_PX,
   SIDE_BUBBLE_TAIL_LENGTH_PX,
@@ -132,6 +137,34 @@ describe('earTrainingBattleLayout quote bubble placement', () => {
     );
     expect(placement.bubbleX).toBe(playerX + charHalf + gap);
     expect(placement.tailSide).toBe('left');
+  });
+});
+
+describe('earTrainingBattleLayout short landscape', () => {
+  it('keeps the 480px canvas floor outside short landscape', () => {
+    expect(isShortLandscapeBattleViewport(390, 844)).toBe(false);
+    expect(resolveBattleCanvasSize(390, 844, true)).toEqual({ width: 390, height: 844, compact: false });
+    expect(resolveBattleCanvasSize(844, 360, false).height).toBe(480);
+    expect(getFloorY(844)).toBe(844 - PIANO_OVERLAY_HEIGHT - 56);
+    expect(CHARACTER_DISPLAY_SIZE).toBe(96);
+    expect(PIANO_OVERLAY_HEIGHT).toBe(88);
+  });
+
+  it('insets compact controls when a safe-area inset is present', () => {
+    const layout = resolveShortLandscapeBattleLayout(844, 360, 20, 10);
+    expect(layout.controlTop).toBe(44);
+    expect(layout.backX).toBe(844 - 32 - SHORT_LANDSCAPE_CONTROL_BUTTON_WIDTH);
+  });
+
+  it.each([300, 360, 430])('fits characters and piano inside a %ipx landscape height', (height) => {
+    const layout = resolveShortLandscapeBattleLayout(844, height);
+    expect(layout.floorY).toBeLessThan(height);
+    expect(layout.floorY - layout.characterSize).toBeGreaterThanOrEqual(layout.scoreTop + layout.scoreHeight);
+    expect(layout.pianoHeight).toBeLessThanOrEqual(PIANO_OVERLAY_HEIGHT);
+    expect(layout.characterSize).toBeLessThanOrEqual(CHARACTER_DISPLAY_SIZE);
+    expect(layout.settingsX + SHORT_LANDSCAPE_CONTROL_BUTTON_WIDTH).toBeLessThanOrEqual(layout.backX);
+    expect(layout.width - layout.zoomRightPx).toBeLessThanOrEqual(layout.settingsX);
+    expect(layout.width - layout.zoomRightPx - SHORT_LANDSCAPE_ZOOM_WIDTH).toBeGreaterThan(0);
   });
 });
 

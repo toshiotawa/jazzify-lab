@@ -21,6 +21,7 @@ interface EarTrainingBattleRendererProps {
   disableCorrectSe?: boolean;
   battleMode?: EarTrainingMode;
   getPhraseTimelineSec?: () => number | null;
+  allowShortLandscapeLayout?: boolean;
 }
 
 const EarTrainingBattleRenderer = forwardRef<EarTrainingBattleSceneHandle, EarTrainingBattleRendererProps>((props, ref) => {

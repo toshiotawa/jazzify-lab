@@ -11,6 +11,7 @@ import { ensureBattlePianoAudio } from '@/utils/ensureBattlePianoAudio';
 import { isIOSWebView } from '@/utils/iosbridge';
 import { midiToNoteName } from '@/utils/musicXmlOrnamentExpander';
 import { isVoiceMicrophoneSupported } from '@/utils/pitchInput/voiceMicrophoneSupport';
+import { updateVoiceInputRuntimeStatus } from '@/utils/pitchInput/voiceInputRuntimeStatus';
 import type { GameVoiceInput } from '@/utils/pitchInput/gameVoiceInput';
 import type { PolyOnsetInstrumentFamily } from '@/utils/pitchInput/polyOnsetInstrumentFamily';
 import {
@@ -231,6 +232,7 @@ export const useStandaloneNoteInput = ({
         return;
       }
       setConnectionStatus('requesting');
+      updateVoiceInputRuntimeStatus({ noteHeard: false });
       const latestState = useGameStore.getState();
       const latest = latestState.settings;
       const selectedDevice = audioDeviceIdOverride !== undefined
@@ -244,6 +246,7 @@ export const useStandaloneNoteInput = ({
       poly.setLowRegister(voiceLowRegisterOverrideRef.current ?? Boolean(latest.voiceLowRegister));
       const ok = await poly.connect({
         onNoteOn: (note, domTimeStampMs) => {
+          updateVoiceInputRuntimeStatus({ noteHeard: true });
           polyActiveCountRef.current += 1;
           onNoteOnRef.current(note, domTimeStampMs);
           onKeyHighlightRef.current?.(note, true);
@@ -263,6 +266,9 @@ export const useStandaloneNoteInput = ({
           if (connectGenerationRef.current !== generation) return;
           const method = inputMethodOverride ?? useGameStore.getState().settings.inputMethod;
           if (method !== 'voice') return;
+          if (!connected) {
+            updateVoiceInputRuntimeStatus({ noteHeard: false, connected: false });
+          }
           setIsConnected(connected);
           setConnectionStatus((current) => {
             if (!connected && current === 'error') return current;

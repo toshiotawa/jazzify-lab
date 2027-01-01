@@ -8,6 +8,7 @@ import type {
   EarTrainingBattleSnapshot,
 } from '@/game/earTraining/types';
 import { playFireMagicSe, preloadFireMagicSe } from '@/utils/earTrainingFireMagicSe';
+import { resolveBattleCanvasSize } from '@/game/earTraining/canvas/earTrainingBattleLayout';
 
 interface EarTrainingPhaserGameProps {
   snapshot: EarTrainingBattleSnapshot;
@@ -17,6 +18,7 @@ interface EarTrainingPhaserGameProps {
   /** true のとき炎魔法 SE のプリロード・再生を行わない（OSMD リズムバトル等） */
   disableCorrectSe?: boolean;
   getPhraseTimelineSec?: () => number | null;
+  allowShortLandscapeLayout?: boolean;
 }
 
 const EarTrainingPhaserGame = forwardRef<EarTrainingBattleSceneHandle, EarTrainingPhaserGameProps>(({
@@ -25,7 +27,10 @@ const EarTrainingPhaserGame = forwardRef<EarTrainingBattleSceneHandle, EarTraini
   callbacks,
   className,
   disableCorrectSe = true,
+  allowShortLandscapeLayout = false,
 }, ref) => {
+  const allowShortLandscapeRef = useRef(allowShortLandscapeLayout);
+  allowShortLandscapeRef.current = allowShortLandscapeLayout;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
   const sceneRef = useRef<EarTrainingBattleScene | null>(null);
@@ -53,8 +58,14 @@ const EarTrainingPhaserGame = forwardRef<EarTrainingBattleSceneHandle, EarTraini
 
     const scene = new EarTrainingBattleScene();
     scene.setCallbacks(latestCallbacksRef.current);
+    scene.setAllowShortLandscapeLayout(allowShortLandscapeRef.current);
     sceneRef.current = scene;
 
+    const initialSize = resolveBattleCanvasSize(
+      container.clientWidth,
+      container.clientHeight,
+      allowShortLandscapeRef.current,
+    );
     const game = new Phaser.Game({
       type: Phaser.AUTO,
       parent: container,
@@ -62,8 +73,8 @@ const EarTrainingPhaserGame = forwardRef<EarTrainingBattleSceneHandle, EarTraini
       scale: {
         mode: Phaser.Scale.RESIZE,
         autoCenter: Phaser.Scale.CENTER_BOTH,
-        width: Math.max(320, container.clientWidth),
-        height: Math.max(480, container.clientHeight),
+        width: initialSize.width,
+        height: initialSize.height,
       },
       scene,
       input: {
@@ -103,8 +114,9 @@ const EarTrainingPhaserGame = forwardRef<EarTrainingBattleSceneHandle, EarTraini
   }, [callbacks]);
 
   useEffect(() => {
+    sceneRef.current?.setAllowShortLandscapeLayout(allowShortLandscapeLayout);
     sceneRef.current?.updateSnapshot(snapshot);
-  }, [snapshot]);
+  }, [allowShortLandscapeLayout, snapshot]);
 
   useEffect(() => {
     if (!effectCommand) {

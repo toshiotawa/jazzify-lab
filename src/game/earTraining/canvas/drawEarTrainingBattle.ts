@@ -15,7 +15,11 @@ import {
   type QuoteBubbleSide,
   getDemoBubblePosition,
   getEnemyAttackGaugePosition,
-  resolveFloorY,
+  resolveRuntimeCharacterSize,
+  resolveRuntimeFloorY,
+  resolveRuntimePianoHeight,
+  SHORT_LANDSCAPE_CONTROL_BUTTON_HEIGHT,
+  SHORT_LANDSCAPE_CONTROL_BUTTON_WIDTH,
   getHpBarLayout,
   getPhraseIntroY,
   getPhraseSlotViewport,
@@ -99,7 +103,15 @@ const drawBackground = (
   height: number,
   runtime: EarTrainingBattleDrawRuntime,
 ): void => {
-  drawCachedBackground(ctx, width, height, runtime.backgroundCache, runtime.loadedImages, runtime.timingCalibrationLayout);
+  drawCachedBackground(
+    ctx,
+    width,
+    height,
+    runtime.backgroundCache,
+    runtime.loadedImages,
+    runtime.timingCalibrationLayout,
+    runtime.compactLayout?.floorY ?? 0,
+  );
 };
 
 export const drawHpBar = (
@@ -150,13 +162,15 @@ const drawHud = (
   runtime: EarTrainingBattleDrawRuntime,
 ): void => {
   const { width } = runtime;
+  const compact = runtime.compactLayout;
+  const hudHeight = compact?.hudHeight ?? HUD_HEIGHT;
   runtime.hudHitRegions = [];
 
   ctx.fillStyle = 'rgba(2, 6, 23, 0.66)';
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
   ctx.lineWidth = 1;
-  ctx.fillRect(0, 0, width, HUD_HEIGHT);
-  ctx.strokeRect(0, 0, width, HUD_HEIGHT);
+  ctx.fillRect(0, 0, width, hudHeight);
+  ctx.strokeRect(0, 0, width, hudHeight);
 
   const hpLayout = getHpBarLayout(width);
   if (!snapshot.hidePlayerHpBar) {
@@ -172,19 +186,18 @@ const drawHud = (
     ctx.fillText(snapshot.timeLabel, width / 2, 18);
   }
 
-  const utilBtnW = 58;
-  const utilBtnH = 36;
-  const utilRightPad = 12;
-  const utilGap = 10;
-  const utilBackX = width - utilRightPad - utilBtnW;
-  const utilSettingsX = utilBackX - utilGap - utilBtnW;
+  const utilBtnW = compact ? SHORT_LANDSCAPE_CONTROL_BUTTON_WIDTH : 58;
+  const utilBtnH = compact ? SHORT_LANDSCAPE_CONTROL_BUTTON_HEIGHT : 36;
+  const utilBackX = compact ? compact.backX : width - 12 - utilBtnW;
+  const utilSettingsX = compact ? compact.settingsX : utilBackX - 10 - utilBtnW;
+  const utilY = compact ? compact.controlTop : 56;
   if (!snapshot.hideSettingsButton) {
-    const rect = { x: utilSettingsX, y: 56, width: utilBtnW, height: utilBtnH };
+    const rect = { x: utilSettingsX, y: utilY, width: utilBtnW, height: utilBtnH };
     drawUtilityButton(ctx, rect, snapshot.hudLabels.settings);
     runtime.hudHitRegions.push({ id: 'settings', rect, onClick: () => undefined });
   }
   if (!snapshot.hideBackButton) {
-    const rect = { x: utilBackX, y: 56, width: utilBtnW, height: utilBtnH };
+    const rect = { x: utilBackX, y: utilY, width: utilBtnW, height: utilBtnH };
     drawUtilityButton(ctx, rect, snapshot.hudLabels.backShort);
     runtime.hudHitRegions.push({ id: 'back', rect, onClick: () => undefined });
   }
@@ -231,7 +244,10 @@ const drawHud = (
     ctx.font = `900 10px ${HUD_FONT}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText(snapshot.isMidiConnected ? 'MIDI ON' : 'MIDI OFF', 18, 64);
+    const inputLabel = snapshot.voiceInputActive
+      ? (snapshot.isMidiConnected ? 'MIC ON' : 'MIC OFF')
+      : (snapshot.isMidiConnected ? 'MIDI ON' : 'MIDI OFF');
+    ctx.fillText(inputLabel, 18, compact ? compact.controlTop + 8 : 64);
   }
 };
 
@@ -241,7 +257,7 @@ const drawEnemyAttackGauge = (
   runtime: EarTrainingBattleDrawRuntime,
 ): void => {
   if (snapshot.attackGaugeHidden) return;
-  const pos = getEnemyAttackGaugePosition(runtime.width, runtime.height);
+  const pos = getEnemyAttackGaugePosition(runtime.width, runtime.height, runtime.compactLayout);
   const gaugeW = 120;
   const gaugeH = 18;
   const x = pos.x - gaugeW / 2;
@@ -271,7 +287,7 @@ const drawCharacter = (
 ): void => {
   const view = side === 'player' ? runtime.player : runtime.enemy;
   updateCharacterPositions(view, now);
-  const floorY = resolveFloorY(runtime.height, runtime.timingCalibrationLayout);
+  const floorY = resolveRuntimeFloorY(runtime.height, runtime.timingCalibrationLayout, runtime.compactLayout);
   const poseKey = view.poseKey && now < view.poseUntil ? view.poseKey : null;
   const poseImg = poseKey && side === 'player' ? runtime.loadedImages.get(poseKey) : null;
   const frames = getBattleIdleFrames(view.avatarUrl);
@@ -291,6 +307,7 @@ const drawCharacter = (
     alpha: flashAlpha,
     tintColor: tintActive ? view.tintColor : null,
     tintAlpha: tintActive ? 0.45 * flashAlpha : undefined,
+    displaySize: resolveRuntimeCharacterSize(runtime.compactLayout),
   });
 };
 
@@ -301,7 +318,12 @@ const drawPhraseSlots = (
   now: number,
 ): void => {
   if (snapshot.phraseSlotsHidden) return;
-  const viewport = getPhraseSlotViewport(runtime.width, runtime.height, snapshot);
+  const viewport = getPhraseSlotViewport(
+    runtime.width,
+    runtime.height,
+    snapshot,
+    resolveRuntimePianoHeight(runtime.compactLayout),
+  );
   const slots = snapshot.phraseSlots.length > 0 ? snapshot.phraseSlots : ['_'];
   const visibleSlots = slots.slice(
     viewport.firstVisibleIndex,
@@ -852,7 +874,7 @@ export const drawEarTrainingBattle = (
   applyWorldCameraTransform(ctx, cameraTransform);
   drawBackground(ctx, width, height, runtime);
   drawCharacter(ctx, runtime, 'player', visualNow);
-  const floorY = resolveFloorY(height, runtime.timingCalibrationLayout);
+  const floorY = resolveRuntimeFloorY(height, runtime.timingCalibrationLayout, runtime.compactLayout);
   drawJustParryBodyGlow(
     ctx,
     runtime.justParryBodyGlow,

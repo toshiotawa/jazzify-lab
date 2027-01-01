@@ -36,6 +36,7 @@ import {
   type OsmdScrollLayout,
 } from '@/utils/earTrainingChordOsmdScoreScroll';
 import { measureLayoutFromOsmd } from '@/utils/earTrainingOsmdMeasureLayout';
+import { SHORT_LANDSCAPE_ZOOM_WIDTH } from '@/game/earTraining/canvas/earTrainingBattleLayout';
 import {
   enableEarTrainingOsmdWordsLayoutRules,
   installEarTrainingOsmdWordsLayout,
@@ -101,6 +102,13 @@ interface EarTrainingChordOSMDScoreProps {
   notationInstrumentId?: NotationInstrumentId;
   /** 指定時は gameStore のオクターブシフトを使わない。 */
   notationOctaveShift?: number;
+  /** 短い横画面では譜面とズームを操作列の下・横に収める。 */
+  shortLandscapeLayout?: {
+    scoreTop: number;
+    scoreHeight: number;
+    controlTop: number;
+    zoomRightPx: number;
+  } | null;
 }
 
 export interface OsmdPlayheadSyncParams {
@@ -293,6 +301,7 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
   onContentHeightFit,
   notationInstrumentId: notationInstrumentIdOverride,
   notationOctaveShift: notationOctaveShiftOverride,
+  shortLandscapeLayout = null,
 }, ref) {
   const { t } = useTranslation(resolveFallbackAppLocale(isEnglishCopy, locale), 'game');
   const storeNotationInstrumentId = useGameStore((state) => state.settings.notationInstrumentId);
@@ -1022,18 +1031,27 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
   const zoomControls = !hidden && musicXmlText ? (
     <div
       className={cn(
-        'pointer-events-auto flex flex-col items-center gap-1 rounded-md border border-white/15 bg-slate-900/70 py-1 px-1 text-xs font-semibold text-white shadow-sm',
+        'pointer-events-auto flex items-center gap-1 rounded-md border border-white/15 bg-slate-900/70 py-1 px-1 text-xs font-semibold text-white shadow-sm',
+        shortLandscapeLayout && !fillParent ? 'flex-row' : 'flex-col',
         fillParent
           ? 'absolute right-2 top-2 z-20'
-          : 'fixed right-[max(12px,env(safe-area-inset-right))] top-[36%] z-20 -translate-y-1/2',
+          : shortLandscapeLayout
+            ? 'absolute z-20'
+            : 'fixed right-[max(12px,env(safe-area-inset-right))] top-[36%] z-20 -translate-y-1/2',
       )}
+      style={shortLandscapeLayout && !fillParent ? {
+        top: shortLandscapeLayout.controlTop,
+        right: shortLandscapeLayout.zoomRightPx,
+        width: SHORT_LANDSCAPE_ZOOM_WIDTH,
+      } : undefined}
     >
       <button
         type="button"
         aria-label={t('earTraining.zoomInAria')}
         disabled={userZoom >= EAR_TRAINING_OSMD_USER_ZOOM_MAX}
         className={cn(
-          'flex h-7 min-w-[1.75rem] items-center justify-center rounded border border-white/20 bg-white/10',
+          'flex min-w-[1.75rem] items-center justify-center rounded border border-white/20 bg-white/10',
+          shortLandscapeLayout && !fillParent ? 'h-8' : 'h-7',
           'disabled:cursor-not-allowed disabled:opacity-40',
           'hover:bg-white/20 active:bg-white/25',
         )}
@@ -1050,7 +1068,8 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
         aria-label={t('earTraining.zoomOutAria')}
         disabled={userZoom <= EAR_TRAINING_OSMD_USER_ZOOM_MIN}
         className={cn(
-          'flex h-7 min-w-[1.75rem] items-center justify-center rounded border border-white/20 bg-white/10',
+          'flex min-w-[1.75rem] items-center justify-center rounded border border-white/20 bg-white/10',
+          shortLandscapeLayout && !fillParent ? 'h-8' : 'h-7',
           'disabled:cursor-not-allowed disabled:opacity-40',
           'hover:bg-white/20 active:bg-white/25',
         )}
@@ -1075,17 +1094,25 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
         'ear-training-osmd-score overflow-hidden',
         fillParent
           ? 'absolute inset-0 h-full w-full'
-          : cn(
-            'pointer-events-none absolute left-1/2 top-[36%] w-[98vw] max-w-[98vw] -translate-x-1/2 -translate-y-1/2',
-            multiStaffBattleBand
-              ? 'h-[min(420px,58vh)]'
-              : 'h-[min(360px,52vh)]',
-          ),
+          : shortLandscapeLayout
+            ? 'pointer-events-none absolute left-1/2 w-[98vw] max-w-[98vw] -translate-x-1/2'
+            : cn(
+              'pointer-events-none absolute left-1/2 top-[36%] w-[98vw] max-w-[98vw] -translate-x-1/2 -translate-y-1/2',
+              multiStaffBattleBand
+                ? 'h-[min(420px,58vh)]'
+                : 'h-[min(360px,52vh)]',
+            ),
         !fillParent && scoreZClassName,
         fillParent && 'z-0 bg-transparent',
         hidden && 'invisible',
       )}
-      style={manualScrollEnabled ? { touchAction: 'none', cursor: 'grab' } : undefined}
+      style={{
+        ...(manualScrollEnabled ? { touchAction: 'none', cursor: 'grab' } : {}),
+        ...(shortLandscapeLayout && !fillParent ? {
+          top: shortLandscapeLayout.scoreTop,
+          height: shortLandscapeLayout.scoreHeight,
+        } : {}),
+      }}
       onPointerDown={manualScrollEnabled ? handleManualScrollPointerDown : undefined}
       onPointerMove={manualScrollEnabled ? handleManualScrollPointerMove : undefined}
       onPointerUp={manualScrollEnabled ? handleManualScrollPointerUp : undefined}

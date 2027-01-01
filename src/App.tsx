@@ -48,11 +48,41 @@ const App: React.FC = () => {
     if (!mediaDevices) {
       return undefined;
     }
+    let cancelled = false;
+    let baselineIds: string | null = null;
+    const readAudioInputIds = async (): Promise<string> => {
+      if (!mediaDevices.enumerateDevices) {
+        return '';
+      }
+      const devices = await mediaDevices.enumerateDevices();
+      return devices
+        .filter((device) => device.kind === 'audioinput')
+        .map((device) => device.deviceId)
+        .sort()
+        .join('|');
+    };
+    void readAudioInputIds().then((ids) => {
+      if (!cancelled) {
+        baselineIds = ids;
+      }
+    });
     const handleDeviceChange = () => {
-      useGameStore.getState().setVoiceEchoCancellation(false);
+      void readAudioInputIds().then((ids) => {
+        if (cancelled) {
+          return;
+        }
+        if (baselineIds === null) {
+          baselineIds = ids;
+          return;
+        }
+        if (ids !== baselineIds) {
+          useGameStore.getState().setVoiceEchoCancellation(false);
+        }
+      });
     };
     mediaDevices.addEventListener('devicechange', handleDeviceChange);
     return () => {
+      cancelled = true;
       mediaDevices.removeEventListener('devicechange', handleDeviceChange);
     };
   }, [voiceEchoCancellation]);

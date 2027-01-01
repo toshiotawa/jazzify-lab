@@ -8,7 +8,6 @@ import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { SurvivalDifficulty, DifficultyConfig, SurvivalCharacter } from './SurvivalTypes';
 import { DebugSettings, DIFFICULTY_CONFIGS } from './SurvivalStageSelect';
 import SurvivalDescentMap from './descent/SurvivalDescentMap';
-import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import SurvivalGameScreen from './SurvivalGameScreen';
 import CodeRunGameScreen from './codeRun/CodeRunGameScreen';
 import {
@@ -790,7 +789,6 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
             }}
           />
         </div>
-        <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} />
       </>
     );
   }
@@ -813,7 +811,6 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
             onBackToMenu={handleBackToMenu}
           />
         </div>
-        <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} />
       </>
     );
   }
@@ -891,7 +888,6 @@ const SurvivalMain: React.FC<SurvivalMainProps> = ({ lessonMode, demoMode }) => 
           onBackToMenu={handleBackToMenu}
         />
       </div>
-      <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} />
     </>
   );
 };

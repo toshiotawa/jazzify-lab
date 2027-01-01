@@ -7,7 +7,6 @@ import React, {
 } from 'react';
 import { useQuestCompleteJingleOnStageClear } from '@/hooks/useQuestCompleteJingle';
 import EarTrainingSettingsModal from './EarTrainingSettingsModal';
-import OrientationLandscapePrompt from '@/components/ui/OrientationLandscapePrompt';
 import EarTrainingChordOSMDScore, {
   type EarTrainingChordOSMDScoreHandle,
 } from './EarTrainingChordOSMDScore';
@@ -1967,7 +1966,6 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
 
   return (
     <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-950 text-white">
-      <OrientationLandscapePrompt isEnglishCopy={isEnglishCopy} locale={audienceLocale} />
       <header className="relative z-40 flex shrink-0 items-center justify-between px-3 py-2">
         <button
           type="button"

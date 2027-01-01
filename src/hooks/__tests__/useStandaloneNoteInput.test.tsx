@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useStandaloneNoteInput } from '@/hooks/useStandaloneNoteInput';
+import { getVoiceInputRuntimeStatus, resetVoiceInputRuntimeStatus } from '@/utils/pitchInput/voiceInputRuntimeStatus';
 import { useGameStore } from '@/stores/gameStore';
 
 const voiceMocks = vi.hoisted(() => ({
@@ -58,6 +59,7 @@ vi.mock('@/utils/MidiController', () => ({
 describe('useStandaloneNoteInput imperative expectedPitchCandidates', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetVoiceInputRuntimeStatus();
     useGameStore.getState().resetSettings();
     useGameStore.setState((state) => ({
       settings: {
@@ -180,6 +182,19 @@ describe('useStandaloneNoteInput imperative expectedPitchCandidates', () => {
     });
   });
 
+  it('treats a connected microphone as waiting until the first note arrives', async () => {
+    voiceMocks.connect.mockImplementationOnce(async (callbacks: { onNoteOn: (note: number) => void; onConnectionChange?: (connected: boolean) => void }) => {
+      callbacks.onConnectionChange?.(true);
+      callbacks.onNoteOn(60);
+      return true;
+    });
+    renderHook(() => useStandaloneNoteInput({
+      onNoteOn: vi.fn(),
+      inputMethod: 'voice',
+    }));
+    await waitFor(() => expect(getVoiceInputRuntimeStatus().noteHeard).toBe(true));
+  });
+
   it('reconnects the microphone when speaker echo cancellation changes', async () => {
     renderHook(() => useStandaloneNoteInput({
       onNoteOn: vi.fn(),
@@ -197,5 +212,39 @@ describe('useStandaloneNoteInput imperative expectedPitchCandidates', () => {
     expect(voiceMocks.connect).toHaveBeenLastCalledWith(
       expect.any(Object), undefined, 1, 3, 'single', true,
     );
+  });
+
+  it('hears the first note again after a chord-mode reconnect', async () => {
+    useGameStore.setState((state) => ({
+      settings: {
+        ...state.settings,
+        voiceRecognitionMode: 'chord',
+      },
+    }));
+    let latestCallbacks: { onNoteOn: (note: number) => void; onConnectionChange?: (connected: boolean) => void } | null = null;
+    voiceMocks.connect.mockImplementation(async (callbacks: { onNoteOn: (note: number) => void; onConnectionChange?: (connected: boolean) => void }) => {
+      latestCallbacks = callbacks;
+      callbacks.onConnectionChange?.(true);
+      return true;
+    });
+    renderHook(() => useStandaloneNoteInput({
+      onNoteOn: vi.fn(),
+      inputMethod: 'voice',
+    }));
+    await waitFor(() => expect(voiceMocks.connect).toHaveBeenCalledTimes(1));
+    expect(getVoiceInputRuntimeStatus().noteHeard).toBe(false);
+
+    act(() => {
+      useGameStore.getState().setVoiceEchoCancellation(true);
+    });
+    await waitFor(() => expect(voiceMocks.connect).toHaveBeenCalledTimes(2));
+    expect(voiceMocks.connect).toHaveBeenLastCalledWith(
+      expect.any(Object), undefined, 1, 3, 'chord', true,
+    );
+    expect(getVoiceInputRuntimeStatus().noteHeard).toBe(false);
+    act(() => {
+      latestCallbacks?.onNoteOn(64);
+    });
+    expect(getVoiceInputRuntimeStatus().noteHeard).toBe(true);
   });
 });

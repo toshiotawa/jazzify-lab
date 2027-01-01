@@ -170,8 +170,8 @@ export const drawBattleAvatar = (
   ctx.ellipse(
     0,
     4 - yOffset,
-    CHARACTER_SHADOW_WIDTH / 2,
-    CHARACTER_SHADOW_HEIGHT / 2,
+    (CHARACTER_SHADOW_WIDTH * displaySize) / CHARACTER_DISPLAY_SIZE / 2,
+    (CHARACTER_SHADOW_HEIGHT * displaySize) / CHARACTER_DISPLAY_SIZE / 2,
     0,
     0,
     Math.PI * 2,
