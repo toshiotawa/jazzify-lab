@@ -37,6 +37,7 @@ struct JazzifyApp: App {
                 guard phase == .active else { return }
                 appState.syncPhraseScores()
                 Task { await appState.forceRefreshBilling() }
+                Task { await appState.handleForegroundAppleAdsAttribution() }
             }
     }
 }

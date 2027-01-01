@@ -62,6 +62,8 @@ targets:
         product: Supabase
       - package: onnxruntime
         product: onnxruntime
+      - sdk: AdServices.framework
+        weak: true
     entitlements:
       path: Jazzify/Jazzify.entitlements
     preBuildScripts:

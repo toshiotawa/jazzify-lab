@@ -15,6 +15,7 @@ const headers = {
 
 const ALLOWED_EVENTS = new Set([
   'first_open',
+  'apple_ads_attribution',
   'sign_up_click',
   'sign_up',
   'tutorial_begin',
