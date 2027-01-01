@@ -346,6 +346,7 @@ const iosPrivacyJa: PrivacyPageCopy = {
       paragraphs: [
         '現時点で、本アプリには第三者の広告SDKまたは第三者提供を伴うアクセス解析SDKを導入していません。',
         '今後これらを導入する場合は、本ポリシーおよびApp Store Connect上の申告内容を更新します。',
+        'なお、本アプリでは、どの Apple Ads キャンペーンやキーワードからインストールに至ったかを計測するため、Apple の AdServices（Apple Ads アトリビューション）を利用しています。取得したアトリビューション結果は、アプリのアナリティクス用識別子およびログイン後のアカウントに紐付けて保存し、広告効果測定および分析のために利用します。この計測では ATT（App Tracking Transparency）プロンプトの表示、IDFA の取得、および他社アプリ・ウェブサイトを横断したトラッキングは行いません。',
       ],
     },
     {
@@ -466,6 +467,7 @@ const iosPrivacyEn: PrivacyPageCopy = {
       paragraphs: [
         'We do not currently integrate third-party advertising SDKs or analytics SDKs that involve disclosure to third parties.',
         'If we introduce such technologies in the future, we will update this Policy and the disclosures on App Store Connect.',
+        'The App uses Apple’s AdServices (Apple Ads attribution) to measure which Apple Ads campaign or keyword led to an install. The resulting attribution data is stored linked to the App’s analytics ID and, after login, your account, and is used for advertising effectiveness measurement and analytics, without an ATT prompt, IDFA, or cross-app tracking.',
       ],
     },
     {
@@ -693,6 +695,7 @@ const iosPrivacyDe: PrivacyPageCopy = {
       title: '8. Analyse- und Werbe-SDKs',
       paragraphs: [
         'Derzeit binden wir keine Werbe-SDKs oder Analyse-SDKs von Drittanbietern mit Weitergabe an Dritte ein. Bei künftiger Einführung aktualisieren wir diese Richtlinie und die App Store Connect-Angaben.',
+        'Die App nutzt zudem Apple AdServices (Apple Ads Attribution), um zu messen, welche Apple-Ads-Kampagne oder welches Keyword zu einer Installation geführt hat. Das Ergebnis wird verknüpft mit der Analyse-ID der App und nach dem Login mit Ihrem Konto gespeichert und zur Messung der Werbewirksamkeit sowie zur Analyse verwendet – ohne ATT-Abfrage, ohne IDFA und ohne App-übergreifendes Tracking.',
       ],
     },
     {
@@ -1018,6 +1021,7 @@ const iosPrivacyZhHant: PrivacyPageCopy = {
       paragraphs: [
         '本 App 目前未整合涉及向第三方揭露資料的第三方廣告 SDK 或分析 SDK。',
         '若未來導入此類技術，我們將更新本政策及 App Store Connect 上的揭露資訊。',
+        '此外，本 App 使用 Apple 的 AdServices（Apple Ads 歸因）來衡量是哪一個 Apple Ads 廣告活動或關鍵字帶來安裝，並將結果與本 App 的分析識別碼及登入後的帳號關聯儲存，用於廣告成效衡量與分析；此機制不會顯示 ATT 提示、不會取得 IDFA，也不會進行跨 App 追蹤。',
       ],
     },
     {
@@ -1397,6 +1401,7 @@ const iosPrivacyIt: PrivacyPageCopy = {
       paragraphs: [
         'Attualmente non integriamo SDK pubblicitari o analitici di terze parti che comportino la divulgazione di dati a terzi.',
         'Qualora in futuro introducessimo tali tecnologie, aggiorneremo la presente Informativa e le dichiarazioni su App Store Connect.',
+        'L’App utilizza inoltre AdServices di Apple (attribuzione Apple Ads) per misurare quale campagna o parola chiave Apple Ads abbia portato a un’installazione, e conserva il risultato associato all’ID analitico dell’App e, dopo l’accesso, all’account, per finalità di misurazione dell’efficacia pubblicitaria e analisi, senza richiesta ATT, senza IDFA e senza tracciamento tra app diverse.',
       ],
     },
     {
@@ -1524,6 +1529,7 @@ const iosPrivacyKo: PrivacyPageCopy = {
       paragraphs: [
         '당사는 현재 제3자 공개와 관련된 제3자 광고 SDK 또는 분석 SDK를 통합하지 않습니다.',
         '향후 그러한 기술을 도입하게 되면 본 정책과 App Store Connect 공개 내용을 업데이트할 것입니다.',
+        '또한 본 앱은 어떤 Apple Ads 캠페인이나 키워드가 설치로 이어졌는지 측정하기 위해 Apple의 AdServices(Apple Ads 어트리뷰션)를 사용하며, 그 결과를 앱의 분석 ID 및 로그인 후 계정과 연결하여 광고 효과 측정과 분석 목적으로 저장합니다. 이 과정에서는 ATT 프롬프트 표시, IDFA 수집 또는 앱 간 추적을 수행하지 않습니다.',
       ],
     },
     {
@@ -1608,7 +1614,10 @@ const iosPrivacyFr: PrivacyPageCopy = {
     },
     {
       title: '8. SDK publicitaires ou analytiques',
-      paragraphs: ['Aucun SDK publicitaire ou analytique tiers avec partage de données n’est actuellement intégré à l’app iOS.'],
+      paragraphs: [
+        'Aucun SDK publicitaire ou analytique tiers avec partage de données n’est actuellement intégré à l’app iOS.',
+        'L’application utilise toutefois AdServices d’Apple (attribution Apple Ads) pour mesurer quelle campagne ou quel mot-clé Apple Ads a conduit à une installation. Le résultat est enregistré en lien avec l’identifiant analytique de l’application et, après connexion, avec votre compte, à des fins de mesure de l’efficacité publicitaire et d’analyse, sans invite ATT, sans IDFA et sans suivi inter-applications.',
+      ],
     },
     {
       title: '9. Sécurité',
@@ -1847,6 +1856,7 @@ const iosPrivacyEs: PrivacyPageCopy = {
       paragraphs: [
         'Actualmente no integramos SDKs publicitarios ni de analítica de terceros que impliquen la divulgación de datos a terceros.',
         'Si en el futuro incorporamos dichas tecnologías, actualizaremos esta Política y la información en App Store Connect.',
+        'Asimismo, la App utiliza AdServices de Apple (atribución de Apple Ads) para medir qué campaña o palabra clave de Apple Ads dio lugar a una instalación, y almacena el resultado vinculado al ID analítico de la App y, tras iniciar sesión, a la cuenta, para la medición de la eficacia publicitaria y analítica, sin aviso de ATT, sin IDFA y sin seguimiento entre aplicaciones.',
       ],
     },
     {

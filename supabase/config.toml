@@ -335,3 +335,7 @@ verify_jwt = false
 
 [functions.discord-sync-coaching-access]
 verify_jwt = false
+
+# Apple Ads (AdServices) attribution: guests call on first launch; optional/required user JWT is verified in-handler.
+[functions.apple-ads-attribution]
+verify_jwt = false

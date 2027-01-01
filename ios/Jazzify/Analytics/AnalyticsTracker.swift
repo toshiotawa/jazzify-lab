@@ -8,6 +8,21 @@ enum AnalyticsTracker {
         sendGa4Event(name: "first_open", params: ["platform": "ios"])
     }
 
+    static func trackAppleAdsAttribution(_ payload: AppleAdsAttributionPayload) {
+        var params: [String: Any] = [
+            "attribution": payload.attribution,
+            "platform": "ios",
+        ]
+        if let campaignId = payload.campaignId { params["campaign_id"] = campaignId }
+        if let adGroupId = payload.adGroupId { params["ad_group_id"] = adGroupId }
+        if let keywordId = payload.keywordId { params["keyword_id"] = keywordId }
+        if let adId = payload.adId { params["ad_id"] = adId }
+        if let conversionType = payload.conversionType { params["conversion_type"] = conversionType }
+        if let claimType = payload.claimType { params["claim_type"] = claimType }
+        if let country = payload.countryOrRegion { params["country"] = country }
+        sendGa4Event(name: "apple_ads_attribution", params: params)
+    }
+
     static func trackSignUpClick() {
         sendGa4Event(name: "sign_up_click", params: ["method": "email_otp", "platform": "ios"])
     }

@@ -382,6 +382,9 @@
 		AA68F62A663C31753B2BD2A1 /* EarTrainingCanonicalPhraseNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 523D0F532E2D33ADB1751E83 /* EarTrainingCanonicalPhraseNotes.swift */; };
 		ABC2FB013B61C1D85FDFD755 /* PlayMapModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BB9BA6CCA7684C6CA9B3303 /* PlayMapModels.swift */; };
 		AC36839E2864B4BA360B7197 /* SurvivalBossEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B97734F6F02D7D4A8F9DCC03 /* SurvivalBossEngine.swift */; };
+		AA5500000000000000000001 /* AdServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA5500000000000000000002 /* AdServices.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
+		AA5500000000000000000004 /* AppleAdsAttributionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA5500000000000000000005 /* AppleAdsAttributionService.swift */; };
+		AA5500000000000000000006 /* AppleAdsAttributionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA5500000000000000000007 /* AppleAdsAttributionTests.swift */; };
 		AC6AE0618B2EE4868993BF83 /* AnalyticsTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9F375E789BA4E965723D645 /* AnalyticsTracker.swift */; };
 		ACBAA1875C952B8666CD30AD /* PestoPeriodicity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BF438A9995C63DA3CC5168A /* PestoPeriodicity.swift */; };
 		AD6F15149CCDCAF9944C414B /* SurvivalDescentTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D82BC28D5575DEEE8A1AE11E /* SurvivalDescentTheme.swift */; };
@@ -614,6 +617,9 @@
 		0C8428EFA383E2266F3620DD /* MIDIManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MIDIManager.swift; sourceTree = "<group>"; };
 		0D17B22CECDBE99E5C014A04 /* CoachingSlidesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingSlidesView.swift; sourceTree = "<group>"; };
 		0E24D67BA3C39274C0C065AB /* AnalyticsClientID.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsClientID.swift; sourceTree = "<group>"; };
+		AA5500000000000000000002 /* AdServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AdServices.framework; path = System/Library/Frameworks/AdServices.framework; sourceTree = SDKROOT; };
+		AA5500000000000000000005 /* AppleAdsAttributionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleAdsAttributionService.swift; sourceTree = "<group>"; };
+		AA5500000000000000000007 /* AppleAdsAttributionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleAdsAttributionTests.swift; sourceTree = "<group>"; };
 		0EAC1D3A84EAB85EC9544B6B /* LessonJourneyLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonJourneyLayout.swift; sourceTree = "<group>"; };
 		0FCFA864013086E71B71E5C5 /* EarTrainingAdlibCallResponseTargets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingAdlibCallResponseTargets.swift; sourceTree = "<group>"; };
 		0FFF3C6A1CEE935A5A552935 /* PitchPleaseVoiceEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitchPleaseVoiceEngine.swift; sourceTree = "<group>"; };
@@ -1170,6 +1176,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AA5500000000000000000001 /* AdServices.framework in Frameworks */,
 				343EF86689A175A8BE3A6B6A /* Supabase in Frameworks */,
 				96B79C5F22BC5C4412EE5F33 /* onnxruntime in Frameworks */,
 			);
@@ -1283,12 +1290,21 @@
 				0815121F697EB6024171B820 /* JazzifyPestoTests */,
 				742893695586A7C964B3CC22 /* JazzifyTests */,
 				D308F555973072247150C2AC /* JazzifyUITests */,
+				AA5500000000000000000003 /* Frameworks */,
 				C4597BA44DE6EE983E1A592B /* Packages */,
 				C0B55844D4657EEF81C27755 /* Locales */,
 				E7F9FA11F886BA2DABBCF0E5 /* pitchplease */,
 				3E9AD285E094C9BFC9BB6FAD /* stage_cards_collection */,
 				D3C90A55DC4CE468656D6ABD /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		AA5500000000000000000003 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				AA5500000000000000000002 /* AdServices.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		16963DFD05E194E9B5451257 /* Models */ = {
@@ -1418,6 +1434,7 @@
 			children = (
 				0E24D67BA3C39274C0C065AB /* AnalyticsClientID.swift */,
 				F9F375E789BA4E965723D645 /* AnalyticsTracker.swift */,
+				AA5500000000000000000005 /* AppleAdsAttributionService.swift */,
 				4026AD096CD764FDC4FC2C04 /* AssignmentInputSnapshot.swift */,
 			);
 			path = Analytics;
@@ -1588,6 +1605,7 @@
 		742893695586A7C964B3CC22 /* JazzifyTests */ = {
 			isa = PBXGroup;
 			children = (
+				AA5500000000000000000007 /* AppleAdsAttributionTests.swift */,
 				4998324E7071438EA096F695 /* BillingStatusPolicyTests.swift */,
 				162C5D264D0CF03935D0E126 /* BuildDefenseTutorialPhraseTests.swift */,
 				E9703BFB950CE891C6314C2C /* CoachingAccessTests.swift */,
@@ -2553,6 +2571,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AA5500000000000000000006 /* AppleAdsAttributionTests.swift in Sources */,
 				41D8909CC66AB1FFF4CA8E4D /* BillingStatusPolicyTests.swift in Sources */,
 				D53496FAD33919E356591D7A /* BuildDefenseTutorialPhraseTests.swift in Sources */,
 				9C5C91C01C4222B38EE6179F /* CoachingAccessTests.swift in Sources */,
@@ -2667,6 +2686,7 @@
 				5D9B7889666814B3D585D81D /* AchievementBadgeStore.swift in Sources */,
 				CE2F672A1F097DFC77DA03CC /* AnalyticsClientID.swift in Sources */,
 				AC6AE0618B2EE4868993BF83 /* AnalyticsTracker.swift in Sources */,
+				AA5500000000000000000004 /* AppleAdsAttributionService.swift in Sources */,
 				9EE6D5DABFE2BA2B6CDE47DF /* Announcement.swift in Sources */,
 				C261FBF9974FB8B2007415C2 /* AnnouncementDetailView.swift in Sources */,
 				4F0DD4129C5C5D5B6EDEE76D /* AnnouncementListView.swift in Sources */,

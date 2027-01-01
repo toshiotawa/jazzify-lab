@@ -70,7 +70,10 @@ final class AppState: ObservableObject {
             let connected = path.status == .satisfied
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                if connected && self.phraseWasOffline { self.syncPhraseScores() }
+                if connected && self.phraseWasOffline {
+                    self.syncPhraseScores()
+                    Task { await self.handleForegroundAppleAdsAttribution() }
+                }
                 self.phraseWasOffline = !connected
             }
         }
@@ -150,7 +153,9 @@ final class AppState: ObservableObject {
 
     func bootstrap() async {
         offlineLibraryUserID = nil
+        AppleAdsAttributionService.shared.latchInstallEligibilityIfNeeded()
         AnalyticsTracker.trackFirstOpenIfNeeded()
+        Task { await AppleAdsAttributionService.shared.attemptAttributionIfNeeded() }
 
         // 取得は認証と並列でよいが、sheet への反映は authState 確定後にする
         async let pendingNotice = loadAppUpdateNoticeIfNeeded()
@@ -317,6 +322,10 @@ final class AppState: ObservableObject {
         }
     }
 
+    func handleForegroundAppleAdsAttribution() async {
+        await AppleAdsAttributionService.shared.handleForeground(authenticatedUserId: profile?.id)
+    }
+
     var isBillingStale: Bool {
         guard let checkedAt = lastBillingCheckedAt else { return true }
         return Date().timeIntervalSince(checkedAt) > Self.staleTTL
@@ -476,6 +485,7 @@ final class AppState: ObservableObject {
 
         offlineLibraryUserID = nil
         self.authState = .authenticated(userId)
+        Task { await AppleAdsAttributionService.shared.onUserAuthenticated(userId: userId) }
         syncPhraseScores()
         store.setCurrentUserId(userId)
         await refreshBillingStatus()
