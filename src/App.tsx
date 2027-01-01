@@ -57,7 +57,7 @@ const App: React.FC = () => {
       return devices.filter(({ kind }) => kind === 'audioinput' || kind === 'audiooutput')
         .map(({ kind, deviceId }) => [kind, deviceId]);
     };
-    const initial = isIOSVoiceCapture() && typeof mediaDevices.enumerateDevices === 'function'
+    const initial = typeof mediaDevices.enumerateDevices === 'function' && isIOSVoiceCapture()
       ? readAudioDevices().catch(() => null)
       : null;
     const disableEcho = () => {
