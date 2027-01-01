@@ -182,23 +182,49 @@ enum CoachingTrialPendingStore {
         "coaching_trial_pending_\(event.rawValue)_\(userId.uuidString)"
     }
 
-    static func remember(userId: UUID, event: CoachingTrialEvent) {
-        UserDefaults.standard.set(true, forKey: key(userId: userId, event: event))
+    static func remember(userId: UUID, event: CoachingTrialEvent, defaults: UserDefaults = .standard) {
+        defaults.set(true, forKey: key(userId: userId, event: event))
         if event == .completed {
-            UserDefaults.standard.set(true, forKey: key(userId: userId, event: .introSeen))
+            defaults.set(true, forKey: key(userId: userId, event: .introSeen))
         }
     }
 
-    static func clear(userId: UUID, event: CoachingTrialEvent) {
-        UserDefaults.standard.removeObject(forKey: key(userId: userId, event: event))
+    static func clear(userId: UUID, event: CoachingTrialEvent, defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: key(userId: userId, event: event))
     }
 
-    static func pending(userId: UUID) -> (introSeen: Bool, completed: Bool, iosIntroSeen: Bool) {
+    static func pending(
+        userId: UUID,
+        defaults: UserDefaults = .standard
+    ) -> (introSeen: Bool, completed: Bool, iosIntroSeen: Bool) {
         (
-            UserDefaults.standard.bool(forKey: key(userId: userId, event: .introSeen)),
-            UserDefaults.standard.bool(forKey: key(userId: userId, event: .completed)),
-            UserDefaults.standard.bool(forKey: key(userId: userId, event: .iosIntroSeen))
+            defaults.bool(forKey: key(userId: userId, event: .introSeen)),
+            defaults.bool(forKey: key(userId: userId, event: .completed)),
+            defaults.bool(forKey: key(userId: userId, event: .iosIntroSeen))
         )
+    }
+}
+
+/// 未ログイン（ゲスト）の体験レッスン完了をローカルに保持する。ログイン時は会員の保留イベントへ引き継ぐ。
+enum CoachingTrialGuestStore {
+    private static let completedKey = "coaching_trial_guest_completed_v1"
+
+    static func isCompleted(defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: completedKey)
+    }
+
+    static func markCompleted(defaults: UserDefaults = .standard) {
+        defaults.set(true, forKey: completedKey)
+    }
+
+    static func clear(defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: completedKey)
+    }
+
+    static func migrateGuestCompletionToPendingIfNeeded(userId: UUID, defaults: UserDefaults = .standard) {
+        guard isCompleted(defaults: defaults) else { return }
+        CoachingTrialPendingStore.remember(userId: userId, event: .completed, defaults: defaults)
+        clear(defaults: defaults)
     }
 }
 

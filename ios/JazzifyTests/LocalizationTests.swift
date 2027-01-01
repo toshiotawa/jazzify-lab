@@ -59,4 +59,46 @@ final class LocalizationTests: XCTestCase {
             "コード"
         )
     }
+
+    @MainActor
+    func testResolveSavedLocalePreservesGuestChoiceUntilCleared() throws {
+        let suite = "LocalizationTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        XCTAssertEqual(AppState.resolveSavedLocale(defaults: defaults, fallback: .en), .en)
+
+        defaults.set("fr", forKey: AppState.preferredLocaleKey)
+        XCTAssertEqual(AppState.resolveSavedLocale(defaults: defaults, fallback: .en), .fr)
+
+        // ログアウト相当: 保存値を消すとフォールバックに戻る
+        defaults.removeObject(forKey: AppState.preferredLocaleKey)
+        XCTAssertEqual(AppState.resolveSavedLocale(defaults: defaults, fallback: .en), .en)
+
+        defaults.set("xx-invalid", forKey: AppState.preferredLocaleKey)
+        XCTAssertEqual(AppState.resolveSavedLocale(defaults: defaults, fallback: .ja), .ja)
+    }
+
+    func testNewSubscriptionAndLibraryKeysExistInAllEightLocales() {
+        XCTAssertEqual(AppLocale.publishedCases.count, 8)
+        for locale in AppLocale.publishedCases {
+            for key in [
+                "sub.bestValueBadge",
+                "sub.savePercentBadge",
+                "sub.monthlyEquivalent",
+                "sub.unavailableInRegionLanguage",
+            ] {
+                let value = L10n.t(key, locale: locale, namespace: "billing", params: ["percent": "36", "price": "$8.33"])
+                XCTAssertNotEqual(value, key, "\(key) missing for \(locale.rawValue)")
+                XCTAssertFalse(value.contains("{{"), "\(key) has unresolved placeholder for \(locale.rawValue)")
+            }
+            let library = L10n.t("library.unavailableInRegionLanguage", locale: locale, namespace: "game")
+            XCTAssertNotEqual(library, "library.unavailableInRegionLanguage", "missing for \(locale.rawValue)")
+
+            let save = L10n.t("sub.savePercentBadge", locale: locale, namespace: "billing", params: ["percent": "36"])
+            XCTAssertTrue(save.contains("36"), "percent not interpolated for \(locale.rawValue)")
+            let monthly = L10n.t("sub.monthlyEquivalent", locale: locale, namespace: "billing", params: ["price": "$8.33"])
+            XCTAssertTrue(monthly.contains("$8.33"), "price not interpolated for \(locale.rawValue)")
+        }
+    }
 }

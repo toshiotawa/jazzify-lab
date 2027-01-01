@@ -49,7 +49,9 @@ struct SubscriptionView: View {
     @EnvironmentObject var appState: AppState
     @StateObject private var store = StoreManager.shared
     @Environment(\.dismiss) private var dismiss
-    @State private var introEligible = false
+    /// 商品ごとの無料トライアル適格性（StoreKit の isEligibleForIntroOffer が正本）
+    @State private var introEligibilityByProductID: [String: Bool] = [:]
+    @State private var selectedProductID: String?
     @State private var introEligibilityChecked = false
     @State private var didTrackPaywallView = false
     @State private var didTrackPaywallDismiss = false
@@ -71,55 +73,82 @@ struct SubscriptionView: View {
         appState.isCoachingSubscribed
     }
 
-    /// ストアの国で新規販売している商品（日本はレッスン、海外はライブラリ）
-    private var saleProduct: Product? {
-        switch SalesPlan.productID(for: appState.offerRegion) {
-        case Config.iapCoachingProductID: return store.coachingProduct
-        case Config.iapProductID: return store.monthlyProduct
-        default: return nil
-        }
+    private var isRegionLanguageUnavailable: Bool {
+        SalesPlan.isRegionLanguageUnavailable(region: appState.offerRegion, locale: locale)
+    }
+
+    /// ストアの国・UI言語で新規販売している商品（日本+日本語はレッスン、海外は年額→月額、それ以外は無し）
+    private var saleProducts: [Product] {
+        SalesPlan.productIDs(for: appState.offerRegion, locale: locale).compactMap { store.product(for: $0) }
+    }
+
+    private var selectedSaleProduct: Product? {
+        saleProducts.first { $0.id == selectedProductID } ?? saleProducts.first
     }
 
     private var hasLoadedProducts: Bool {
-        store.monthlyProduct != nil || store.coachingProduct != nil
+        store.monthlyProduct != nil || store.yearlyProduct != nil || store.coachingProduct != nil
     }
 
-    /// トライアルUIを出すか（コーチング上位プラン限定 × intro offer × StoreKit 資格 × 初回未利用）
+    /// 年額の割引率（StoreKit の価格から算出。月額・年額が両方揃うときのみ）
+    private var yearlyDiscountBadgePercent: Int? {
+        guard let monthly = store.monthlyProduct, let yearly = store.yearlyProduct else { return nil }
+        return SalesPlan.yearlyDiscountPercent(monthlyPrice: monthly.price, yearlyPrice: yearly.price)
+    }
+
+    /// 年額プランの月あたり換算価格（通貨書式は StoreKit に従う）
+    private func yearlyMonthlyEquivalentText(for product: Product) -> String? {
+        guard let monthly = SalesPlan.yearlyMonthlyEquivalentPrice(yearlyPrice: product.price) else { return nil }
+        return product.priceFormatStyle.format(monthly)
+    }
+
+    /// StoreKit に設定された無料トライアル（.freeTrial 以外は扱わない）
+    private func freeTrialOffer(for product: Product) -> Product.SubscriptionOffer? {
+        guard let offer = product.subscription?.introductoryOffer,
+              offer.paymentMode == .freeTrial
+        else { return nil }
+        return offer
+    }
+
+    /// トライアルUIを出すか（StoreKit の .freeTrial intro offer × StoreKit 資格）。コーチングは従来どおりサーバー側の初回未利用も条件。
     private func showsIntroPaywallDetails(for product: Product) -> Bool {
         guard appState.billingStatus != nil,
               appState.canShowIAP,
-              appState.billingStatus?.trialUsed != true,
               !hasAnyActivePlan,
-              product.id == Config.iapCoachingProductID,
-              product.subscription?.introductoryOffer != nil,
-              introEligible
+              freeTrialOffer(for: product) != nil,
+              introEligibilityByProductID[product.id] == true
         else { return false }
+        if product.id == Config.iapCoachingProductID, appState.billingStatus?.trialUsed == true {
+            return false
+        }
         return true
     }
 
-    /// 購入ブロックでトライアル説明を出すか（フッター文言の切替にも使用）
+    /// 購入ブロックでトライアル説明を出すか（選択中の商品。フッター文言の切替にも使用）
     private var showIntroPaywallDetails: Bool {
-        guard let product = saleProduct else { return false }
+        guard let product = selectedSaleProduct else { return false }
         return showsIntroPaywallDetails(for: product)
     }
 
     private var isCheckingIntroEligibility: Bool {
-        saleProduct != nil && !introEligibilityChecked
+        selectedSaleProduct != nil && !introEligibilityChecked
     }
 
     private var showsStickyPurchaseBar: Bool {
         appState.billingStatus != nil
             && appState.canShowIAP
             && !hasAnyActivePlan
-            && saleProduct != nil
+            && !isRegionLanguageUnavailable
+            && selectedSaleProduct != nil
     }
 
     private func isEligibleForIntro(_ product: Product) async -> Bool {
-        guard product.id == Config.iapCoachingProductID,
-              let sub = product.subscription,
-              sub.introductoryOffer != nil
+        guard let sub = product.subscription,
+              freeTrialOffer(for: product) != nil
         else { return false }
         if await sub.isEligibleForIntroOffer { return true }
+        // 偽陰性対策はコーチング商品のみ（海外ライブラリは App Store の決済シートと一致させるため StoreKit のみ）
+        guard product.id == Config.iapCoachingProductID else { return false }
         // isEligibleForIntroOffer の偽陰性対策: グループ履歴ゼロかつサーバー未利用なら eligible
         guard appState.billingStatus?.trialUsed != true else { return false }
         return !(await hasTransactionHistory(inGroup: sub.subscriptionGroupID))
@@ -176,7 +205,7 @@ struct SubscriptionView: View {
                     .jazzifyPadReadableWidth()
                 }
                 .safeAreaInset(edge: .bottom) {
-                    if showsStickyPurchaseBar, let product = saleProduct {
+                    if showsStickyPurchaseBar, let product = selectedSaleProduct {
                         stickyPurchaseBar(for: product)
                     }
                 }
@@ -202,6 +231,7 @@ struct SubscriptionView: View {
             .onAppear {
                 if appState.canShowIAP,
                    !hasAnyActivePlan,
+                   !isRegionLanguageUnavailable,
                    let userId = appState.profile?.id {
                     didTrackPaywallView = true
                     AnalyticsTracker.trackPaywallView(userId: userId, source: entry.analyticsSource)
@@ -210,16 +240,22 @@ struct SubscriptionView: View {
             .onDisappear {
                 trackPaywallDismissIfNeeded()
             }
-            .task(id: saleProduct?.id) {
+            .task(id: "\(appState.offerRegion)-\(locale.rawValue)-\(saleProducts.map(\.id).joined(separator: ","))") {
+                let products = saleProducts
+                let ids = products.map(\.id)
+                if selectedProductID == nil || !ids.contains(selectedProductID ?? "") {
+                    let preferred = SalesPlan.defaultProductID(for: appState.offerRegion, locale: locale)
+                    selectedProductID = preferred.flatMap { ids.contains($0) ? $0 : nil } ?? ids.first
+                }
                 introEligibilityChecked = false
-                introEligible = false
+                introEligibilityByProductID = [:]
                 await appState.refreshBillingIfNeeded()
-                var eligible = false
-                if let product = saleProduct {
-                    eligible = await isEligibleForIntro(product)
+                var result: [String: Bool] = [:]
+                for product in products {
+                    result[product.id] = await isEligibleForIntro(product)
                 }
                 guard !Task.isCancelled else { return }
-                introEligible = eligible
+                introEligibilityByProductID = result
                 introEligibilityChecked = true
             }
         }
@@ -317,7 +353,7 @@ struct SubscriptionView: View {
 
             activePlanCard
 
-            if !hasCoaching && appState.offerRegion == .japan {
+            if !hasCoaching && appState.offerRegion == .japan && locale == .ja {
                 if let coachingProduct = store.coachingProduct {
                     coachingUpgradeCard(product: coachingProduct)
                 } else if entry == .coaching && !store.isLoadingProduct {
@@ -449,7 +485,7 @@ struct SubscriptionView: View {
                 }
                 Task {
                     do {
-                        try await store.purchase(product)
+                        try await store.purchase(product, locale: locale)
                         await appState.refreshBillingStatus()
                         if appState.isCoachingSubscribed {
                             onCoachingPurchased?()
@@ -734,16 +770,29 @@ struct SubscriptionView: View {
 
     private var purchaseSection: some View {
         VStack(spacing: 20) {
-            purchaseHeaderSection
+            if !isRegionLanguageUnavailable {
+                purchaseHeaderSection
+            }
 
             if store.subscriptionBelongsToOtherAccount {
                 appleLinkedToOtherAccountSection
             }
 
-            if appState.offerRegion == .unknown {
+            if isRegionLanguageUnavailable {
+                regionLanguageUnavailableNotice
+            } else if appState.offerRegion == .unknown {
                 salesUnavailableNotice(L10n.t("pricing.salesRegionUnconfirmed", locale: locale, namespace: "billing"))
-            } else if let product = saleProduct {
-                planCard(product: product)
+            } else if !saleProducts.isEmpty {
+                VStack(spacing: 12) {
+                    ForEach(saleProducts, id: \.id) { product in
+                        Button {
+                            selectedProductID = product.id
+                        } label: {
+                            planCard(product: product)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
             } else if store.isLoadingProduct {
                 loadingPlanNotice
             } else if let failure = store.productFetchFailure {
@@ -812,6 +861,20 @@ struct SubscriptionView: View {
         }
     }
 
+    /// 日本ストア × 非日本語UI: 購入・再試行の導線を出さず案内のみ（復元ボタンは purchaseSection 側に残す）
+    private var regionLanguageUnavailableNotice: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+            Text(L10n.t("sub.unavailableInRegionLanguage", locale: locale, namespace: "billing"))
+                .font(.subheadline)
+                .foregroundStyle(.gray)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 24)
+    }
+
     private func salesUnavailableNotice(_ message: String) -> some View {
         VStack(spacing: 12) {
             Image(systemName: "exclamationmark.triangle.fill")
@@ -852,7 +915,7 @@ struct SubscriptionView: View {
                 }
                 Task {
                     do {
-                        try await store.purchase(product)
+                        try await store.purchase(product, locale: locale)
                         await appState.refreshBillingStatus()
                         if product.id == Config.iapCoachingProductID,
                            appState.isCoachingSubscribed {
@@ -939,6 +1002,9 @@ struct SubscriptionView: View {
 
     private func planCard(product: Product) -> some View {
         let isCoaching = product.id == Config.iapCoachingProductID
+        let isYearly = product.id == Config.iapYearlyProductID
+        let isSelectable = saleProducts.count > 1
+        let isSelected = product.id == selectedSaleProduct?.id
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 if isCoaching {
@@ -950,8 +1016,26 @@ struct SubscriptionView: View {
                         .foregroundStyle(Color(hex: "ddd6fe"))
                         .cornerRadius(4)
                 }
+                if isYearly && isSelectable {
+                    Text(L10n.t("sub.bestValueBadge", locale: locale, namespace: "billing"))
+                        .font(.caption.bold())
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Self.paywallAccent)
+                        .foregroundStyle(.black)
+                        .cornerRadius(4)
+                    if let percent = yearlyDiscountBadgePercent {
+                        Text(L10n.t("sub.savePercentBadge", locale: locale, namespace: "billing", params: ["percent": String(percent)]))
+                            .font(.caption2.bold())
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Color.orange.opacity(0.25))
+                            .foregroundStyle(Color.orange)
+                            .cornerRadius(4)
+                    }
+                }
                 if showsIntroPaywallDetails(for: product),
-                   let offer = product.subscription?.introductoryOffer {
+                   let offer = freeTrialOffer(for: product) {
                     Text(introTrialBadge(offer))
                         .font(.caption2.bold())
                         .padding(.horizontal, 8)
@@ -963,6 +1047,10 @@ struct SubscriptionView: View {
             }
 
             HStack(alignment: .firstTextBaseline) {
+                if isSelectable {
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(isSelected ? Self.paywallAccent : Color.white.opacity(0.4))
+                }
                 Text(planName(for: product))
                     .font(.headline)
                     .foregroundStyle(.white)
@@ -975,6 +1063,12 @@ struct SubscriptionView: View {
                         .font(.caption)
                         .foregroundStyle(.gray)
                 }
+            }
+
+            if isYearly, let equivalent = yearlyMonthlyEquivalentText(for: product) {
+                Text(L10n.t("sub.monthlyEquivalent", locale: locale, namespace: "billing", params: ["price": equivalent]))
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.8))
             }
 
             if isCoaching {
@@ -996,11 +1090,11 @@ struct SubscriptionView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .background(Color.white.opacity(0.1))
+        .background(isSelected ? Self.paywallAccent.opacity(0.12) : Color.white.opacity(0.06))
         .cornerRadius(12)
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .stroke(Self.paywallAccent, lineWidth: 2)
+                .stroke(isSelected ? Self.paywallAccent : Color.white.opacity(0.18), lineWidth: 2)
         )
     }
 
@@ -1104,7 +1198,7 @@ struct SubscriptionView: View {
         }
 
         if entry == .chapterComplete {
-            if showIntroPaywallDetails, let offer = product.subscription?.introductoryOffer {
+            if showsIntroPaywallDetails(for: product), let offer = freeTrialOffer(for: product) {
                 return introTrialCTA(offer)
             }
             if product.id == Config.iapCoachingProductID {
@@ -1113,7 +1207,7 @@ struct SubscriptionView: View {
             return L10n.t("sub.startPremium", locale: locale, namespace: "billing")
         }
 
-        if showIntroPaywallDetails, let offer = product.subscription?.introductoryOffer {
+        if showsIntroPaywallDetails(for: product), let offer = freeTrialOffer(for: product) {
             return introTrialCTA(offer)
         }
 
@@ -1130,7 +1224,7 @@ struct SubscriptionView: View {
             return L10n.t("sub.priceOnStoreNote", locale: locale, namespace: "billing")
         }
 
-        if entry == .chapterComplete && !showIntroPaywallDetails && product.id == Config.iapCoachingProductID {
+        if entry == .chapterComplete && !showsIntroPaywallDetails(for: product) && product.id == Config.iapCoachingProductID {
             return SubscriptionCopy.chapterCompleteTrialUsedSubtitle(
                 locale: locale,
                 isYearly: periodUnit == .year,
@@ -1138,17 +1232,13 @@ struct SubscriptionView: View {
             )
         }
 
-        if entry == .chapterComplete && showIntroPaywallDetails {
-            let periodLabel = product.subscription?.introductoryOffer.map { introTrialDurationText($0) }
-                ?? (L10n.t("sub.days7", locale: locale, namespace: "billing"))
-            return periodUnit == .year
-                ? L10n.t("sub.ctaNoteTrialZeroYearly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])
-                : L10n.t("sub.ctaNoteTrialZeroMonthly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])
-        }
-
-        if showIntroPaywallDetails {
-            let periodLabel = product.subscription?.introductoryOffer.map { introTrialDurationText($0) }
-                ?? (L10n.t("sub.days7", locale: locale, namespace: "billing"))
+        if showsIntroPaywallDetails(for: product), let offer = freeTrialOffer(for: product) {
+            let periodLabel = introTrialDurationText(offer)
+            if entry == .chapterComplete {
+                return periodUnit == .year
+                    ? L10n.t("sub.ctaNoteTrialZeroYearly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])
+                    : L10n.t("sub.ctaNoteTrialZeroMonthly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])
+            }
             return periodUnit == .year
                 ? L10n.t("sub.ctaNoteTrialYearly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])
                 : L10n.t("sub.ctaNoteTrialMonthly", locale: locale, namespace: "billing", params: ["period": periodLabel, "price": displayPrice])

@@ -142,6 +142,8 @@
   "voice.chHint": "演奏音の入るチャンネルを選択してください。変更するとマイクを再接続します。物理入力との対応は機器のルーティングによります。",
   "voice.chN": "入力{{ch}}（多チャンネルI/F向け）",
   "voice.channelLabel": "マイク入力チャンネル",
+  "voice.echoCancelHint": "イヤホン・ミキサー使用時や演奏音が弱くなる場合はOFFにしてください。",
+  "voice.echoCancelLabel": "エコーキャンセル（本体スピーカー使用時）",
   "voice.detectedCh": "検出チャンネル数: {{count}}ch{{rate}}",
   "voice.detectedConcert": "実音 {{note}}",
   "voice.detectedNote": "検出した音",

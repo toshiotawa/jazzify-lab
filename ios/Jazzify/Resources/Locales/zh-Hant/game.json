@@ -536,6 +536,7 @@
   "library.practice": "開始練習",
   "library.rank": "等級",
   "library.previewCaption": "樂句 {{id}} · C · 160 BPM",
+  "library.unavailableInRegionLanguage": "此方案不適用於您的地區與語言。",
   "library.viewPlans": "查看方案",
   "library.recheck": "重新確認權限",
   "library.remaining": "演奏其餘 11 個調",

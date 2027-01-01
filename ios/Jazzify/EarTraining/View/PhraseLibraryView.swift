@@ -879,8 +879,14 @@ struct PhraseLibraryView: View {
                 if completed && PhraseShell.showsLessonIntro(region: app.offerRegion, locale: app.locale) {
                     Button(ja ? "レッスンを見る" : "View lessons") {
                         panel = nil
-                        if guest { app.requestedGuestTab = .lesson }
-                        else { app.requestedTab = .coaching }
+                        if embedded {
+                            if guest { app.requestedGuestTab = .lesson }
+                            else { app.requestedTab = .coaching }
+                        } else {
+                            // フルスクリーンのライブラリを閉じ終えてからタブを切り替える（JazzifyApp の onDismiss）
+                            app.openLessonTabAfterDismissingPhraseLibrary()
+                            dismiss()
+                        }
                     }
                 }
             }
@@ -901,11 +907,14 @@ struct PhraseLibraryView: View {
                 }
             } else {
                 Text(offerText)
-                if canOfferPlans {
-                    primary(L10n.t("library.viewPlans", locale: app.locale, namespace: "game")) { showPlans = true }
-                    Button(ja ? "利用権を再確認" : "Check access again", action: recheckAccess)
-                } else {
-                    primary(ja ? "利用権を再確認" : "Check access again", recheckAccess)
+                // 日本ストア × 非日本語UI: 購入導線・再確認ボタンは出さず、案内のみ表示する
+                if !isRegionLanguageUnavailable {
+                    if canOfferPlans {
+                        primary(L10n.t("library.viewPlans", locale: app.locale, namespace: "game")) { showPlans = true }
+                        Button(ja ? "利用権を再確認" : "Check access again", action: recheckAccess)
+                    } else {
+                        primary(ja ? "利用権を再確認" : "Check access again", recheckAccess)
+                    }
                 }
             }
         }
@@ -917,8 +926,13 @@ struct PhraseLibraryView: View {
             signedIn: !guest,
             billing: app.billingStatus,
             billingLoadFailed: app.billingStatusLoadFailed,
-            region: app.offerRegion
+            region: app.offerRegion,
+            locale: app.locale
         )
+    }
+
+    private var isRegionLanguageUnavailable: Bool {
+        SalesPlan.isRegionLanguageUnavailable(region: app.offerRegion, locale: app.locale)
     }
 
     private func recheckAccess() {
@@ -935,6 +949,9 @@ struct PhraseLibraryView: View {
     }
 
     private var offerText: String {
+        if isRegionLanguageUnavailable {
+            return L10n.t("library.unavailableInRegionLanguage", locale: app.locale, namespace: "game")
+        }
         switch app.offerRegion {
         case .japan:
             return ja ? "レッスンの月額プランで練習できます。" : "Practice with a monthly Lesson plan."

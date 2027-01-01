@@ -82,7 +82,7 @@ final class StoreManager: ObservableObject {
                 monthlyProduct = products.first { $0.id == Config.iapProductID }
                 coachingProduct = products.first { $0.id == Config.iapCoachingProductID }
                 yearlyProduct = products.first { $0.id == Config.iapYearlyProductID }
-                if monthlyProduct == nil && coachingProduct == nil {
+                if monthlyProduct == nil && yearlyProduct == nil && coachingProduct == nil {
                     productFetchFailure = .noProducts
                 } else {
                     productFetchFailure = nil
@@ -113,7 +113,17 @@ final class StoreManager: ObservableObject {
         _ = await checkCurrentEntitlements()
     }
 
-    func purchase(_ product: Product) async throws {
+    /// 商品IDから取得済みの Product を引く
+    func product(for id: String) -> Product? {
+        switch id {
+        case Config.iapProductID: return monthlyProduct
+        case Config.iapYearlyProductID: return yearlyProduct
+        case Config.iapCoachingProductID: return coachingProduct
+        default: return nil
+        }
+    }
+
+    func purchase(_ product: Product, locale: AppLocale = Config.appLocale) async throws {
         guard let userId = currentUserId else {
             throw StoreError.notSignedIn
         }
@@ -122,7 +132,7 @@ final class StoreManager: ObservableObject {
 
         do {
             let region = PhraseOfferRegion.fromStorefront(await Storefront.current?.countryCode)
-            guard SalesPlan.productID(for: region) == product.id else {
+            guard SalesPlan.productIDs(for: region, locale: locale).contains(product.id) else {
                 throw StoreError.notSoldInRegion
             }
             let result = try await product.purchase(options: [.appAccountToken(userId)])
@@ -188,8 +198,8 @@ final class StoreManager: ObservableObject {
     private func productPriority(_ productID: String) -> Int {
         switch productID {
         case Config.iapCoachingProductID: return 3
-        case Config.iapProductID: return 2
-        case Config.iapYearlyProductID: return 1
+        case Config.iapYearlyProductID: return 2
+        case Config.iapProductID: return 1
         default: return 0
         }
     }

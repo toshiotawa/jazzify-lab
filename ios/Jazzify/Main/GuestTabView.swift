@@ -3,7 +3,8 @@ import StoreKit
 
 struct GuestTabView: View {
     @EnvironmentObject var appState: AppState
-    @State private var selectedTab: GuestTab = .library
+    /// ゲストは地域・言語にかかわらず常に Library が既定タブ（ログイン済み JP+ja の Lesson ホームは MainTabView 側）。
+    @State private var selectedTab: GuestTab = PhraseShell.defaultGuestTab(region: .unknown, locale: .ja)
 
     private var locale: AppLocale { appState.locale }
     private var showsLessonTab: Bool {

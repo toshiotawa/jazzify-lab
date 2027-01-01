@@ -75,7 +75,9 @@ struct RootView: View {
             default: break
             }
         }
-        .fullScreenCover(item: $appState.phraseEntry) { entry in
+        .fullScreenCover(item: $appState.phraseEntry, onDismiss: {
+            appState.consumePendingLessonTabAfterPhraseDismiss()
+        }) { entry in
             PhraseLibraryView(entry: entry)
         }
         .onChange(of: appState.appUpdateNotice) { notice in

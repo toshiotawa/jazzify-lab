@@ -130,6 +130,15 @@ struct CoachingTrialDayView: View {
 
     private var inputStep: some View {
         VStack(alignment: .leading, spacing: 14) {
+            Button {
+                showInput = false
+            } label: {
+                Label(L10n.t("common.back", locale: locale), systemImage: "chevron.left")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Color(hex: "ddd6fe"))
+            }
+            .buttonStyle(.plain)
+
             Text(L10n.t("trial.inputTitle", locale: locale, namespace: "coaching"))
                 .font(.headline)
                 .foregroundStyle(.white)
@@ -201,20 +210,28 @@ struct CoachingTrialDayView: View {
     }
 
     private func persistCompleted() async {
-        guard let userId = appState.profile?.id else { return }
+        // ネットワーク保存を待たずに完了状態を即時反映する
+        completed = true
+        guard let userId = appState.profile?.id else {
+            CoachingTrialGuestStore.markCompleted()
+            return
+        }
+        // onClose 契機の loadProgress が未完了のまま完了状態を上書きしないよう、先にローカル保留を記録する
+        CoachingTrialPendingStore.remember(userId: userId, event: .completed)
         do {
             _ = try await CoachingTrial.persistEvent(userId: userId, event: .completed)
         } catch {
             /* persistEvent already stored the pending completion */
         }
-        completed = true
     }
 
     private func loadProgress() async {
         guard let userId = appState.profile?.id else {
+            completed = CoachingTrialGuestStore.isCompleted()
             loaded = true
             return
         }
+        CoachingTrialGuestStore.migrateGuestCompletionToPendingIfNeeded(userId: userId)
         let loadedProgress = await CoachingTrial.loadProgress(userId: userId)
         completed = loadedProgress.progress.completedAt != nil
         loaded = true

@@ -536,6 +536,7 @@
   "library.practice": "연습하기",
   "library.rank": "랭크",
   "library.previewCaption": "프레이즈 {{id}} · C · 160 BPM",
+  "library.unavailableInRegionLanguage": "현재 지역 및 언어에서는 이 플랜을 이용할 수 없습니다.",
   "library.viewPlans": "플랜 보기",
   "library.recheck": "이용 권한 다시 확인",
   "library.remaining": "나머지 11키 연주",

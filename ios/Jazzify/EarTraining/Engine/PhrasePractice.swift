@@ -283,14 +283,52 @@ enum PhraseOfferRegion: Equatable {
     }
 }
 
-/// 新規販売の対象。日本はレッスンのみ、海外はライブラリのみ。国が不明なら販売しない。
+/// 新規販売の対象。日本（日本語UIのみ）はレッスン、海外はライブラリ（年額・月額）。
+/// 国が不明、または日本ストア×非日本語UIの場合は新規販売しない。
 enum SalesPlan {
-    static func productID(for region: PhraseOfferRegion) -> String? {
+    /// 新規販売する商品ID（表示順。先頭が既定選択）。
+    static func productIDs(for region: PhraseOfferRegion, locale: AppLocale) -> [String] {
         switch region {
-        case .japan: return Config.iapCoachingProductID
-        case .overseas: return Config.iapProductID
-        case .unknown: return nil
+        case .japan:
+            return locale == .ja ? [Config.iapCoachingProductID] : []
+        case .overseas:
+            return [Config.iapYearlyProductID, Config.iapProductID]
+        case .unknown:
+            return []
         }
+    }
+
+    static func defaultProductID(for region: PhraseOfferRegion, locale: AppLocale) -> String? {
+        productIDs(for: region, locale: locale).first
+    }
+
+    /// 日本ストアで日本語以外のUI: 購入導線を一切出さない。
+    static func isRegionLanguageUnavailable(region: PhraseOfferRegion, locale: AppLocale) -> Bool {
+        region == .japan && locale != .ja
+    }
+
+    /// 年額プランの月額×12 に対する割引率（%）。割引がない・算出不能なら nil。
+    static func yearlyDiscountPercent(monthlyPrice: Decimal, yearlyPrice: Decimal) -> Int? {
+        let annualAtMonthly = monthlyPrice * 12
+        guard monthlyPrice > 0, yearlyPrice > 0, yearlyPrice < annualAtMonthly else { return nil }
+        let ratio = (annualAtMonthly - yearlyPrice) / annualAtMonthly * 100
+        let rounded = NSDecimalNumber(decimal: ratio)
+            .rounding(accordingToBehavior: NSDecimalNumberHandler(
+                roundingMode: .plain,
+                scale: 0,
+                raiseOnExactness: false,
+                raiseOnOverflow: false,
+                raiseOnUnderflow: false,
+                raiseOnDivideByZero: false
+            ))
+            .intValue
+        return rounded > 0 ? rounded : nil
+    }
+
+    /// 年額プランの月あたり換算価格。
+    static func yearlyMonthlyEquivalentPrice(yearlyPrice: Decimal) -> Decimal? {
+        guard yearlyPrice > 0 else { return nil }
+        return yearlyPrice / 12
     }
 
     /// ライブラリ画面から購入画面へ案内してよいか（ログイン済み・契約なし・販売地域が確定済み）。
@@ -298,9 +336,12 @@ enum SalesPlan {
         signedIn: Bool,
         billing: BillingStatusResponse?,
         billingLoadFailed: Bool,
-        region: PhraseOfferRegion
+        region: PhraseOfferRegion,
+        locale: AppLocale
     ) -> Bool {
-        guard signedIn, !billingLoadFailed, region != .unknown, let billing else { return false }
+        guard signedIn, !billingLoadFailed, !productIDs(for: region, locale: locale).isEmpty, let billing else {
+            return false
+        }
         let hasNoLesson = billing.coachingSubscription.map { $0.entitlementState == .expired } ?? true
         return billing.canShowIAP && billing.entitlementState == .expired && hasNoLesson
     }
@@ -311,6 +352,12 @@ enum GuestTab: Hashable {
 }
 
 enum PhraseShell {
+    /// ゲストの既定タブは地域・言語にかかわらず常に Library。
+    /// （ログイン済みの日本×日本語は `prefersLessonHome` により Lesson ホームを維持する）
+    static func defaultGuestTab(region: PhraseOfferRegion, locale: AppLocale) -> GuestTab {
+        .library
+    }
+
     static func showsLessonIntro(region: PhraseOfferRegion, locale: AppLocale) -> Bool {
         region == .japan && locale == .ja
     }
