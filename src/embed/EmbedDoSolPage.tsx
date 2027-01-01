@@ -280,7 +280,8 @@ const EmbedDoSolPage: React.FC = () => {
     }
     let cancelled = false;
     setPestoPrepareState('loading');
-    void PitchInputController.prepareSharedPestoWorker()
+    // マイクテスト・演奏・「もう一度」は同じ課題なので、このページでは Worker を使い回す。
+    void PitchInputController.prepareSharedPestoWorker({ keepAlive: true })
       .then(() => {
         if (!cancelled) {
           setPestoPrepareState('ready');
