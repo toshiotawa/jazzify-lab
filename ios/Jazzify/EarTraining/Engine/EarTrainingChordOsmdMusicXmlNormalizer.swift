@@ -12,6 +12,7 @@ struct ChordOsmdMusicXmlAttack: Equatable, Sendable {
     let partIndex: Int?
     /// 段ごとの Swing 判定に使う `<staff>`（1 = 右手 / 2 = 左手）。
     let staff: Int?
+    let voice: Int?
 
     init(
         measureNumber: Int,
@@ -19,7 +20,8 @@ struct ChordOsmdMusicXmlAttack: Equatable, Sendable {
         midis: [Int],
         spellings: [String] = [],
         partIndex: Int? = nil,
-        staff: Int? = nil
+        staff: Int? = nil,
+        voice: Int? = nil
     ) {
         self.measureNumber = measureNumber
         self.beatStartInMeasure = beatStartInMeasure
@@ -27,6 +29,7 @@ struct ChordOsmdMusicXmlAttack: Equatable, Sendable {
         self.spellings = spellings
         self.partIndex = partIndex
         self.staff = staff
+        self.voice = voice
     }
 }
 
@@ -1289,7 +1292,8 @@ enum EarTrainingChordOsmdMusicXmlNormalizer {
                                 midis: clusterMidis,
                                 spellings: clusterSpellings,
                                 partIndex: group.partIndex,
-                                staff: attackStaffNumber(from: child)
+                                staff: attackStaffNumber(from: child),
+                                voice: noteVoice
                             )
                         )
                     }

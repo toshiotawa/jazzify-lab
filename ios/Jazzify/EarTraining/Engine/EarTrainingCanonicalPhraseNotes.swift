@@ -50,6 +50,7 @@ enum EarTrainingCanonicalPhraseNotes {
         let midiCounts: [Int: Int]
         let noteSpellings: [String]
         let orderIndex: Int
+        let scoreAttack: ChordOsmdMusicXmlAttack?
     }
 
     private struct ResolvedAttackTiming {
@@ -252,7 +253,8 @@ enum EarTrainingCanonicalPhraseNotes {
                     measureNumber: measureNumber,
                     midiCounts: midiCounts,
                     noteSpellings: noteSpellings,
-                    orderIndex: orderIndex
+                    orderIndex: orderIndex,
+                    scoreAttack: attack
                 )
             )
             orderIndex += 1

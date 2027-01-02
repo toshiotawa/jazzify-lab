@@ -299,6 +299,7 @@
 		840486D76B7D7EBC99B2A623 /* DefenseSeparateTracksTransportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E3D2785B2FB9AB82B27FC5B /* DefenseSeparateTracksTransportTests.swift */; };
 		851461A09643A3CDCBA20047 /* NWListenerResumeGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B1941B732F808A886223F7F /* NWListenerResumeGuard.swift */; };
 		85622A3EFFF24B52B3D6D249 /* DefenseVoicingKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25290FA174EC77D51A6DD958 /* DefenseVoicingKeys.swift */; };
+		EC3112ED91B24F15A0CD0FAB /* osmdBattleFeedback.js in Resources */ = {isa = PBXBuildFile; fileRef = EC3112ED91B24F15A0CD0FAC /* osmdBattleFeedback.js */; };
 		85D0439DB5E126DA53B72937 /* stage_cards_collection in Resources */ = {isa = PBXBuildFile; fileRef = 3E9AD285E094C9BFC9BB6FAD /* stage_cards_collection */; };
 		D1050000000000000000B002 /* PhraseLibraryBundle in Resources */ = {isa = PBXBuildFile; fileRef = D1050000000000000000A002 /* PhraseLibraryBundle */; };
 		869BE1E60A0D21977667B064 /* EarTrainingOsmdCameraEffectPreferencesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFA8DA3D5BFD1A94646DBCC5 /* EarTrainingOsmdCameraEffectPreferencesTests.swift */; };
@@ -717,6 +718,7 @@
 		3DD183119AF389C09D3989F5 /* DefenseDescentMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseDescentMapView.swift; sourceTree = "<group>"; };
 		3E3D2785B2FB9AB82B27FC5B /* DefenseSeparateTracksTransportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseSeparateTracksTransportTests.swift; sourceTree = "<group>"; };
 		3E55DE62A334F6CFC0698D44 /* PianoKeyboardScrollGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PianoKeyboardScrollGeometryTests.swift; sourceTree = "<group>"; };
+		EC3112ED91B24F15A0CD0FAC /* osmdBattleFeedback.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = osmdBattleFeedback.js; path = ../src/utils/osmdBattleFeedback.js; sourceTree = SOURCE_ROOT; };
 		3E9AD285E094C9BFC9BB6FAD /* stage_cards_collection */ = {isa = PBXFileReference; lastKnownFileType = folder; name = stage_cards_collection; path = ../public/stage_cards_collection; sourceTree = SOURCE_ROOT; };
 		D1050000000000000000A002 /* PhraseLibraryBundle */ = {isa = PBXFileReference; lastKnownFileType = folder; path = PhraseLibraryBundle; sourceTree = "<group>"; };
 		3F025416B60CF0EC0AB90A07 /* EarTrainingPhrasePairEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarTrainingPhrasePairEngine.swift; sourceTree = "<group>"; };
@@ -1294,6 +1296,7 @@
 				C4597BA44DE6EE983E1A592B /* Packages */,
 				C0B55844D4657EEF81C27755 /* Locales */,
 				E7F9FA11F886BA2DABBCF0E5 /* pitchplease */,
+				EC3112ED91B24F15A0CD0FAC /* osmdBattleFeedback.js */,
 				3E9AD285E094C9BFC9BB6FAD /* stage_cards_collection */,
 				D3C90A55DC4CE468656D6ABD /* Products */,
 			);
@@ -2483,6 +2486,7 @@
 				8202A279186FC16229823B77 /* onboarding-v1.script.json in Resources */,
 				A02B7FA33A6373172BB2390A /* opensheetmusicdisplay.min.js in Resources */,
 				D422D43731327DE00CEEAA1B /* pitchplease in Resources */,
+				EC3112ED91B24F15A0CD0FAB /* osmdBattleFeedback.js in Resources */,
 				85D0439DB5E126DA53B72937 /* stage_cards_collection in Resources */,
 				D1050000000000000000B002 /* PhraseLibraryBundle in Resources */,
 				21C0CE25572CEA2B2F06ADC3 /* クエスト完了.mp3 in Resources */,

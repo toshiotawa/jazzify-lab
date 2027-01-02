@@ -65,6 +65,33 @@ final class EarTrainingChordOSMDBattleRhythmTargetsTests: XCTestCase {
         XCTAssertEqual(drafts[1].label, "D/F#")
     }
 
+    func testFeedbackUsesSourceStaffAndBeatAfterTimingAndPitchChanges() {
+        let xml = """
+        <score-partwise><part id="P1"><measure number="1">
+          <attributes><divisions>2</divisions><staves>2</staves></attributes>
+          <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><staff>1</staff></note>
+          <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>4</voice><staff>1</staff></note>
+          <backup><duration>2</duration></backup>
+          <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice><staff>2</staff></note>
+        </measure></part></score-partwise>
+        """
+        let phrase = EarTrainingCanonicalPhraseNotes.build(.init(
+            musicXmlText: xml, midiData: nil, midiNotes: nil, bpm: 120, beatsPerMeasure: 4,
+            isSwing: true, transposeOffset: 2, audioAnchorMs: 30
+        ))
+        let targets = EarTrainingCanonicalPhraseNotes.toOsmdRhythmTargets(
+            notes: phrase.notes, chords: [], attacks: phrase.attacks, transposeOffset: 2
+        )
+        XCTAssertEqual(targets.count, 2)
+        XCTAssertEqual(targets.compactMap { $0.scoreAttack?.staff }, [1, 2])
+        XCTAssertEqual(targets.compactMap { $0.scoreAttack?.voice }, [1, 2])
+        XCTAssertEqual(targets.compactMap { $0.scoreAttack?.beatStartInMeasure }, [1, 1])
+        for target in targets {
+            XCTAssertEqual(target.midiCounts, [62: 1])
+            XCTAssertEqual(target.targetTimeSec, 0.03, accuracy: 0.00001)
+        }
+    }
+
     func testParryPreciseRingOnSuccessRegardlessOfTimingOffset() {
         XCTAssertTrue(EarTrainingChordOSMDBattleController.parryPreciseRingOnSuccess)
     }

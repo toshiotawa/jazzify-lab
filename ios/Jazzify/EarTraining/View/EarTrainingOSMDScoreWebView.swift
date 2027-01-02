@@ -318,6 +318,17 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
         static let osmd = Logger(subsystem: subsystem, category: "EarTrainingOSMDScoreWebView")
     }
 
+    struct FeedbackTarget: Encodable {
+        let id: String
+        let measureNumber: Int
+        let beatStartInMeasure: Double
+        let partIndex: Int
+        let staff: Int
+        let count: Int
+        let voice: Int?
+        let completed: Bool
+    }
+
     final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         private let scrollLayout: EarTrainingOsmdScrollLayout
         private var countInDurationSec: Double = 0
@@ -375,6 +386,49 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
         var battleSlotOrder: [Int] = []
         var multiStaffScoreSlots: Set<Int> = []
         var onBattleScoreState: ((Int, BattleScoreState) -> Void)?
+
+        private var activeBattleGeneration: Int?
+        private var feedbackEpoch: Int?
+
+        func bindScoreFeedback(run: Int, slot: Int, epoch: Int, targets: () -> [FeedbackTarget]) {
+            guard let webView, !isTornDown, activeBattleGeneration == renderGeneration,
+                  pendingRenderKey == run, battleSlotOrder.first == slot, feedbackEpoch != epoch,
+                  let data = try? JSONEncoder().encode(targets()) else { return }
+            feedbackEpoch = epoch
+            let json = String(decoding: data, as: UTF8.self)
+            webView.evaluateJavaScript(
+                "void window.JazzifyOSMD.bindFeedback(\(run),\(slot),\(renderGeneration),\(epoch),\(json))"
+            )
+        }
+
+        func hitScoreNote(epoch: Int, index: Int) {
+            guard feedbackEpoch == epoch else { return }
+            webView?.evaluateJavaScript("void window.JazzifyOSMD.hitFeedback(\(renderGeneration),\(epoch),'\(index)')")
+        }
+
+        func pulseScoreNotes(epoch: Int, indices: Range<Int>, durationMs: Int, pending: (Int) -> Bool) {
+            guard feedbackEpoch == epoch, durationMs > 0, !UIAccessibility.isReduceMotionEnabled else { return }
+            var ids = ""
+            for index in indices where pending(index) {
+                if !ids.isEmpty { ids += "," }
+                ids += "'\(index)'"
+            }
+            guard !ids.isEmpty else { return }
+            webView?.evaluateJavaScript(
+                "void window.JazzifyOSMD.pulseFeedback(\(renderGeneration),\(epoch),[\(ids)],\(durationMs))"
+            )
+        }
+
+        func stopScorePulses() {
+            guard let feedbackEpoch else { return }
+            webView?.evaluateJavaScript("void window.JazzifyOSMD.stopFeedback(\(feedbackEpoch))")
+        }
+
+        func resetScoreFeedback() {
+            guard let feedbackEpoch else { return }
+            self.feedbackEpoch = nil
+            webView?.evaluateJavaScript("void window.JazzifyOSMD.resetFeedback(\(feedbackEpoch))")
+        }
 
         /// 未変更の XML は JS に再転送しない。先読み追加では再生位置をリセットしない。
         private func updateBattleSlots() {
@@ -827,6 +881,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
         }
 
         func tearDown() {
+            resetScoreFeedback()
             if let enharmonicDisplayObserver {
                 NotificationCenter.default.removeObserver(enharmonicDisplayObserver)
                 self.enharmonicDisplayObserver = nil
@@ -1030,6 +1085,8 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             case "battleActive", "battleWindowReady", "battleFailed":
                 guard Int(detail) == renderGeneration, let key = pendingRenderKey else { return }
                 if type == "battleActive" {
+                    activeBattleGeneration = renderGeneration
+                    feedbackEpoch = nil
                     resyncOverlayAfterRender()
                     flushPendingMeasureUpdatesIfReady()
                     onBattleScoreState?(key, .active)
@@ -1872,6 +1929,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
         }
       </style>
       <script src="opensheetmusicdisplay.min.js"></script>
+      <script src="osmdBattleFeedback.js"></script>
     </head>
     <body>
       <div id="viewport">
@@ -2909,6 +2967,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
           }
 
           function disposeScoreSlots() {
+            resetFeedback();
             persistGlobalsToActiveSlot();
             const keys = Object.keys(slotsBySemitone);
             for (let i = 0; i < keys.length; i += 1) {
@@ -2976,6 +3035,52 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
           let battleGeneration = 0;
           let activeBattleRun = null;
 
+          let feedback = null;
+
+          function resetFeedback(epoch) {
+            if (!feedback || (epoch !== undefined && feedback.epoch !== epoch)) return;
+            feedback.binding.reset();
+            feedback = null;
+          }
+
+          function stopFeedback(epoch) {
+            if (feedback && feedback.epoch === epoch) feedback.binding.stop();
+          }
+
+          function bindFeedback(run, key, generation, epoch, targets) {
+            const slot = slotsBySemitone[key];
+            if (generation !== battleGeneration || run !== activeBattleRun || key !== activeSemitone ||
+                !slot || !slot.ready || score !== slot.root || !window.createOsmdBattleFeedback) return;
+            if (!feedback || feedback.epoch !== epoch || feedback.slot !== slot) {
+              resetFeedback();
+              const binding = window.createOsmdBattleFeedback(slot.osmd);
+              binding.bind(targets);
+              feedback = { binding, slot, epoch };
+            }
+            for (const target of targets) {
+              if (target.completed) feedback.binding.hit(target.id);
+            }
+          }
+
+          function currentFeedback(generation, epoch) {
+            return generation === battleGeneration && feedback && feedback.epoch === epoch &&
+              feedback.slot === slotsBySemitone[activeSemitone] && feedback.slot.ready &&
+              feedback.slot.root === score;
+          }
+
+          function hitFeedback(generation, epoch, id) {
+            if (currentFeedback(generation, epoch)) feedback.binding.hit(id);
+          }
+
+          function pulseFeedback(generation, epoch, ids, durationMs) {
+            if (!currentFeedback(generation, epoch) || document.hidden) return;
+            for (const id of ids) feedback.binding.pulse(id, durationMs);
+          }
+
+          document.addEventListener('visibilitychange', function () {
+            if (document.hidden && feedback) feedback.binding.stop();
+          });
+
           function syncBattleSlots(order, changes, zooms, run, generation) {
             battleGeneration = generation;
             const current = order[0];
@@ -2991,6 +3096,9 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
                 slot.zoom = zoom;
                 slot.ready = false;
               }
+            }
+            if (activeBattleRun !== run || activeSemitone !== current || !slotsBySemitone[current].ready) {
+              resetFeedback();
             }
             const activate = () => {
               if (activeBattleRun !== run || activeSemitone !== current || score !== slotsBySemitone[current].root) {
@@ -3589,6 +3697,7 @@ struct EarTrainingOSMDScoreWebView: UIViewRepresentable {
             renderMusicXML,
             prepareScoreSlot,
             syncBattleSlots,
+            bindFeedback, hitFeedback, pulseFeedback, stopFeedback, resetFeedback,
             setActiveScoreSlot,
             disposeScoreSlots,
             setDrawMeasureNumbers,

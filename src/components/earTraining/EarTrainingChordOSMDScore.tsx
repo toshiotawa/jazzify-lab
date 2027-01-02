@@ -10,6 +10,9 @@ import React, {
   useState,
 } from 'react';
 import { OpenSheetMusicDisplay, type IOSMDOptions } from 'opensheetmusicdisplay';
+import '@/utils/osmdBattleFeedback.js';
+import type { OsmdBattleFeedback } from '@/utils/osmdBattleFeedback.js';
+import type { OsmdFeedbackRun } from '@/utils/osmdFeedbackRun';
 import { cn } from '@/utils/cn';
 import { useGameStore } from '@/stores/gameStore';
 import type { AppLocale } from '@/i18n/locales';
@@ -63,6 +66,7 @@ import {
 } from '@/utils/osmdRenderCommit';
 
 interface EarTrainingChordOSMDScoreProps {
+  feedbackRun?: OsmdFeedbackRun | null;
   musicXmlText: string | null;
   activeMeasureNumber: number;
   /** 小節内プレイヘッドが左→右へ流れる時間（秒）。BPM × 拍子から算出。 */
@@ -118,6 +122,7 @@ export interface OsmdPlayheadSyncParams {
 }
 
 export interface EarTrainingChordOSMDScoreHandle {
+  hit: (run: OsmdFeedbackRun, id: string) => void;
   syncPlayhead: (params: OsmdPlayheadSyncParams) => void;
 }
 
@@ -277,6 +282,7 @@ const applyOsmdMeasureNumberRules = (osmd: OpenSheetMusicDisplay): void => {
 
 const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandle, EarTrainingChordOSMDScoreProps>(
   function EarTrainingChordOSMDScore({
+  feedbackRun,
   musicXmlText,
   activeMeasureNumber,
   measureDurationSec,
@@ -315,6 +321,8 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
   const measureHighlightRef = useRef<HTMLDivElement | null>(null);
   const measurePlayheadRef = useRef<HTMLDivElement | null>(null);
   const playheadTransitionRafRef = useRef<number | null>(null);
+  const activeRunRef = useRef<OsmdFeedbackRun | null>(null);
+  const feedbackRef = useRef<OsmdBattleFeedback | null>(null);
   const osmdRef = useRef<OpenSheetMusicDisplay | null>(null);
   const renderGenerationRef = useRef(0);
   const [layout, setLayout] = useState<OsmdLayout>(EMPTY_LAYOUT);
@@ -483,7 +491,20 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
     });
   }, [countInDurationSec, hidden, measureDurationSec, musicXmlText, scrollActive, scrollLayout, useImperativePlayhead]);
 
+  useLayoutEffect(() => {
+    if (hidden || !feedbackRun) return;
+    activeRunRef.current = feedbackRun;
+    feedbackRun.attach(feedbackRef.current);
+    return () => {
+      feedbackRun.attach(null);
+      activeRunRef.current = null;
+    };
+  }, [feedbackRun, hidden]);
+
   useImperativeHandle(ref, () => ({
+    hit: (run: OsmdFeedbackRun, id: string): void => {
+      if (activeRunRef.current === run) run.hit(id);
+    },
     syncPlayhead: (params: OsmdPlayheadSyncParams): void => {
       resetManualScroll();
       pendingPlayheadSyncRef.current = params;
@@ -763,6 +784,8 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
       installEarTrainingOsmdWordsLayout(osmd);
       scoreContent.style.transform = 'translate3d(0, 0, 0) scale(1)';
       osmd.render();
+      feedbackRef.current = window.createOsmdBattleFeedback(osmd);
+      activeRunRef.current?.attach(feedbackRef.current);
       scorePainted = score.querySelector('svg, canvas') !== null;
       await waitNextPaint();
       if (!isCurrent()) {
@@ -900,6 +923,8 @@ const EarTrainingChordOSMDScore = memo(forwardRef<EarTrainingChordOSMDScoreHandl
     return () => {
       renderGenerationRef.current += 1;
       if (musicXmlText) onRenderState?.(renderKeyValue, musicXmlText, 'loading');
+      activeRunRef.current?.attach(null);
+      feedbackRef.current = null;
       osmdRef.current?.clear();
       osmdRef.current = null;
     };
