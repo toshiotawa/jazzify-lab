@@ -44,40 +44,46 @@ it.each(['/main/dashboard', '/login', '/main/play/training'])('reloads only acro
   }
 });
 
-it('keeps speaker echo cancellation when the same microphone list is announced again', async () => {
+it('defaults speaker echo cancellation on for a mic and speaker route', async () => {
   const mediaDevices = new EventTarget() as EventTarget & {
-    enumerateDevices: () => Promise<Array<{ kind: string; deviceId: string }>>;
+    enumerateDevices: () => Promise<Array<{ kind: string; deviceId: string; label: string }>>;
   };
-  mediaDevices.enumerateDevices = async () => [{ kind: 'audioinput', deviceId: 'built-in' }];
+  mediaDevices.enumerateDevices = async () => [
+    { kind: 'audioinput', deviceId: 'built-in', label: 'iPhone Microphone' },
+    { kind: 'audiooutput', deviceId: 'default', label: 'Speaker' },
+  ];
   vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { mediaDevices }));
   useGameStore.getState().resetSettings();
   useGameStore.getState().updateSettings({ inputMethod: 'voice' });
-  useGameStore.getState().setVoiceEchoCancellation(true);
   const view = render(<MemoryRouter initialEntries={['/main/dashboard']}><App /></MemoryRouter>);
   await act(async () => { await Promise.resolve(); });
   expect(useGameStore.getState().voiceEchoCancellation).toBe(true);
+  useGameStore.getState().setVoiceEchoCancellation(false);
   await act(async () => {
     mediaDevices.dispatchEvent(new Event('devicechange'));
     await Promise.resolve();
   });
-  expect(useGameStore.getState().voiceEchoCancellation).toBe(true);
+  expect(useGameStore.getState().voiceEchoCancellation).toBe(false);
   view.unmount();
   useGameStore.getState().resetSettings();
 });
 
-it('turns speaker echo cancellation off when the microphone list changes', async () => {
+it('turns speaker echo cancellation off when the output becomes headphones', async () => {
   const mediaDevices = new EventTarget() as EventTarget & {
-    enumerateDevices: () => Promise<Array<{ kind: string; deviceId: string }>>;
+    enumerateDevices: () => Promise<Array<{ kind: string; deviceId: string; label: string }>>;
   };
-  let ids = ['built-in'];
-  mediaDevices.enumerateDevices = async () => ids.map((deviceId) => ({ kind: 'audioinput', deviceId }));
+  let outputLabel = 'Speaker';
+  mediaDevices.enumerateDevices = async () => [
+    { kind: 'audioinput', deviceId: 'built-in', label: 'iPhone Microphone' },
+    { kind: 'audiooutput', deviceId: 'default', label: outputLabel },
+  ];
   vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { mediaDevices }));
   useGameStore.getState().resetSettings();
   useGameStore.getState().updateSettings({ inputMethod: 'voice' });
-  useGameStore.getState().setVoiceEchoCancellation(true);
   const view = render(<MemoryRouter initialEntries={['/main/dashboard']}><App /></MemoryRouter>);
   await act(async () => { await Promise.resolve(); });
-  ids = ['built-in', 'headset'];
+  expect(useGameStore.getState().voiceEchoCancellation).toBe(true);
+  outputLabel = 'Headphones';
   await act(async () => {
     mediaDevices.dispatchEvent(new Event('devicechange'));
     await Promise.resolve();

@@ -206,6 +206,7 @@ export const useNoteInputSession = (
         const poly = polyRef.current ?? new GameVoiceInput();
         polyRef.current = poly;
         activeVoiceKeyRef.current = voiceKey;
+        updateVoiceInputRuntimeStatus({ noteHeard: false });
         poly.setLowRegister(lowRegister);
         poly.setExpectedPitchCandidates(expectedPitchCandidatesRef.current);
         const ok = await poly.connect({

@@ -40,6 +40,11 @@ import {
   type NotationInstrumentId,
 } from '@/utils/notationInstrument';
 import { isVoiceMicrophoneSupported } from '@/utils/pitchInput/voiceMicrophoneSupport';
+import {
+  readVoiceRouteDevices,
+  resolveMicSpeakerEchoDefault,
+  voiceRouteSnapshot,
+} from '@/utils/pitchInput/voiceEchoCancellationDefault';
 import type { GameVoiceInput } from '@/utils/pitchInput/gameVoiceInput';
 import { resolvePolyOnsetInstrumentFamily } from '@/utils/pitchInput/polyOnsetInstrumentFamily';
 import { PitchInputController } from '@/utils/PitchInputController';
@@ -101,6 +106,7 @@ const EmbedDoSolPage: React.FC = () => {
   const [pestoPrepareState, setPestoPrepareState] = useState<PestoPrepareState>('loading');
   const [pestoPrepareAttempt, setPestoPrepareAttempt] = useState(0);
   const [audioDeviceId, setAudioDeviceId] = useState('default');
+  const [echoCancellation, setEchoCancellation] = useState(true);
   const [voiceSensitivity, setVoiceSensitivity] = useState(3);
   const [detectedConcertMidi, setDetectedConcertMidi] = useState<number | null>(null);
   const [scorePercent, setScorePercent] = useState(0);
@@ -113,6 +119,7 @@ const EmbedDoSolPage: React.FC = () => {
   const retainVoiceStreamRef = useRef(false);
   const micTestPhaseRef = useRef<MicTestPhase>('idle');
   const previousAudioDeviceRef = useRef(audioDeviceId);
+  const previousEchoRef = useRef(echoCancellation);
   const startMicCheckRef = useRef<() => Promise<void>>(async () => undefined);
   micTestPhaseRef.current = micTestPhase;
 
@@ -240,7 +247,7 @@ const EmbedDoSolPage: React.FC = () => {
         setMicTestPhase('error');
         setMicStatus(copy.micFailed);
       },
-    }, deviceId, 1, voiceSensitivity, 'single');
+    }, deviceId, 1, voiceSensitivity, 'single', echoCancellation);
     if (micGenerationRef.current !== generation) {
       return;
     }
@@ -254,6 +261,7 @@ const EmbedDoSolPage: React.FC = () => {
     }
   }, [
     audioDeviceId,
+    echoCancellation,
     copy.micConnecting,
     copy.micFailed,
     copy.micHeard,
@@ -297,6 +305,41 @@ const EmbedDoSolPage: React.FC = () => {
   }, [inputMethod, pestoPrepareAttempt]);
 
   useEffect(() => {
+    if (inputMethod !== 'voice') {
+      return undefined;
+    }
+    const mediaDevices = navigator.mediaDevices;
+    let cancelled = false;
+    let baselineSnapshot: string | null = null;
+    const applyDefault = async (onlyWhenRouteChanges: boolean): Promise<void> => {
+      const devices = await readVoiceRouteDevices();
+      if (cancelled) {
+        return;
+      }
+      const snapshot = voiceRouteSnapshot(devices);
+      if (onlyWhenRouteChanges && baselineSnapshot !== null && snapshot === baselineSnapshot) {
+        return;
+      }
+      baselineSnapshot = snapshot;
+      setEchoCancellation(resolveMicSpeakerEchoDefault(devices, audioDeviceId, 'default'));
+    };
+    void applyDefault(false);
+    if (!mediaDevices) {
+      return () => {
+        cancelled = true;
+      };
+    }
+    const handleDeviceChange = () => {
+      void applyDefault(true);
+    };
+    mediaDevices.addEventListener('devicechange', handleDeviceChange);
+    return () => {
+      cancelled = true;
+      mediaDevices.removeEventListener('devicechange', handleDeviceChange);
+    };
+  }, [audioDeviceId, inputMethod]);
+
+  useEffect(() => {
     if (previousAudioDeviceRef.current === audioDeviceId) {
       return;
     }
@@ -307,6 +350,18 @@ const EmbedDoSolPage: React.FC = () => {
     setMicReady(false);
     void startMicCheckRef.current();
   }, [audioDeviceId]);
+
+  useEffect(() => {
+    if (previousEchoRef.current === echoCancellation) {
+      return;
+    }
+    previousEchoRef.current = echoCancellation;
+    if (micTestPhaseRef.current === 'idle') {
+      return;
+    }
+    setMicReady(false);
+    void startMicCheckRef.current();
+  }, [echoCancellation]);
 
   useEffect(() => {
     if (phase !== 'setup' || inputMethod !== 'midi' || !midiDeviceId || !midiSupported) {
@@ -433,6 +488,7 @@ const EmbedDoSolPage: React.FC = () => {
         voiceSensitivity,
         voiceAudioDeviceId: audioDeviceId,
         voiceInputChannel: 1,
+        voiceEchoCancellation: echoCancellation,
         voiceRecognitionMode: 'single',
         voiceLowRegister: isLowRegisterNotationInstrument(instrumentId),
         shouldRetainVoiceStream: () => retainVoiceStreamRef.current,
@@ -440,6 +496,7 @@ const EmbedDoSolPage: React.FC = () => {
     }),
     [
       audioDeviceId,
+      echoCancellation,
       handleSceneComplete,
       inputMethod,
       instrumentId,
@@ -643,6 +700,18 @@ const EmbedDoSolPage: React.FC = () => {
               value={voiceSensitivity}
               onChange={setVoiceSensitivity}
             />
+            <label className="flex min-h-11 items-center gap-2 text-left text-sm text-slate-200">
+              <input
+                type="checkbox"
+                className="h-5 w-5"
+                checked={echoCancellation}
+                onChange={(event) => {
+                  setEchoCancellation(event.target.checked);
+                }}
+              />
+              <span>{tCommon('voice.echoCancelLabel')}</span>
+            </label>
+            <p className="text-left text-xs text-slate-400">{tCommon('voice.echoCancelHint')}</p>
             {micTestPhase === 'done' ? (
               <div className="rounded-xl border border-emerald-500/60 bg-emerald-950/40 px-4 py-3 text-center">
                 <p className="text-sm font-bold text-emerald-200">{copy.micHeard}</p>

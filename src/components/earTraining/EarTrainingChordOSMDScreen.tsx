@@ -7,6 +7,7 @@ import { useOsmdPhraseWindow } from './useOsmdPhraseWindow';
 import { loadEarTrainingOsmdUserZoom } from '@/utils/earTrainingOsmdScorePreferences';
 import { resolveCurrentSignupDeviceContext } from '@/utils/analytics/deviceContext';
 import { resolvePolyOnsetInstrumentFamily } from '@/utils/pitchInput/polyOnsetInstrumentFamily';
+import { getVoiceInputRuntimeStatus } from '@/utils/pitchInput/voiceInputRuntimeStatus';
 import { isLowRegisterNotationInstrument } from '@/utils/notationInstrument';
 import { resolveOsmdVoiceAccompanimentVolume } from '@/utils/voiceOutputRoute';
 import EarTrainingChordOSMDScore, { type EarTrainingChordOSMDScoreHandle } from './EarTrainingChordOSMDScore';
@@ -2530,6 +2531,9 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       if (windowFailed) retryWindow();
       return;
     }
+    if (!playSession && judgmentInputMethod === 'voice' && !getVoiceInputRuntimeStatus().noteHeard) {
+      return;
+    }
     if (!practiceMode) {
       onPerformanceStart?.();
     }
@@ -2586,13 +2590,13 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     copy.noPhrases,
     showLobbyControls,
     lobbyReady,
+    judgmentInputMethod,
     windowFailed,
     retryWindow,
     ensureBattleAudioReady,
     ensureBattlePianoAudioLazy,
     finishGameOver,
     isEnglishCopy,
-    judgmentInputMethod,
     phrases.length,
     stage.enemy_hp,
     stage.player_hp,
@@ -2601,6 +2605,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     usesOsmdAutoCombat,
     practiceMode,
     onPerformanceStart,
+    playSession,
   ]);
 
   const applyPracticePlaybackAndRestart = useCallback((params: {
@@ -3120,6 +3125,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
       : undefined,
     audioDeviceIdOverride: playSession ? (playSession.voiceAudioDeviceId ?? 'default') : undefined,
     voiceInputChannelOverride: playSession ? (playSession.voiceInputChannel ?? 1) : undefined,
+    voiceEchoCancellationOverride: playSession?.voiceEchoCancellation,
     shouldRetainVoiceStream: playSession?.shouldRetainVoiceStream,
   });
   setStandaloneExpectedPitchCandidatesRef.current = setStandaloneExpectedPitchCandidates;

@@ -1,7 +1,9 @@
 import React from 'react';
 import { InputMethodSelector } from '@/components/ui/InputMethodSelector';
+import { useVoiceNoteHeard } from '@/hooks/useVoiceNoteHeard';
 import { useTranslation } from '@/i18n/useTranslation';
 import type { AppLocale } from '@/i18n/locales';
+import { useGameStore } from '@/stores/gameStore';
 import { resolveFallbackAppLocale } from '@/utils/globalAudience';
 import { cn } from '@/utils/cn';
 
@@ -42,6 +44,9 @@ export const GameStartPanel: React.FC<GameStartPanelProps> = ({
 }) => {
   const resolvedLocale = resolveFallbackAppLocale(isEnglishCopy, locale);
   const { t } = useTranslation(resolvedLocale, 'game');
+  const inputMethod = useGameStore((state) => state.settings.inputMethod);
+  const noteHeard = useVoiceNoteHeard();
+  const voiceStartBlocked = inputMethod === 'voice' && !noteHeard;
   return (
     <div className="absolute inset-0 z-50 overflow-y-auto bg-slate-950/80">
       <div className="flex min-h-full justify-center px-4 py-6">
@@ -88,7 +93,7 @@ export const GameStartPanel: React.FC<GameStartPanelProps> = ({
 
           <button
             type="button"
-            disabled={startDisabled}
+            disabled={startDisabled || voiceStartBlocked}
             className="mt-5 w-full rounded-xl bg-emerald-500 px-6 py-3 text-lg font-bold text-slate-950 disabled:opacity-50"
             onClick={onStart}
           >

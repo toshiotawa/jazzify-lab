@@ -66,6 +66,7 @@ import {
 } from '@/utils/earTrainingBattleAvatar';
 import { useAuthStore } from '@/stores/authStore';
 import { useGameStore } from '@/stores/gameStore';
+import { useVoiceStartBlocked } from '@/hooks/useVoiceNoteHeard';
 import { useGeoStore } from '@/stores/geoStore';
 import { parseVoicingNoteName } from '@/utils/voicingMusicXml';
 import { getEarTrainingLessonClearConditionText } from '@/utils/earTrainingLessonClearCondition';
@@ -238,6 +239,7 @@ const EarTrainingChordQuizScreen: React.FC<EarTrainingChordQuizScreenProps> = ({
   const tutorialNoCombat = isEarTrainingTutorialNoCombat(tutorialUi);
   const [tutorialQuestionsAnswered, setTutorialQuestionsAnswered] = useState(0);
   const { settings, updateSettings } = useGameStore();
+  const voiceStartBlocked = useVoiceStartBlocked(settings.inputMethod);
   const { profile } = useAuthStore(state => ({ profile: state.profile }));
   const geoCountry = useGeoStore(state => state.country);
   const audienceContext = useMemo(
@@ -812,11 +814,14 @@ const EarTrainingChordQuizScreen: React.FC<EarTrainingChordQuizScreenProps> = ({
   ]);
 
   const startQuiz = useCallback(() => {
+    if (voiceStartBlocked) {
+      return;
+    }
     stopSelfPacedDrumLoop();
     clearQuizTimer();
     clearCountdownTimer();
     startQuizInternal();
-  }, [clearCountdownTimer, clearQuizTimer, startQuizInternal, stopSelfPacedDrumLoop]);
+  }, [clearCountdownTimer, clearQuizTimer, startQuizInternal, stopSelfPacedDrumLoop, voiceStartBlocked]);
 
   const handleNoteInput = useCallback((midiNote: number) => {
     const nowTs = typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -1196,6 +1201,7 @@ const EarTrainingChordQuizScreen: React.FC<EarTrainingChordQuizScreenProps> = ({
     showLobbyControls,
     canChangePracticeMode,
     startButtonLabel,
+    startButtonDisabled: voiceStartBlocked,
     lessonProgressText,
     ...(tutorial ? { fixedCharacterPositions: true } : {}),
     ...(staffVoicingGroups.length > 0
@@ -1245,6 +1251,7 @@ const EarTrainingChordQuizScreen: React.FC<EarTrainingChordQuizScreenProps> = ({
     stage.player_hp,
     stage.title,
     startButtonLabel,
+    voiceStartBlocked,
     statusText,
     timeLabel,
     isEnglishCopy,

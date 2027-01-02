@@ -68,6 +68,7 @@ import {
 } from '@/utils/earTrainingBattleAvatar';
 import { useAuthStore } from '@/stores/authStore';
 import { useGameStore } from '@/stores/gameStore';
+import { useVoiceStartBlocked } from '@/hooks/useVoiceNoteHeard';
 import { useGeoStore } from '@/stores/geoStore';
 import { getEarTrainingLessonClearConditionText } from '@/utils/earTrainingLessonClearCondition';
 import { getChordVoicingQuoteDisplayText } from '@/utils/earTrainingChordVoicingQuote';
@@ -147,6 +148,7 @@ const EarTrainingAdlibScreen: React.FC<EarTrainingAdlibScreenProps> = ({
   tutorial,
 }) => {
   const { settings, updateSettings } = useGameStore();
+  const voiceStartBlocked = useVoiceStartBlocked(settings.inputMethod);
   const tutorialUi = tutorial?.bindings.ui;
   const tutorialNoCombat = isEarTrainingTutorialNoCombat(tutorialUi);
   const { profile } = useAuthStore(state => ({ profile: state.profile }));
@@ -629,6 +631,9 @@ const EarTrainingAdlibScreen: React.FC<EarTrainingAdlibScreenProps> = ({
   }, [handleNoteInput]);
 
   const startCountIn = useCallback(() => {
+    if (voiceStartBlocked) {
+      return;
+    }
     if (phrases.length === 0) {
       finishGameOver(copy.noPhrases);
       return;
@@ -775,6 +780,7 @@ const EarTrainingAdlibScreen: React.FC<EarTrainingAdlibScreenProps> = ({
     tutorial,
     clearTutorialTimers,
     isEnglishCopy,
+    voiceStartBlocked,
   ]);
 
   useEffect(() => {
@@ -996,6 +1002,7 @@ const EarTrainingAdlibScreen: React.FC<EarTrainingAdlibScreenProps> = ({
     showLobbyControls,
     canChangePracticeMode,
     startButtonLabel,
+    startButtonDisabled: voiceStartBlocked,
     lessonProgressText,
     quizRulesLine: lessonContext ? undefined : clearConditionLine,
     ...(staffVoicingGroups.length > 0 && !staffVoicingGroups.every(group => group.isRest)
@@ -1045,6 +1052,7 @@ const EarTrainingAdlibScreen: React.FC<EarTrainingAdlibScreenProps> = ({
     stage.title,
     stageStatusText,
     startButtonLabel,
+    voiceStartBlocked,
     timeLabel,
     isMidiConnected,
     tutorialUi,

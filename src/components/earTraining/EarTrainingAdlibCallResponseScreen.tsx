@@ -62,6 +62,7 @@ import {
 } from '@/utils/earTrainingBattleAvatar';
 import { useAuthStore } from '@/stores/authStore';
 import { useGameStore } from '@/stores/gameStore';
+import { useVoiceStartBlocked } from '@/hooks/useVoiceNoteHeard';
 import { useGeoStore } from '@/stores/geoStore';
 import { getEarTrainingLessonClearConditionText } from '@/utils/earTrainingLessonClearCondition';
 import {
@@ -249,6 +250,7 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
     return raw && raw.length > 0 ? raw : CHORD_VOICING_SELF_PACED_DRUM_LOOP_URL;
   }, [tutorial]);
   const { settings, updateSettings } = useGameStore();
+  const voiceStartBlocked = useVoiceStartBlocked(settings.inputMethod);
   const { profile } = useAuthStore(state => ({ profile: state.profile }));
   const geoCountry = useGeoStore(state => state.country);
   const audienceContext = useMemo(
@@ -1419,6 +1421,9 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
   }, [ensureBattlePianoAudioLazy]);
 
   const startBattle = useCallback(() => {
+    if (voiceStartBlocked) {
+      return;
+    }
     if (phrases.length === 0) {
       finishGameOver(copy.noPhrases);
       return;
@@ -1443,7 +1448,7 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
     enemyHpRef.current = stage.enemy_hp;
     playerHpRef.current = stage.player_hp;
     startPhrase(0);
-  }, [copy.noPhrases, ensureBattleAudioReady, finishGameOver, phrases.length, stage.enemy_hp, stage.player_hp, startPhrase]);
+  }, [copy.noPhrases, ensureBattleAudioReady, finishGameOver, phrases.length, stage.enemy_hp, stage.player_hp, startPhrase, voiceStartBlocked]);
 
   const applyPracticePlaybackAndRestart = useCallback((params: {
     speedPercent: number;
@@ -1813,6 +1818,7 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
     showLobbyControls,
     canChangePracticeMode,
     startButtonLabel,
+    startButtonDisabled: voiceStartBlocked,
     lessonProgressText,
     fixedCharacterPositions: true,
     quizRulesLine: tutorial ? undefined : clearConditionLine,
@@ -1858,6 +1864,7 @@ const EarTrainingAdlibCallResponseScreen: React.FC<EarTrainingAdlibCallResponseS
     stage.title,
     stageStatusText,
     startButtonLabel,
+    voiceStartBlocked,
     targets.length,
     timeLabel,
     tutorial,

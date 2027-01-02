@@ -11,6 +11,11 @@ import {
 } from '@/utils/appPaths';
 import { useGaPageViews } from '@/hooks/useGaPageViews';
 import { useGameStore } from '@/stores/gameStore';
+import {
+  readVoiceRouteDevices,
+  resolveMicSpeakerEchoDefault,
+  voiceRouteSnapshot,
+} from '@/utils/pitchInput/voiceEchoCancellationDefault';
 import { useAppStylesheets } from '@/hooks/useAppStylesheets';
 import {
   resolveAppRouteKind,
@@ -39,9 +44,12 @@ const PageFallback: React.FC = () => <LoadingScreen compact />;
 const App: React.FC = () => {
   const location = useLocation();
   useGaPageViews();
-  const voiceEchoCancellation = useGameStore((state) => state.voiceEchoCancellation);
+  const inputMethod = useGameStore((state) => state.settings.inputMethod);
+  const voiceInputChannel = useGameStore((state) => state.settings.voiceInputChannel ?? 1);
+  const selectedAudioDevice = useGameStore((state) => state.settings.selectedAudioDevice);
+  const selectedAudioOutputDevice = useGameStore((state) => state.settings.selectedAudioOutputDevice);
   useEffect(() => {
-    if (!voiceEchoCancellation) {
+    if (inputMethod !== 'voice' || voiceInputChannel > 1) {
       return undefined;
     }
     const mediaDevices = navigator.mediaDevices;
@@ -49,43 +57,34 @@ const App: React.FC = () => {
       return undefined;
     }
     let cancelled = false;
-    let baselineIds: string | null = null;
-    const readAudioInputIds = async (): Promise<string> => {
-      if (!mediaDevices.enumerateDevices) {
-        return '';
+    let baselineSnapshot: string | null = null;
+    const applyDefault = async (onlyWhenRouteChanges: boolean): Promise<void> => {
+      const devices = await readVoiceRouteDevices();
+      if (cancelled) {
+        return;
       }
-      const devices = await mediaDevices.enumerateDevices();
-      return devices
-        .filter((device) => device.kind === 'audioinput')
-        .map((device) => device.deviceId)
-        .sort()
-        .join('|');
+      const snapshot = voiceRouteSnapshot(devices);
+      if (onlyWhenRouteChanges && baselineSnapshot !== null && snapshot === baselineSnapshot) {
+        return;
+      }
+      baselineSnapshot = snapshot;
+      const enabled = resolveMicSpeakerEchoDefault(
+        devices,
+        selectedAudioDevice,
+        selectedAudioOutputDevice,
+      );
+      useGameStore.getState().setVoiceEchoCancellation(enabled);
     };
-    void readAudioInputIds().then((ids) => {
-      if (!cancelled) {
-        baselineIds = ids;
-      }
-    });
+    void applyDefault(false);
     const handleDeviceChange = () => {
-      void readAudioInputIds().then((ids) => {
-        if (cancelled) {
-          return;
-        }
-        if (baselineIds === null) {
-          baselineIds = ids;
-          return;
-        }
-        if (ids !== baselineIds) {
-          useGameStore.getState().setVoiceEchoCancellation(false);
-        }
-      });
+      void applyDefault(true);
     };
     mediaDevices.addEventListener('devicechange', handleDeviceChange);
     return () => {
       cancelled = true;
       mediaDevices.removeEventListener('devicechange', handleDeviceChange);
     };
-  }, [voiceEchoCancellation]);
+  }, [inputMethod, selectedAudioDevice, selectedAudioOutputDevice, voiceInputChannel]);
   const [authReady, setAuthReady] = useState(false);
   const authBootstrapStartedRef = useRef(false);
   const pathname = normalizePathname(location.pathname);

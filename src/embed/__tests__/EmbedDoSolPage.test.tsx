@@ -291,6 +291,7 @@ describe('EmbedDoSolPage', () => {
       1,
       3,
       'single',
+      expect.any(Boolean),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     expect(await screen.findByRole('button', { name: 'finish-loop' })).toBeTruthy();
@@ -321,6 +322,16 @@ describe('EmbedDoSolPage', () => {
     expect(shouldRetain()).toBe(false);
   });
 
+  it('shows echo cancellation and retests when it is toggled after a completed test', async () => {
+    await renderPage();
+    const toggle = await screen.findByRole('checkbox', { name: 'Echo cancellation (built-in speakers)' });
+    await completeMicTest();
+    expect(screen.getByRole('button', { name: 'Start' })).toHaveProperty('disabled', false);
+    fireEvent.click(toggle);
+    await waitFor(() => expect(voiceConnect).toHaveBeenCalledTimes(2));
+    expect(screen.getByRole('button', { name: 'Finish the mic test to start' })).toHaveProperty('disabled', true);
+  });
+
   it('retests automatically when the microphone changes after a completed test', async () => {
     await renderPage();
     await completeMicTest();
@@ -334,6 +345,7 @@ describe('EmbedDoSolPage', () => {
       1,
       3,
       'single',
+      expect.any(Boolean),
     );
   });
 
@@ -349,6 +361,7 @@ describe('EmbedDoSolPage', () => {
       1,
       3,
       'single',
+      expect.any(Boolean),
     );
     expect(useGameStore.getState().settings.voiceRecognitionMode).toBe('chord');
   });

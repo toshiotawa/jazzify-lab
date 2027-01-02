@@ -104,6 +104,7 @@ import {
 } from '@/utils/earTrainingBattleAvatar';
 import { useAuthStore } from '@/stores/authStore';
 import { useGameStore } from '@/stores/gameStore';
+import { useVoiceStartBlocked } from '@/hooks/useVoiceNoteHeard';
 import { useGeoStore } from '@/stores/geoStore';
 import { getEarTrainingLessonClearConditionText } from '@/utils/earTrainingLessonClearCondition';
 import { applyTutorialBattleSnapshot } from '@/components/earTraining/tutorial/applyTutorialBattleSnapshot';
@@ -272,6 +273,7 @@ const EarTrainingChordVoicingScreen: React.FC<EarTrainingChordVoicingScreenProps
   const tutorialCompositeDialogueHandleRef = useRef<DialogueScheduleHandle | null>(null);
   const tutorialCompositeScheduledLoopRef = useRef(-1);
   const { settings, updateSettings } = useGameStore();
+  const voiceStartBlocked = useVoiceStartBlocked(settings.inputMethod);
   const { profile } = useAuthStore(state => ({ profile: state.profile }));
   const geoCountry = useGeoStore(state => state.country);
   const audienceContext = useMemo(
@@ -1367,6 +1369,9 @@ const EarTrainingChordVoicingScreen: React.FC<EarTrainingChordVoicingScreenProps
   }, [chordVoicingSelfPaced, clearTimeLimitTimer, copy, finishGameOver, isChordVoicingCompositePhrase, practiceModeEffective]);
 
   const startCountIn = useCallback(() => {
+    if (voiceStartBlocked) {
+      return;
+    }
     if (!isChordVoicingCompositePhrase && phrases.length === 0) {
       finishGameOver(copy.noPhrases);
       return;
@@ -1603,6 +1608,7 @@ const EarTrainingChordVoicingScreen: React.FC<EarTrainingChordVoicingScreenProps
     stopPhraseAudio,
     stopSelfPacedDrumLoop,
     tutorial,
+    voiceStartBlocked,
   ]);
 
   const transitionToNextPhrase = useCallback((rank: EarTrainingRank, phrase: EarTrainingPhrase) => {
@@ -2235,6 +2241,7 @@ const EarTrainingChordVoicingScreen: React.FC<EarTrainingChordVoicingScreenProps
     showLobbyControls,
     canChangePracticeMode,
     startButtonLabel,
+    startButtonDisabled: voiceStartBlocked,
     lessonProgressText,
     quizRulesLine: tutorial ? undefined : clearConditionLine,
     ...(tutorial ? { fixedCharacterPositions: true } : {}),
@@ -2288,6 +2295,7 @@ const EarTrainingChordVoicingScreen: React.FC<EarTrainingChordVoicingScreenProps
     stageStatusText,
     showVoicingTargetHints,
     startButtonLabel,
+    voiceStartBlocked,
     timeLabel,
     tutorial,
     isChordVoicingCompositePhrase,

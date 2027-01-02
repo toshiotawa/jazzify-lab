@@ -70,6 +70,7 @@ import {
 } from '@/utils/earTrainingBattleAvatar';
 import { useAuthStore } from '@/stores/authStore';
 import { useGameStore } from '@/stores/gameStore';
+import { useVoiceStartBlocked } from '@/hooks/useVoiceNoteHeard';
 import { useGeoStore } from '@/stores/geoStore';
 import { getEarTrainingLessonClearConditionText } from '@/utils/earTrainingLessonClearCondition';
 import { getPhrasePairStepQuoteDisplayText } from '@/utils/earTrainingPhrasePairQuote';
@@ -149,6 +150,7 @@ const EarTrainingPhrasePairAdlibScreen: React.FC<EarTrainingPhrasePairAdlibScree
   const tutorialUi = tutorial?.bindings.ui;
   const tutorialNoCombat = isEarTrainingTutorialNoCombat(tutorialUi);
   const { settings, updateSettings } = useGameStore();
+  const voiceStartBlocked = useVoiceStartBlocked(settings.inputMethod);
   const { profile } = useAuthStore(state => ({ profile: state.profile }));
   const geoCountry = useGeoStore(state => state.country);
   const audienceContext = useMemo(
@@ -719,6 +721,9 @@ const EarTrainingPhrasePairAdlibScreen: React.FC<EarTrainingPhrasePairAdlibScree
   }, [handleNoteInput]);
 
   const startCountIn = useCallback(() => {
+    if (voiceStartBlocked) {
+      return;
+    }
     if (!bootstrap || steps.length === 0) {
       finishGameOver(copy.noPhrases);
       return;
@@ -843,6 +848,7 @@ const EarTrainingPhrasePairAdlibScreen: React.FC<EarTrainingPhrasePairAdlibScree
     clearTutorialTimers,
     isEnglishCopy,
     loopDurationSec,
+    voiceStartBlocked,
   ]);
 
   useEffect(() => {
@@ -1025,6 +1031,7 @@ const EarTrainingPhrasePairAdlibScreen: React.FC<EarTrainingPhrasePairAdlibScree
     showLobbyControls,
     canChangePracticeMode,
     startButtonLabel,
+    startButtonDisabled: voiceStartBlocked,
     lessonProgressText,
     quizRulesLine: lessonContext ? undefined : clearConditionLine,
     ...(showStaff ? { staffBand: createEarTrainingChordVoicingStaffBand(true) } : {}),
@@ -1065,6 +1072,7 @@ const EarTrainingPhrasePairAdlibScreen: React.FC<EarTrainingPhrasePairAdlibScree
     stage.title,
     stageStatusText,
     startButtonLabel,
+    voiceStartBlocked,
     stepHudRows,
     timeLabel,
     isMidiConnected,

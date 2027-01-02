@@ -30,6 +30,7 @@ import { useGeoStore } from '@/stores/geoStore';
 import { cn } from '@/utils/cn';
 import LoadProgressBar from '@/components/ui/LoadProgressBar';
 import { GameStartPanel } from '@/components/ui/GameStartPanel';
+import { useVoiceStartBlocked } from '@/hooks/useVoiceNoteHeard';
 import {
   markAudioUserInteraction,
   playNote,
@@ -230,6 +231,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
 }) => {
   const navigateAppHash = useNavigateAppHash();
   const { settings, updateSettings } = useGameStore();
+  const voiceStartBlocked = useVoiceStartBlocked(settings.inputMethod);
   const { profile } = useAuthStore(state => ({ profile: state.profile }));
   const isAdmin = profile?.isAdmin === true;
   const geoCountry = useGeoStore(state => state.country);
@@ -1194,6 +1196,9 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
   }, [earMidi, gameState, handlePhraseTimelineTick, settings.inputMethod]);
 
   const startBattle = useCallback(() => {
+    if (voiceStartBlocked) {
+      return;
+    }
     if (!phrase) {
       return;
     }
@@ -1425,6 +1430,7 @@ const EarTrainingPrecisionScreen: React.FC<EarTrainingPrecisionScreenProps> = ({
     stage.loop_measures,
     practiceMode,
     onPerformanceStart,
+    voiceStartBlocked,
   ]);
 
   useEffect(() => {

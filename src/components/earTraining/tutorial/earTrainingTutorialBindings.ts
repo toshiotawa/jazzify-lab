@@ -41,6 +41,7 @@ export interface EarTrainingPlaySession {
   voiceSensitivity?: number;
   voiceAudioDeviceId?: string | null;
   voiceInputChannel?: number;
+  voiceEchoCancellation?: boolean;
   voiceRecognitionMode?: VoiceRecognitionMode;
   voiceLowRegister?: boolean;
   /** 画面を閉じる時点で true なら、リトライ用にマイクを止めず引き継ぐ。解放は埋め込み側が行う。 */

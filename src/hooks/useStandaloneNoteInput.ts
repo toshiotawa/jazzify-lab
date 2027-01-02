@@ -58,6 +58,8 @@ interface UseStandaloneNoteInputOptions {
   audioDeviceIdOverride?: string | null;
   /** 指定時は gameStore の入力チャンネルを使わない。 */
   voiceInputChannelOverride?: number;
+  /** 指定時は gameStore のエコーキャンセルを使わない。 */
+  voiceEchoCancellationOverride?: boolean;
   /** アンマウント時に true を返すと、マイクを止めずに次の接続へ引き継ぐ。解放は呼び出し側が行う。 */
   shouldRetainVoiceStream?: () => boolean;
 }
@@ -86,6 +88,7 @@ export const useStandaloneNoteInput = ({
   voiceLowRegisterOverride,
   audioDeviceIdOverride,
   voiceInputChannelOverride,
+  voiceEchoCancellationOverride,
   shouldRetainVoiceStream,
 }: UseStandaloneNoteInputOptions): UseStandaloneNoteInputResult => {
   const settings = useGameStore((state) => state.settings);
@@ -111,6 +114,7 @@ export const useStandaloneNoteInput = ({
   const voiceRecognitionModeOverrideRef = useRef(voiceRecognitionModeOverride);
   const voiceLowRegisterOverrideRef = useRef(voiceLowRegisterOverride);
   const shouldRetainVoiceStreamRef = useRef(shouldRetainVoiceStream);
+  const voiceEchoCancellationOverrideRef = useRef(voiceEchoCancellationOverride);
   const effectiveRecognitionMode = voiceRecognitionModeOverride
     ?? normalizeVoiceRecognitionMode(settings.voiceRecognitionMode);
   masterVolumeRef.current = masterVolume;
@@ -119,6 +123,7 @@ export const useStandaloneNoteInput = ({
   voiceRecognitionModeOverrideRef.current = voiceRecognitionModeOverride;
   voiceLowRegisterOverrideRef.current = voiceLowRegisterOverride;
   shouldRetainVoiceStreamRef.current = shouldRetainVoiceStream;
+  voiceEchoCancellationOverrideRef.current = voiceEchoCancellationOverride;
 
   useEffect(() => {
     onNoteOnRef.current = onNoteOn;
@@ -242,7 +247,7 @@ export const useStandaloneNoteInput = ({
         ? selectedDevice
         : undefined;
       const inputChannel = voiceInputChannelOverride ?? latest.voiceInputChannel ?? 1;
-      const echoCancellation = latestState.voiceEchoCancellation;
+      const echoCancellation = voiceEchoCancellationOverrideRef.current ?? latestState.voiceEchoCancellation;
       poly.setLowRegister(voiceLowRegisterOverrideRef.current ?? Boolean(latest.voiceLowRegister));
       const ok = await poly.connect({
         onNoteOn: (note, domTimeStampMs) => {
@@ -319,6 +324,7 @@ export const useStandaloneNoteInput = ({
     voiceRecognitionModeOverride,
     voiceLowRegisterOverride,
     voiceEchoCancellation,
+    voiceEchoCancellationOverride,
   ]);
 
   useEffect(() => {

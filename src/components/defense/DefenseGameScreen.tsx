@@ -34,6 +34,7 @@ import { DefenseResult } from '@/components/defense/DefenseResult';
 import { WeakReviewCompleteOverlay } from '@/components/common/WeakReviewCompleteOverlay';
 import EarTrainingSettingsModal from '@/components/earTraining/EarTrainingSettingsModal';
 import { GameStartPanel } from '@/components/ui/GameStartPanel';
+import { useVoiceNoteHeard } from '@/hooks/useVoiceNoteHeard';
 import DeferredEarTrainingPianoOverlay, {
   type EarTrainingPianoOverlayHandle,
 } from '@/components/earTraining/DeferredEarTrainingPianoOverlay';
@@ -200,6 +201,7 @@ import {
 import { transposeChordLabelPitchClass } from '@/utils/earTrainingPracticeTranspose';
 import { FantasySoundManager } from '@/utils/FantasySoundManager';
 import { pitchDiagnosticRecording } from '@/utils/pitchInput/pitchDiagnosticRecording';
+import { getVoiceInputRuntimeStatus } from '@/utils/pitchInput/voiceInputRuntimeStatus';
 import { normalizePitchClass } from '@/utils/phraseStreamMatching';
 import { markAudioUserInteraction, playNote, stopNote } from '@/utils/MidiController';
 import {
@@ -1846,7 +1848,9 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     },
     playMidiSound: effectiveInputMethod !== 'touch',
   });
-  const startInputReady = effectiveInputMethod !== 'voice' || standaloneInputStatus === 'ready';
+  const voiceNoteHeard = useVoiceNoteHeard();
+  const startInputReady = effectiveInputMethod !== 'voice'
+    || (standaloneInputStatus === 'ready' && voiceNoteHeard);
 
   useEffect(() => {
     setStandaloneExpectedPitchCandidates(voiceExpectedPitchCandidates);
@@ -1924,6 +1928,9 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
   }, [enterCountdownOrBlockAudio, startCountdownPhase]);
 
   const prepareAndStartCountdown = useCallback((): void => {
+    if (effectiveInputMethod === 'voice' && !getVoiceInputRuntimeStatus().noteHeard) {
+      return;
+    }
     const loadGen = audioLoadGenRef.current + 1;
     audioLoadGenRef.current = loadGen;
     const isStale = (): boolean => audioLoadGenRef.current !== loadGen;
@@ -2047,6 +2054,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
     useCallResponseTierRecording,
     enterCountdownOrBlockAudio,
     startCountdownPhase,
+    effectiveInputMethod,
   ]);
 
   useEffect(() => {
@@ -2069,7 +2077,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
         defenseSeparateTracksDeck.stop();
       }
     };
-  }, [prepareAndStartCountdown, isSharedProgressionStage, isSeparateTracksStage, tutorialConcertMidis, isTutorialSession, qaHookRef]);
+  }, [prepareAndStartCountdown, isSharedProgressionStage, isSeparateTracksStage, tutorialConcertMidis, isTutorialSession, qaHookRef, voiceNoteHeard]);
 
   const restartInPlace = useCallback((requestedPracticeMode?: boolean): void => {
     if (isTutorialSession) {

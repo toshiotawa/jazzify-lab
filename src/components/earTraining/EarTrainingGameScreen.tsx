@@ -57,6 +57,7 @@ import {
 } from '@/utils/constants';
 import { useAuthStore } from '@/stores/authStore';
 import { useGameStore } from '@/stores/gameStore';
+import { useVoiceStartBlocked } from '@/hooks/useVoiceNoteHeard';
 import { useGeoStore } from '@/stores/geoStore';
 import { getEarTrainingLessonClearConditionText } from '@/utils/earTrainingLessonClearCondition';
 import type { EarTrainingStageFailurePayload } from '@/utils/coachingTaskClearBridge';
@@ -202,6 +203,7 @@ const EarTrainingGameScreen: React.FC<EarTrainingGameScreenProps> = ({
   earMidi,
 }) => {
   const { settings, updateSettings } = useGameStore();
+  const voiceStartBlocked = useVoiceStartBlocked(settings.inputMethod);
   const { profile } = useAuthStore(state => ({ profile: state.profile }));
   const geoCountry = useGeoStore(state => state.country);
   const audienceContext = useMemo(
@@ -628,6 +630,9 @@ const EarTrainingGameScreen: React.FC<EarTrainingGameScreenProps> = ({
   }, [settings.masterVolume, settings.musicVolume]);
 
   const startCountIn = useCallback(() => {
+    if (voiceStartBlocked) {
+      return;
+    }
     if (phrases.length === 0) {
       finishGameOver(copy.noPhrases);
       return;
@@ -692,6 +697,7 @@ const EarTrainingGameScreen: React.FC<EarTrainingGameScreenProps> = ({
     startPhrase,
     startTimeLimit,
     stopPhraseAudio,
+    voiceStartBlocked,
   ]);
 
   const transitionToNextPhrase = useCallback((rank: EarTrainingRank, phrase: EarTrainingPhrase) => {
@@ -982,6 +988,7 @@ const EarTrainingGameScreen: React.FC<EarTrainingGameScreenProps> = ({
     showLobbyControls,
     canChangePracticeMode,
     startButtonLabel,
+    startButtonDisabled: voiceStartBlocked,
     lessonProgressText,
     quizRulesLine: clearConditionLine,
   }), [
@@ -1021,6 +1028,7 @@ const EarTrainingGameScreen: React.FC<EarTrainingGameScreenProps> = ({
     stageStatusText,
     startButtonLabel,
     timeLabel,
+    voiceStartBlocked,
   ]);
   const battleCallbacks = useMemo(() => ({
     onStart: startCountIn,
