@@ -343,7 +343,7 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
     hudRef.current.weakReviewRemaining = 0;
     runtimeRef.current.result = 'finished';
     bgmRef.current?.stop();
-    FantasySoundManager.playStageClear();
+    FantasySoundManager.playGameClearJingle();
     setWeakReviewCompleted(true);
     setPhase('finished');
     canvasRef.current?.draw(runtimeRef.current, hudRef.current);
@@ -709,7 +709,7 @@ export const TrainingGameScreen: React.FC<TrainingGameScreenProps> = ({
           setPhase('finished');
           setFinalScore(runtime.score);
           bgmRef.current?.stop();
-          FantasySoundManager.playStageClear();
+          FantasySoundManager.playGameClearJingle();
           if (!weakReviewQueueRef.current) {
             onFinishedRef.current(runtime.score);
           }

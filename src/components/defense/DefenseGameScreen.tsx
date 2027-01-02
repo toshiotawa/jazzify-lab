@@ -732,7 +732,7 @@ export const DefenseGameScreen: React.FC<DefenseGameScreenProps> = ({
 
   const finishWeakReview = useCallback((): void => {
     pauseBackingForResult();
-    FantasySoundManager.playStageClear();
+    FantasySoundManager.playGameClearJingle();
     runtimeRef.current.result = 'clear';
     hudRef.current.weakReviewRemaining = 0;
     weakReviewCompletedRef.current = true;

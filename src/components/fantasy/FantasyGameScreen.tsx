@@ -503,7 +503,7 @@ const FantasyGameScreen = forwardRef<FantasyGameScreenHandle, FantasyGameScreenP
     // ステージクリア時はBGMを即座に停止し、クリア効果音を再生
     if (result === 'clear') {
       bgmManager.stop();
-      FantasySoundManager.playStageClear();
+      FantasySoundManager.playGameClearJingle();
     }
     
     setOverlay({ text });                 // ★★★ add

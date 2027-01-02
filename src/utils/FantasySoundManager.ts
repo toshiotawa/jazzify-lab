@@ -35,6 +35,7 @@ import {
   QUEST_COMPLETE_JINGLE_RELATIVE,
   QUEST_PRE_COMPLETE_JINGLE_RELATIVE,
   GAMEOVER_JINGLE_RELATIVE,
+  resolveResultJingleVolume,
 } from '@/utils/questJingleAssets';
 import { getWindow } from '@/platform';
 import { requestWebPlaybackAudioSession } from '@/utils/iosbridge';
@@ -92,6 +93,7 @@ export class FantasySoundManager {
   /** Web Audio (SE用) */
   private seAudioContext: AudioContext | null = null;
   private seGainNode: GainNode | null = null;
+  private jingleGainNode: GainNode | null = null;
   private seBuffers: Record<string, AudioBuffer | null> = {
     enemy_attack: null,
     fire: null,
@@ -146,9 +148,10 @@ export class FantasySoundManager {
   public static playEnemyAttack() { return this.instance._playSe('enemy_attack'); }
   public static playMyAttack() { return this.instance._playSe('my_attack'); }
   public static playStageClear() { return this.instance._playSe('stage_clear'); }
-  public static playQuestCompleteJingle() { return this.instance._playSe('quest_complete'); }
-  public static playQuestPreCompleteJingle() { return this.instance._playSe('quest_pre_complete'); }
-  public static playGameOverJingle() { return this.instance._playSe('gameover'); }
+  public static playGameClearJingle() { return this.instance._playSe('stage_clear', true); }
+  public static playQuestCompleteJingle() { return this.instance._playSe('quest_complete', true); }
+  public static playQuestPreCompleteJingle() { return this.instance._playSe('quest_pre_complete', true); }
+  public static playGameOverJingle() { return this.instance._playSe('gameover', true); }
   public static setVolume(v: number) { return this.instance._setVolume(v); }
   public static getVolume() { return this.instance._volume; }
   public static async playRootNote(rootName: string) {
@@ -395,6 +398,19 @@ export class FantasySoundManager {
     if (this.seGainNode) {
       this.seGainNode.gain.setValueAtTime(this._volume, this.seAudioContext!.currentTime);
     }
+    this._syncJingleGain();
+  }
+
+  private _syncJingleGain(): void {
+    if (!this.seAudioContext) return;
+    if (!this.jingleGainNode) {
+      this.jingleGainNode = this.seAudioContext.createGain();
+      this.jingleGainNode.connect(this.seAudioContext.destination);
+    }
+    this.jingleGainNode.gain.setValueAtTime(
+      resolveResultJingleVolume(this._volume),
+      this.seAudioContext.currentTime,
+    );
   }
 
   private _playMagic(_type: MagicSeType) {
@@ -402,7 +418,7 @@ export class FantasySoundManager {
     this._playSe('my_attack');
   }
 
-  private _playSe(key: keyof typeof this.audioMap) {
+  private _playSe(key: keyof typeof this.audioMap, asResultJingle = false) {
     // 低遅延: Web Audio での即時再生（フォールバックあり）
     if (this.seAudioContext && this.seBuffers[key]) {
       try {
@@ -410,9 +426,16 @@ export class FantasySoundManager {
         if (ctx.state !== 'running') {
           void ctx.resume();
         }
+        if (asResultJingle) {
+          this._syncJingleGain();
+        }
+        const destination = asResultJingle ? this.jingleGainNode : this.seGainNode;
+        if (!destination) {
+          throw new Error('SE gain is not ready');
+        }
         const src = ctx.createBufferSource();
         src.buffer = this.seBuffers[key]!;
-        src.connect(this.seGainNode!);
+        src.connect(destination);
         src.start(0);
         src.addEventListener('ended', () => {
           try { src.disconnect(); } catch {}
@@ -452,7 +475,7 @@ export class FantasySoundManager {
 
     // 同時再生のため cloneNode()
     const node = base.cloneNode() as HTMLAudioElement;
-    node.volume = this._volume;
+    node.volume = asResultJingle ? resolveResultJingleVolume(this._volume) : this._volume;
     // onended で解放
     node.addEventListener('ended', () => {
       node.src = '';
@@ -1117,6 +1140,7 @@ export class FantasySoundManager {
         this.seGainNode = this.seAudioContext.createGain();
         this.seGainNode.gain.setValueAtTime(this._volume, this.seAudioContext.currentTime);
         this.seGainNode.connect(this.seAudioContext.destination);
+        this._syncJingleGain();
       }
 
       if (this.seAudioContext.state !== 'running') {
@@ -1181,6 +1205,7 @@ export class FantasySoundManager {
         this.seGainNode = this.seAudioContext.createGain();
         this.seGainNode.gain.setValueAtTime(this._volume, this.seAudioContext.currentTime);
         this.seGainNode.connect(this.seAudioContext.destination);
+        this._syncJingleGain();
       }
 
       const seFiles: Array<[keyof typeof this.seBuffers, string]> = [
