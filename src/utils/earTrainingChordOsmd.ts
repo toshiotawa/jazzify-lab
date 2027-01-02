@@ -441,6 +441,7 @@ const MUSIC_XML_STEP_TO_SEMITONE: Readonly<Record<string, number>> = {
 };
 
 export interface ChordOsmdMusicXmlAttack {
+  voice?: number;
   measureNumber: number;
   /** 小節内の拍位置（先頭拍を 1）。四分音符グリッド。 */
   beatStartInMeasure: number;
@@ -514,6 +515,7 @@ interface ChordOsmdMidiCount {
 }
 
 export interface ChordOsmdRhythmTarget {
+  feedbackAttack?: ChordOsmdMusicXmlAttack;
   id: string;
   label: string;
   orderIndex: number;
@@ -1649,6 +1651,7 @@ export const collectChordOsmdMusicXmlAttacks = (
       attacks.push({
         measureNumber,
         beatStartInMeasure,
+        voice: head ? parseNoteVoiceNumber(head) ?? 1 : 1,
         midis: clusterMidis,
         spellings: clusterSpellings,
         partIndex,
@@ -2195,6 +2198,7 @@ const buildChordOsmdRhythmTargetsFromScore = (
     );
     const noteSpellings = uniqueChordOsmdAttackSpellings(attack.midis, attack.spellings);
     return {
+      feedbackAttack: attack,
       id: `${scoreTargetId(attack.measureNumber, attack.beatStartInMeasure)}:${orderIndex}`,
       label: measureLabels.get(attack.measureNumber) ?? '—',
       orderIndex,
@@ -2237,6 +2241,37 @@ export const buildChordOsmdRhythmTargets = (
     );
   }
 
+  // Keep only a unique XML cluster with identical pitches. Never derive a
+  // score position from the MIDI clock or pick an arbitrary staff.
+  const byMeasure = new Map<number, ChordOsmdMusicXmlAttack[]>();
+  for (const attack of attacks ?? []) {
+    const group = byMeasure.get(attack.measureNumber);
+    if (group) group.push(attack);
+    else byMeasure.set(attack.measureNumber, [attack]);
+  }
+  const disabled = buildDisabledMeasures(phrase.chords ?? []);
+  const attachAttack = (target: ChordOsmdRhythmTarget, beat?: number | null): void => {
+    if (beat === null || disabled.has(target.measureNumber)) return;
+    let match: ChordOsmdMusicXmlAttack | undefined;
+    for (const attack of byMeasure.get(target.measureNumber) ?? []) {
+      if (beat !== undefined) {
+        if (Math.abs(attack.beatStartInMeasure - beat) >= XML_ATTACK_BEAT_MATCH_EPS) continue;
+      } else {
+        const time = chordOsmdBeatToTargetTimeSec(
+          attack.measureNumber, attack.beatStartInMeasure, bpm, beatsPerMeasure,
+          isSwing, straightBeatKeys, { partIndex: attack.partIndex ?? 0, staff: attack.staff ?? 1 },
+        );
+        if (Math.abs(time - target.targetTimeSec) > SAME_TARGET_EPSILON_SEC) continue;
+      }
+      const counts = attackMidiCounts(attack.midis);
+      if (counts.size !== target.midiCounts.length
+        || !target.midiCounts.every(item => counts.get(item.midi) === item.count)) continue;
+      if (match) return;
+      match = attack;
+    }
+    if (match) target.feedbackAttack = match;
+  };
+
   if (midiNotes && midiNotes.length > 0) {
     const measureLabels = buildPlayableMeasureLabels(phrase.chords ?? [], transposeOffset);
     const fromMidi = buildChordOsmdRhythmTargetsFromMidiNotes(
@@ -2246,6 +2281,7 @@ export const buildChordOsmdRhythmTargets = (
       measureLabels,
     );
     if (fromMidi.length > 0) {
+      for (const target of fromMidi) attachAttack(target);
       return fromMidi;
     }
   }
@@ -2340,6 +2376,7 @@ export const buildChordOsmdRhythmTargets = (
     });
   }
 
+  for (const target of targets) attachAttack(target, target.beatOffset);
   return targets.map(({
     beatOffset: _beatOffset,
     mutableCounts: _mutableCounts,

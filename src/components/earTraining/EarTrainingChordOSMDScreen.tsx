@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { OsmdFeedbackRun } from '@/utils/osmdFeedbackRun';
 import { useQuestCompleteJingleOnStageClear, useGameOverJingleOnGameOver } from '@/hooks/useQuestCompleteJingle';
 import EarTrainingSettingsModal from './EarTrainingSettingsModal';
 import EarTrainingBattleRenderer from './EarTrainingBattleRenderer';
@@ -534,6 +535,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   useGameOverJingleOnGameOver(gameState, 'gameOver', playEarTrainingGameOverJingle);
   const [activeMeasureNumber, setActiveMeasureNumber] = useState(1);
   const [scoreTimelineArmed, setScoreTimelineArmed] = useState(false);
+  const [feedbackRun, setFeedbackRun] = useState<OsmdFeedbackRun | null>(null);
+  const feedbackRunRef = useRef<OsmdFeedbackRun | null>(null);
   const osmdScoreRef = useRef<EarTrainingChordOSMDScoreHandle | null>(null);
   const audioAnchorSecRef = useRef(0);
   const activeMeasureNumberRef = useRef(1);
@@ -925,7 +928,14 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     resolveEffectiveTimingWindowSec,
   ]);
 
+  useEffect(() => {
+    const stopPulse = () => feedbackRunRef.current?.stop();
+    document.addEventListener('visibilitychange', stopPulse);
+    return () => document.removeEventListener('visibilitychange', stopPulse);
+  }, []);
+
   const stopPhraseAudio = useCallback(() => {
+    feedbackRunRef.current?.stop();
     phrasePlayerRef.current?.stop();
     stopSelfPacedDrumLoop();
     tutorialDrumLoopRef.current?.stop();
@@ -1330,6 +1340,12 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     parryChainAnchorRef.current = null;
   }, []);
 
+  const switchFeedbackRun = useCallback((run: OsmdFeedbackRun | null) => {
+    feedbackRunRef.current?.attach(null);
+    feedbackRunRef.current = run;
+    setFeedbackRun(run);
+  }, []);
+
   const resetPhraseRuntime = useCallback((nextTargets: readonly ChordOsmdRhythmTarget[]) => {
     runtimeByTargetIdRef.current.forEach((state) => {
       if (state.osuCircleEffectId !== undefined) {
@@ -1346,13 +1362,20 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     });
     targetsRef.current = [...nextTargets];
     runtimeByTargetIdRef.current = runtime;
+    switchFeedbackRun(timingCalibrationMode || !nextTargets.length
+      ? null
+      : new OsmdFeedbackRun(targetsRef.current, runtime, resolveCalibratedTargetTimeSec));
     resetPhraseTimelineIndices();
     resetVoicingHintDisplay();
     sendVoiceExpectedPitchCandidates(EMPTY_EXPECTED_PITCH_CANDIDATES);
     setTargets([...nextTargets]);
     setCompletedTargetCount(0);
     syncLibraryHp();
-  }, [dismissOsuCircleForState, resetPhraseTimelineIndices, resetVoicingHintDisplay, sendVoiceExpectedPitchCandidates, syncLibraryHp]);
+  }, [
+    dismissOsuCircleForState, resetPhraseTimelineIndices, resetVoicingHintDisplay,
+    resolveCalibratedTargetTimeSec, sendVoiceExpectedPitchCandidates, switchFeedbackRun,
+    syncLibraryHp, timingCalibrationMode,
+  ]);
 
   const resolveHammerLeadMeasures = useCallback(
     (): number => Math.max(1, stage.hammer_lead_measures ?? CHORD_OSMD_HAMMER_LEAD_MEASURES_DEFAULT),
@@ -1899,6 +1922,8 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
           phraseIndexRef.current = nextIndex;
           timingSourceRef.current = built.timingSource;
           if (library) {
+            // The new score is already visible during the previous response’s late window.
+            switchFeedbackRun(null);
             libraryPendingJudgmentRef.current = {
               targets: targetsRef.current,
               runtime: runtimeByTargetIdRef.current,
@@ -1953,6 +1978,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     phrases,
     practiceTransposeEnabled,
     resetPhraseRuntime,
+    switchFeedbackRun,
     resolveEffectivePracticeBpm,
     retireTargetsForSeamlessHandoff,
     scores,
@@ -2046,6 +2072,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
 
     maybePreScheduleSeamlessNext(audioTimeSec, phraseRunIdRef.current);
     syncOsmdPlayhead(audioTimeSec, true);
+    if (!document.hidden) feedbackRunRef.current?.tick(phraseTimeSec);
     throwDueHammers(phraseTimeSec);
     spawnDueApproachCircles(phraseTimeSec);
     autoCompleteDueTargetsInTimingCalibrationRef.current(phraseTimeSec);
@@ -2688,6 +2715,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
   const handleTimingAdjustmentChange = useCallback((nextMs: number) => {
     const clamped = clampEarTrainingOsmdTimingAdjustmentMs(nextMs);
     timingAdjustmentMsRef.current = clamped;
+    feedbackRunRef.current?.stop();
     setTimingAdjustmentMs(clamped);
     saveEarTrainingOsmdTimingAdjustmentMs(clamped);
     syncActiveOsuApproachCircleTimings();
@@ -2759,6 +2787,10 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
     hitPhraseTimeSec: number,
   ) => {
     state.completed = true;
+    const run = feedbackRunRef.current;
+    if (run && runtimeByTargetIdRef.current.get(target.id) === state) {
+      osmdScoreRef.current?.hit(run, target.id);
+    }
     syncPracticeVoicingHints();
     if (state.hammerEffectId !== undefined) {
       pendingImpactHandlersRef.current.delete(state.hammerEffectId);
@@ -3481,6 +3513,7 @@ const EarTrainingChordOSMDScreen: React.FC<EarTrainingChordOSMDScreenProps> = ({
           <EarTrainingChordOSMDScore
             key={index}
             ref={active ? osmdScoreRef : null}
+            feedbackRun={active && !timingCalibrationMode ? feedbackRun : null}
             musicXmlText={xml}
             activeMeasureNumber={active ? activeMeasureNumber : 1}
             measureDurationSec={measureDurationSec}

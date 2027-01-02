@@ -564,6 +564,7 @@ export const canonicalNotesToOsmdRhythmTargets = (
         : clusterId,
       label: measureLabels.get(measureNumber) ?? '—',
       orderIndex,
+      ...(attack ? { feedbackAttack: attack } : {}),
       targetTimeSec: first.startSec,
       measureNumber,
       midiCounts: midiCountArray(attackMidiCounts(midis)),

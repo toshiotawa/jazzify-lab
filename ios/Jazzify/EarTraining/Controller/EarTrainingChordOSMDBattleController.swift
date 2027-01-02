@@ -151,6 +151,9 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     private var nextMissTargetIndex: Int = 0
     private var nextHammerTargetIndex: Int = 0
     private var nextApproachTargetIndex: Int = 0
+    private var scoreFeedbackEpoch = 0
+    private var nextScorePulseIndex = 0
+    private var lastScorePulseTime: Double?
     private var nextAutoCompleteTargetIndex: Int = 0
     private var parryChainAnchor: EarTrainingChordOsmdParrySpanAnchor?
     private var lastInputAtByNote: [Int: Double] = [:]
@@ -309,6 +312,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     func applyTimingAdjustmentMs(_ ms: Int) {
         let clamped = EarTrainingOsmdTimingAdjustment.clampTimingAdjustmentMs(ms)
         timingAdjustmentMs = clamped
+        resetScorePulseClock()
         EarTrainingOsmdTimingAdjustment.saveTimingAdjustmentMs(clamped)
         syncActiveOsuApproachCircleTimings()
         if gameState == .countIn || gameState == .playingPhrase,
@@ -480,6 +484,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         guard runId == scoreRunId else { return }
         // 先読み中の後続譜面の失敗では再生中のフレーズを止めない。
         if state == .failed, gameState != .idle, scoreState == .active { return }
+        if state == .active { bindScoreFeedback() }
         scoreState = state
         if gameState == .idle {
             if state == .failed {
@@ -1335,6 +1340,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             }
         }
         guard !Task.isCancelled, phraseRunId == runId else { return }
+        bindScoreFeedback()
         syncPlayheadForTimeline(-countInDurationSec, animating: false)
         scoreTimelineArmed = true
         preloadUpcomingPhrases(at: index, runId: runId)
@@ -1496,6 +1502,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     }
 
     private func resetPhraseRuntimeState() {
+        resetScoreFeedback()
         activeTargetIndices.removeAll(keepingCapacity: true)
         lastInputAtByNote.removeAll(keepingCapacity: true)
         nextActiveTargetIndex = 0
@@ -1756,6 +1763,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
                     let pendingJudgmentEndSec = self.resolvePhraseLoopEndSec()
                     self.phraseIndex = nextIndex
                     if self.library != nil {
+                        self.resetScoreFeedback()
                         self.libraryPendingJudgmentEndSec = pendingJudgmentEndSec
                         self.libraryJudgmentOffsetSec = self.phraseMusicalEndSec
                         self.libraryPendingNextIndex = nextIndex
@@ -1777,6 +1785,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
                     self.updatePhraseMusicalEndSec(for: nextPhrase)
                     self.applyMusicXmlPrepared(cached, phrase: nextPhrase)
                     self.publishScoreWindow(at: nextIndex)
+                    self.bindScoreFeedback()
                     self.targetMaxMeasure = preparedTargets.lazy.map(\.measureNumber).max() ?? 1
                     self.nextHammerTargetIndex = 0
                     self.nextApproachTargetIndex = 0
@@ -1818,6 +1827,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         }
 
         syncPlayheadForTimeline(audioTime, animating: true)
+        advanceScorePulses(at: phraseTime)
         openJudgmentWindows(at: phraseTime)
         throwDueHammers(at: phraseTime)
         spawnDueApproachCircles(at: phraseTime)
@@ -1888,6 +1898,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         updatePhraseMusicalEndSec(for: nextPhrase)
         applyMusicXmlPrepared(nextXml, phrase: nextPhrase)
         publishScoreWindow(at: nextIndex)
+        bindScoreFeedback()
         targetMaxMeasure = nextTargets.lazy.map(\.measureNumber).max() ?? 1
         nextHammerTargetIndex = 0
         nextApproachTargetIndex = 0
@@ -1995,6 +2006,64 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             activeMeasureNumber = nextMeasure
         }
         return nextMeasure
+    }
+
+    private func resetScoreFeedback() {
+        scoreFeedbackEpoch += 1
+        nextScorePulseIndex = 0
+        lastScorePulseTime = nil
+        osmdCoordinator?.resetScoreFeedback()
+    }
+
+    private func resetScorePulseClock() {
+        osmdCoordinator?.stopScorePulses()
+        lastScorePulseTime = nil
+    }
+
+    private func bindScoreFeedback() {
+        guard !timingCalibrationMode, libraryPendingJudgmentEndSec == nil,
+              !targets.isEmpty, scoreRunId == phraseRunId, battleSlotOrder.first == phraseIndex else { return }
+        // 同じ run・同じスロットの連続ループでも epoch は異なる。表示 ID はこの演奏内の添字。
+        osmdCoordinator?.bindScoreFeedback(run: phraseRunId, slot: phraseIndex, epoch: scoreFeedbackEpoch) {
+            targets.indices.compactMap { index in
+                guard let attack = targets[index].scoreAttack, let part = attack.partIndex else { return nil }
+                return EarTrainingOSMDScoreWebView.FeedbackTarget(
+                    id: String(index), measureNumber: attack.measureNumber,
+                    beatStartInMeasure: attack.beatStartInMeasure, partIndex: part,
+                    staff: attack.staff ?? 1, count: attack.midis.count, voice: attack.voice,
+                    completed: targets[index].completed
+                )
+            }
+        }
+    }
+
+    private func advanceScorePulses(at time: Double) {
+        guard !timingCalibrationMode, libraryPendingJudgmentEndSec == nil, time.isFinite else { return }
+        if let previous = lastScorePulseTime, time < previous - 0.01 || time - previous > 0.25 {
+            resetScorePulseClock()
+        }
+        lastScorePulseTime = time
+        while nextScorePulseIndex < targets.count {
+            let start = nextScorePulseIndex
+            let due = resolveCalibratedTargetTimeSec(targets[start].targetTimeSec)
+            guard due <= time + 1e-9 else { return }
+            repeat {
+                nextScorePulseIndex += 1
+            } while nextScorePulseIndex < targets.count &&
+                abs(targets[nextScorePulseIndex].targetTimeSec - targets[start].targetTimeSec) < 1e-9
+
+            // 再開・時刻ジャンプで過ぎた発音はまとめて再生しない。
+            let untilNext = nextScorePulseIndex < targets.count
+                ? resolveCalibratedTargetTimeSec(targets[nextScorePulseIndex].targetTimeSec) - time
+                : 0.1
+            guard time - due < 0.1, untilNext > 0 else { continue }
+            osmdCoordinator?.pulseScoreNotes(
+                epoch: scoreFeedbackEpoch, indices: start..<nextScorePulseIndex,
+                durationMs: Int(min(0.1, untilNext) * 1000)
+            ) { index in
+                targets[index].scoreAttack != nil && !targets[index].completed && !targets[index].failed
+            }
+        }
     }
 
     private func syncPlayheadForTimeline(_ phraseTimeSec: Double, animating: Bool) {
@@ -2170,6 +2239,9 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         guard targets.indices.contains(index) else { return }
         guard targets[index].completed == false, targets[index].failed == false else { return }
         targets[index].completed = true
+        if !timingCalibrationMode, libraryPendingJudgmentEndSec == nil, targets[index].scoreAttack != nil {
+            osmdCoordinator?.hitScoreNote(epoch: scoreFeedbackEpoch, index: index)
+        }
         targets[index].reflected = true
         let incomingHammerEffectId = targets[index].hammerEffectId
         if let incomingHammerEffectId {
@@ -2746,6 +2818,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
     }
 
     private func cancelAllTasks(keepsAudio: Bool = false, cancelAutoCombatPreload: Bool = true) {
+        if keepsAudio { resetScorePulseClock() } else { resetScoreFeedback() }
         cancelTutorialOsmdTimedLineWorks()
         lobbyPreloadTask?.cancel(); lobbyPreloadTask = nil
         backgroundPreloadTask?.cancel(); backgroundPreloadTask = nil
@@ -2762,6 +2835,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
 
     /// 画面録画再構成でフレーズ即時再開に失敗したとき。キャッシュから再 prepare してオフセット再開を試みる。
     private func handlePhraseSuspendedAfterScreenCapture() {
+        resetScorePulseClock()
         guard gameState == .countIn || gameState == .playingPhrase else { return }
         guard phrases.indices.contains(phraseIndex) else { return }
         if gameState == .countIn {
@@ -2895,7 +2969,8 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         targetTimeSec: Double,
         measureNumber: Int,
         midiCounts: [Int: Int],
-        noteSpellings: [String]
+        noteSpellings: [String],
+        scoreAttack: ChordOsmdMusicXmlAttack
     )] {
         var measureLabels: [Int: String] = [:]
         var playableMeasures = Set<Int>()
@@ -2971,7 +3046,8 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
                 targetTimeSec: targetTimeSec,
                 measureNumber: attack.measureNumber,
                 midiCounts: midiCounts,
-                noteSpellings: noteSpellings
+                noteSpellings: noteSpellings,
+                scoreAttack: attack
             )
         }
     }
@@ -3017,7 +3093,8 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
                     measureNumber: $0.measureNumber,
                     midiCounts: $0.midiCounts,
                     noteSpellings: $0.noteSpellings,
-                    orderIndex: $0.orderIndex
+                    orderIndex: $0.orderIndex,
+                    scoreAttack: $0.scoreAttack
                 )
             }
         }
@@ -3044,7 +3121,8 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
                     measureNumber: draft.measureNumber,
                     midiCounts: draft.midiCounts,
                     noteSpellings: draft.noteSpellings,
-                    orderIndex: index
+                    orderIndex: index,
+                    scoreAttack: draft.scoreAttack
                 )
             }
         }
@@ -3071,6 +3149,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             let measure = max(1, chord.measureNumber ?? Int(floor(time / (beatDuration * Double(max(1, beatsPerMeasure))))) + 1)
 
             var noteSpellings: [String] = []
+            var scoreAttack: ChordOsmdMusicXmlAttack?
             if !attacks.isEmpty, let beatOff = chord.beatOffset,
                let xmlMerged = EarTrainingChordOsmdMusicXmlNormalizer.mergeMidisFromXmlAttacks(
                    attacks,
@@ -3079,6 +3158,11 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
                )
             {
                 midiCounts = xmlMerged
+                // 複数の声部・段にまたがる合算判定は、単独の発音に対応しない。
+                let matches = attacks.filter {
+                    $0.measureNumber == measure && abs($0.beatStartInMeasure - beatOff) < 0.01
+                }
+                if matches.count == 1 { scoreAttack = matches.first }
                 noteSpellings = Self.mergeSpellingsFromXmlAttacks(
                     attacks,
                     measureNumber: measure,
@@ -3110,7 +3194,8 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
                         measureNumber: measure,
                         midiCounts: midiCounts,
                         noteSpellings: noteSpellings,
-                        orderIndex: result.count
+                        orderIndex: result.count,
+                        scoreAttack: scoreAttack
                     )
                 )
             }
@@ -3185,6 +3270,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
         let targetTimeSec: Double
         let measureNumber: Int
         let orderIndex: Int
+        var scoreAttack: ChordOsmdMusicXmlAttack?
         var midiCounts: [Int: Int]
         var noteSpellings: [String]
         var remainingMidiCounts: [Int: Int]
@@ -3201,8 +3287,10 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             measureNumber: Int,
             midiCounts: [Int: Int],
             noteSpellings: [String] = [],
-            orderIndex: Int
+            orderIndex: Int,
+            scoreAttack: ChordOsmdMusicXmlAttack? = nil
         ) {
+            self.scoreAttack = scoreAttack
             self.id = id
             self.label = label
             self.targetTimeSec = targetTimeSec
@@ -3251,6 +3339,7 @@ final class EarTrainingChordOSMDBattleController: ObservableObject, EarTrainingO
             midiCounts nextCounts: [Int: Int],
             noteSpellings nextSpellings: [String] = []
         ) {
+            scoreAttack = nil
             if label != nextLabel, !label.contains(nextLabel) {
                 label += " / \(nextLabel)"
             }
